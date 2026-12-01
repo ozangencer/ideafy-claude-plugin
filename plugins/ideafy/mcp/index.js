@@ -34068,7 +34068,7 @@ function nextStepFor(card, flags, ctx) {
     const stoppedOn = card.autopilotStage === "stopped" ? card.autopilotMode === "ralph" ? "ralph" : "autopilot" : null;
     const chain = !stoppedOn && !finalTest ? ctx.chainSend ?? null : null;
     if (chain && !chain.closed) {
-      const desc = `All ${chain.count} open cards, in order${chain.opensBranch ? "; opens an integration branch" : ""}`;
+      const desc = `${chain.count} cards in order${chain.opensBranch ? ", on a new integration branch" : ""}`;
       const chainBlock = autonomousBlock ?? chain.blocked ?? void 0;
       row(ideafy, { id: "chain-ralph", title: "Send chain to Ralph", desc, kind: "ai", disabledReason: chainBlock });
       row(ideafy, { id: "chain-autopilot", title: "Send chain to Autopilot", desc, kind: "ai", disabledReason: chainBlock });
@@ -37586,7 +37586,7 @@ function startChainAutopilot(db2, groupId, opts = {}) {
     }
     const browser = (opts.browserCheck ?? browserPrereqs)();
     if (!browser.ok) return { ok: false, reason: "ineligible", message: `Cannot send ${code} to Ralph: ${browser.reason}` };
-  } else if (!group?.integrationBranch) {
+  } else if (!group) {
     return {
       ok: false,
       reason: "not-integration",
@@ -37635,7 +37635,7 @@ function startChainAutopilot(db2, groupId, opts = {}) {
   let maxRounds;
   try {
     const queued = transaction(db2, () => {
-      if (ralph && !branch) {
+      if (!branch) {
         const set2 = setIntegrationBranch(db2, groupId, true);
         if (set2.kind === "blocked") throw new IntegrationBlocked(set2.blockers, set2.text);
         if (set2.kind !== "ok" || !set2.branch) {
@@ -37697,9 +37697,9 @@ function startChainAutopilot(db2, groupId, opts = {}) {
     const parts = [`${queued.length} queued`];
     if (ready.length > 0) parts.push(`${ready.length} going into ${branch}`);
     if (kept.length > 0) parts.push(`${kept.length} already on ${name}`);
-    let message = `Sent ${code} to ${name}: ${parts.join(", ")}`;
+    const opened = openedBranch ? `opened ${openedBranch} for it, ` : "";
+    let message = `Sent ${code} to ${name}: ${opened}${parts.join(", ")}`;
     if (ralph) {
-      const opened = openedBranch ? `opened ${openedBranch} for it, ` : "";
       const rounds = maxRounds !== void 0 ? ` \xB7 stops after the same failure ${ralphRoundsText(maxRounds)}\xD7` : "";
       message = `Sent ${code} to Ralph: ${opened}${parts.join(", ")}${rounds} \xB7 chain time cap ${chainCapText(queued.length)}`;
     }
@@ -44122,7 +44122,7 @@ The server writes the card's verdict, score, priority and complexity from those 
             },
             groupId: {
               type: "string",
-              description: "Chain Autopilot (IDE-613), only with autopilot: true and only when the user explicitly asked for Autopilot on the chain: the chain's id or code (e.g. AUTO). The chain needs an integration branch. Every open card not yet in chain/x goes on Autopilot and to the front of the queue in chain order, the parent last; a child that reaches Ready to merge goes into chain/x on its own (Merge into chain), so the next card builds on it; a card that stops holds only the cards linked to it. The parent runs its checklist on chain/x and stops at Ready to merge \u2014 Merge & Complete to main stays the user's (merge_chain). One card that cannot go refuses the whole chain, naming each."
+              description: "Chain Autopilot (IDE-613), only with autopilot: true and only when the user explicitly asked for Autopilot on the chain: the chain's id or code (e.g. AUTO). A chain with no integration branch gets one (chain/...) when no member has started yet \u2014 sending the chain is the user's yes to it, and the reply names the branch; a chain with a started member is refused with the list of what started. Every open card not yet in chain/x goes on Autopilot and to the front of the queue in chain order, the parent last; a child that reaches Ready to merge goes into chain/x on its own (Merge into chain), so the next card builds on it; a card that stops holds only the cards linked to it. The parent runs its checklist on chain/x and stops at Ready to merge \u2014 Merge & Complete to main stays the user's (merge_chain). One card that cannot go refuses the whole chain, naming each."
             },
             afterCardId: {
               type: ["string", "null"],
