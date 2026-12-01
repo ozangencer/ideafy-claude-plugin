@@ -407,11 +407,11 @@ var require_codegen = __commonJS({
         const rhs = this.rhs === void 0 ? "" : ` = ${this.rhs}`;
         return `${varKind} ${this.name}${rhs};` + _n;
       }
-      optimizeNames(names, constants2) {
+      optimizeNames(names, constants3) {
         if (!names[this.name.str])
           return;
         if (this.rhs)
-          this.rhs = optimizeExpr(this.rhs, names, constants2);
+          this.rhs = optimizeExpr(this.rhs, names, constants3);
         return this;
       }
       get names() {
@@ -428,10 +428,10 @@ var require_codegen = __commonJS({
       render({ _n }) {
         return `${this.lhs} = ${this.rhs};` + _n;
       }
-      optimizeNames(names, constants2) {
+      optimizeNames(names, constants3) {
         if (this.lhs instanceof code_1.Name && !names[this.lhs.str] && !this.sideEffects)
           return;
-        this.rhs = optimizeExpr(this.rhs, names, constants2);
+        this.rhs = optimizeExpr(this.rhs, names, constants3);
         return this;
       }
       get names() {
@@ -492,8 +492,8 @@ var require_codegen = __commonJS({
       optimizeNodes() {
         return `${this.code}` ? this : void 0;
       }
-      optimizeNames(names, constants2) {
-        this.code = optimizeExpr(this.code, names, constants2);
+      optimizeNames(names, constants3) {
+        this.code = optimizeExpr(this.code, names, constants3);
         return this;
       }
       get names() {
@@ -522,12 +522,12 @@ var require_codegen = __commonJS({
         }
         return nodes.length > 0 ? this : void 0;
       }
-      optimizeNames(names, constants2) {
+      optimizeNames(names, constants3) {
         const { nodes } = this;
         let i = nodes.length;
         while (i--) {
           const n = nodes[i];
-          if (n.optimizeNames(names, constants2))
+          if (n.optimizeNames(names, constants3))
             continue;
           subtractNames(names, n.names);
           nodes.splice(i, 1);
@@ -580,12 +580,12 @@ var require_codegen = __commonJS({
           return void 0;
         return this;
       }
-      optimizeNames(names, constants2) {
+      optimizeNames(names, constants3) {
         var _a2;
-        this.else = (_a2 = this.else) === null || _a2 === void 0 ? void 0 : _a2.optimizeNames(names, constants2);
-        if (!(super.optimizeNames(names, constants2) || this.else))
+        this.else = (_a2 = this.else) === null || _a2 === void 0 ? void 0 : _a2.optimizeNames(names, constants3);
+        if (!(super.optimizeNames(names, constants3) || this.else))
           return;
-        this.condition = optimizeExpr(this.condition, names, constants2);
+        this.condition = optimizeExpr(this.condition, names, constants3);
         return this;
       }
       get names() {
@@ -608,10 +608,10 @@ var require_codegen = __commonJS({
       render(opts) {
         return `for(${this.iteration})` + super.render(opts);
       }
-      optimizeNames(names, constants2) {
-        if (!super.optimizeNames(names, constants2))
+      optimizeNames(names, constants3) {
+        if (!super.optimizeNames(names, constants3))
           return;
-        this.iteration = optimizeExpr(this.iteration, names, constants2);
+        this.iteration = optimizeExpr(this.iteration, names, constants3);
         return this;
       }
       get names() {
@@ -647,10 +647,10 @@ var require_codegen = __commonJS({
       render(opts) {
         return `for(${this.varKind} ${this.name} ${this.loop} ${this.iterable})` + super.render(opts);
       }
-      optimizeNames(names, constants2) {
-        if (!super.optimizeNames(names, constants2))
+      optimizeNames(names, constants3) {
+        if (!super.optimizeNames(names, constants3))
           return;
-        this.iterable = optimizeExpr(this.iterable, names, constants2);
+        this.iterable = optimizeExpr(this.iterable, names, constants3);
         return this;
       }
       get names() {
@@ -692,11 +692,11 @@ var require_codegen = __commonJS({
         (_b = this.finally) === null || _b === void 0 ? void 0 : _b.optimizeNodes();
         return this;
       }
-      optimizeNames(names, constants2) {
+      optimizeNames(names, constants3) {
         var _a2, _b;
-        super.optimizeNames(names, constants2);
-        (_a2 = this.catch) === null || _a2 === void 0 ? void 0 : _a2.optimizeNames(names, constants2);
-        (_b = this.finally) === null || _b === void 0 ? void 0 : _b.optimizeNames(names, constants2);
+        super.optimizeNames(names, constants3);
+        (_a2 = this.catch) === null || _a2 === void 0 ? void 0 : _a2.optimizeNames(names, constants3);
+        (_b = this.finally) === null || _b === void 0 ? void 0 : _b.optimizeNames(names, constants3);
         return this;
       }
       get names() {
@@ -997,7 +997,7 @@ var require_codegen = __commonJS({
     function addExprNames(names, from) {
       return from instanceof code_1._CodeOrName ? addNames(names, from.names) : names;
     }
-    function optimizeExpr(expr, names, constants2) {
+    function optimizeExpr(expr, names, constants3) {
       if (expr instanceof code_1.Name)
         return replaceName(expr);
       if (!canOptimize(expr))
@@ -1012,14 +1012,14 @@ var require_codegen = __commonJS({
         return items;
       }, []));
       function replaceName(n) {
-        const c = constants2[n.str];
+        const c = constants3[n.str];
         if (c === void 0 || names[n.str] !== 1)
           return n;
         delete names[n.str];
         return c;
       }
       function canOptimize(e) {
-        return e instanceof code_1._Code && e._items.some((c) => c instanceof code_1.Name && names[c.str] === 1 && constants2[c.str] !== void 0);
+        return e instanceof code_1._Code && e._items.some((c) => c instanceof code_1.Name && names[c.str] === 1 && constants3[c.str] !== void 0);
       }
     }
     function subtractNames(names, from) {
@@ -2981,7 +2981,7 @@ var require_compile = __commonJS({
       const schOrFunc = root.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve5.call(this, root, ref);
+      let _sch = resolve6.call(this, root, ref);
       if (_sch === void 0) {
         const schema = (_a2 = root.localRefs) === null || _a2 === void 0 ? void 0 : _a2[ref];
         const { schemaId } = this.opts;
@@ -3008,7 +3008,7 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve5(root, ref) {
+    function resolve6(root, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
@@ -3223,8 +3223,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path14) {
-      let input = path14;
+    function removeDotSegments(path15) {
+      let input = path15;
       const output = [];
       let nextSlash = -1;
       let len = 0;
@@ -3423,8 +3423,8 @@ var require_schemes = __commonJS({
         wsComponent.secure = void 0;
       }
       if (wsComponent.resourceName) {
-        const [path14, query] = wsComponent.resourceName.split("?");
-        wsComponent.path = path14 && path14 !== "/" ? path14 : void 0;
+        const [path15, query] = wsComponent.resourceName.split("?");
+        wsComponent.path = path15 && path15 !== "/" ? path15 : void 0;
         wsComponent.query = query;
         wsComponent.resourceName = void 0;
       }
@@ -3583,7 +3583,7 @@ var require_fast_uri = __commonJS({
       }
       return uri;
     }
-    function resolve5(baseURI, relativeURI, options) {
+    function resolve6(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const resolved = resolveComponent(parse4(baseURI, schemelessOptions), parse4(relativeURI, schemelessOptions), schemelessOptions, true);
       schemelessOptions.skipEscape = true;
@@ -3810,7 +3810,7 @@ var require_fast_uri = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize: normalize3,
-      resolve: resolve5,
+      resolve: resolve6,
       resolveComponent,
       equal,
       serialize,
@@ -7158,8 +7158,8 @@ function getErrorMap() {
 
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path14, errorMaps, issueData } = params;
-  const fullPath = [...path14, ...issueData.path || []];
+  const { data, path: path15, errorMaps, issueData } = params;
+  const fullPath = [...path15, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -7274,11 +7274,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path14, key2) {
+  constructor(parent, value, path15, key2) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path14;
+    this._path = path15;
     this._key = key2;
   }
   get path() {
@@ -10922,10 +10922,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path14) {
-  if (!path14)
+function getElementAtPath(obj, path15) {
+  if (!path15)
     return obj;
-  return path14.reduce((acc, key2) => acc?.[key2], obj);
+  return path15.reduce((acc, key2) => acc?.[key2], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -11308,11 +11308,11 @@ function aborted(x2, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path14, issues) {
+function prefixIssues(path15, issues) {
   return issues.map((iss) => {
     var _a2;
     (_a2 = iss).path ?? (_a2.path = []);
-    iss.path.unshift(path14);
+    iss.path.unshift(path15);
     return iss;
   });
 }
@@ -11665,8 +11665,8 @@ function emoji() {
 }
 var ipv4 = /^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$/;
 var ipv6 = /^(([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:))$/;
-var mac = (delimiter) => {
-  const escapedDelim = escapeRegex(delimiter ?? ":");
+var mac = (delimiter2) => {
+  const escapedDelim = escapeRegex(delimiter2 ?? ":");
   return new RegExp(`^(?:[0-9A-F]{2}${escapedDelim}){5}[0-9A-F]{2}$|^(?:[0-9a-f]{2}${escapedDelim}){5}[0-9a-f]{2}$`);
 };
 var cidrv4 = /^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\/([0-9]|[1-2][0-9]|3[0-2])$/;
@@ -19585,7 +19585,7 @@ var Protocol = class {
           return;
         }
         const pollInterval = task2.pollInterval ?? this._options?.defaultTaskPollInterval ?? 1e3;
-        await new Promise((resolve5) => setTimeout(resolve5, pollInterval));
+        await new Promise((resolve6) => setTimeout(resolve6, pollInterval));
         options?.signal?.throwIfAborted();
       }
     } catch (error2) {
@@ -19602,7 +19602,7 @@ var Protocol = class {
    */
   request(request, resultSchema, options) {
     const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options ?? {};
-    return new Promise((resolve5, reject) => {
+    return new Promise((resolve6, reject) => {
       const earlyReject = (error2) => {
         reject(error2);
       };
@@ -19680,7 +19680,7 @@ var Protocol = class {
           if (!parseResult.success) {
             reject(parseResult.error);
           } else {
-            resolve5(parseResult.data);
+            resolve6(parseResult.data);
           }
         } catch (error2) {
           reject(error2);
@@ -19941,12 +19941,12 @@ var Protocol = class {
       }
     } catch {
     }
-    return new Promise((resolve5, reject) => {
+    return new Promise((resolve6, reject) => {
       if (signal.aborted) {
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
         return;
       }
-      const timeoutId = setTimeout(resolve5, interval);
+      const timeoutId = setTimeout(resolve6, interval);
       signal.addEventListener("abort", () => {
         clearTimeout(timeoutId);
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
@@ -20816,12 +20816,12 @@ var StdioServerTransport = class {
     this.onclose?.();
   }
   send(message) {
-    return new Promise((resolve5) => {
+    return new Promise((resolve6) => {
       const json2 = serializeMessage(message);
       if (this._stdout.write(json2)) {
-        resolve5();
+        resolve6();
       } else {
-        this._stdout.once("drain", resolve5);
+        this._stdout.once("drain", resolve6);
       }
     });
   }
@@ -23808,7 +23808,7 @@ function sanitizeForReminder(value, maxLength = 120) {
   const neutralized = collapsed.replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, '\\"');
   return neutralized.length > maxLength ? `${neutralized.slice(0, maxLength)}\u2026` : neutralized;
 }
-var SPLIT_PARENT_RULE = "This card was split into the cards below. Your job is to join the pieces and show the idea works end to end. Do not redo what the child cards did: read their plans and changes first (get_card). The chain's code reaches this worktree by merge: never cherry-pick, copy or squash a child card's commits into it. When a change from the chain is missing here, stop and say so. Fix a joining gap in your own plan and commit; for a bigger gap, propose a new card. The `## End-to-end` group on its checklist was written before any child existed: when you write the checklist, write that group too, after your own groups and under the same heading, naming the children's real cards, screens and files. A flow that needs nested AI runs or a merge is still a run's to walk on a verify-server copy; give a long one its own group rather than `[manual]`, which stays for what no run on this machine can do. Once every child is ready and the card has neither a plan nor a checklist of its own, its next step is the final test, not a plan: it walks the `## End-to-end` flows as they stand, a failed flow gets one fix through the verify-fix round, and it stops at Ready to merge. Write a plan only if the person asks for one: a plan after the final test sends the card back to In Progress and clears the End-to-end ticks, so the flows are walked again on the new code. Starting that plan with start_card_run takes `planNote`: ask the person what the test showed. When the parent's verify starts, the server writes `## Chain regression \xB7 \u2026` groups itself: the core flows of the children whose files changed on the chain's code since their last pass. It also writes `## Chain leftovers \xB7 \u2026` groups: the items Ralph handed over on a child as `[manual]` or parked, tried once more on the combined code; one that still does not pass stays `[manual]` on the parent. The person's own `[manual]` and `[after-merge]` items on a child are not walked; Merge lists them. A run that writes the checklist never writes, deletes or renames these groups and never changes their items. When you write the checklist after a plan with a `## Joining Gaps` section, every checklist item that section names goes into your own group, word for word as the plan wrote it.";
+var SPLIT_PARENT_RULE = "This card was split into the cards below. Your job is to join the pieces and show the idea works end to end. Do not redo what the child cards did: read their plans and changes first (get_card). The chain's code reaches this worktree by merge: never cherry-pick, copy or squash a child card's commits into it. When a change from the chain is missing here, stop and say so. Fix a joining gap in your own plan and commit; for a bigger gap, propose a new card. The `## End-to-end` group on its checklist was written before any child existed: when you write the checklist, write that group too, after your own groups and under the same heading, naming the children's real cards, screens and files. A flow that needs nested AI runs or a merge is still a run's to walk on a verify-server copy; give a long one its own group rather than `[manual]`, which stays for what no run on this machine can do. Once every child is ready and the card has neither a plan nor a checklist of its own, its next step is the final test, not a plan: it walks the `## End-to-end` flows as they stand, a failed flow gets one fix through the verify-fix round, and it stops at Ready to merge. Write a plan only if the person asks for one: a plan after the final test sends the card back to In Progress and clears the End-to-end ticks, so the flows are walked again on the new code. Starting that plan with start_card_run takes `planNote`: ask the person what the test showed. When the parent's verify starts, the server writes `## Chain regression \xB7 \u2026` groups itself: the core flows of the children whose files changed on the chain's code since their last pass. It also writes `## Chain leftovers \xB7 \u2026` groups: the items Ralph handed over on a child as `[manual]` or parked, tried once more on the combined code; one that still does not pass stays `[manual]` on the parent. The person's own `[manual]` and `[after-merge]` items on a child are not walked; Merge lists them. A run that writes the checklist never writes, deletes or renames these groups and never changes their items. When you write the checklist after a plan with a `## Joining Gaps` section, every checklist item that section names goes into your own group, word for word as the plan wrote it. When the person asks, you may update the children's detail and plan: in a card chat you propose it as a card-update block, in a terminal you read the child with get_card and write it with update_card, passing the updatedAt you read as expectedUpdatedAt and, for an addition, append: true with only the new section.";
 var SPLIT_PARENT_PLANNING_RULE = `Before you write this parent's plan, check where the children's code is joined:
 1. Work at the chain's tip. In an app run that is the folder the run works in: the chain's worktree, or the project folder when the card is in no chain. In a terminal session, check the chain's \`chain/...\` branch out in a worktree of its own. Run the project's typecheck and its test suite there \u2014 read the commands from package.json scripts or the project's CLAUDE.md. Give each command at most 5 minutes; when the suite does not finish in that time, run the tests nearest to the files the children changed instead, and say which ones you ran.
 2. A failure in a file the chain did not change is not a gap: when \`git log <default branch>..HEAD -- <file>\` prints nothing, it fails on the default branch already. Give it one sentence under Edge Cases. A dependency that still cannot be found is a setup problem, not a gap: say the code could not be checked, and carry on.
@@ -24432,10 +24432,10 @@ function normalizeCodeStamp(value) {
   const commit = typeof record2.commit === "string" && SHA.test(record2.commit) ? record2.commit : null;
   const dirty = (Array.isArray(record2.dirty) ? record2.dirty : []).map((entry) => {
     if (!entry || typeof entry !== "object") return null;
-    const path14 = str(entry.path, 500);
-    if (!path14) return null;
+    const path15 = str(entry.path, 500);
+    if (!path15) return null;
     const blob = entry.blob;
-    return { path: path14, blob: typeof blob === "string" && SHA.test(blob) ? blob : null };
+    return { path: path15, blob: typeof blob === "string" && SHA.test(blob) ? blob : null };
   }).filter((entry) => entry !== null).slice(0, 50);
   const total = typeof record2.dirtyTotal === "number" && Number.isFinite(record2.dirtyTotal) ? Math.floor(record2.dirtyTotal) : 0;
   if (!commit && dirty.length === 0) return void 0;
@@ -25008,7 +25008,7 @@ function runCodeCaveat(change, runNumber) {
     return `Passed before later changes \xB7 ${plural2(change.files.length, "file")} changed since #${runNumber}`;
   }
   if (change.uncommitted.length > 0) {
-    const names = change.uncommitted.map((path14) => path14.split("/").pop() ?? path14);
+    const names = change.uncommitted.map((path15) => path15.split("/").pop() ?? path15);
     const shown = names.slice(0, 3).join(", ");
     return `Passed with uncommitted code: ${shown}${names.length > 3 ? ` +${names.length - 3}` : ""}`;
   }
@@ -25373,6 +25373,7 @@ function parseStoredPlacement(raw) {
       suggestedPhaseId: value.suggestedPhaseId ?? null,
       target: typeof value.target === "string" ? value.target : "",
       dismissed: value.dismissed === true,
+      ...value.holds === true ? { holds: true } : {},
       note: typeof value.note === "string" ? value.note : "",
       at: typeof value.at === "string" ? value.at : ""
     };
@@ -25726,7 +25727,7 @@ function normalizePhaseProposal(raw, phaseId, phaseFeatures) {
   const root = raw && typeof raw === "object" ? raw : {};
   const byId = new Map(phaseFeatures.map((feature) => [feature.id, feature]));
   const byName = new Map(phaseFeatures.map((feature) => [key(feature.name), feature]));
-  const resolve5 = (value) => {
+  const resolve6 = (value) => {
     const ref = text(value);
     return byId.get(ref)?.id ?? byName.get(key(ref))?.id ?? ref;
   };
@@ -25741,7 +25742,7 @@ function normalizePhaseProposal(raw, phaseId, phaseFeatures) {
       return { title: text(value.title), scope: text(value.scope) };
     });
     const kind = feature.kind === "chain" || feature.kind !== "card" && cards.length > 1 ? "chain" : "card";
-    const mergedFrom = [...new Set(list(feature.mergedFrom).map(resolve5).filter(Boolean))].filter((id) => id !== featureId);
+    const mergedFrom = [...new Set(list(feature.mergedFrom).map(resolve6).filter(Boolean))].filter((id) => id !== featureId);
     const chainCode = normalizeGroupCode(text(feature.chainCode));
     return {
       featureId,
@@ -25760,7 +25761,7 @@ function normalizePhaseProposal(raw, phaseId, phaseFeatures) {
   return {
     phaseId,
     features,
-    moveToNext: [...new Set(list(root.moveToNext).map(resolve5).filter(Boolean))],
+    moveToNext: [...new Set(list(root.moveToNext).map(resolve6).filter(Boolean))],
     notes: list(root.notes).map(text).filter(Boolean),
     startNow: features.filter((feature) => feature.waitsFor.length === 0).length,
     waitDepth: depths ? Math.max(0, ...depths.values()) : 0,
@@ -26044,11 +26045,11 @@ function cardMentionHtml(card) {
   const label2 = title ? `${card.displayId} \xB7 ${title}` : card.displayId;
   return `<span data-type="cardMention" data-id="${escapeAttr(card.id)}" data-display-id="${escapeAttr(card.displayId)}" data-title="${escapeAttr(title)}" class="mention card-mention">[[${escapeText(label2)}]]</span>`;
 }
-function linkCardReferences(html, resolve5) {
+function linkCardReferences(html, resolve6) {
   if (!html || !/[A-Z]-\d/.test(html)) return html;
-  return html.split(/(?=<h[1-6][\s>])/i).map((section2) => linkSection(section2, resolve5)).join("");
+  return html.split(/(?=<h[1-6][\s>])/i).map((section2) => linkSection(section2, resolve6)).join("");
 }
-function linkSection(html, resolve5) {
+function linkSection(html, resolve6) {
   const parts = html.split(/(<[^>]*>)/);
   const open = [];
   let skipDepth = 0;
@@ -26080,7 +26081,7 @@ function linkSection(html, resolve5) {
     parts[i] = part.replace(REFERENCE, (match, bracketed, bare) => {
       const displayId = bracketed ?? bare;
       if (linked.has(displayId)) return bracketed ? displayId : match;
-      const card = resolve5(displayId);
+      const card = resolve6(displayId);
       if (!card) return match;
       linked.add(displayId);
       return cardMentionHtml(card);
@@ -26328,8 +26329,8 @@ function extractPlanFiles(solutionHtml) {
   const section2 = text4.match(/Files to Modify\s*\n([\s\S]*?)(?:\n(?:Implementation Steps|Edge Cases|Dependencies)\b|$)/i);
   return section2 ? pathTokens(section2[1]) : [];
 }
-function normalizePath(path14) {
-  return path14.trim().replace(/^\.\//, "").replace(/\/+$/, "");
+function normalizePath(path15) {
+  return path15.trim().replace(/^\.\//, "").replace(/\/+$/, "");
 }
 function pathsOverlap(a, b2) {
   const globRoot = (p) => /\/\*+$/.test(p) ? p.replace(/\/\*+$/, "/") : null;
@@ -26342,8 +26343,8 @@ function pathsOverlap(a, b2) {
 }
 function sharedPlanFiles(a, b2) {
   const other = b2.map(normalizePath);
-  const shared = a.map(normalizePath).filter((file2) => other.some((o) => pathsOverlap(file2, o)));
-  return Array.from(new Set(shared));
+  const shared2 = a.map(normalizePath).filter((file2) => other.some((o) => pathsOverlap(file2, o)));
+  return Array.from(new Set(shared2));
 }
 var STEPS_HEADING = /<h[1-6][^>]*>\s*(?:implementation\s+steps|uygulama\s+adımları)\s*<\/h[1-6]>/iu;
 function countPlanSteps(solutionHtml) {
@@ -26373,7 +26374,7 @@ function countPlanSteps(solutionHtml) {
 }
 var GENERATED = [/^drizzle\/meta\//, /(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb)$/];
 var isGenerated = (file2) => GENERATED.some((pattern) => pattern.test(file2));
-var dunderless = (path14) => normalizePath(path14).replace(/(^|\/)__([^/]+)__(?=\/|$)/g, "$1$2");
+var dunderless = (path15) => normalizePath(path15).replace(/(^|\/)__([^/]+)__(?=\/|$)/g, "$1$2");
 function comparePlanFiles(planned, touched) {
   const plan = Array.from(new Set(planned.map(normalizePath).filter(Boolean)));
   const branch = Array.from(new Set(touched.map(normalizePath).filter(Boolean)));
@@ -26382,7 +26383,7 @@ function comparePlanFiles(planned, touched) {
   const waiting = [];
   for (const file2 of plan) {
     const key2 = dunderless(file2);
-    const hits = branch.filter((path14) => pathsOverlap(key2, dunderless(path14)));
+    const hits = branch.filter((path15) => pathsOverlap(key2, dunderless(path15)));
     if (hits.length === 0) {
       waiting.push({ path: file2, state: "planned" });
       continue;
@@ -26390,7 +26391,7 @@ function comparePlanFiles(planned, touched) {
     hits.forEach((hit) => used.add(hit));
     done.push({ path: file2.includes("*") ? file2 : hits[0], state: "touched" });
   }
-  const outside = branch.filter((path14) => !used.has(path14) && !isGenerated(path14)).map((path14) => ({ path: path14, state: "outside" }));
+  const outside = branch.filter((path15) => !used.has(path15) && !isGenerated(path15)).map((path15) => ({ path: path15, state: "outside" }));
   return [...done, ...waiting, ...outside];
 }
 
@@ -26754,6 +26755,7 @@ __export(card_ops_exports, {
   acceptedDecisionCounts: () => acceptedDecisionCounts,
   acknowledgeWrite: () => acknowledgeWrite,
   addCardAsFeature: () => addCardAsFeature,
+  addChainAsFeature: () => addChainAsFeature,
   addDependency: () => addDependency,
   addFeature: () => addFeature,
   addOutputPath: () => addOutputPath,
@@ -26762,6 +26764,7 @@ __export(card_ops_exports, {
   appendPlanRefresh: () => appendPlanRefresh,
   applyPhaseProposal: () => applyPhaseProposal,
   applyRoadmapOp: () => applyRoadmapOp,
+  applyRoadmapOpWithCard: () => applyRoadmapOpWithCard,
   approveRoadmap: () => approveRoadmap,
   assertGroupAssignable: () => assertGroupAssignable,
   authorFromSource: () => authorFromSource,
@@ -26778,6 +26781,7 @@ __export(card_ops_exports, {
   canReopenFinalTest: () => canReopenFinalTest,
   cardAuthorship: () => cardAuthorship,
   cardBaseBranch: () => cardBaseBranch,
+  cardDescription: () => cardDescription,
   cardHasRalphEvents: () => cardHasRalphEvents,
   cardHasRunReport: () => cardHasRunReport,
   cardHead: () => cardHead,
@@ -26813,6 +26817,7 @@ __export(card_ops_exports, {
   chainRegressionSummary: () => chainRegressionSummary,
   chainRegressionView: () => chainRegressionView,
   chainRunCodeChangesFor: () => chainRunCodeChangesFor,
+  chainSendForCard: () => chainSendForCard,
   chainTallyForCard: () => chainTallyForCard,
   chainUnwalkedItems: () => chainUnwalkedItems,
   chainWriteConflictFor: () => chainWriteConflictFor,
@@ -26909,6 +26914,7 @@ __export(card_ops_exports, {
   normalizeGroupCode: () => normalizeGroupCode,
   normalizeGroupId: () => normalizeGroupId,
   onlyImportExportChange: () => onlyImportExportChange,
+  openFeatureAsCard: () => openFeatureAsCard,
   opinionEditFields: () => opinionEditFields,
   parseBlockedBy: () => parseBlockedBy,
   parseUndoSnapshot: () => parseUndoSnapshot,
@@ -27010,6 +27016,7 @@ __export(card_ops_exports, {
   tickValidationLine: () => tickValidationLine,
   transaction: () => transaction,
   undoSnapshot: () => undoSnapshot,
+  unlinkFeature: () => unlinkFeature,
   unwalkedChildItems: () => unwalkedChildItems,
   unwalkedChildItemsText: () => unwalkedChildItemsText,
   updateCard: () => updateCard,
@@ -27217,8 +27224,8 @@ var nameList2 = (members) => {
   const names = members.map((m2) => m2.displayId || "a card");
   return names.length <= 2 ? names.join(" and ") : plural4(names.length, "card");
 };
-function chainAutopilotStatus(members) {
-  const status = chainAutopilotStatusOf(members);
+function chainAutopilotStatus(members, opts = {}) {
+  const status = opts.integrationBranch === false ? cardOnlyStatusOf(members) : chainAutopilotStatusOf(members);
   if (!status) return null;
   const live = members.filter((m2) => m2.status !== "withdrawn");
   const ralph = live.some((m2) => m2.ralph && m2.autopilotStage);
@@ -27269,8 +27276,35 @@ function chainAutopilotStatusOf(members) {
   }
   return { kind: "running", line: "Autopilot \xB7 cards going into the chain" };
 }
-function chainAutopilotSummary(members) {
-  return chainAutopilotStatus(members)?.line ?? null;
+function cardOnlyStatusOf(members) {
+  const open = members.filter((m2) => m2.status !== "completed" && m2.status !== "withdrawn");
+  const stageOf = (m2) => isAutopilotStage(m2.autopilotStage) ? m2.autopilotStage : null;
+  const sent = open.filter((m2) => stageOf(m2) !== null);
+  if (sent.length === 0) return null;
+  const rest = open.some((m2) => stageOf(m2) === null) ? " \xB7 rest of the chain not sent" : "";
+  const halted = sent.filter((m2) => stageOf(m2) === "stopped");
+  const stopped = halted.filter((m2) => !autopilotNothingToDo(m2));
+  if (stopped.length > 0) {
+    const first = stopped[0];
+    return { kind: "stopped", line: `Autopilot stopped at ${nameList2(stopped)}: ${autopilotStopText(first)}${rest}`, stopped: first };
+  }
+  const active = sent.filter((m2) => isActiveAutopilotStage(stageOf(m2)));
+  const running = active.filter((m2) => m2.running);
+  if (running.length > 0) {
+    const on = running.map((m2) => `${stageOf(m2)} ${m2.displayId || "a card"}`).join(", ");
+    return { kind: "running", line: `Autopilot is ${on}${rest}` };
+  }
+  if (active.length > 0) {
+    return { kind: "queued", line: `Autopilot \xB7 ${active[0].displayId || "a card"} starts next${rest}` };
+  }
+  if (halted.length > 0) {
+    return { kind: "nothing-left", line: `Autopilot \xB7 nothing left to do at ${nameList2(halted)}${rest}`, stopped: halted[0] };
+  }
+  const ready = sent.filter((m2) => stageOf(m2) === "ready");
+  return { kind: "card-only", line: `${nameList2(ready)} at Ready to merge${rest}` };
+}
+function chainAutopilotSummary(members, opts = {}) {
+  return chainAutopilotStatus(members, opts)?.line ?? null;
 }
 
 // ../lib/card-queue.ts
@@ -27599,9 +27633,9 @@ function waitPath(db2, from, to) {
   while (queue.length > 0) {
     const current = queue.shift();
     if (current === to) {
-      const path14 = [];
-      for (let step = current; step !== null; step = previous.get(step) ?? null) path14.unshift(step);
-      return path14;
+      const path15 = [];
+      for (let step = current; step !== null; step = previous.get(step) ?? null) path15.unshift(step);
+      return path15;
     }
     for (const { next } of allRows(
       db2,
@@ -27623,9 +27657,9 @@ function linkOne(db2, cardId, entry, now) {
   if (predecessor.id === cardId) {
     throw new CardDependencyError("self", `${label(card)} cannot wait on itself.`);
   }
-  const path14 = waitPath(db2, predecessor.id, cardId);
-  if (path14) {
-    const names = path14.map((id) => {
+  const path15 = waitPath(db2, predecessor.id, cardId);
+  if (path15) {
+    const names = path15.map((id) => {
       const row = cardRow(db2, id);
       return row ? label(row) : id;
     });
@@ -28981,9 +29015,9 @@ __export(head_exports, {
   gitRead: () => gitRead,
   mergeProbe: () => mergeProbe
 });
-import { execFileSync } from "child_process";
-import { existsSync as existsSync4, statSync as statSync2 } from "fs";
-import { join } from "path";
+import { execFileSync as execFileSync2 } from "child_process";
+import { existsSync as existsSync4, statSync as statSync3 } from "fs";
+import { join as join2 } from "path";
 
 // ../lib/git/core.ts
 var core_exports3 = {};
@@ -28993,10 +29027,133 @@ __export(core_exports3, {
   git: () => git,
   slugify: () => slugify2
 });
-import { execFile } from "child_process";
+import { execFile as execFile2 } from "child_process";
 import { promisify } from "util";
-var execFileAsync = promisify(execFile);
+
+// ../lib/git/tools.ts
+import { execFile, execFileSync } from "child_process";
+import { accessSync, constants, statSync as statSync2 } from "fs";
+import * as os from "os";
+import * as path3 from "path";
+var GIT_TOOLS_MISSING_MESSAGE = "Apple's developer tools are not installed. Open Ideafy and press Install under Version history.";
+var GIT_TOOLS_BROKEN_MESSAGE = "Apple's developer tools are damaged. Update them in System Settings \u2192 General \u2192 Software Update, then try again.";
+function gitToolsMessage(state) {
+  return state === "broken" ? GIT_TOOLS_BROKEN_MESSAGE : GIT_TOOLS_MISSING_MESSAGE;
+}
+var GitToolsMissingError = class extends Error {
+  constructor(state) {
+    super(gitToolsMessage(state));
+    this.state = state;
+    this.name = "GitToolsMissingError";
+  }
+  state;
+  code = "ENOENT";
+};
+var INSTALLER_PROCESS = "Install Command Line Developer Tools";
+var XCODE_SELECT = "/usr/bin/xcode-select";
+function isExecutableFile(file2) {
+  try {
+    if (!statSync2(file2).isFile()) return false;
+    accessSync(file2, constants.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function runQuiet(file2, args) {
+  try {
+    return execFileSync(file2, args, {
+      encoding: "utf8",
+      timeout: 4e3,
+      stdio: ["ignore", "pipe", "ignore"]
+    });
+  } catch {
+    return null;
+  }
+}
+function widenedPath(env = process.env) {
+  const home = env.HOME || env.USERPROFILE || os.homedir();
+  return [
+    path3.join(home, ".local", "bin"),
+    "/usr/local/bin",
+    "/opt/homebrew/bin",
+    env.PATH || ""
+  ].join(path3.delimiter);
+}
+function defaultGitToolsDeps() {
+  return {
+    platform: process.platform,
+    pathValue: widenedPath(),
+    run: runQuiet,
+    isExecutable: isExecutableFile
+  };
+}
+function findGit(deps, skipStub) {
+  const delimiter2 = deps.platform === "win32" ? ";" : ":";
+  const names = deps.platform === "win32" ? ["git.exe", "git.cmd", "git"] : ["git"];
+  for (const dir of deps.pathValue.split(delimiter2)) {
+    if (!dir) continue;
+    if (skipStub && path3.resolve(dir) === "/usr/bin") continue;
+    for (const name of names) {
+      const candidate = path3.join(dir, name);
+      if (deps.isExecutable(candidate)) return candidate;
+    }
+  }
+  return null;
+}
+function detectGitTools(deps = defaultGitToolsDeps()) {
+  const mac3 = deps.platform === "darwin";
+  if (findGit(deps, mac3)) return "ready";
+  if (!mac3) return "missing";
+  const devDir = deps.run(XCODE_SELECT, ["-p"])?.trim();
+  if (!devDir) {
+    return deps.run("/usr/bin/pgrep", ["-f", INSTALLER_PROCESS]) !== null ? "installing" : "missing";
+  }
+  const realGit = path3.join(devDir, "usr", "bin", "git");
+  if (deps.isExecutable(realGit) && deps.run(realGit, ["--version"]) !== null) return "ready";
+  return "broken";
+}
+var VERIFY_NO_GIT_ENV = "IDEAFY_VERIFY_NO_GIT";
+var CARD_FOLDERS_ENV = "IDEAFY_CARD_FOLDERS_ROOT";
+var FAKE_INSTALL_MS = 1e4;
+function verifyHidesGit(env = process.env) {
+  return env[VERIFY_NO_GIT_ENV] === "1" && Boolean(env[CARD_FOLDERS_ENV]?.trim());
+}
+var SHARED_KEY = "__ideafyGitTools";
+function shared() {
+  const g = globalThis;
+  return g[SHARED_KEY] ??= { fakeInstallStartedAt: null, installRequestedAt: null };
+}
+function fakeState(now) {
+  const started = shared().fakeInstallStartedAt;
+  if (started === null) return "missing";
+  return now - started < FAKE_INSTALL_MS ? "installing" : "ready";
+}
+var NOT_READY_TTL_MS = 3e4;
+var INSTALLING_TTL_MS = 3e3;
+var INSTALL_GRACE_MS = 15e3;
+var cached2 = null;
+function gitToolsSync() {
+  const now = Date.now();
+  if (cached2 && (cached2.state === "ready" || now - cached2.at < ttl(cached2.state))) return cached2.state;
+  let state = verifyHidesGit() ? fakeState(now) : detectGitTools();
+  const requested = shared().installRequestedAt;
+  if (state === "missing" && requested !== null && now - requested < INSTALL_GRACE_MS) state = "installing";
+  cached2 = { state, at: now };
+  return state;
+}
+function ttl(state) {
+  return state === "installing" ? INSTALLING_TTL_MS : NOT_READY_TTL_MS;
+}
+function assertGitTools() {
+  const state = gitToolsSync();
+  if (state !== "ready") throw new GitToolsMissingError(state);
+}
+
+// ../lib/git/core.ts
+var execFileAsync = promisify(execFile2);
 async function git(cwd, ...args) {
+  assertGitTools();
   return execFileAsync("git", args, { cwd });
 }
 function buildCommitArgs(commitMessage) {
@@ -29025,8 +29182,9 @@ function parsePorcelainPaths(stdout) {
 var TIMEOUT_MS = 2e3;
 function run(cwd, args, raw = false) {
   if (!cwd) return null;
+  if (gitToolsSync() !== "ready") return null;
   try {
-    const out = execFileSync("git", args, {
+    const out = execFileSync2("git", args, {
       cwd,
       encoding: "utf8",
       timeout: TIMEOUT_MS,
@@ -29055,10 +29213,10 @@ function codeStamp(cwd) {
   if (status === null) return commit ? { commit, dirty: [], dirtyTotal: 0 } : null;
   const paths = [...new Set(parsePorcelainPaths(status))];
   const listed = paths.slice(0, MAX_STAMP_FILES);
-  const present5 = listed.filter((path14) => {
+  const present5 = listed.filter((path15) => {
     try {
-      const full = join(cwd, path14);
-      return existsSync4(full) && statSync2(full).isFile();
+      const full = join2(cwd, path15);
+      return existsSync4(full) && statSync3(full).isFile();
     } catch {
       return false;
     }
@@ -29067,20 +29225,20 @@ function codeStamp(cwd) {
   if (present5.length > 0) {
     const out = run(cwd, ["hash-object", "--", ...present5]);
     const lines2 = out ? out.split("\n") : [];
-    if (lines2.length === present5.length) present5.forEach((path14, index) => hashes.set(path14, lines2[index].trim()));
+    if (lines2.length === present5.length) present5.forEach((path15, index) => hashes.set(path15, lines2[index].trim()));
   }
   if (!commit && listed.length === 0) return null;
   return {
     commit,
-    dirty: listed.map((path14) => ({ path: path14, blob: hashes.get(path14) ?? null })),
+    dirty: listed.map((path15) => ({ path: path15, blob: hashes.get(path15) ?? null })),
     dirtyTotal: paths.length
   };
 }
 var PROBE_TIMEOUT_MS = 5e3;
 function mergeProbe(cwd, ours, theirs) {
-  if (!cwd) return { kind: "unknown" };
+  if (!cwd || gitToolsSync() !== "ready") return { kind: "unknown" };
   try {
-    execFileSync("git", ["merge-tree", "--write-tree", "--name-only", "--no-messages", "-z", ours, theirs], {
+    execFileSync2("git", ["merge-tree", "--write-tree", "--name-only", "--no-messages", "-z", ours, theirs], {
       cwd,
       encoding: "utf8",
       timeout: PROBE_TIMEOUT_MS,
@@ -29098,7 +29256,7 @@ function mergeProbe(cwd, ours, theirs) {
 
 // ../lib/card-ops/integration-branch.ts
 import { existsSync as existsSync7, mkdirSync as mkdirSync4 } from "fs";
-import { join as join3 } from "path";
+import { join as join4 } from "path";
 
 // ../lib/git/repo.ts
 var repo_exports = {};
@@ -29326,21 +29484,21 @@ __export(worktree_exports, {
   worktreeExists: () => worktreeExists
 });
 import { existsSync as existsSync6, mkdirSync as mkdirSync3, realpathSync as realpathSync2 } from "fs";
-import path3, { join as join2 } from "path";
+import path4, { join as join3 } from "path";
 
 // ../lib/verify-copy.ts
 var VERIFY_COPY_ROOT_ENV = "IDEAFY_VERIFY_COPY_ROOT";
-function trimSlashes(path14) {
-  return path14.length > 1 ? path14.replace(/[\\/]+$/, "") : path14;
+function trimSlashes(path15) {
+  return path15.length > 1 ? path15.replace(/[\\/]+$/, "") : path15;
 }
 function verifyCopyRoot(env = process.env) {
   const root = env[VERIFY_COPY_ROOT_ENV]?.trim();
   return root ? trimSlashes(root) : null;
 }
-function isForeignToCopy(path14, env = process.env) {
+function isForeignToCopy(path15, env = process.env) {
   const root = verifyCopyRoot(env);
   if (!root) return false;
-  const target2 = trimSlashes(path14);
+  const target2 = trimSlashes(path15);
   return !(target2 === root || target2.startsWith(`${root}/`) || target2.startsWith(`${root}\\`));
 }
 function copyLiveBranchRefusal(branch, where) {
@@ -29350,11 +29508,11 @@ function copyLiveBranchRefusal(branch, where) {
 
 // ../lib/git/worktree.ts
 function getWorktreeBaseDir(projectPath) {
-  return join2(projectPath, ".worktrees", "kanban");
+  return join3(projectPath, ".worktrees", "kanban");
 }
 function getWorktreePath(projectPath, branchName) {
   const branchPart = branchName.startsWith("kanban/") ? branchName.slice(7) : branchName;
-  return join2(getWorktreeBaseDir(projectPath), branchPart);
+  return join3(getWorktreeBaseDir(projectPath), branchPart);
 }
 async function worktreeExists(projectPath, worktreePath) {
   try {
@@ -29462,17 +29620,17 @@ async function removeWorktree(projectPath, worktreePath, log = silent) {
   }
 }
 function isCwdInsideWorktree(worktreePath, cwd = process.cwd()) {
-  const resolve5 = (p) => {
+  const resolve6 = (p) => {
     try {
       return realpathSync2(p);
     } catch {
-      return path3.resolve(p);
+      return path4.resolve(p);
     }
   };
-  const here = resolve5(cwd);
-  const wt = resolve5(worktreePath);
+  const here = resolve6(cwd);
+  const wt = resolve6(worktreePath);
   if (here === wt) return true;
-  return here.startsWith(wt + path3.sep);
+  return here.startsWith(wt + path4.sep);
 }
 async function pruneWorktrees(projectPath, log = silent) {
   try {
@@ -29614,8 +29772,8 @@ function assertGroupsTable(db2) {
 }
 var archiveColumnCache = /* @__PURE__ */ new WeakMap();
 function hasArchiveColumn(db2) {
-  const cached4 = archiveColumnCache.get(db2);
-  if (cached4 !== void 0) return cached4;
+  const cached5 = archiveColumnCache.get(db2);
+  if (cached5 !== void 0) return cached5;
   const has = allRows(db2, `PRAGMA table_info(card_groups)`).some(
     (column) => column.name === "archived_at"
   );
@@ -30041,7 +30199,7 @@ function cardIntegrationGroup(db2, cardId) {
   return group?.integrationBranch && !group.mergedCommit ? group : null;
 }
 function integrationWorktreePath(projectPath, branch) {
-  return join3(getWorktreeBaseDir(projectPath), "..", branch);
+  return join4(getWorktreeBaseDir(projectPath), "..", branch);
 }
 async function checkedOutAt(projectPath, branch) {
   const holders = (await listWorktrees(projectPath)).filter((wt) => wt.branch === branch);
@@ -30064,7 +30222,7 @@ async function ensureIntegrationBranch(db2, groupId, opts = {}) {
       return { kind: "failed", error: copyLiveBranchRefusal(branch, "ref"), liveBranch: true };
     }
     const worktreePath = integrationWorktreePath(workingDir, branch);
-    const parent = join3(worktreePath, "..");
+    const parent = join4(worktreePath, "..");
     if (!existsSync7(parent)) mkdirSync4(parent, { recursive: true });
     let created = false;
     if (await branchExists(workingDir, branch)) {
@@ -30187,10 +30345,10 @@ function defaultBranchOf(repo) {
   return gitRead(repo, ["rev-parse", "--verify", "--quiet", "refs/heads/main"]) ? "main" : "master";
 }
 function chainWorktreeOf(repo, branch) {
-  let path14 = null;
+  let path15 = null;
   for (const line of (gitRead(repo, ["worktree", "list", "--porcelain"]) ?? "").split("\n")) {
-    if (line.startsWith("worktree ")) path14 = line.slice("worktree ".length);
-    else if (line === `branch refs/heads/${branch}` && path14) return path14;
+    if (line.startsWith("worktree ")) path15 = line.slice("worktree ".length);
+    else if (line === `branch refs/heads/${branch}` && path15) return path15;
   }
   return integrationWorktreePath(repo, branch);
 }
@@ -30204,8 +30362,8 @@ function chainMainProbe(db2, groupId) {
   const mainTip = gitRead(repo, ["rev-parse", "--verify", "--quiet", `refs/heads/${defaultBranchOf(repo)}`]);
   if (!mainTip) return { state: "unknown" };
   const tips = `${chainTip}:${mainTip}`;
-  const cached4 = probeCache.get(groupId);
-  if (cached4?.tips === tips) return cached4.probe;
+  const cached5 = probeCache.get(groupId);
+  if (cached5?.tips === tips) return cached5.probe;
   const merged2 = mergeProbe(repo, chainTip, mainTip);
   const probe = merged2.kind === "conflict" ? { state: "conflict", branch, worktreePath: chainWorktreeOf(repo, branch), files: merged2.files } : { state: merged2.kind };
   probeCache.set(groupId, { tips, probe });
@@ -30491,6 +30649,8 @@ function summarizeAuthorship(input) {
       tab.editedBy = edited.actor;
       tab.editedAt = edited.at;
       tab.editAction = edited.action;
+      const from = edited.fromCardId ? input.sourceDisplayIds?.[edited.fromCardId] : void 0;
+      if (from) tab.editedFrom = from;
     }
     const replies = (input.conversations ?? []).filter(
       (c) => c.sectionType === SECTION[field] && c.role === "assistant"
@@ -30544,7 +30704,30 @@ function tickChanges(before, after) {
   }
   return changes;
 }
+var withSourceColumn = /* @__PURE__ */ new WeakSet();
+function hasAuthorshipSourceColumn(db2) {
+  if (withSourceColumn.has(db2)) return true;
+  const found = allRows(db2, "PRAGMA table_info(card_authorship)").some(
+    (c) => c.name === "source_card_id"
+  );
+  if (found) withSourceColumn.add(db2);
+  return found;
+}
 function insert(db2, cardId, row) {
+  if (row.fromCardId && hasAuthorshipSourceColumn(db2)) {
+    runChanges(
+      db2,
+      `INSERT INTO card_authorship (card_id, field, actor, action, item, at, source_card_id) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      cardId,
+      row.field,
+      row.actor,
+      row.action,
+      row.item,
+      row.at,
+      row.fromCardId
+    );
+    return;
+  }
   runChanges(
     db2,
     `INSERT INTO card_authorship (card_id, field, actor, action, item, at) VALUES (?, ?, ?, ?, ?, ?)`,
@@ -30584,7 +30767,7 @@ function recordAuthorship(db2, args) {
     if (!args.ticksOnly && !args.revisedItems && textOf(previous) !== textOf(next)) {
       const action = author.via ?? (textOf(next) && (!textOf(previous) || args.replaces) ? "write" : "edit");
       if (!textOf(next) || action !== "edit" || !coalesces(db2, cardId, field, actor, now)) {
-        insert(db2, cardId, { field, actor, action, item: null, at: now });
+        insert(db2, cardId, { field, actor, action, item: null, at: now, fromCardId: author.fromCardId });
       }
     }
     if (field === "testScenarios" && actor === "ideafy") {
@@ -30623,11 +30806,25 @@ function tickItem(db2, args) {
 }
 function authorshipRows(db2, cardId) {
   if (!hasAuthorshipTable(db2)) return [];
+  const source = hasAuthorshipSourceColumn(db2) ? ", source_card_id AS fromCardId" : "";
   return allRows(
     db2,
-    `SELECT field, actor, action, item, at FROM card_authorship WHERE card_id = ? ORDER BY at, id`,
+    `SELECT field, actor, action, item, at${source} FROM card_authorship WHERE card_id = ? ORDER BY at, id`,
     cardId
   );
+}
+function sourceDisplayIds(db2, rows) {
+  const ids = Array.from(new Set(rows.map((r) => r.fromCardId).filter((id) => !!id)));
+  const out = {};
+  for (const id of ids) {
+    const row = getRow(
+      db2,
+      `SELECT p.id_prefix AS prefix, c.task_number AS task FROM cards c LEFT JOIN projects p ON p.id = c.project_id WHERE c.id = ?`,
+      id
+    );
+    if (row?.prefix && row.task != null) out[id] = `${row.prefix}-${row.task}`;
+  }
+  return out;
 }
 function cardAuthorship(db2, cardId) {
   const card = getRow(db2, `SELECT * FROM cards WHERE id = ?`, cardId);
@@ -30637,8 +30834,10 @@ function cardAuthorship(db2, cardId) {
     `SELECT section_type AS sectionType, role FROM conversations WHERE card_id = ?`,
     cardId
   );
+  const rows = authorshipRows(db2, cardId);
   return summarizeAuthorship({
-    rows: authorshipRows(db2, cardId),
+    rows,
+    sourceDisplayIds: sourceDisplayIds(db2, rows),
     fields: {
       description: card.description,
       aiOpinion: card.ai_opinion,
@@ -30837,18 +31036,18 @@ function acknowledgeWrite(db2, input) {
 }
 
 // ../lib/autonomous-run/browser-prereqs.ts
-import { accessSync, constants, readdirSync, statSync as statSync3 } from "fs";
-import path6 from "path";
+import { accessSync as accessSync2, constants as constants2, readdirSync, statSync as statSync4 } from "fs";
+import path7 from "path";
 
 // ../lib/platform/base-provider.ts
-import { join as join4 } from "path";
+import { join as join5 } from "path";
 function buildEnv() {
   const home = process.env.HOME || process.env.USERPROFILE || "";
   const user = process.env.USER || process.env.USERNAME || "";
   const existingPath = process.env.PATH || "";
   const additionalPaths = [
-    join4(home, ".local", "bin"),
-    join4(home, ".claude", "bin"),
+    join5(home, ".local", "bin"),
+    join5(home, ".claude", "bin"),
     "/usr/local/bin",
     "/opt/homebrew/bin"
   ];
@@ -30862,9 +31061,9 @@ function buildEnv() {
 }
 
 // ../lib/paths.ts
-import path4 from "node:path";
+import path5 from "node:path";
 import fs from "node:fs";
-import os from "node:os";
+import os2 from "node:os";
 function appResourcesRoot() {
   return process.env.IDEAFY_APP_RESOURCES ?? process.env.IDEAFY_ROOT ?? process.cwd();
 }
@@ -30874,8 +31073,8 @@ function resolveUserDataDir() {
     fs.mkdirSync(fromEnv, { recursive: true });
     return fromEnv;
   }
-  const defaultDir = path4.join(
-    os.homedir(),
+  const defaultDir = path5.join(
+    os2.homedir(),
     "Library",
     "Application Support",
     "ideafy"
@@ -30886,12 +31085,12 @@ function resolveUserDataDir() {
 
 // ../lib/electron-exec-file.ts
 import * as fs2 from "fs";
-import * as path5 from "path";
+import * as path6 from "path";
 var ELECTRON_EXEC_FILENAME = "electron-exec";
 var PLAYWRIGHT_MCP_ENTRY_FILENAME = "playwright-mcp-entry";
 function readPathFile(dir, filename) {
   try {
-    return fs2.readFileSync(path5.join(dir, filename), "utf8").split("\n")[0].trim() || null;
+    return fs2.readFileSync(path6.join(dir, filename), "utf8").split("\n")[0].trim() || null;
   } catch {
     return null;
   }
@@ -30947,7 +31146,7 @@ function parseClickLog(text4, startedAtMs, tab = 0) {
 }
 
 // ../lib/userdata-sandbox.ts
-var CARD_FOLDERS_ENV = "IDEAFY_CARD_FOLDERS_ROOT";
+var CARD_FOLDERS_ENV2 = "IDEAFY_CARD_FOLDERS_ROOT";
 var UNOWNED_GRACE_MS = 10 * 6e4;
 
 // ../lib/autonomous-run/browser-prereqs.ts
@@ -30956,7 +31155,7 @@ var PLAYWRIGHT_MCP_PACKAGE = `@playwright/mcp@${PLAYWRIGHT_MCP_VERSION}`;
 var PLAYWRIGHT_MCP_ENTRY_ENV = "IDEAFY_PLAYWRIGHT_MCP_ENTRY";
 function isFile(p) {
   try {
-    return statSync3(p).isFile();
+    return statSync4(p).isFile();
   } catch {
     return false;
   }
@@ -30977,7 +31176,7 @@ function playwrightMcpLaunch(input = {}) {
     if (own) return own;
   }
   const resourcesRoot = input.resourcesRoot ?? appResourcesRoot();
-  const localEntry = path6.join(resourcesRoot, "node_modules", "@playwright", "mcp", "cli.js");
+  const localEntry = path7.join(resourcesRoot, "node_modules", "@playwright", "mcp", "cli.js");
   if (exists(localEntry)) return { kind: "local", command: "node", args: [localEntry] };
   const userDataDir = input.userDataDir === void 0 ? defaultUserDataDir() : input.userDataDir;
   if (userDataDir) {
@@ -30994,10 +31193,10 @@ function playwrightMcpLaunch(input = {}) {
     args: ["-y", "--prefer-offline", PLAYWRIGHT_MCP_PACKAGE]
   };
 }
-function isExecutableFile(p) {
+function isExecutableFile2(p) {
   try {
-    if (!statSync3(p).isFile()) return false;
-    accessSync(p, constants.X_OK);
+    if (!statSync4(p).isFile()) return false;
+    accessSync2(p, constants2.X_OK);
     return true;
   } catch {
     return false;
@@ -31005,12 +31204,12 @@ function isExecutableFile(p) {
 }
 function findOnPath(binary, pathValue, platform = process.platform) {
   const names = platform === "win32" ? [`${binary}.cmd`, `${binary}.exe`, binary] : [binary];
-  const delimiter = platform === "win32" ? ";" : ":";
-  for (const dir of pathValue.split(delimiter)) {
+  const delimiter2 = platform === "win32" ? ";" : ":";
+  for (const dir of pathValue.split(delimiter2)) {
     if (!dir) continue;
     for (const name of names) {
-      const candidate = path6.join(dir, name);
-      if (isExecutableFile(candidate)) return candidate;
+      const candidate = path7.join(dir, name);
+      if (isExecutableFile2(candidate)) return candidate;
     }
   }
   return null;
@@ -31019,16 +31218,16 @@ function chromeCandidates(platform = process.platform, env = process.env) {
   const home = env.HOME || env.USERPROFILE || "";
   if (platform === "darwin") {
     const app = "Google Chrome.app/Contents/MacOS/Google Chrome";
-    return [path6.join("/Applications", app), ...home ? [path6.join(home, "Applications", app)] : []];
+    return [path7.join("/Applications", app), ...home ? [path7.join(home, "Applications", app)] : []];
   }
   if (platform === "win32") {
-    const exe = path6.win32.join("Google", "Chrome", "Application", "chrome.exe");
-    return [env.LOCALAPPDATA, env.PROGRAMFILES, env["PROGRAMFILES(X86)"]].filter((root) => Boolean(root)).map((root) => path6.win32.join(root, exe));
+    const exe = path7.win32.join("Google", "Chrome", "Application", "chrome.exe");
+    return [env.LOCALAPPDATA, env.PROGRAMFILES, env["PROGRAMFILES(X86)"]].filter((root) => Boolean(root)).map((root) => path7.win32.join(root, exe));
   }
   return ["/opt/google/chrome/chrome"];
 }
 function findChrome(candidates = chromeCandidates()) {
-  return candidates.find((candidate) => isExecutableFile(candidate)) ?? null;
+  return candidates.find((candidate) => isExecutableFile2(candidate)) ?? null;
 }
 var NPX_MISSING = "Node/npx was not found on the PATH Ideafy runs agents with";
 var NODE_MISSING = "Node was not found on the PATH Ideafy runs agents with";
@@ -31043,18 +31242,18 @@ function checkBrowserPrereqs(input) {
 }
 var VERIFY_NO_CHROME_ENV = "IDEAFY_VERIFY_NO_CHROME";
 function verifyHidesChrome(env = process.env) {
-  return env[VERIFY_NO_CHROME_ENV] === "1" && Boolean(env[CARD_FOLDERS_ENV]?.trim());
+  return env[VERIFY_NO_CHROME_ENV] === "1" && Boolean(env[CARD_FOLDERS_ENV2]?.trim());
 }
 var PREREQS_TTL_MS = 6e4;
-var cached2 = null;
+var cached3 = null;
 function browserPrereqs() {
-  if (cached2 && Date.now() - cached2.at < PREREQS_TTL_MS) return cached2.result;
+  if (cached3 && Date.now() - cached3.at < PREREQS_TTL_MS) return cached3.result;
   const result = checkBrowserPrereqs({
     pathValue: buildEnv().PATH ?? "",
     chromeCandidates: verifyHidesChrome() ? [] : chromeCandidates(),
     launch: playwrightMcpLaunch().kind
   });
-  cached2 = { at: Date.now(), result };
+  cached3 = { at: Date.now(), result };
   return result;
 }
 
@@ -31185,7 +31384,7 @@ function listChangedFiles(repoPath, opts) {
 var TTL_MS = 3e4;
 var touchedCache = /* @__PURE__ */ new Map();
 var escapeRegExp2 = (text4) => text4.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-function cached3(key2, read) {
+function cached4(key2, read) {
   const hit = touchedCache.get(key2);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.value;
   const value = read();
@@ -31196,7 +31395,7 @@ function touchedFiles(db2, cardId, row, repo) {
   const base = chainTipFor(db2, cardId, repo)?.ref ?? defaultBranchName(repo);
   if (row.worktreeStatus === "active" && row.worktreePath && existsSync9(row.worktreePath)) {
     const head = currentHead(row.worktreePath);
-    const found = cached3(`${row.worktreePath}\0${base}\0${head}`, () => {
+    const found = cached4(`${row.worktreePath}\0${base}\0${head}`, () => {
       const changed = listChangedFiles(repo, { worktreePath: row.worktreePath, baseRef: base, noRenames: true });
       const untracked = gitRead(row.worktreePath, ["ls-files", "--others", "--exclude-standard"]);
       const files = Array.from(/* @__PURE__ */ new Set([...changed, ...untracked ? lines(untracked) : []]));
@@ -31207,7 +31406,7 @@ function touchedFiles(db2, cardId, row, repo) {
   if (row.branch) {
     const head = gitRead(repo, ["rev-parse", "--verify", "--quiet", `refs/heads/${row.branch}`]);
     if (head) {
-      const found = cached3(`${repo}\0${row.branch}\0${base}\0${head}`, () => {
+      const found = cached4(`${repo}\0${row.branch}\0${base}\0${head}`, () => {
         const files = listChangedFiles(repo, { branchName: row.branch, baseRef: base, noRenames: true });
         return files.length ? { source: "branch", ref: row.branch, files } : null;
       });
@@ -31216,7 +31415,7 @@ function touchedFiles(db2, cardId, row, repo) {
   }
   const displayId = formatDisplayId(row.idPrefix, row.taskNumber);
   if (!displayId) return null;
-  return cached3(`${repo}\0${displayId}\0${currentHead(repo)}`, () => {
+  return cached4(`${repo}\0${displayId}\0${currentHead(repo)}`, () => {
     const stdout = gitRead(repo, [
       "log",
       "--all",
@@ -31374,7 +31573,7 @@ var MAX_RUN_COMMITS = 5;
 function blobsAt(repo, ref, paths) {
   const out = gitRead(repo, ["ls-tree", "-r", ref, "--", ...paths]);
   if (out === null) return null;
-  const blobs = new Map(paths.map((path14) => [path14, null]));
+  const blobs = new Map(paths.map((path15) => [path15, null]));
   for (const line of out.split("\n")) {
     const match = /^\d+ blob ([0-9a-f]{40})\t(.+)$/.exec(line);
     if (match) blobs.set(match[2], match[1]);
@@ -32425,8 +32624,8 @@ function reviseTests(db2, args) {
 }
 
 // ../lib/card-ops/split-proposals.ts
-import { statSync as statSync4 } from "fs";
-import path7 from "path";
+import { statSync as statSync5 } from "fs";
+import path8 from "path";
 
 // ../lib/prompts/mockup-request.ts
 var mockup_request_exports = {};
@@ -32454,20 +32653,20 @@ function listMockupArtifacts(html) {
   if (!html) return [];
   const found = [];
   for (const match of html.matchAll(/<span\b[^>]*data-type="artifactMention"[^>]*>/gi)) {
-    const path14 = match[0].match(/data-path="([^"]*)"/i)?.[1];
-    if (path14 && HTML_FILE.test(path14)) found.push({ at: match.index ?? 0, path: decodeEntities3(path14) });
+    const path15 = match[0].match(/data-path="([^"]*)"/i)?.[1];
+    if (path15 && HTML_FILE.test(path15)) found.push({ at: match.index ?? 0, path: decodeEntities3(path15) });
   }
   for (const match of html.matchAll(/file:\/\/[^"'\s)<]+/gi)) {
     if (!HTML_FILE.test(match[0])) continue;
-    const path14 = fileUrlToPath(decodeEntities3(match[0]));
-    if (path14) found.push({ at: match.index ?? 0, path: path14 });
+    const path15 = fileUrlToPath(decodeEntities3(match[0]));
+    if (path15) found.push({ at: match.index ?? 0, path: path15 });
   }
   const seen = /* @__PURE__ */ new Set();
   const paths = [];
-  for (const { path: path14 } of found.sort((a, b2) => a.at - b2.at)) {
-    if (seen.has(path14)) continue;
-    seen.add(path14);
-    paths.push(path14);
+  for (const { path: path15 } of found.sort((a, b2) => a.at - b2.at)) {
+    if (seen.has(path15)) continue;
+    seen.add(path15);
+    paths.push(path15);
   }
   return paths;
 }
@@ -32488,15 +32687,15 @@ function cardMockupsWithSource(card) {
     ["opinion", card.aiOpinion],
     ["description", card.description]
   ]) {
-    for (const path14 of listMockupArtifacts(html)) {
-      if (!sourceOf.has(path14)) sourceOf.set(path14, source);
+    for (const path15 of listMockupArtifacts(html)) {
+      if (!sourceOf.has(path15)) sourceOf.set(path15, source);
     }
   }
   const planHasOne = [...sourceOf.values()].includes("solution");
   if (!planHasOne) {
-    return cardMockups(card).map((path14) => ({ path: path14, source: sourceOf.get(path14), dimmed: false }));
+    return cardMockups(card).map((path15) => ({ path: path15, source: sourceOf.get(path15), dimmed: false }));
   }
-  return [...sourceOf].map(([path14, source]) => ({ path: path14, source, dimmed: source !== "solution" }));
+  return [...sourceOf].map(([path15, source]) => ({ path: path15, source, dimmed: source !== "solution" }));
 }
 var MOCKUP_OFFER_HINT = `Mockup: if this card changes UI and its target tab (AI Opinion on an ideation card, the plan after that) has no mockup yet, ask the user in one sentence whether they want an HTML mockup. Only on yes, put the whole file in the save_opinion / save_plan text as one fenced block, \`\`\`html artifact="short-name.html"\`, directly above a \`## Mockup\` heading, and put that section at the end of the text; Ideafy saves it into the card folder and shows it as a link. Never draw one unasked. If the tab already has a mockup and the user asks for a new one, replace its link and its \`## Mockup\` section in place, keep the rest of the text as it is, and leave the old file on disk. Whenever you rewrite a text that has a mockup, its link stays directly above its \`## Mockup\` heading, never at the top of the text.`;
 var LINKED_FILE_RULE = `Linking a file that already exists, such as a mockup in a sibling design repo: link it with its absolute path as a file:// link. The card opens it only when it sits in the project folder, the card folder or one of the project's Linked Folders (project settings). Outside those the chip draws dead, so tell the user which folder to link instead of linking it anyway.`;
@@ -32752,7 +32951,7 @@ var CHILD_SELECT2 = `SELECT c.id, c.title, c.status, c.task_number AS taskNumber
 var refName = (ref) => ref.displayId ?? ref.title;
 function isFile2(absPath) {
   try {
-    return statSync4(absPath).isFile();
+    return statSync5(absPath).isFile();
   } catch {
     return false;
   }
@@ -32761,7 +32960,7 @@ var MOCKUP_SELECT = `SELECT ai_opinion AS aiOpinion, solution_summary AS solutio
 function mockupsForChild(db2, parentId, childId) {
   const parent = getRow(db2, MOCKUP_SELECT, parentId);
   const child = getRow(db2, MOCKUP_SELECT, childId);
-  const ownFolder = cardArtifactDir(childId) + path7.sep;
+  const ownFolder = cardArtifactDir(childId) + path8.sep;
   const copies = listMockupArtifacts(child?.description).filter((p) => p.startsWith(ownFolder));
   return [.../* @__PURE__ */ new Set([...parent ? cardMockups(parent) : [], ...copies])].filter(isFile2);
 }
@@ -33463,6 +33662,8 @@ __export(card_phase_exports, {
   canRunAutonomousFor: () => canRunAutonomousFor,
   canStartCard: () => canStartCard,
   canTestTogetherFor: () => canTestTogetherFor,
+  chainAcceptIds: () => chainAcceptIds,
+  chainSendFor: () => chainSendFor,
   detectBoardPhase: () => detectBoardPhase,
   getPhaseActionFlags: () => getPhaseActionFlags,
   getPhaseLabels: () => getPhaseLabels,
@@ -33632,6 +33833,40 @@ function terminalStartRefusal(card, solutionText, testText, testProgress, mode =
   }
   return null;
 }
+function chainSendFor(card, group, cards, nameOf4) {
+  if (!card.groupId || !group || group.id !== card.groupId || group.mergedCommit) return null;
+  const members = cards.filter((c) => c.groupId === card.groupId && c.status !== "withdrawn");
+  const open = members.filter((c) => c.status !== "completed" && c.gitBranchStatus !== "in_chain");
+  if (open.length < 2 || !open.some((c) => c.id === card.id)) return null;
+  if (members.some((c) => isActiveAutopilotStage(c.autopilotStage ?? null))) return null;
+  const opensBranch = !group.integrationBranch;
+  const blockers = opensBranch ? integrationBlockers(
+    members.map((c) => ({
+      displayId: nameOf4(c),
+      status: c.status,
+      gitWorktreePath: c.gitWorktreePath,
+      gitBranchName: c.gitBranchName,
+      queuePosition: c.queuePosition,
+      autopilotStage: c.autopilotStage,
+      processingType: c.processingType
+    }))
+  ) : [];
+  const lasting = blockers.find((b2) => b2.reason === "completed" || b2.reason === "started" || b2.reason === "branch");
+  const passing = blockers.find((b2) => b2 !== lasting);
+  return {
+    groupId: group.id,
+    code: group.code,
+    count: open.length,
+    opensBranch,
+    blocked: !lasting && passing ? `Waits: ${passing.text}` : null,
+    closed: lasting ? `${lasting.text}, so ${group.code} can no longer take an integration branch` : null
+  };
+}
+function chainAcceptIds(card, cards) {
+  if (!card.groupId || card.status !== "ideation") return null;
+  const ids = cards.filter((c) => c.groupId === card.groupId && c.status === "ideation").map((c) => c.id);
+  return ids.length > 1 && ids.includes(card.id) ? ids : null;
+}
 var STEP_DESC = {
   stop: "Kill the run and release the card",
   "chat-running": "Wait for the chat on this card to finish",
@@ -33651,6 +33886,8 @@ var STEP_DESC = {
   queue: "Runs when the queue reaches it",
   autopilot: "Implement, pre-verify every group, stop at Ready to merge",
   ralph: "Autopilot that proves every [ui] item in the browser",
+  "chain-autopilot": "Carry every open card of the chain, in order",
+  "chain-ralph": "Ralph on every open card of the chain, in order",
   "stop-autopilot": "Leave the card where it is; a run going finishes",
   "plan-after-test": "Too big to patch? Back to In Progress",
   discuss: "Open a session about the idea",
@@ -33829,11 +34066,19 @@ function nextStepFor(card, flags, ctx) {
     });
     const disabledReason = autonomousBlock ?? (refusal ? refusal.charAt(0).toUpperCase() + refusal.slice(1) : void 0);
     const stoppedOn = card.autopilotStage === "stopped" ? card.autopilotMode === "ralph" ? "ralph" : "autopilot" : null;
+    const chain = !stoppedOn && !finalTest ? ctx.chainSend ?? null : null;
+    if (chain && !chain.closed) {
+      const desc = `All ${chain.count} open cards, in order${chain.opensBranch ? "; opens an integration branch" : ""}`;
+      const chainBlock = autonomousBlock ?? chain.blocked ?? void 0;
+      row(ideafy, { id: "chain-ralph", title: "Send chain to Ralph", desc, kind: "ai", disabledReason: chainBlock });
+      row(ideafy, { id: "chain-autopilot", title: "Send chain to Autopilot", desc, kind: "ai", disabledReason: chainBlock });
+    }
+    const singleDesc = chain ? { desc: `This card only; the rest of ${chain.code} is not sent` } : {};
     if (stoppedOn !== "ralph") {
       row(ideafy, {
         id: "autopilot",
         title: stoppedOn === "autopilot" ? "Continue on Autopilot" : "Send to Autopilot",
-        ...finalTest ? { desc: FINAL_TEST_AUTOPILOT_DESC } : {},
+        ...finalTest ? { desc: FINAL_TEST_AUTOPILOT_DESC } : singleDesc,
         kind: "ai",
         disabledReason
       });
@@ -33841,7 +34086,7 @@ function nextStepFor(card, flags, ctx) {
     row(ideafy, {
       id: "ralph",
       title: stoppedOn === "ralph" ? "Continue on Ralph" : "Send to Ralph",
-      ...finalTest ? { desc: FINAL_TEST_RALPH_DESC } : {},
+      ...finalTest ? { desc: FINAL_TEST_RALPH_DESC } : singleDesc,
       kind: "ai",
       disabledReason
     });
@@ -33886,7 +34131,8 @@ function nextStepFor(card, flags, ctx) {
   if (card.status === "ideation") {
     row(together, {
       id: "accept",
-      title: "Accept to backlog",
+      title: ctx.chainAccept ? "Accept chain to backlog" : "Accept to backlog",
+      ...ctx.chainAccept ? { desc: `Move its ${ctx.chainAccept} Ideation cards to Backlog` } : {},
       kind: "you",
       disabledReason: ctx.running ? "A run is going" : void 0
     });
@@ -34531,8 +34777,8 @@ function branchStoryCounts(repo, branch, against) {
   const head = gitRead(repo, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]);
   if (!head) return { exists: false, ahead: 0, files: 0 };
   const key2 = `${repo}\0${branch}\0${head}\0${against ?? ""}`;
-  const cached4 = gitCache.get(key2);
-  if (cached4 && Date.now() - cached4.at < GIT_TTL_MS) return cached4.value;
+  const cached5 = gitCache.get(key2);
+  if (cached5 && Date.now() - cached5.at < GIT_TTL_MS) return cached5.value;
   const base = against || defaultBranch(repo);
   if (!base) return null;
   const ahead = Number(gitRead(repo, ["rev-list", "--count", `${base}..${branch}`]) ?? NaN);
@@ -35213,7 +35459,38 @@ function derive(db2, rows) {
     rows.roadmap.projectId
   );
   const groups = allRows(db2, `SELECT id, archived_at AS archivedAt FROM card_groups`);
-  return deriveRoadmap(rows.roadmap, rows.phases, rows.features, rows.waits, cards, groups);
+  const derived = deriveRoadmap(rows.roadmap, rows.phases, rows.features, rows.waits, cards, groups);
+  const held = heldLaterLines(db2, rows.roadmap.projectId);
+  for (const line of derived.later) line.heldBy = held.get(line.id) ?? null;
+  return derived;
+}
+function laterHolders(db2, projectId2) {
+  const out = /* @__PURE__ */ new Map();
+  let rows = [];
+  try {
+    rows = allRows(
+      db2,
+      `SELECT id, group_id AS groupId, roadmap_placement AS raw, status FROM cards
+        WHERE project_id = ? AND roadmap_placement IS NOT NULL`,
+      projectId2
+    );
+  } catch {
+    return out;
+  }
+  for (const row of rows) {
+    const stored = parseStoredPlacement(row.raw);
+    if (stored?.kind !== "later" || !stored.featureId || stored.holds !== true) continue;
+    out.set(stored.featureId, [...out.get(stored.featureId) ?? [], { id: row.id, groupId: row.groupId }]);
+  }
+  return out;
+}
+function heldLaterLines(db2, projectId2) {
+  const out = /* @__PURE__ */ new Map();
+  for (const [featureId, holders] of laterHolders(db2, projectId2)) {
+    const chain = holders.find((card) => card.groupId);
+    out.set(featureId, chain ? { cardId: null, groupId: chain.groupId } : { cardId: holders[0].id, groupId: null });
+  }
+  return out;
 }
 function getRoadmap(db2, projectId2) {
   const roadmap = roadmapRow(db2, projectId2);
@@ -35244,7 +35521,7 @@ function cardRoadmapNote(db2, cardId) {
   const roadmap = getRoadmap(db2, card.projectId);
   if (!roadmap || roadmap.status !== "approved") {
     const stored = parseStoredPlacement(card.roadmapPlacement);
-    if (roadmap || stored?.kind !== "product_idea") return { placement: null, productIdea: null, phases: [], maxFeatures: ROADMAP_MAX_FEATURES };
+    if (stored?.kind !== "product_idea") return { placement: null, productIdea: null, phases: [], maxFeatures: ROADMAP_MAX_FEATURES };
     return {
       placement: null,
       productIdea: {
@@ -35383,7 +35660,7 @@ function bringForward(db2, projectId2, phaseId, opts = {}) {
   });
 }
 function addPhase(db2, projectId2, input, opts = {}) {
-  return edit(db2, projectId2, opts, (rows) => {
+  return edit(db2, projectId2, opts, (rows, now) => {
     const name = String(input.name ?? "").trim();
     if (!name) throw new RoadmapError("A phase needs a name.");
     const twin = rows.phases.find((phase) => samePhaseName(phase.name, name));
@@ -35400,7 +35677,6 @@ function addPhase(db2, projectId2, input, opts = {}) {
     }
     const picked = ids.map((id) => {
       const feature = mustFeature(rows, id);
-      if (feature.cardId || feature.groupId) throw linkedRefusal(feature, "moved");
       const from = rows.phases.find((phase) => phase.id === feature.phaseId);
       if (from?.openedAt) {
         throw new RoadmapError(`Feature "${feature.name}" is in "${from.name}", which is opened; a feature of an opened phase cannot be moved.`);
@@ -35422,6 +35698,7 @@ function addPhase(db2, projectId2, input, opts = {}) {
     picked.forEach((feature, index) => {
       dropWaits.run(feature.id, feature.id);
       move.run(phaseId, index + 1, feature.id);
+      carryLink(db2, rows, feature, phaseId, now);
     });
   });
 }
@@ -35444,6 +35721,7 @@ function addFeature(db2, projectId2, input, opts = {}) {
 function renameFeature(db2, projectId2, featureId, change, opts = {}) {
   return edit(db2, projectId2, opts, (rows) => {
     const feature = mustFeature(rows, featureId);
+    assertLinkedEditable(rows, feature, "renamed");
     db2.prepare(`UPDATE roadmap_features SET name = ?, scope = ? WHERE id = ?`).run(
       change.name !== void 0 ? String(change.name).trim() : feature.name,
       change.scope !== void 0 ? String(change.scope).trim() : feature.scope,
@@ -35451,21 +35729,61 @@ function renameFeature(db2, projectId2, featureId, change, opts = {}) {
     );
   });
 }
-var linkedRefusal = (feature, verb) => new RoadmapError(
-  `Feature "${feature.name}" is opened as a ${feature.cardId ? "card" : "chain"}; an opened feature cannot be ${verb}.`
-);
+function isLinked(db2, rows, feature) {
+  if (feature.cardId || feature.groupId) return true;
+  return !feature.phaseId && (laterHolders(db2, rows.roadmap.projectId).get(feature.id)?.length ?? 0) > 0;
+}
+function assertLinkedEditable(rows, feature, verb) {
+  if (!feature.cardId && !feature.groupId) return;
+  const phase = rows.phases.find((item) => item.id === feature.phaseId);
+  if (phase?.openedAt) {
+    throw new RoadmapError(
+      `Feature "${feature.name}" is opened as a ${feature.cardId ? "card" : "chain"} in "${phase.name}", which is opened; it cannot be ${verb}.`
+    );
+  }
+}
+function carryLink(db2, rows, feature, toPhaseId, now) {
+  const fromLater = !feature.phaseId;
+  const toLater = !toPhaseId;
+  if (fromLater === toLater) return;
+  if (toLater) {
+    if (!feature.cardId && !feature.groupId) return;
+    const cards = feature.cardId ? allRows(db2, `SELECT id FROM cards WHERE id = ?`, feature.cardId) : allRows(db2, `SELECT id FROM cards WHERE group_id = ? AND project_id = ? AND status != 'withdrawn'`, feature.groupId, rows.roadmap.projectId);
+    db2.prepare(`UPDATE roadmap_features SET card_id = NULL, group_id = NULL WHERE id = ?`).run(feature.id);
+    for (const card of cards) pointCardAtLater(db2, card.id, feature.id, feature.name, now);
+    return;
+  }
+  const holders = laterHolders(db2, rows.roadmap.projectId).get(feature.id) ?? [];
+  if (holders.length === 0) return;
+  const chain = holders.find((card) => card.groupId)?.groupId ?? null;
+  db2.prepare(`UPDATE roadmap_features SET card_id = ?, group_id = ? WHERE id = ?`).run(chain ? null : holders[0].id, chain, feature.id);
+  for (const card of holders) db2.prepare(`UPDATE cards SET roadmap_placement = NULL WHERE id = ?`).run(card.id);
+}
+function pointCardAtLater(db2, cardId, featureId, name, now) {
+  const stored = storedPlacementOf(db2, cardId);
+  setCardPlacement(db2, cardId, { kind: "later", featureId, note: stored?.note ?? "", target: name, holds: true, now });
+}
+function clearLaterHolders(db2, rows, featureId) {
+  for (const card of laterHolders(db2, rows.roadmap.projectId).get(featureId) ?? []) {
+    db2.prepare(`UPDATE cards SET roadmap_placement = NULL WHERE id = ?`).run(card.id);
+  }
+}
 function removeFeature(db2, projectId2, featureId, opts = {}) {
   return edit(db2, projectId2, opts, (rows) => {
     const feature = mustFeature(rows, featureId);
-    if (feature.cardId || feature.groupId) throw linkedRefusal(feature, "removed");
+    if (isLinked(db2, rows, feature)) {
+      throw new RoadmapError(
+        `Feature "${feature.name}" holds a card or chain. Unlink it instead; the card or chain stays on the board.`
+      );
+    }
     db2.prepare(`DELETE FROM roadmap_feature_waits WHERE feature_id = ? OR waits_for_feature_id = ?`).run(feature.id, feature.id);
     db2.prepare(`DELETE FROM roadmap_features WHERE id = ?`).run(feature.id);
   });
 }
 function moveFeature(db2, projectId2, featureId, phaseId, opts = {}) {
-  return edit(db2, projectId2, opts, (rows) => {
+  return edit(db2, projectId2, opts, (rows, now) => {
     const feature = mustFeature(rows, featureId);
-    if (feature.cardId || feature.groupId) throw linkedRefusal(feature, "moved");
+    assertLinkedEditable(rows, feature, "moved");
     if (phaseId) mustPhase(rows, phaseId);
     if ((feature.phaseId ?? null) === (phaseId ?? null)) return;
     db2.prepare(`DELETE FROM roadmap_feature_waits WHERE feature_id = ? OR waits_for_feature_id = ?`).run(feature.id, feature.id);
@@ -35474,6 +35792,7 @@ function moveFeature(db2, projectId2, featureId, phaseId, opts = {}) {
       nextPosition(rows, phaseId ?? null),
       feature.id
     );
+    carryLink(db2, rows, feature, phaseId ?? null, now);
   });
 }
 function linkFeature(db2, projectId2, featureId, link, opts = {}) {
@@ -35552,6 +35871,7 @@ function setCardPlacement(db2, cardId, placement) {
       suggestedPhaseId: placement.suggestedPhaseId ?? null,
       target: placement.target ?? "",
       dismissed: placement.dismissed === true,
+      ...placement.holds === true ? { holds: true } : {},
       note: placement.note ?? "",
       at: placement.now ?? nowIso()
     }) : null;
@@ -35570,7 +35890,9 @@ function placeCardFromMarker(db2, cardId, marker, now) {
   const roadmap = getRoadmap(db2, card.projectId);
   const approved = roadmap?.status === "approved" ? roadmap : null;
   if (kind === "product_idea" === !!approved) return null;
-  const dismissed = storedPlacementOf(db2, cardId)?.dismissed === true;
+  const current = storedPlacementOf(db2, cardId);
+  if (current?.holds === true && approved) return { kind: current.kind, target: current.target ?? "", matched: true };
+  const dismissed = current?.dismissed === true;
   const base = { kind, target: marker.target, note: marker.note, dismissed, now };
   if (!approved) {
     setCardPlacement(db2, cardId, base);
@@ -35593,7 +35915,29 @@ function dismissCardPlacement(db2, cardId) {
   });
 }
 var plainTitle = (title) => title.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+function featureHolding(db2, rows, target2) {
+  const direct = rows.features.find(
+    (feature) => !!target2.cardId && feature.cardId === target2.cardId || !!target2.groupId && feature.groupId === target2.groupId
+  );
+  if (direct) return direct;
+  for (const [featureId, holders] of laterHolders(db2, rows.roadmap.projectId)) {
+    if (holders.some((card) => !!target2.cardId && card.id === target2.cardId || !!target2.groupId && card.groupId === target2.groupId)) {
+      const line = rows.features.find((feature) => feature.id === featureId);
+      if (line) return line;
+    }
+  }
+  return void 0;
+}
 function addCardAsFeature(db2, projectId2, input, opts = {}) {
+  const member = getRow(
+    db2,
+    `SELECT group_id AS groupId FROM cards WHERE id = ? AND project_id = ?`,
+    input.cardId,
+    projectId2
+  );
+  if (member?.groupId && getRow(db2, `SELECT id FROM card_groups WHERE id = ?`, member.groupId)) {
+    return addChainAsFeature(db2, projectId2, { groupId: member.groupId, phaseId: input.phaseId }, opts);
+  }
   return edit(db2, projectId2, opts, (rows, now) => {
     const card = getRow(
       db2,
@@ -35602,9 +35946,7 @@ function addCardAsFeature(db2, projectId2, input, opts = {}) {
       projectId2
     );
     if (!card) throw new RoadmapError(`Card not found in this project: ${input.cardId}`);
-    const taken = rows.features.find(
-      (feature) => feature.cardId === card.id || !!card.groupId && feature.groupId === card.groupId
-    );
+    const taken = featureHolding(db2, rows, { cardId: card.id, groupId: card.groupId });
     if (taken) throw new RoadmapError(`That card is already feature "${taken.name}".`);
     const phaseId = input.phaseId ?? null;
     if (phaseId) mustPhase(rows, phaseId);
@@ -35612,11 +35954,85 @@ function addCardAsFeature(db2, projectId2, input, opts = {}) {
     db2.prepare(
       `INSERT INTO roadmap_features (id, roadmap_id, phase_id, position, name, scope, card_id, prerequisite) VALUES (?, ?, ?, ?, ?, '', ?, 0)`
     ).run(id, rows.roadmap.id, phaseId, nextPosition(rows, phaseId), plainTitle(card.title), phaseId ? card.id : null);
+    if (!phaseId) pointCardAtLater(db2, card.id, id, plainTitle(card.title), now);
+  });
+}
+function addChainAsFeature(db2, projectId2, input, opts = {}) {
+  return edit(db2, projectId2, opts, (rows, now) => {
+    const group = getRow(
+      db2,
+      `SELECT id, name, project_id AS projectId FROM card_groups WHERE id = ?`,
+      input.groupId
+    );
+    if (!group) throw new RoadmapError(`Chain not found: ${input.groupId}`);
+    const members = allRows(
+      db2,
+      `SELECT id, status FROM cards WHERE group_id = ? AND project_id = ?`,
+      group.id,
+      projectId2
+    );
+    if (group.projectId && group.projectId !== projectId2 || members.length === 0) {
+      throw new RoadmapError(`That chain is not in this project.`);
+    }
+    const taken = featureHolding(db2, rows, { groupId: group.id }) ?? members.map((card) => featureHolding(db2, rows, { cardId: card.id })).find(Boolean);
+    if (taken) throw new RoadmapError(`That chain is already feature "${taken.name}".`);
+    const phaseId = input.phaseId ?? null;
+    if (phaseId) mustPhase(rows, phaseId);
+    const id = newId();
+    const name = plainTitle(group.name);
+    db2.prepare(
+      `INSERT INTO roadmap_features (id, roadmap_id, phase_id, position, name, scope, group_id, prerequisite) VALUES (?, ?, ?, ?, ?, '', ?, 0)`
+    ).run(id, rows.roadmap.id, phaseId, nextPosition(rows, phaseId), name, phaseId ? group.id : null);
     if (!phaseId) {
-      const stored = storedPlacementOf(db2, card.id);
-      setCardPlacement(db2, card.id, { kind: "later", featureId: id, note: stored?.note ?? "", target: plainTitle(card.title), now });
+      for (const card of members.filter((item) => item.status !== "withdrawn")) pointCardAtLater(db2, card.id, id, name, now);
     }
   });
+}
+function unlinkFeature(db2, projectId2, featureId, opts = {}) {
+  return edit(db2, projectId2, opts, (rows) => {
+    const feature = mustFeature(rows, featureId);
+    if (!isLinked(db2, rows, feature)) {
+      throw new RoadmapError(`Feature "${feature.name}" holds no card or chain; remove it instead.`);
+    }
+    assertLinkedEditable(rows, feature, "unlinked");
+    if (!feature.phaseId) clearLaterHolders(db2, rows, feature.id);
+    db2.prepare(`DELETE FROM roadmap_feature_waits WHERE feature_id = ? OR waits_for_feature_id = ?`).run(feature.id, feature.id);
+    db2.prepare(`DELETE FROM roadmap_features WHERE id = ?`).run(feature.id);
+  });
+}
+function escapeHtml6(value) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function cardDescription(scope, featureName, phaseName) {
+  const lines2 = scope.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+  return [
+    ...lines2.map((line) => `<p>${escapeHtml6(line)}</p>`),
+    `<p><em>Feature: ${escapeHtml6(featureName)} \xB7 Phase: ${escapeHtml6(phaseName)}</em></p>`
+  ].join("");
+}
+function openFeatureAsCard(db2, projectId2, featureId, author, opts = {}) {
+  let card = null;
+  const roadmap = edit(db2, projectId2, opts, (rows, now) => {
+    if (rows.roadmap.status !== "approved") throw new RoadmapError("Approve the roadmap first.");
+    const feature = mustFeature(rows, featureId);
+    const phase = rows.phases.find((item) => item.id === feature.phaseId);
+    if (!phase) throw new RoadmapError(`"${feature.name}" is a Later line; move it into a phase first.`);
+    if (isValidationPhase(phase)) throw new RoadmapError(`"${feature.name}" is a validation line; validation lines are ticked, they open no card.`);
+    if (phase.openedAt) throw new RoadmapError(`Phase "${phase.name}" is opened; its features were opened with it.`);
+    if (feature.cardId || feature.groupId) throw new RoadmapError(`Feature "${feature.name}" is already a ${feature.cardId ? "card" : "chain"}.`);
+    const id = newId();
+    const created = createCard(
+      db2,
+      { id, title: feature.name, description: cardDescription(feature.scope, feature.name, phase.name), status: "backlog", projectId: projectId2 },
+      now,
+      author
+    );
+    if (!created.ok) throw new RoadmapError(`Could not open "${feature.name}": ${created.reason}`);
+    db2.prepare(`UPDATE roadmap_features SET card_id = ?, group_id = NULL WHERE id = ?`).run(id, feature.id);
+    const prefix = getRow(db2, `SELECT id_prefix AS idPrefix FROM projects WHERE id = ?`, projectId2)?.idPrefix;
+    card = { id, displayId: prefix ? formatDisplayId(prefix, created.taskNumber) : null, title: feature.name };
+  });
+  return { roadmap, card };
 }
 function deleteRoadmap(db2, projectId2) {
   return transaction(db2, () => {
@@ -35666,9 +36082,24 @@ var ROADMAP_OPS = [
   "remove_feature",
   "move_feature",
   "tick_line",
-  "add_card_as_feature"
+  "add_card_as_feature",
+  "add_chain_as_feature",
+  "unlink_feature",
+  "open_feature_as_card"
 ];
 function applyRoadmapOp(db2, projectId2, input, by) {
+  return applyRoadmapOpWithCard(db2, projectId2, input, by).roadmap;
+}
+function applyRoadmapOpWithCard(db2, projectId2, input, by) {
+  if (input.op === "open_feature_as_card") {
+    const need = input.featureId;
+    if (!need) throw new RoadmapError(`${input.op} needs featureId.`);
+    const actor = by === "you" ? "you" : "ideafy";
+    return openFeatureAsCard(db2, projectId2, need, { actor }, { expectedUpdatedAt: input.expectedUpdatedAt ?? null });
+  }
+  return { roadmap: applyPlainOp(db2, projectId2, input, by) };
+}
+function applyPlainOp(db2, projectId2, input, by) {
   const opts = { expectedUpdatedAt: input.expectedUpdatedAt ?? null };
   const need = (value, name) => {
     if (value === void 0 || value === null || value === "") throw new RoadmapError(`${input.op} needs ${name}.`);
@@ -35705,6 +36136,10 @@ function applyRoadmapOp(db2, projectId2, input, by) {
       return tickValidationLine(db2, projectId2, need(input.featureId, "featureId"), input.checked !== false, by, opts);
     case "add_card_as_feature":
       return addCardAsFeature(db2, projectId2, { cardId: need(input.cardId, "cardId"), phaseId: input.phaseId ?? null }, opts);
+    case "add_chain_as_feature":
+      return addChainAsFeature(db2, projectId2, { groupId: need(input.groupId, "groupId"), phaseId: input.phaseId ?? null }, opts);
+    case "unlink_feature":
+      return unlinkFeature(db2, projectId2, need(input.featureId, "featureId"), opts);
     default:
       throw new RoadmapError(`Unknown roadmap operation "${input.op}"; use one of ${ROADMAP_OPS.join(", ")}.`);
   }
@@ -35790,6 +36225,10 @@ function opinionEditFields(previous, next) {
 }
 
 // ../lib/card-ops/update-card.ts
+var APPENDABLE_FIELDS = [
+  ["description", "description"],
+  ["solutionSummary", "solution_summary"]
+];
 var COLUMN3 = {
   title: "title",
   description: "description",
@@ -35825,7 +36264,22 @@ function updateCard(db2, args) {
       id
     );
     if (!existing) return { ok: false, reason: "not-found" };
+    if (args.expectedUpdatedAt !== void 0 && args.expectedUpdatedAt !== existing.updated_at) {
+      return { ok: false, reason: "stale", updatedAt: existing.updated_at };
+    }
     const set2 = { ...fields2 };
+    let appended;
+    if (args.append) {
+      appended = {};
+      for (const [key2, column] of APPENDABLE_FIELDS) {
+        const incoming = fields2[key2];
+        if (typeof incoming !== "string") continue;
+        const merged2 = mergeHtmlSections(existing[column] ?? "", incoming);
+        appended[key2] = merged2.added;
+        if (merged2.added === 0) delete set2[key2];
+        else set2[key2] = merged2.html;
+      }
+    }
     if (fields2.testScenarios !== void 0 && existing.test_scenarios) {
       if (!args.baseUpdatedAt) {
         set2.testScenarios = mergeTestCheckState(existing.test_scenarios, fields2.testScenarios);
@@ -35874,7 +36328,7 @@ function updateCard(db2, args) {
     } else {
       delete set2.groupId;
     }
-    const reopened = fields2.status === void 0 && typeof fields2.solutionSummary === "string" && hasRealPlan(fields2.solutionSummary) && reopenFinalTest(db2, id, now, args.author);
+    const reopened = !args.append && fields2.status === void 0 && typeof fields2.solutionSummary === "string" && hasRealPlan(fields2.solutionSummary) && reopenFinalTest(db2, id, now, args.author);
     const status = reopened ? "progress" : fields2.status ?? existing.status;
     const columns2 = [];
     const values = [];
@@ -35940,7 +36394,8 @@ function updateCard(db2, args) {
       ],
       placed,
       ...split ? { split } : {},
-      ...splitChildStill ? { splitChildStill } : {}
+      ...splitChildStill ? { splitChildStill } : {},
+      ...appended ? { appended } : {}
     };
   });
 }
@@ -36035,7 +36490,7 @@ function chainWriteConflictFor(db2, cardId) {
 }
 
 // ../lib/card-ops/projects.ts
-import * as path8 from "path";
+import * as path9 from "path";
 var OPEN_COLUMNS = ["ideation", "backlog", "bugs", "progress", "test"];
 function toRef4(row) {
   return {
@@ -36049,13 +36504,13 @@ function toRef4(row) {
 function resolveProjectByFolder(db2, dir) {
   if (!dir || typeof dir !== "string") return null;
   const statement = db2.prepare("SELECT * FROM projects WHERE folder_path = ?");
-  let current = path8.resolve(dir);
-  const root = path8.parse(current).root;
+  let current = path9.resolve(dir);
+  const root = path9.parse(current).root;
   for (let i = 0; i < 64; i++) {
     const row = statement.get(current);
     if (row) return toRef4({ ...row });
     if (current === root) return null;
-    const parent = path8.dirname(current);
+    const parent = path9.dirname(current);
     if (parent === current) return null;
     current = parent;
   }
@@ -36073,7 +36528,7 @@ function listProjects(db2, options = {}) {
   if (query) {
     const exact = projects.filter((p) => p.idPrefix.toLowerCase() === query);
     projects = exact.length ? exact : projects.filter(
-      (p) => p.name.toLowerCase().includes(query) || p.idPrefix.toLowerCase().includes(query) || path8.basename(p.folderPath).toLowerCase().includes(query)
+      (p) => p.name.toLowerCase().includes(query) || p.idPrefix.toLowerCase().includes(query) || path9.basename(p.folderPath).toLowerCase().includes(query)
     );
   }
   const withParked = hasParkedColumn(db2);
@@ -36164,27 +36619,27 @@ function projectIdOfCard(db2, cardId) {
 }
 
 // ../lib/linked-folders.ts
-import { existsSync as existsSync10, realpathSync as realpathSync3, statSync as statSync5 } from "fs";
-import { homedir as homedir2 } from "os";
-import path9 from "path";
+import { existsSync as existsSync10, realpathSync as realpathSync3, statSync as statSync6 } from "fs";
+import { homedir as homedir3 } from "os";
+import path10 from "path";
 function parseLinkedFolders(raw) {
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((p) => typeof p === "string" && path9.isAbsolute(p)) : [];
+    return Array.isArray(parsed) ? parsed.filter((p) => typeof p === "string" && path10.isAbsolute(p)) : [];
   } catch {
     return [];
   }
 }
 function isInside2(child, parent) {
-  return child === parent || child.startsWith(parent + path9.sep);
+  return child === parent || child.startsWith(parent + path10.sep);
 }
-function linkedFolderProblem(folder, homeDir = homedir2()) {
-  if (!folder || !path9.isAbsolute(folder)) return "Use an absolute folder path";
+function linkedFolderProblem(folder, homeDir = homedir3()) {
+  if (!folder || !path10.isAbsolute(folder)) return "Use an absolute folder path";
   let real;
   try {
     real = realpathSync3(folder);
-    if (!statSync5(real).isDirectory()) return "Not a folder";
+    if (!statSync6(real).isDirectory()) return "Not a folder";
   } catch {
     return "Folder not found";
   }
@@ -36342,22 +36797,22 @@ var SplitCardError = class extends Error {
   }
   kind;
 };
-function escapeHtml6(text4) {
+function escapeHtml7(text4) {
   return text4.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 function childDescription(card, parentLabel) {
   const parts = [];
-  if (card.scope) parts.push(`<p>${escapeHtml6(card.scope)}</p>`);
-  if (card.reason) parts.push(`<p><em>${escapeHtml6(card.reason)}</em></p>`);
+  if (card.scope) parts.push(`<p>${escapeHtml7(card.scope)}</p>`);
+  if (card.reason) parts.push(`<p><em>${escapeHtml7(card.reason)}</em></p>`);
   if (card.carries) {
-    parts.push(`<h3>Carried from ${escapeHtml6(parentLabel)}</h3>`, `<p>${escapeHtml6(card.carries)}</p>`);
+    parts.push(`<h3>Carried from ${escapeHtml7(parentLabel)}</h3>`, `<p>${escapeHtml7(card.carries)}</p>`);
   }
   return parts.join("");
 }
 var CHIP_RE = /<span\b[^>]*data-type="artifactMention"[^>]*>[\s\S]*?<\/span>/gi;
 function fileLink(absPath, name) {
   const label2 = name?.trim() || absPath.split("/").pop() || absPath;
-  return `<a href="${escapeHtml6(pathToFileUrl(absPath))}">${escapeHtml6(label2)}</a>`;
+  return `<a href="${escapeHtml7(pathToFileUrl(absPath))}">${escapeHtml7(label2)}</a>`;
 }
 function parentMockupHtml(parent, parentLabel) {
   const paths = cardMockups(parent).filter(isFile2);
@@ -36377,11 +36832,11 @@ function parentMockupHtml(parent, parentLabel) {
   }
   const inProse = new Set(listMockupArtifacts(prose));
   const rest = paths.filter((p) => !inProse.has(p)).map((p) => `<p>${fileLink(p)}</p>`);
-  return `<h3>Mockup (from ${escapeHtml6(parentLabel)})</h3>${prose}${rest.join("")}`;
+  return `<h3>Mockup (from ${escapeHtml7(parentLabel)})</h3>${prose}${rest.join("")}`;
 }
 function flowsHtml(flows) {
   const items = flows.map((flow) => flow.trim()).map(
-    (flow) => `<li data-type="taskItem" data-checked="false"><label><input type="checkbox"><span></span></label><div><p>${escapeHtml6(flow)}</p></div></li>`
+    (flow) => `<li data-type="taskItem" data-checked="false"><label><input type="checkbox"><span></span></label><div><p>${escapeHtml7(flow)}</p></div></li>`
   ).join("");
   return `<h2>${SPLIT_FLOWS_HEADING}</h2><ul data-type="taskList">${items}</ul>`;
 }
@@ -37417,11 +37872,32 @@ function chainAutopilotLine(db2, groupId) {
         manualLeft: manualLeftIn(parseTestProgress(row.testScenarios ?? "")),
         ralph: row.mode === "ralph",
         accepted: accepted.get(row.id) ?? 0
-      }))
+      })),
+      // IDE-888: without a branch nothing goes "into the chain"; the line says so.
+      { integrationBranch: !!getRow(db2, `SELECT integration_branch AS branch FROM card_groups WHERE id = ?`, groupId)?.branch }
     );
   } catch {
     return null;
   }
+}
+function chainSendForCard(db2, cardId) {
+  const card = getRow(db2, `SELECT id, group_id AS groupId FROM cards WHERE id = ?`, cardId);
+  if (!card?.groupId) return null;
+  const group = getRow(
+    db2,
+    `SELECT id, code, integration_branch AS integrationBranch, merged_commit AS mergedCommit FROM card_groups WHERE id = ?`,
+    card.groupId
+  );
+  const members = allRows(
+    db2,
+    `SELECT c.id, c.status, c.group_id AS groupId, c.git_branch_status AS gitBranchStatus,
+            c.autopilot_stage AS autopilotStage, c.git_worktree_path AS gitWorktreePath,
+            c.git_branch_name AS gitBranchName, c.queue_position AS queuePosition,
+            c.processing_type AS processingType, c.task_number AS taskNumber, p.id_prefix AS idPrefix
+     FROM cards c LEFT JOIN projects p ON p.id = c.project_id WHERE c.group_id = ?`,
+    card.groupId
+  );
+  return chainSendFor(card, group, members, (m2) => formatDisplayId(m2.idPrefix, m2.taskNumber) ?? "a card");
 }
 
 // ../lib/card-ops/session-binding.ts
@@ -37701,16 +38177,6 @@ function dismissPhaseProposal(db2, projectId2, phaseId, now = nowIso2()) {
     if (existing.status === "applied") throw new RoadmapError("This phase's proposal is already opened; it cannot be dismissed.");
     runChanges(db2, `UPDATE roadmap_phase_proposals SET status = 'dismissed', updated_at = ? WHERE phase_id = ?`, now, phaseId);
   });
-}
-function escapeHtml7(value) {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-function cardDescription(scope, featureName, phaseName) {
-  const lines2 = scope.split(/\n+/).map((line) => line.trim()).filter(Boolean);
-  return [
-    ...lines2.map((line) => `<p>${escapeHtml7(line)}</p>`),
-    `<p><em>Feature: ${escapeHtml7(featureName)} \xB7 Phase: ${escapeHtml7(phaseName)}</em></p>`
-  ].join("");
 }
 function openFeatureChain(db2, projectId2, feature, now) {
   const base = normalizeGroupCode(feature.chainCode ?? "") || normalizeGroupCode(feature.name) || "PHASE";
@@ -38138,10 +38604,10 @@ __export(card_mockups_exports, {
   mockupState: () => mockupState,
   resolveCardMockupFile: () => resolveCardMockupFile
 });
-import { existsSync as existsSync13, realpathSync as realpathSync4, statSync as statSync6 } from "fs";
-import path10 from "path";
+import { existsSync as existsSync13, realpathSync as realpathSync4, statSync as statSync7 } from "fs";
+import path11 from "path";
 function isInside3(child, parent) {
-  return child === parent || child.startsWith(parent + path10.sep);
+  return child === parent || child.startsWith(parent + path11.sep);
 }
 function realDir(dir) {
   try {
@@ -38151,17 +38617,17 @@ function realDir(dir) {
   }
 }
 function mockupState(cardId, absPath, cardDir = cardArtifactDir(cardId)) {
-  if (!path10.isAbsolute(absPath) || absPath.includes("\0")) return { state: "missing" };
+  if (!path11.isAbsolute(absPath) || absPath.includes("\0")) return { state: "missing" };
   let real;
   try {
     real = realpathSync4(absPath);
-    if (!statSync6(real).isFile()) return { state: "missing" };
+    if (!statSync7(real).isFile()) return { state: "missing" };
   } catch {
     return { state: "missing" };
   }
   const root = realDir(cardDir);
   if (!root || !isInside3(real, root) || real === root) return { state: "outside" };
-  return { state: "preview", relPath: path10.relative(root, real).split(path10.sep).join("/") };
+  return { state: "preview", relPath: path11.relative(root, real).split(path11.sep).join("/") };
 }
 function resolveCardMockupFile(cardId, segments, cardDir = cardArtifactDir(cardId)) {
   if (segments.length === 0) return null;
@@ -38172,10 +38638,10 @@ function resolveCardMockupFile(cardId, segments, cardDir = cardArtifactDir(cardI
   }
   const root = realDir(cardDir);
   if (!root) return null;
-  const candidate = path10.join(root, ...segments);
+  const candidate = path11.join(root, ...segments);
   if (!existsSync13(candidate)) return null;
   const real = realpathSync4(candidate);
-  if (!isInside3(real, root) || real === root || !statSync6(real).isFile()) return null;
+  if (!isInside3(real, root) || real === root || !statSync7(real).isFile()) return null;
   return real;
 }
 
@@ -38192,12 +38658,12 @@ __export(test_report_files_exports, {
   testReportRunDir: () => testReportRunDir,
   waitForRunVideos: () => waitForRunVideos
 });
-import { copyFileSync as copyFileSync3, mkdirSync as mkdirSync5, readFileSync as readFileSync6, readdirSync as readdirSync2, rmSync as rmSync3, statSync as statSync7 } from "fs";
-import { homedir as homedir3 } from "os";
-import path11 from "path";
+import { copyFileSync as copyFileSync3, mkdirSync as mkdirSync5, readFileSync as readFileSync6, readdirSync as readdirSync2, rmSync as rmSync3, statSync as statSync8 } from "fs";
+import { homedir as homedir4 } from "os";
+import path12 from "path";
 var MAX_SCREENSHOT_BYTES = 20 * 1024 * 1024;
 function testReportRunDir(cardId, runId, homeDir) {
-  return path11.join(cardArtifactDir(cardId, homeDir), TEST_REPORT_DIR, runId);
+  return path12.join(cardArtifactDir(cardId, homeDir), TEST_REPORT_DIR, runId);
 }
 function removeTestReportRunDirs(cardId, runs, homeDir) {
   for (const run2 of runs) {
@@ -38211,7 +38677,7 @@ function removeTestReportRunDirs(cardId, runs, homeDir) {
 }
 function isFile3(p) {
   try {
-    const stat = statSync7(p);
+    const stat = statSync8(p);
     return stat.isFile() && stat.size <= MAX_SCREENSHOT_BYTES;
   } catch {
     return false;
@@ -38220,7 +38686,7 @@ function isFile3(p) {
 function keepWrittenArtifacts(items, runDir) {
   return items.map((item) => ({
     ...item,
-    artifacts: item.artifacts.map((artifact) => ({ ...artifact, file: path11.basename(artifact.file) })).filter((artifact) => isTestReportImageName(artifact.file) && isFile3(path11.join(runDir, artifact.file)))
+    artifacts: item.artifacts.map((artifact) => ({ ...artifact, file: path12.basename(artifact.file) })).filter((artifact) => isTestReportImageName(artifact.file) && isFile3(path12.join(runDir, artifact.file)))
   }));
 }
 function importTerminalArtifacts(items, runDir) {
@@ -38229,9 +38695,9 @@ function importTerminalArtifacts(items, runDir) {
   return items.map((item) => ({
     ...item,
     artifacts: item.artifacts.flatMap((artifact) => {
-      const source = artifact.file.startsWith("~/") ? path11.join(homedir3(), artifact.file.slice(2)) : artifact.file;
-      if (!path11.isAbsolute(source) || !isFile3(source)) return [];
-      const ext = path11.extname(source).toLowerCase();
+      const source = artifact.file.startsWith("~/") ? path12.join(homedir4(), artifact.file.slice(2)) : artifact.file;
+      if (!path12.isAbsolute(source) || !isFile3(source)) return [];
+      const ext = path12.extname(source).toLowerCase();
       const file2 = `shot-${++n}${ext}`;
       if (!isTestReportImageName(file2)) return [];
       try {
@@ -38239,7 +38705,7 @@ function importTerminalArtifacts(items, runDir) {
           mkdirSync5(runDir, { recursive: true });
           made = true;
         }
-        copyFileSync3(source, path11.join(runDir, file2));
+        copyFileSync3(source, path12.join(runDir, file2));
         return [{ ...artifact, file: file2 }];
       } catch {
         return [];
@@ -38258,7 +38724,7 @@ function findRunVideos(runDir) {
   for (const file2 of names) {
     if (!file2.endsWith(".webm") || !isTestReportVideoName(file2)) continue;
     try {
-      const stat = statSync7(path11.join(runDir, file2));
+      const stat = statSync8(path12.join(runDir, file2));
       if (stat.isFile()) videos.push({ file: file2, size: stat.size, birthMs: stat.birthtimeMs || 0 });
     } catch {
     }
@@ -38270,7 +38736,7 @@ function pickRunVideo(runDir, videos) {
   if (videos.length === 1) return { video: videos[0], tab: 0 };
   let counts = /* @__PURE__ */ new Map();
   try {
-    counts = clickCountsByTab(readFileSync6(path11.join(runDir, CLICK_LOG_FILE), "utf8"));
+    counts = clickCountsByTab(readFileSync6(path12.join(runDir, CLICK_LOG_FILE), "utf8"));
   } catch {
   }
   let busiest = -1;
@@ -38292,19 +38758,19 @@ async function waitForRunVideos(runDir, maxMs = 5e3, pollMs = 500) {
     if (now === "") return;
     if (now === last) return;
     last = now;
-    await new Promise((resolve5) => setTimeout(resolve5, pollMs));
+    await new Promise((resolve6) => setTimeout(resolve6, pollMs));
   }
 }
 function removeRunVideoFiles(runDir, files) {
   for (const file2 of files ?? findRunVideos(runDir).map((video) => video.file)) {
     if (!isTestReportVideoName(file2)) continue;
     try {
-      rmSync3(path11.join(runDir, file2), { force: true });
+      rmSync3(path12.join(runDir, file2), { force: true });
     } catch (error2) {
       console.warn(`[test-report] could not remove video ${file2}:`, error2);
     }
   }
-  if (!files) rmSync3(path11.join(runDir, CLICK_LOG_FILE), { force: true });
+  if (!files) rmSync3(path12.join(runDir, CLICK_LOG_FILE), { force: true });
 }
 function stampArtifactVideoTimes(items, runDir, offset) {
   return items.map((item) => ({
@@ -38312,7 +38778,7 @@ function stampArtifactVideoTimes(items, runDir, offset) {
     artifacts: item.artifacts.map((artifact) => {
       let mtimeMs = NaN;
       try {
-        mtimeMs = statSync7(path11.join(runDir, artifact.file)).mtimeMs;
+        mtimeMs = statSync8(path12.join(runDir, artifact.file)).mtimeMs;
       } catch {
       }
       return { ...artifact, videoAt: offset(mtimeMs) };
@@ -38646,9 +39112,9 @@ __export(write_exports, {
   summarySpecOf: () => summarySpecOf,
   writeRunReport: () => writeRunReport
 });
-import { mkdirSync as mkdirSync6, readFileSync as readFileSync7, statSync as statSync8, writeFileSync as writeFileSync4 } from "fs";
-import { homedir as homedir4 } from "os";
-import path12 from "path";
+import { mkdirSync as mkdirSync6, readFileSync as readFileSync7, statSync as statSync9, writeFileSync as writeFileSync4 } from "fs";
+import { homedir as homedir5 } from "os";
+import path13 from "path";
 
 // ../lib/run-video/plan.ts
 var RUN_VIDEO_VERSION = 1;
@@ -39109,10 +39575,10 @@ function footprintOf(numstat) {
       if (!match) continue;
       const plus = match[1] === "-" ? 0 : Number(match[1]);
       const minus = match[2] === "-" ? 0 : Number(match[2]);
-      const path14 = renamedTo(match[3]);
+      const path15 = renamedTo(match[3]);
       added += plus;
       removed += minus;
-      files.set(path14, (files.get(path14) ?? 0) + plus + minus);
+      files.set(path15, (files.get(path15) ?? 0) + plus + minus);
     }
   }
   const byArea = /* @__PURE__ */ new Map();
@@ -39131,11 +39597,11 @@ function footprintOf(numstat) {
     paths: [...files.keys()].sort()
   };
 }
-function renamedTo(path14) {
-  const braced = /^(.*)\{(.*) => (.*)\}(.*)$/.exec(path14);
+function renamedTo(path15) {
+  const braced = /^(.*)\{(.*) => (.*)\}(.*)$/.exec(path15);
   if (braced) return `${braced[1]}${braced[3]}${braced[4]}`.replace(/\/\//g, "/");
-  const plain = /^(.*) => (.*)$/.exec(path14);
-  return plain ? plain[2] : path14;
+  const plain = /^(.*) => (.*)$/.exec(path15);
+  return plain ? plain[2] : path15;
 }
 
 // ../lib/run-report/interventions.ts
@@ -40756,11 +41222,11 @@ var MIME2 = {
   ".mp4": "video/mp4"
 };
 function runFile(ref, homeDir) {
-  return path12.join(testReportRunDir(ref.cardId, ref.runId, homeDir), path12.basename(ref.file));
+  return path13.join(testReportRunDir(ref.cardId, ref.runId, homeDir), path13.basename(ref.file));
 }
 function fileBytes(target2) {
   try {
-    const stat = statSync8(target2);
+    const stat = statSync9(target2);
     return stat.isFile() ? stat.size : null;
   } catch {
     return null;
@@ -40768,21 +41234,21 @@ function fileBytes(target2) {
 }
 function readyClipBytes(ref, video, homeDir) {
   const runDir = testReportRunDir(ref.cardId, ref.runId, homeDir);
-  const sourceBytes = fileBytes(path12.join(runDir, path12.basename(video.file)));
+  const sourceBytes = fileBytes(path13.join(runDir, path13.basename(video.file)));
   if (sourceBytes === null) return null;
   let note;
   try {
-    note = JSON.parse(readFileSync7(path12.join(runDir, REPORT_CLIP_NOTE), "utf8"));
+    note = JSON.parse(readFileSync7(path13.join(runDir, REPORT_CLIP_NOTE), "utf8"));
   } catch {
     return null;
   }
   if (!note.renderedAt || note.sourceKey !== renderSourceKey(video.file, sourceBytes, clipsFromIntervals(video.intervals))) return null;
-  return fileBytes(path12.join(runDir, REPORT_CLIP_FILE));
+  return fileBytes(path13.join(runDir, REPORT_CLIP_FILE));
 }
 function readClicks(ref, video, homeDir) {
   let text4;
   try {
-    text4 = readFileSync7(path12.join(testReportRunDir(ref.cardId, ref.runId, homeDir), CLICK_LOG_FILE), "utf8");
+    text4 = readFileSync7(path13.join(testReportRunDir(ref.cardId, ref.runId, homeDir), CLICK_LOG_FILE), "utf8");
   } catch {
     return null;
   }
@@ -40790,7 +41256,7 @@ function readClicks(ref, video, homeDir) {
 }
 function readStoredExecSummary(anchorCardId, homeDir) {
   try {
-    const parsed = JSON.parse(readFileSync7(path12.join(cardArtifactDir(anchorCardId, homeDir), "run-report", SUMMARY_FILE_NAME), "utf8"));
+    const parsed = JSON.parse(readFileSync7(path13.join(cardArtifactDir(anchorCardId, homeDir), "run-report", SUMMARY_FILE_NAME), "utf8"));
     return parsed && typeof parsed.basis === "string" ? parsed : null;
   } catch {
     return null;
@@ -40807,7 +41273,7 @@ function collectReportData(db2, cardId, opts = {}) {
     videoCapBytes: opts.videoCapBytes ?? RUN_REPORT_VIDEO_CAP_BYTES,
     now: opts.now,
     timeZone: opts.timeZone,
-    redactFolders: [[opts.homeDir ?? homedir4(), "~"]],
+    redactFolders: [[opts.homeDir ?? homedir5(), "~"]],
     fileSize: (ref) => fileBytes(runFile(ref, opts.homeDir)),
     readyClipBytes: (ref, video) => readyClipBytes(ref, video, opts.homeDir),
     readClicks: (ref, video) => readClicks(ref, video, opts.homeDir),
@@ -40816,7 +41282,7 @@ function collectReportData(db2, cardId, opts = {}) {
 }
 function summaryLocation(data, homeDir) {
   const anchor = (data.cards.find((card) => card.isParent) ?? data.cards[0]).id;
-  return { anchor, dir: path12.join(cardArtifactDir(anchor, homeDir), "run-report") };
+  return { anchor, dir: path13.join(cardArtifactDir(anchor, homeDir), "run-report") };
 }
 function summarySpecOf(db2, data) {
   return buildSummarySpec(data, new Map(data.cards.map((card) => [card.id, loadCardStory(db2, card.id)])));
@@ -40828,12 +41294,12 @@ function readySummary(data, spec, homeDir) {
   const { dir } = summaryLocation(data, homeDir);
   let note;
   try {
-    note = JSON.parse(readFileSync7(path12.join(dir, SUMMARY_NOTE), "utf8"));
+    note = JSON.parse(readFileSync7(path13.join(dir, SUMMARY_NOTE), "utf8"));
   } catch {
     return null;
   }
   if (!note.renderedAt || note.sourceKey !== summarySourceKey(spec)) return null;
-  const file2 = path12.join(dir, SUMMARY_FILE);
+  const file2 = path13.join(dir, SUMMARY_FILE);
   const bytes = fileBytes(file2);
   return bytes === null ? null : { file: file2, bytes };
 }
@@ -40849,7 +41315,7 @@ function summaryRunNumbers(spec, data) {
   return [...used].sort((a, b2) => a - b2);
 }
 function cardSummaryDir(cardId, homeDir) {
-  return path12.join(cardArtifactDir(cardId, homeDir), "run-report");
+  return path13.join(cardArtifactDir(cardId, homeDir), "run-report");
 }
 function cardSummarySourceKey(spec) {
   return JSON.stringify([SUMMARY_VERSION, spec.cards.map((card) => card.clips)]);
@@ -40870,17 +41336,17 @@ function cardSummaryState(db2, cardId, opts = {}) {
   const dir = cardSummaryDir(cardId, opts.homeDir);
   let note = null;
   try {
-    note = JSON.parse(readFileSync7(path12.join(dir, CARD_SUMMARY_NOTE), "utf8"));
+    note = JSON.parse(readFileSync7(path13.join(dir, CARD_SUMMARY_NOTE), "utf8"));
   } catch {
   }
   const current = note?.sourceKey === cardSummarySourceKey(spec);
-  const file2 = path12.join(dir, CARD_SUMMARY_FILE);
+  const file2 = path13.join(dir, CARD_SUMMARY_FILE);
   if (current && note?.renderedAt && fileBytes(file2) !== null) return { state: "ready", file: file2, version: note.renderedAt, runs: summaryRunNumbers(spec, data) };
   if (current && (note?.failures ?? 0) >= RENDER_MAX_FAILURES) return { state: "none" };
   return cardSummaryWanted(row.status, parseTestReports(row.test_reports) ?? [], opts.now) ? { state: "pending" } : { state: "none" };
 }
 function dataUri(file2) {
-  const mime = MIME2[path12.extname(file2).toLowerCase()];
+  const mime = MIME2[path13.extname(file2).toLowerCase()];
   if (!mime) return null;
   try {
     return `data:${mime};base64,${readFileSync7(file2).toString("base64")}`;
@@ -40975,7 +41441,7 @@ function buildShareableRunReport(db2, cardId, opts) {
       }
     }
     const versionNote = overCap2 ? "Shareable version \xB7 over 25 MB even without media, so none is in it \xB7 full recordings stay on the card" : "Shareable version \xB7 full recordings stay on the card";
-    const page = renderRunReport(data, (ref) => MIME2[path12.extname(ref.file).toLowerCase()] ? tokenOf(runFile(ref, opts.homeDir)) : null, summary, {
+    const page = renderRunReport(data, (ref) => MIME2[path13.extname(ref.file).toLowerCase()] ? tokenOf(runFile(ref, opts.homeDir)) : null, summary, {
       versionNote,
       cardSummaries: cardRows
     });
@@ -41026,7 +41492,7 @@ function buildRunReport(db2, cardId, opts = {}) {
     data = collectReportData(db2, cardId, { ...opts, videoCapBytes: Math.max(0, cap - ready.bytes) }) ?? data;
   }
   const html = renderRunReport(data, (ref) => {
-    const mime = MIME2[path12.extname(ref.file).toLowerCase()];
+    const mime = MIME2[path13.extname(ref.file).toLowerCase()];
     if (!mime) return null;
     try {
       return `data:${mime};base64,${readFileSync7(runFile(ref, opts.homeDir)).toString("base64")}`;
@@ -41046,9 +41512,9 @@ function buildRunReport(db2, cardId, opts = {}) {
 function writeRunReport(db2, cardId, opts = {}) {
   const built = buildRunReport(db2, cardId, opts);
   if (!built) return null;
-  const folder = path12.join(cardArtifactDir(cardId, opts.homeDir), "run-report");
+  const folder = path13.join(cardArtifactDir(cardId, opts.homeDir), "run-report");
   mkdirSync6(folder, { recursive: true });
-  const file2 = path12.join(folder, built.filename);
+  const file2 = path13.join(folder, built.filename);
   writeFileSync4(file2, built.html);
   return { path: file2, bytes: built.bytes, videosEmbedded: built.videosEmbedded, videosLeftOut: built.videosLeftOut, summaryVideo: built.summaryVideo };
 }
@@ -41152,7 +41618,7 @@ __export(process_group_exports, {
   stopProcessGroup: () => stopProcessGroup,
   stopProcessGroupById: () => stopProcessGroupById
 });
-import { execFileSync as execFileSync2 } from "child_process";
+import { execFileSync as execFileSync3 } from "child_process";
 function alive(target2) {
   try {
     process.kill(target2, 0);
@@ -41164,7 +41630,7 @@ function alive(target2) {
 function isProcessGroupLeader(pid) {
   if (process.platform === "win32") return false;
   try {
-    const pgid = execFileSync2("ps", ["-o", "pgid=", "-p", String(pid)], {
+    const pgid = execFileSync3("ps", ["-o", "pgid=", "-p", String(pid)], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"]
     }).trim();
@@ -41173,7 +41639,7 @@ function isProcessGroupLeader(pid) {
     return false;
   }
 }
-var sleep = (ms) => new Promise((resolve5) => setTimeout(resolve5, ms));
+var sleep = (ms) => new Promise((resolve6) => setTimeout(resolve6, ms));
 async function stopProcessGroup(pid, { graceMs = 3e3, pollMs = 100 } = {}) {
   if (!Number.isInteger(pid) || pid <= 1) return false;
   return signalUntilGone(isProcessGroupLeader(pid) ? -pid : pid, { graceMs, pollMs });
@@ -41268,6 +41734,7 @@ var {
   RoadmapError: RoadmapError2,
   ROADMAP_OPS: ROADMAP_OPS2,
   applyRoadmapOp: applyRoadmapOp2,
+  applyRoadmapOpWithCard: applyRoadmapOpWithCard2,
   getRoadmap: getRoadmap2,
   roadmapContextForCard: roadmapContextForCard2,
   saveRoadmapDraft: saveRoadmapDraft2,
@@ -41380,6 +41847,7 @@ var {
   landReadyChainMembers: landReadyChainMembers2,
   getIntegrationGroup: getIntegrationGroup2,
   chainAutopilotLine: chainAutopilotLine2,
+  chainSendForCard: chainSendForCard2,
   listWorkTemplates: listWorkTemplates2,
   checkWorkTemplateId: checkWorkTemplateId2,
   workTemplateIdError: workTemplateIdError2,
@@ -41439,9 +41907,9 @@ function loadSqlite() {
     );
   }
 }
-function openDatabase(path14) {
+function openDatabase(path15) {
   const { DatabaseSync } = loadSqlite();
-  const db2 = new DatabaseSync(path14);
+  const db2 = new DatabaseSync(path15);
   db2.exec("PRAGMA journal_mode = WAL");
   db2.exec("PRAGMA foreign_keys = ON");
   db2.exec("PRAGMA busy_timeout = 5000");
@@ -41449,9 +41917,9 @@ function openDatabase(path14) {
 }
 
 // index.ts
-import { resolve as resolve4, dirname as dirname2, relative as relative2, isAbsolute as isAbsolute2, sep as sep2 } from "path";
+import { resolve as resolve5, dirname as dirname2, relative as relative2, isAbsolute as isAbsolute2, sep as sep2 } from "path";
 import { fileURLToPath } from "url";
-import { homedir as homedir6 } from "os";
+import { homedir as homedir7 } from "os";
 import { mkdirSync as mkdirSync8 } from "fs";
 
 // node_modules/uuid/dist/esm/stringify.js
@@ -41675,9 +42143,9 @@ function missingCapabilityMessage(tool, capability) {
 }
 
 // output-paths.ts
-import { existsSync as existsSync14, realpathSync as realpathSync5, statSync as statSync9 } from "fs";
-import { homedir as homedir5 } from "os";
-import { isAbsolute, relative, resolve as resolve3, sep } from "path";
+import { existsSync as existsSync14, realpathSync as realpathSync5, statSync as statSync10 } from "fs";
+import { homedir as homedir6 } from "os";
+import { isAbsolute, relative, resolve as resolve4, sep } from "path";
 var OutputPathError = class extends Error {
 };
 function parseOutputPaths2(value) {
@@ -41694,8 +42162,8 @@ function resolveOutputPath(projectFolder, inputPath) {
   if (!trimmed) {
     throw new OutputPathError("save_output needs a path to the file that was written.");
   }
-  const expanded = trimmed === "~" || trimmed.startsWith("~/") ? resolve3(homedir5(), trimmed.slice(2)) : trimmed;
-  const absolute = isAbsolute(expanded) ? resolve3(expanded) : resolve3(projectFolder, expanded);
+  const expanded = trimmed === "~" || trimmed.startsWith("~/") ? resolve4(homedir6(), trimmed.slice(2)) : trimmed;
+  const absolute = isAbsolute(expanded) ? resolve4(expanded) : resolve4(projectFolder, expanded);
   let projectReal;
   try {
     projectReal = realpathSync5(projectFolder);
@@ -41710,7 +42178,7 @@ function resolveOutputPath(projectFolder, inputPath) {
     );
   }
   const fileReal = realpathSync5(absolute);
-  if (!statSync9(fileReal).isFile()) {
+  if (!statSync10(fileReal).isFile()) {
     throw new OutputPathError(
       `Not a file: ${absolute}. save_output records one file at a time \u2014 call it once per file.`
     );
@@ -41786,7 +42254,7 @@ var ROADMAP_TOOLS = [
   },
   {
     name: "save_roadmap",
-    description: "Write a project's roadmap as a draft, replacing a draft that is there; an approved roadmap is never overwritten. Phases in build order, each with at most 6 features (opening a phase may add up to 2 more, 8 is the limit); a feature may wait only for features of its own phase, without loops. A validation phase's features are lines the user ticks, not cards. `later` holds what is deliberately not planned yet. Nothing is written when a rule is broken; the error names the rule.",
+    description: "Write a project's roadmap as a draft, replacing a draft that is there; an approved roadmap is never overwritten. When get_roadmap shows a draft, ask the user before replacing it: it may hold their own edits. A user who wants to write the roadmap themselves starts with one phase here (features may be empty) and goes on with update_roadmap. Phases in build order, each with at most 6 features (opening a phase may add up to 2 more, 8 is the limit); a feature may wait only for features of its own phase, without loops. A validation phase's features are lines the user ticks, not cards. `later` holds what is deliberately not planned yet. Nothing is written when a rule is broken; the error names the rule.",
     inputSchema: {
       type: "object",
       properties: {
@@ -41825,7 +42293,7 @@ var ROADMAP_TOOLS = [
   },
   {
     name: "update_roadmap",
-    description: "Edit a project's roadmap, one operation a call. approve: the draft becomes the roadmap. move_to_later / bring_forward (phaseId): push a phase that is not opened to Later, or bring it back or one place earlier. add_phase (name; optional goal, kind, featureIds): a new phase after every phase that is not in Later, with the Later lines or unopened features in `featureIds` (at most 8) moved into it; this is how a roadmap whose phases are all done goes on (`needsNextPhase` on get_roadmap), and it works at any time, on a draft too. Refused for a name another phase carries and for a feature that is a card or chain or sits in an opened phase. Only when the user asks for the phase: planning what comes next is their decision. add_feature (name, scope, phaseId; no phaseId = a Later line): refused when the phase already holds 8, then offer the next phase or Later. rename_feature (featureId, name and/or scope). remove_feature / move_feature (featureId; phaseId or null for Later): refused for a feature already opened as a card or chain. tick_line (featureId, checked): a validation line. add_card_as_feature (cardId, phaseId; no phaseId = a Later line): writes an existing card onto the roadmap as a feature named after it and links the two; only when the user explicitly asks, refused when the phase holds 8 or the card is already a feature. open_phase (phaseId): the user's yes to the phase's pending proposal; opens every chain and card of it in one step, links each feature and marks the phase opened. Only when the user explicitly asks: it creates cards, and a proposal opened once is not opened again. dismiss_phase_proposal (phaseId): the user turned it down, nothing is opened. remove: deletes the whole roadmap, draft or approved: its phases, features, Later lines, waits, pending proposals and the roadmap place on the project's cards. Cards and chains stay on the board as they are, a chain opened from the roadmap lives on as an ordinary chain. Only when the user explicitly asks to remove the roadmap: there is no undo, a new roadmap is drafted from scratch; never use it to redo a draft (save_roadmap replaces a draft) or because every phase is done (that is add_phase). Pass `expectedUpdatedAt` from get_roadmap; when the roadmap changed since, nothing is written and you read it again.",
+    description: "Edit a project's roadmap, one operation a call. approve: the draft becomes the roadmap. move_to_later / bring_forward (phaseId): push a phase that is not opened to Later, or bring it back or one place earlier. add_phase (name; optional goal, kind, featureIds): a new phase after every phase that is not in Later, with the Later lines or unopened features in `featureIds` (at most 8) moved into it, links and all; this is how a roadmap whose phases are all done goes on (`needsNextPhase` on get_roadmap), and it works at any time, on a draft too. Refused for a name another phase carries and for a feature that sits in an opened phase. Only when the user asks for the phase: planning what comes next is their decision. add_feature (name, scope, phaseId; no phaseId = a Later line): refused when the phase already holds 8, then offer the next phase or Later. rename_feature (featureId, name and/or scope). move_feature (featureId; phaseId or null for Later): a feature linked to a card or chain moves while its phase is not opened, and its link goes with it into or out of Later. remove_feature (featureId): refused for a feature that holds a card or chain; use unlink_feature. tick_line (featureId, checked): a validation line. add_card_as_feature (cardId, phaseId; no phaseId = a Later line): writes an existing card onto the roadmap as a feature named after it and links the two; a card in a chain is added as its whole chain. add_chain_as_feature (groupId, phaseId; no phaseId = a Later line): writes an existing chain as one feature named after it and links it, whatever its size. Both only when the user explicitly asks; refused when the phase holds 8, on a validation phase, or when the card or chain is already a feature. unlink_feature (featureId): takes a linked feature off the roadmap; the card or chain stays on the board as it is. Refused in an opened phase. open_feature_as_card (featureId): opens one unopened feature of an approved roadmap as a Backlog card named after it, with its scope as description, and links them, with no AI run. Only when the user explicitly asks: it creates a card. Refused on a draft, a Later line, a validation line, an opened phase and a feature already linked. open_phase (phaseId): the user's yes to the phase's pending proposal; opens every chain and card of it in one step, links each feature and marks the phase opened. Only when the user explicitly asks: it creates cards, and a proposal opened once is not opened again. dismiss_phase_proposal (phaseId): the user turned it down, nothing is opened. remove: deletes the whole roadmap, draft or approved: its phases, features, Later lines, waits, pending proposals and the roadmap place on the project's cards. Cards and chains stay on the board as they are, a chain opened from the roadmap lives on as an ordinary chain. Only when the user explicitly asks to remove the roadmap: there is no undo, a new roadmap is drafted from scratch; never use it to redo a draft (save_roadmap replaces a draft) or because every phase is done (that is add_phase). Pass `expectedUpdatedAt` from get_roadmap; when the roadmap changed since, nothing is written and you read it again.",
     inputSchema: {
       type: "object",
       properties: {
@@ -41834,6 +42302,7 @@ var ROADMAP_TOOLS = [
         phaseId: { type: ["string", "null"] },
         featureId: { type: "string" },
         cardId: { type: "string", description: "add_card_as_feature: the card's UUID" },
+        groupId: { type: "string", description: "add_chain_as_feature: the chain's UUID" },
         name: { type: "string" },
         scope: { type: "string" },
         goal: { type: "string", description: "add_phase: what the phase is for, one sentence" },
@@ -41917,7 +42386,7 @@ ${JSON.stringify(stored.proposal, null, 2)}`
       }
       const result = applyPhaseProposal2(db2, { projectId: projectId2, phaseId, author: IDEAFY_AUTHOR2 });
       const lines2 = result.features.map((feature) => {
-        const ids = feature.cards.map((card) => card.displayId ?? card.title).join(", ");
+        const ids = feature.cards.map((card2) => card2.displayId ?? card2.title).join(", ");
         const waits = feature.waitsFor.length ? `, waits for ${feature.waitsFor.join(", ")}` : ", starts now";
         return `- ${feature.name}: ${feature.groupCode ? `chain ${feature.groupCode} (${ids})` : ids}${waits}`;
       });
@@ -41943,7 +42412,16 @@ ${JSON.stringify(roadmap2, null, 2)}`);
         `Roadmap removed: ${count(removed.phases, "phase")}, ${count(removed.features, "feature")} and ${count(removed.later, "Later line")} deleted; ${count(removed.cardsWithPlacement, "card")} lost a roadmap place. Every card and chain is still on the board. The project has no roadmap now; this cannot be undone, a new one is drafted with save_roadmap.`
       );
     }
-    const roadmap = applyRoadmapOp2(db2, projectId2, args, "ideafy");
+    const { roadmap, card } = applyRoadmapOpWithCard2(
+      db2,
+      projectId2,
+      args,
+      "ideafy"
+    );
+    if (card) {
+      return text3(`Opened ${card.displayId ?? card.id} "${card.title}" in Backlog, linked to the feature.
+${JSON.stringify(roadmap, null, 2)}`);
+    }
     return text3(JSON.stringify(roadmap, null, 2));
   } catch (error2) {
     if (error2 instanceof RoadmapError2) return text3(`${name}: ${error2.message} Nothing was written.`, true);
@@ -41990,12 +42468,12 @@ function appPort(runtime = null, env = process.env) {
   if (runtime?.appState === "open" && runtime.port?.trim()) return runtime.port.trim();
   return "3030";
 }
-async function callApp(method, path14, body, options = {}) {
+async function callApp(method, path15, body, options = {}) {
   const port = options.port ?? appPort();
   const doFetch = options.fetchImpl ?? fetch;
   let response;
   try {
-    response = await doFetch(`http://127.0.0.1:${port}${path14}`, {
+    response = await doFetch(`http://127.0.0.1:${port}${path15}`, {
       method,
       headers: body === void 0 ? void 0 : { "Content-Type": "application/json" },
       body: body === void 0 ? void 0 : JSON.stringify(body),
@@ -42341,7 +42819,7 @@ function mergeChainText(result) {
 
 // test-report.ts
 import { readFileSync as readFileSync9 } from "node:fs";
-import path13 from "node:path";
+import path14 from "node:path";
 function readTerminalReport(db2, report) {
   if (!hasCapability(db2, "testReports")) {
     return { ok: false, message: missingCapabilityMessage("save_tests", "testReports") };
@@ -42483,7 +42961,7 @@ function readTestReport(db2, card, opts = {}) {
         checklistHtml: row?.testScenarios ?? null,
         screenshotsAttached: Boolean(opts.screenshots),
         // The recording's absolute path (IDE-699), for a terminal to open.
-        videoPath: run2.video ? path13.join(testReportRunDir2(card.id, run2.id, opts.homeDir), run2.video.file) : null,
+        videoPath: run2.video ? path14.join(testReportRunDir2(card.id, run2.id, opts.homeDir), run2.video.file) : null,
         summaryLine: summary?.state === "ready" ? `Summary video: ${summary.file}` : summary?.state === "pending" ? "Summary video: not ready yet; the app makes it while it is open and no run is going." : null,
         codeChanges,
         // IDE-810: after the merge the after-merge items count as left (isLanded, IDE-823).
@@ -42503,7 +42981,7 @@ function readTestReport(db2, card, opts = {}) {
     tried++;
     let data;
     try {
-      data = readFileSync9(path13.join(dir, artifact.file)).toString("base64");
+      data = readFileSync9(path14.join(dir, artifact.file)).toString("base64");
     } catch {
       continue;
     }
@@ -42577,9 +43055,9 @@ async function listUncommittedFiles(cwd, files) {
     if (files && files.length > 0) args.push("--", ...files);
     const { stdout } = await git2(cwd, ...args);
     return stdout.split("\n").filter((line) => line.length > 3).map((line) => {
-      const path14 = line.slice(3);
-      const arrow = path14.indexOf(" -> ");
-      return (arrow === -1 ? path14 : path14.slice(arrow + 4)).replace(/^"|"$/g, "");
+      const path15 = line.slice(3);
+      const arrow = path15.indexOf(" -> ");
+      return (arrow === -1 ? path15 : path15.slice(arrow + 4)).replace(/^"|"$/g, "");
     });
   } catch {
     return [];
@@ -42797,21 +43275,21 @@ function markdownCheckboxStats(markdown) {
 }
 var __dirname = dirname2(fileURLToPath(import.meta.url));
 function getDefaultDataDir() {
-  const home = homedir6();
+  const home = homedir7();
   switch (process.platform) {
     case "darwin":
-      return resolve4(home, "Library/Application Support/ideafy");
+      return resolve5(home, "Library/Application Support/ideafy");
     case "win32":
-      return resolve4(process.env.APPDATA || resolve4(home, "AppData/Roaming"), "ideafy");
+      return resolve5(process.env.APPDATA || resolve5(home, "AppData/Roaming"), "ideafy");
     default:
-      return resolve4(process.env.XDG_CONFIG_HOME || resolve4(home, ".config"), "ideafy");
+      return resolve5(process.env.XDG_CONFIG_HOME || resolve5(home, ".config"), "ideafy");
   }
 }
 function resolveDbPath() {
   const userDataEnv = process.env.IDEAFY_USER_DATA;
-  const dir = userDataEnv ? resolve4(userDataEnv) : getDefaultDataDir();
+  const dir = userDataEnv ? resolve5(userDataEnv) : getDefaultDataDir();
   mkdirSync8(dir, { recursive: true });
-  return resolve4(dir, "kanban.db");
+  return resolve5(dir, "kanban.db");
 }
 var DB_PATH = resolveDbPath();
 var db = (() => {
@@ -43026,7 +43504,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "update_card",
-        description: "Update a kanban card fields (title, description, solutionSummary, status, complexity, priority, useWorktree, groupId, workTemplateId, afterCardId, blockedBy, parked, splitFrom). For testScenarios, use save_tests instead \u2014 update_card rejects it to protect checkbox states. For outputPaths, use save_output \u2014 it validates the file against the project folder.",
+        description: "Update a kanban card fields (title, description, solutionSummary, status, complexity, priority, useWorktree, groupId, workTemplateId, afterCardId, blockedBy, parked, splitFrom). append: true adds description / solutionSummary to the card's text instead of replacing it; expectedUpdatedAt refuses the write when the card changed since you read it. When you update another card from a terminal, read it with get_card first and pass both: its updatedAt as expectedUpdatedAt and, for an addition, append: true with only the new section. For testScenarios, use save_tests instead \u2014 update_card rejects it to protect checkbox states. For outputPaths, use save_output \u2014 it validates the file against the project folder.",
         inputSchema: {
           type: "object",
           properties: {
@@ -43098,6 +43576,14 @@ ${buildPlanFormatGuide2()}`
             splitFrom: {
               type: ["string", "null"],
               description: "The card this one counts as broken out of (its split parent). null detaches it: the split record and the parent's link to it go together, the chain stays. A card ref makes it a child of that card and writes the parent's link: only for a card in the parent's chain with no parent or children of its own that does not wait on the parent. Refused while the parent is in Human Test, Completed or Withdrawn. With groupId in the same call, the chain is written first."
+            },
+            append: {
+              type: "boolean",
+              description: "true: description and solutionSummary are added to the card's text instead of replacing it. Send only the new section, in markdown. A block under a heading the card already has goes into that heading's section, and a block already on the card is not added twice. Only applies to description and solutionSummary."
+            },
+            expectedUpdatedAt: {
+              type: "string",
+              description: "The updatedAt returned by the get_card call you read the card with, exactly as returned. If the card changed since then, nothing is written and the error gives the current value: read it again."
             }
           },
           required: ["id"]
@@ -44236,7 +44722,16 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         };
       }
       case "update_card": {
-        const { id: rawId, afterCardId: rawAfterCardId, blockedBy: rawBlockedBy, parked: rawParked, splitFrom: rawSplitFrom, ...updates } = args;
+        const {
+          id: rawId,
+          afterCardId: rawAfterCardId,
+          blockedBy: rawBlockedBy,
+          parked: rawParked,
+          splitFrom: rawSplitFrom,
+          append: rawAppend,
+          expectedUpdatedAt: rawExpectedUpdatedAt,
+          ...updates
+        } = args;
         const id = resolveCardRef2(db, rawId);
         if (!id) {
           return {
@@ -44295,6 +44790,24 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             isError: true
           };
         }
+        if (rawAppend !== void 0 && typeof rawAppend !== "boolean") {
+          return { content: [{ type: "text", text: "update_card: append must be true or false." }], isError: true };
+        }
+        const append = rawAppend === true;
+        if (append && typeof updates.description !== "string" && typeof updates.solutionSummary !== "string") {
+          return {
+            content: [{ type: "text", text: "update_card: append only applies to description or solutionSummary. Nothing was written." }],
+            isError: true
+          };
+        }
+        if (rawExpectedUpdatedAt !== void 0 && (typeof rawExpectedUpdatedAt !== "string" || rawExpectedUpdatedAt.trim() === "")) {
+          return {
+            content: [{ type: "text", text: "update_card: expectedUpdatedAt must be the updatedAt string get_card returned. Nothing was written." }],
+            isError: true
+          };
+        }
+        const expectedUpdatedAt = rawExpectedUpdatedAt;
+        const staleMessage = (updatedAt) => `update_card: ${queueDisplayIdOf(id)} changed since you read it (updatedAt is now ${updatedAt}). Read it again with get_card; nothing was written.`;
         const fieldMap = {
           title: "title",
           description: "description",
@@ -44313,7 +44826,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           return {
             content: [{
               type: "text",
-              text: `update_card does not accept: ${unknownKeys.join(", ")}. Accepted fields: ${[...Object.keys(fieldMap), "afterCardId", "blockedBy", "parked", "splitFrom"].join(", ")}. For testScenarios use save_tests; for aiOpinion use save_opinion; for outputPaths use save_output; for the run queue use queue_card / unqueue_card.`
+              text: `update_card does not accept: ${unknownKeys.join(", ")}. Accepted fields: ${[...Object.keys(fieldMap), "afterCardId", "blockedBy", "parked", "splitFrom", "append", "expectedUpdatedAt"].join(", ")}. For testScenarios use save_tests; for aiOpinion use save_opinion; for outputPaths use save_output; for the run queue use queue_card / unqueue_card.`
             }],
             isError: true
           };
@@ -44367,6 +44880,12 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         const fields2 = updateCardFields(db, id, updates);
         const writeFields = Object.values(fields2).some((value) => value !== void 0);
         if (!writeFields && !reorder && blockedBy === void 0 && splitFrom === void 0 && parked !== void 0) {
+          if (expectedUpdatedAt !== void 0) {
+            const current = db.prepare("SELECT updated_at FROM cards WHERE id = ?").get(id);
+            if (current && current.updated_at !== expectedUpdatedAt) {
+              return { content: [{ type: "text", text: staleMessage(current.updated_at) }], isError: true };
+            }
+          }
           const result = setParked2(db, [id], parked, (/* @__PURE__ */ new Date()).toISOString());
           const skip = result.skipped[0];
           if (skip) {
@@ -44399,7 +44918,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             author: IDEAFY_AUTHOR2,
             afterCardId: reorder ? afterCardId ?? null : void 0,
             blockedBy,
-            splitFrom
+            splitFrom,
+            append,
+            expectedUpdatedAt
           });
         } catch (error2) {
           if (error2 instanceof SplitParentError2) {
@@ -44408,12 +44929,29 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           throw error2;
         }
         if (!outcome2.ok) {
+          if (outcome2.reason === "stale") {
+            return { content: [{ type: "text", text: staleMessage(outcome2.updatedAt) }], isError: true };
+          }
           return {
             content: [{ type: "text", text: `Card not found: ${id}` }],
             isError: true
           };
         }
-        const written = Object.keys(updates).filter((key2) => key2 in fieldMap);
+        const appendedCounts = outcome2.appended ?? {};
+        const appendSkipped = (key2) => append && (key2 === "description" || key2 === "solutionSummary") && appendedCounts[key2] === 0;
+        const written = Object.keys(updates).filter((key2) => key2 in fieldMap && !appendSkipped(key2)).map((key2) => {
+          const added = append ? appendedCounts[key2] : void 0;
+          return added ? `${key2} (appended ${added} ${added === 1 ? "block" : "blocks"})` : key2;
+        });
+        const otherWork = reorder || blockedBy !== void 0 || splitFrom !== void 0 || parked !== void 0;
+        if (append && written.length === 0 && !otherWork) {
+          return {
+            content: [{
+              type: "text",
+              text: `update_card: everything you sent is already on ${queueDisplayIdOf(id)}; nothing was written. Card is in "${readStatus(id)}".`
+            }]
+          };
+        }
         if (reorder) written.push("afterCardId");
         if (blockedBy !== void 0) written.push("blockedBy");
         if (outcome2.split?.changed) written.push("splitFrom");
@@ -44429,7 +44967,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         return {
           content: [{
             type: "text",
-            text: `Card ${id} updated (${written.join(", ") || "nothing changed"}).${placedNote}${splitNote2}${parkNote} Card is in "${readStatus(id)}".` + (written.includes("description") || written.includes("solutionSummary") ? mockupNoteFor(id) : "")
+            text: `Card ${id} updated (${written.join(", ") || "nothing changed"}).${placedNote}${splitNote2}${parkNote} Card is in "${readStatus(id)}".` + (written.some((key2) => key2.startsWith("description") || key2.startsWith("solutionSummary")) ? mockupNoteFor(id) : "")
           }]
         };
       }
@@ -45452,7 +45990,7 @@ ${waiting}` : ""}` : choice === "silent" ? `${bound} This session is outside eve
         }
         const checkout = inWorktree ? process.cwd() : folder;
         const ownFiles = new Set(self?.touchedFiles ?? []);
-        const uncommitted = checkout && await isGitRepo2(checkout) ? (await listUncommittedFiles(checkout, files.length ? files : null)).map((f) => inWorktree && folder ? relative2(folder, resolve4(checkout, f)) : f).filter((f) => !ownFiles.has(f)) : [];
+        const uncommitted = checkout && await isGitRepo2(checkout) ? (await listUncommittedFiles(checkout, files.length ? files : null)).map((f) => inWorktree && folder ? relative2(folder, resolve5(checkout, f)) : f).filter((f) => !ownFiles.has(f)) : [];
         const openWork = files.length ? (await listOpenWork3(
           db,
           { projectId: projectId2, excludeCardId: buildingCardId, files },
@@ -45598,6 +46136,8 @@ ${waiting}` : ""}` : choice === "silent" ? `${bound} This session is outside eve
           if (!hasCapability(db, "autopilot")) {
             return { content: [{ type: "text", text: missingCapabilityMessage("queue_card", "autopilot") }], isError: true };
           }
+          const chainSend = chainSendForCard2(db, cardId);
+          const chainNote = chainSend ? chainSend.closed || chainSend.blocked ? ` Only this card goes; the rest of ${chainSend.code} is not sent (${chainSend.closed ?? chainSend.blocked}).` : ` Only this card goes; the rest of ${chainSend.code} is not sent. To send the whole chain: queue_card({ groupId: "${chainSend.code}", autopilot: true${rawMode === "ralph" ? ', mode: "ralph"' : ""} })${chainSend.opensBranch ? ", which opens an integration branch" : ""}.` : "";
           const started = startAutopilot2(
             db,
             cardId,
@@ -45635,7 +46175,7 @@ ${waiting}` : ""}` : choice === "silent" ? `${bound} This session is outside eve
           return {
             content: [{
               type: "text",
-              text: `${started.displayId} is on ${started.mode === "ralph" ? "Ralph" : "Autopilot"}${ralphLimit} (${started.stage}) at #${started.rank} in the run queue. ${armed2} It stops at Ready to merge or with a reason on the card; merging stays the user's call.` + (started.mode === "ralph" ? " A [ui] group whose run never used the browser stops it \u2014 Ralph does not accept a text report." : "")
+              text: `${started.displayId} is on ${started.mode === "ralph" ? "Ralph" : "Autopilot"}${ralphLimit} (${started.stage}) at #${started.rank} in the run queue. ${armed2} It stops at Ready to merge or with a reason on the card; merging stays the user's call.` + (started.mode === "ralph" ? " A [ui] group whose run never used the browser stops it \u2014 Ralph does not accept a text report." : "") + chainNote
             }]
           };
         }
@@ -45799,7 +46339,7 @@ ${waiting}` : ""}` : choice === "silent" ? `${bound} This session is outside eve
         const projects = listProjects2(db, { query }).map(
           (project) => project.mode === "work" ? { ...project, workTemplates: workTemplateChoices(db, project.id) } : project
         );
-        const shared = sharedPrefixes2(listProjects2(db));
+        const shared2 = sharedPrefixes2(listProjects2(db));
         const notes = [];
         if (query && projects.length > 1) {
           notes.push(`"${query}" matches ${projects.length} projects. Ask the user which one; do not guess.`);
@@ -45807,9 +46347,9 @@ ${waiting}` : ""}` : choice === "silent" ? `${bound} This session is outside eve
         if (query && projects.length === 0) {
           notes.push(`No project matches "${query}". Call list_projects without a query to see them all.`);
         }
-        if (shared.length) {
+        if (shared2.length) {
           notes.push(
-            `More than one project uses the prefix ${shared.join(", ")}: a card code with it is ambiguous \u2014 confirm the project.`
+            `More than one project uses the prefix ${shared2.join(", ")}: a card code with it is ambiguous \u2014 confirm the project.`
           );
         }
         return {
