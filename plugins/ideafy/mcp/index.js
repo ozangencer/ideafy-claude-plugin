@@ -27488,12 +27488,13 @@ function projectsInWorkspace(projects, workspace) {
 function isCardInWorkspace(card, projects, workspace) {
   return projectModeOf(card.projectId, projects) === workspace;
 }
-function shouldUseWorktree(card, project) {
+function shouldUseWorktree(card, project, opts = {}) {
   if (project?.mode === "work") return false;
+  if (opts.inIntegrationChain) return true;
   return card.useWorktree ?? project?.useWorktrees ?? true;
 }
-function resolveEffectiveWorktree(card, project) {
-  const effective = shouldUseWorktree(card, project);
+function resolveEffectiveWorktree(card, project, opts = {}) {
+  const effective = shouldUseWorktree(card, project, opts);
   if (!effective) return { enforced: false, targetBranch: null };
   if (card.gitBranchName) {
     return { enforced: true, targetBranch: card.gitBranchName };
@@ -28072,6 +28073,312 @@ function chainOverlapWaitReason(db2, cardId) {
   }
 }
 
+// ../lib/card-ops/groups.ts
+var present = /* @__PURE__ */ new WeakMap();
+function hasIntegrationColumns(db2) {
+  if (present.get(db2)) return true;
+  const groups = db2.prepare(`PRAGMA table_info("card_groups")`).all();
+  const cards = db2.prepare(`PRAGMA table_info("cards")`).all();
+  const found = groups.some((c) => c.name === "integration_branch") && cards.some((c) => c.name === "chain_merged_at");
+  if (found) present.set(db2, true);
+  return found;
+}
+function integrationBranchName(code, groupId) {
+  const slug = code.toLowerCase().replace(/[^a-z0-9]+/g, "") || "chain";
+  return `chain/${slug}-${groupId.replace(/-/g, "").slice(0, 6)}`;
+}
+var DEFAULT_GROUP_COLOR = "#5e6ad2";
+function normalizeGroupId(value) {
+  if (value === void 0) return void 0;
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+var CardGroupError = class extends Error {
+  constructor(message, kind = "invalid", clash) {
+    super(message);
+    this.kind = kind;
+    this.clash = clash;
+    this.name = "CardGroupError";
+  }
+  kind;
+  clash;
+};
+function assertGroupsTable(db2) {
+  const row = getRow(db2, `SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'card_groups'`);
+  if (!row) {
+    throw new CardGroupError(
+      "This Ideafy database has no card groups yet. Update the Ideafy app, then try again."
+    );
+  }
+}
+var archiveColumnCache = /* @__PURE__ */ new WeakMap();
+function hasArchiveColumn(db2) {
+  const cached5 = archiveColumnCache.get(db2);
+  if (cached5 !== void 0) return cached5;
+  const has = allRows(db2, `PRAGMA table_info(card_groups)`).some(
+    (column) => column.name === "archived_at"
+  );
+  archiveColumnCache.set(db2, has);
+  return has;
+}
+function assertProjectExists(db2, projectId2) {
+  if (!getRow(db2, `SELECT id FROM projects WHERE id = ?`, projectId2)) {
+    throw new CardGroupError(`Project not found: ${projectId2}`);
+  }
+}
+function selectGroups(db2) {
+  return `
+  SELECT
+    g.id, g.project_id AS projectId, g.code, g.name, g.color, g.created_at AS createdAt,
+    ${hasArchiveColumn(db2) ? "g.archived_at" : "NULL"} AS archivedAt,
+    ${hasIntegrationColumns(db2) ? "g.integration_branch AS integrationBranch, g.merged_commit AS mergedCommit," : ""}
+    (SELECT COUNT(*) FROM cards c WHERE c.group_id = g.id) AS memberCount
+  FROM card_groups g
+`;
+}
+function getGroup(db2, id) {
+  assertGroupsTable(db2);
+  return getRow(db2, `${selectGroups(db2)} WHERE g.id = ?`, id) ?? null;
+}
+function listGroups(db2, projectId2, { includeArchived = true } = {}) {
+  assertGroupsTable(db2);
+  const rows = projectId2 ? allRows(
+    db2,
+    `${selectGroups(db2)} WHERE g.project_id IS NULL OR g.project_id = ? ORDER BY g.code`,
+    projectId2
+  ) : allRows(db2, `${selectGroups(db2)} ORDER BY g.code`);
+  return includeArchived ? rows : rows.filter((g) => !g.archivedAt);
+}
+function memberProgress(db2, groupId) {
+  const row = getRow(
+    db2,
+    `SELECT COUNT(*) AS total, SUM(status NOT IN ('completed', 'withdrawn')) AS open FROM cards WHERE group_id = ?`,
+    groupId
+  );
+  return { total: Number(row?.total ?? 0), open: Number(row?.open ?? 0) };
+}
+function findCodeClash(db2, code, projectId2, exceptId) {
+  const candidates = listGroups(db2, projectId2 ?? void 0, { includeArchived: false });
+  return candidates.find((g) => g.id !== exceptId && g.code.toUpperCase() === code) ?? null;
+}
+function codeClashError(db2, code, clash) {
+  const { total, open } = memberProgress(db2, clash.id);
+  const finished2 = total > 0 && open === 0;
+  const detail = { id: clash.id, code: clash.code, name: clash.name, finished: finished2, done: total - open, total };
+  if (finished2) {
+    return new CardGroupError(
+      `Code ${code} is taken by a finished chain: ${clash.id} (${clash.name}), ${total}/${total} cards completed or withdrawn. Do not add new work to it unless this card continues that exact work. To reuse the code, archive it with update_group({ id: "${clash.id}", archived: true }) and call create_group again, or pick another code (e.g. ${suggestCode(code)}).`,
+      "conflict",
+      detail
+    );
+  }
+  return new CardGroupError(
+    `A chain with code ${code} already exists: ${clash.id} (${clash.name}). Use that id as groupId instead of creating a new one.`,
+    "conflict",
+    detail
+  );
+}
+function suggestCode(code) {
+  const match = /^(.*?)(\d+)$/.exec(code);
+  const next = match ? `${match[1]}${Number(match[2]) + 1}` : `${code}2`;
+  return next.length <= GROUP_CODE_MAX ? next : `${code.slice(0, GROUP_CODE_MAX - 1)}2`;
+}
+function assertGroupAssignable(db2, groupId, projectId2) {
+  if (groupId === null || groupId === void 0) return;
+  const group = getGroup(db2, groupId);
+  if (!group) {
+    throw new CardGroupError(`Chain not found: ${groupId}. Call list_groups for valid ids, or create_group first.`);
+  }
+  if (group.projectId && projectId2 && group.projectId !== projectId2) {
+    throw new CardGroupError(
+      `Chain ${group.code} belongs to another project (${group.projectId}); this card is in ${projectId2}.`
+    );
+  }
+  if (group.archivedAt) {
+    throw new CardGroupError(
+      `Chain ${group.code} is archived. Unarchive it with update_group({ id: "${group.id}", archived: false }) or create a new chain.`,
+      "conflict"
+    );
+  }
+}
+function createGroup(db2, input, now = (/* @__PURE__ */ new Date()).toISOString()) {
+  assertGroupsTable(db2);
+  const code = normalizeGroupCode(input.code ?? "");
+  if (!code) {
+    throw new CardGroupError("Chain code is required: letters and digits, up to 6 characters (e.g. MOBILE).");
+  }
+  const projectId2 = input.projectId || null;
+  if (projectId2) assertProjectExists(db2, projectId2);
+  const clash = findCodeClash(db2, code, projectId2, null);
+  if (clash) throw codeClashError(db2, code, clash);
+  const row = {
+    id: globalThis.crypto.randomUUID(),
+    projectId: projectId2,
+    code,
+    // A nameless group reads as its code — the backfill writes the same.
+    name: input.name?.trim() || code,
+    // Not sent: the picker's default, so a terminal-made group does not show
+    // up grey next to hand-made ones. An explicit null or "" means no color.
+    color: input.color === void 0 ? DEFAULT_GROUP_COLOR : input.color || null,
+    createdAt: now,
+    archivedAt: null
+  };
+  runChanges(
+    db2,
+    `INSERT INTO card_groups (id, project_id, code, name, color, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
+    row.id,
+    row.projectId,
+    row.code,
+    row.name,
+    row.color,
+    row.createdAt
+  );
+  let integrationBranch = null;
+  if (input.integrationBranch && hasIntegrationColumns(db2)) {
+    integrationBranch = integrationBranchName(code, row.id);
+    runChanges(db2, `UPDATE card_groups SET integration_branch = ? WHERE id = ?`, integrationBranch, row.id);
+  }
+  return { ...row, memberCount: 0, integrationBranch, mergedCommit: null };
+}
+function updateGroup(db2, id, updates, now = (/* @__PURE__ */ new Date()).toISOString()) {
+  const existing = getGroup(db2, id);
+  if (!existing) throw new CardGroupError(`Chain not found: ${id}`, "not_found");
+  const code = updates.code !== void 0 ? normalizeGroupCode(String(updates.code)) : existing.code;
+  const name = updates.name !== void 0 ? String(updates.name).trim() : existing.name;
+  if (!code || !name) throw new CardGroupError("Chain code and name cannot be empty.");
+  const color = updates.color !== void 0 ? updates.color || null : existing.color;
+  const projectId2 = updates.projectId !== void 0 ? updates.projectId || null : existing.projectId;
+  const wasArchived = Boolean(existing.archivedAt);
+  const archived = updates.archived !== void 0 ? Boolean(updates.archived) : wasArchived;
+  if (code === existing.code && name === existing.name && color === existing.color && projectId2 === existing.projectId && archived === wasArchived) {
+    return existing;
+  }
+  if (archived !== wasArchived && !hasArchiveColumn(db2)) {
+    throw new CardGroupError("This Ideafy database cannot archive groups yet. Update the Ideafy app, then try again.");
+  }
+  if (archived && !wasArchived) {
+    const { open } = memberProgress(db2, id);
+    if (open > 0) {
+      throw new CardGroupError(
+        `Chain ${existing.code} has ${open} open card(s); finish or move them before archiving.`,
+        "conflict"
+      );
+    }
+  }
+  if (projectId2 !== existing.projectId && projectId2) {
+    assertProjectExists(db2, projectId2);
+    const strays = getRow(
+      db2,
+      `SELECT COUNT(*) AS count FROM cards WHERE group_id = ? AND project_id IS NOT NULL AND project_id != ?`,
+      id,
+      projectId2
+    );
+    if (Number(strays?.count ?? 0) > 0) {
+      throw new CardGroupError(
+        `Chain ${existing.code} has ${strays.count} card(s) from another project; move them out of the chain first, or keep it global.`,
+        "conflict"
+      );
+    }
+  }
+  const unarchiving = wasArchived && !archived;
+  if (!archived && (unarchiving || code !== existing.code || projectId2 !== existing.projectId)) {
+    const clash = findCodeClash(db2, code, projectId2, id);
+    if (clash && unarchiving && code === existing.code) {
+      if (memberProgress(db2, clash.id).total === 0) {
+        throw new CardGroupError(
+          `Code ${code} is held by an empty chain ${clash.id} (${clash.name}) with no cards. Delete it with delete_group({ id: "${clash.id}" }) and unarchive again, or change this chain's code in the same call.`,
+          "conflict"
+        );
+      }
+      throw new CardGroupError(
+        `Code ${code} is now used by chain ${clash.id} (${clash.name}); change this chain's code in the same call to unarchive it.`,
+        "conflict"
+      );
+    }
+    if (clash) {
+      throw new CardGroupError(`Code ${code} is already used by chain ${clash.id} (${clash.name}).`, "conflict");
+    }
+  }
+  const archivedAt = archived ? existing.archivedAt ?? now : null;
+  if (hasArchiveColumn(db2)) {
+    runChanges(
+      db2,
+      `UPDATE card_groups SET project_id = ?, code = ?, name = ?, color = ?, archived_at = ? WHERE id = ?`,
+      projectId2,
+      code,
+      name,
+      color,
+      archivedAt,
+      id
+    );
+  } else {
+    runChanges(
+      db2,
+      `UPDATE card_groups SET project_id = ?, code = ?, name = ?, color = ? WHERE id = ?`,
+      projectId2,
+      code,
+      name,
+      color,
+      id
+    );
+  }
+  return { ...existing, projectId: projectId2, code, name, color, archivedAt };
+}
+function deleteGroup(db2, id) {
+  return transaction(db2, () => {
+    const group = getGroup(db2, id);
+    if (!group) throw new CardGroupError(`Chain not found: ${id}`, "not_found");
+    const { changes } = runChanges(db2, `UPDATE cards SET group_id = NULL WHERE group_id = ?`, id);
+    runChanges(db2, `DELETE FROM card_groups WHERE id = ?`, id);
+    return { group, releasedCards: changes };
+  });
+}
+function moveCardInChain(db2, cardId, afterCardId, expectedGroupId) {
+  if (afterCardId === cardId) {
+    throw new CardGroupError("afterCardId cannot be the card itself.");
+  }
+  return transaction(db2, () => {
+    const card = getRow(db2, `SELECT group_id AS groupId FROM cards WHERE id = ?`, cardId);
+    if (!card) throw new CardGroupError(`Card not found: ${cardId}`, "not_found");
+    if (expectedGroupId !== void 0 && card.groupId !== expectedGroupId) {
+      throw new CardGroupError("Card is not in this chain.");
+    }
+    if (!card.groupId) {
+      throw new CardGroupError(
+        "This card is in no chain, so it has nothing to order. Pass groupId in the same call to add it to one."
+      );
+    }
+    const members = allRows(
+      db2,
+      `SELECT id, group_order AS groupOrder, task_number AS taskNumber FROM cards WHERE group_id = ?`,
+      card.groupId
+    );
+    if (afterCardId !== null && !members.some((member) => member.id === afterCardId)) {
+      throw new CardGroupError("afterCardId is not in this card's chain. Call list_groups to see the chain.");
+    }
+    const current = [...members].sort(compareByChainOrder);
+    const ids = placeAfter(members, cardId, afterCardId);
+    const position = ids.indexOf(cardId) + 1;
+    if (ids.every((id, index) => id === current[index].id)) {
+      return {
+        groupId: card.groupId,
+        position,
+        total: ids.length,
+        order: current.map((member) => ({ id: member.id, groupOrder: member.groupOrder })),
+        changed: false
+      };
+    }
+    const write = db2.prepare(`UPDATE cards SET group_order = ? WHERE id = ?`);
+    ids.forEach((id, index) => write.run(index + 1, id));
+    return {
+      groupId: card.groupId,
+      position,
+      total: ids.length,
+      order: ids.map((id, index) => ({ id, groupOrder: index + 1 })),
+      changed: true
+    };
+  });
+}
+
 // ../lib/card-ops/queue.ts
 var ROW_SELECT = `
   SELECT c.id, c.title, c.status, c.description,
@@ -28090,7 +28397,8 @@ var ROW_SELECT = `
          p.mode AS projectMode,
          p.use_worktrees AS projectUseWorktrees,
          c.autopilot_stage AS autopilotStage,
-         %REPORTS% AS testReports
+         %REPORTS% AS testReports,
+         %CHAIN% AS inIntegrationChain
   FROM cards c LEFT JOIN projects p ON p.id = c.project_id`;
 var reportsColumnCache = /* @__PURE__ */ new WeakMap();
 function rowSelect(db2) {
@@ -28099,7 +28407,8 @@ function rowSelect(db2) {
     has = db2.prepare(`PRAGMA table_info("cards")`).all().some((column) => column.name === "test_reports");
     if (has) reportsColumnCache.set(db2, true);
   }
-  return ROW_SELECT.replace("%REPORTS%", has ? "c.test_reports" : "NULL");
+  const chain = hasIntegrationColumns(db2) ? `EXISTS (SELECT 1 FROM card_groups g WHERE g.id = c.group_id AND g.integration_branch IS NOT NULL AND g.merged_commit IS NULL)` : "0";
+  return ROW_SELECT.replace("%REPORTS%", has ? "c.test_reports" : "NULL").replace("%CHAIN%", chain);
 }
 function toQueueRow(raw) {
   return {
@@ -28107,7 +28416,8 @@ function toQueueRow(raw) {
     // Anything but "all" is the default; a stray value never widens a run.
     queueVerifyScope: raw.queueVerifyScope === null ? null : raw.queueVerifyScope === "all" ? "all" : "next",
     useWorktree: raw.useWorktree === null ? null : !!raw.useWorktree,
-    projectUseWorktrees: raw.projectUseWorktrees === null ? null : !!raw.projectUseWorktrees
+    projectUseWorktrees: raw.projectUseWorktrees === null ? null : !!raw.projectUseWorktrees,
+    inIntegrationChain: !!raw.inIntegrationChain
   };
 }
 function listQueueRows(db2) {
@@ -28176,7 +28486,8 @@ function queuedRunsInWorktree(row) {
   if (kind === "planning") return false;
   const useWorktree = shouldUseWorktree(
     { useWorktree: row.useWorktree },
-    { useWorktrees: row.projectUseWorktrees, mode: row.projectMode }
+    { useWorktrees: row.projectUseWorktrees, mode: row.projectMode },
+    { inIntegrationChain: row.inIntegrationChain }
   );
   return useWorktree && !!row.projectId && row.taskNumber != null || activeWorktree;
 }
@@ -28273,12 +28584,12 @@ function isParkableStatus(status) {
 }
 
 // ../lib/card-ops/park.ts
-var present = /* @__PURE__ */ new WeakMap();
+var present2 = /* @__PURE__ */ new WeakMap();
 function hasParkedColumn(db2) {
-  if (present.get(db2)) return true;
+  if (present2.get(db2)) return true;
   const columns2 = db2.prepare(`PRAGMA table_info("cards")`).all();
   const found = columns2.some((column) => column.name === "parked_at");
-  if (found) present.set(db2, true);
+  if (found) present2.set(db2, true);
   return found;
 }
 function clearParked(db2, id) {
@@ -29731,312 +30042,6 @@ async function findCardBranch(projectPath, idPrefix, taskNumber) {
     (w2) => w2.branch === branchName && !w2.isPrunable && !w2.foreign && existsSync6(w2.path)
   );
   return { branchName, worktreePath: worktree?.path ?? null };
-}
-
-// ../lib/card-ops/groups.ts
-var present2 = /* @__PURE__ */ new WeakMap();
-function hasIntegrationColumns(db2) {
-  if (present2.get(db2)) return true;
-  const groups = db2.prepare(`PRAGMA table_info("card_groups")`).all();
-  const cards = db2.prepare(`PRAGMA table_info("cards")`).all();
-  const found = groups.some((c) => c.name === "integration_branch") && cards.some((c) => c.name === "chain_merged_at");
-  if (found) present2.set(db2, true);
-  return found;
-}
-function integrationBranchName(code, groupId) {
-  const slug = code.toLowerCase().replace(/[^a-z0-9]+/g, "") || "chain";
-  return `chain/${slug}-${groupId.replace(/-/g, "").slice(0, 6)}`;
-}
-var DEFAULT_GROUP_COLOR = "#5e6ad2";
-function normalizeGroupId(value) {
-  if (value === void 0) return void 0;
-  return typeof value === "string" && value.trim() ? value.trim() : null;
-}
-var CardGroupError = class extends Error {
-  constructor(message, kind = "invalid", clash) {
-    super(message);
-    this.kind = kind;
-    this.clash = clash;
-    this.name = "CardGroupError";
-  }
-  kind;
-  clash;
-};
-function assertGroupsTable(db2) {
-  const row = getRow(db2, `SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'card_groups'`);
-  if (!row) {
-    throw new CardGroupError(
-      "This Ideafy database has no card groups yet. Update the Ideafy app, then try again."
-    );
-  }
-}
-var archiveColumnCache = /* @__PURE__ */ new WeakMap();
-function hasArchiveColumn(db2) {
-  const cached5 = archiveColumnCache.get(db2);
-  if (cached5 !== void 0) return cached5;
-  const has = allRows(db2, `PRAGMA table_info(card_groups)`).some(
-    (column) => column.name === "archived_at"
-  );
-  archiveColumnCache.set(db2, has);
-  return has;
-}
-function assertProjectExists(db2, projectId2) {
-  if (!getRow(db2, `SELECT id FROM projects WHERE id = ?`, projectId2)) {
-    throw new CardGroupError(`Project not found: ${projectId2}`);
-  }
-}
-function selectGroups(db2) {
-  return `
-  SELECT
-    g.id, g.project_id AS projectId, g.code, g.name, g.color, g.created_at AS createdAt,
-    ${hasArchiveColumn(db2) ? "g.archived_at" : "NULL"} AS archivedAt,
-    ${hasIntegrationColumns(db2) ? "g.integration_branch AS integrationBranch, g.merged_commit AS mergedCommit," : ""}
-    (SELECT COUNT(*) FROM cards c WHERE c.group_id = g.id) AS memberCount
-  FROM card_groups g
-`;
-}
-function getGroup(db2, id) {
-  assertGroupsTable(db2);
-  return getRow(db2, `${selectGroups(db2)} WHERE g.id = ?`, id) ?? null;
-}
-function listGroups(db2, projectId2, { includeArchived = true } = {}) {
-  assertGroupsTable(db2);
-  const rows = projectId2 ? allRows(
-    db2,
-    `${selectGroups(db2)} WHERE g.project_id IS NULL OR g.project_id = ? ORDER BY g.code`,
-    projectId2
-  ) : allRows(db2, `${selectGroups(db2)} ORDER BY g.code`);
-  return includeArchived ? rows : rows.filter((g) => !g.archivedAt);
-}
-function memberProgress(db2, groupId) {
-  const row = getRow(
-    db2,
-    `SELECT COUNT(*) AS total, SUM(status NOT IN ('completed', 'withdrawn')) AS open FROM cards WHERE group_id = ?`,
-    groupId
-  );
-  return { total: Number(row?.total ?? 0), open: Number(row?.open ?? 0) };
-}
-function findCodeClash(db2, code, projectId2, exceptId) {
-  const candidates = listGroups(db2, projectId2 ?? void 0, { includeArchived: false });
-  return candidates.find((g) => g.id !== exceptId && g.code.toUpperCase() === code) ?? null;
-}
-function codeClashError(db2, code, clash) {
-  const { total, open } = memberProgress(db2, clash.id);
-  const finished2 = total > 0 && open === 0;
-  const detail = { id: clash.id, code: clash.code, name: clash.name, finished: finished2, done: total - open, total };
-  if (finished2) {
-    return new CardGroupError(
-      `Code ${code} is taken by a finished chain: ${clash.id} (${clash.name}), ${total}/${total} cards completed or withdrawn. Do not add new work to it unless this card continues that exact work. To reuse the code, archive it with update_group({ id: "${clash.id}", archived: true }) and call create_group again, or pick another code (e.g. ${suggestCode(code)}).`,
-      "conflict",
-      detail
-    );
-  }
-  return new CardGroupError(
-    `A chain with code ${code} already exists: ${clash.id} (${clash.name}). Use that id as groupId instead of creating a new one.`,
-    "conflict",
-    detail
-  );
-}
-function suggestCode(code) {
-  const match = /^(.*?)(\d+)$/.exec(code);
-  const next = match ? `${match[1]}${Number(match[2]) + 1}` : `${code}2`;
-  return next.length <= GROUP_CODE_MAX ? next : `${code.slice(0, GROUP_CODE_MAX - 1)}2`;
-}
-function assertGroupAssignable(db2, groupId, projectId2) {
-  if (groupId === null || groupId === void 0) return;
-  const group = getGroup(db2, groupId);
-  if (!group) {
-    throw new CardGroupError(`Chain not found: ${groupId}. Call list_groups for valid ids, or create_group first.`);
-  }
-  if (group.projectId && projectId2 && group.projectId !== projectId2) {
-    throw new CardGroupError(
-      `Chain ${group.code} belongs to another project (${group.projectId}); this card is in ${projectId2}.`
-    );
-  }
-  if (group.archivedAt) {
-    throw new CardGroupError(
-      `Chain ${group.code} is archived. Unarchive it with update_group({ id: "${group.id}", archived: false }) or create a new chain.`,
-      "conflict"
-    );
-  }
-}
-function createGroup(db2, input, now = (/* @__PURE__ */ new Date()).toISOString()) {
-  assertGroupsTable(db2);
-  const code = normalizeGroupCode(input.code ?? "");
-  if (!code) {
-    throw new CardGroupError("Chain code is required: letters and digits, up to 6 characters (e.g. MOBILE).");
-  }
-  const projectId2 = input.projectId || null;
-  if (projectId2) assertProjectExists(db2, projectId2);
-  const clash = findCodeClash(db2, code, projectId2, null);
-  if (clash) throw codeClashError(db2, code, clash);
-  const row = {
-    id: globalThis.crypto.randomUUID(),
-    projectId: projectId2,
-    code,
-    // A nameless group reads as its code — the backfill writes the same.
-    name: input.name?.trim() || code,
-    // Not sent: the picker's default, so a terminal-made group does not show
-    // up grey next to hand-made ones. An explicit null or "" means no color.
-    color: input.color === void 0 ? DEFAULT_GROUP_COLOR : input.color || null,
-    createdAt: now,
-    archivedAt: null
-  };
-  runChanges(
-    db2,
-    `INSERT INTO card_groups (id, project_id, code, name, color, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
-    row.id,
-    row.projectId,
-    row.code,
-    row.name,
-    row.color,
-    row.createdAt
-  );
-  let integrationBranch = null;
-  if (input.integrationBranch && hasIntegrationColumns(db2)) {
-    integrationBranch = integrationBranchName(code, row.id);
-    runChanges(db2, `UPDATE card_groups SET integration_branch = ? WHERE id = ?`, integrationBranch, row.id);
-  }
-  return { ...row, memberCount: 0, integrationBranch, mergedCommit: null };
-}
-function updateGroup(db2, id, updates, now = (/* @__PURE__ */ new Date()).toISOString()) {
-  const existing = getGroup(db2, id);
-  if (!existing) throw new CardGroupError(`Chain not found: ${id}`, "not_found");
-  const code = updates.code !== void 0 ? normalizeGroupCode(String(updates.code)) : existing.code;
-  const name = updates.name !== void 0 ? String(updates.name).trim() : existing.name;
-  if (!code || !name) throw new CardGroupError("Chain code and name cannot be empty.");
-  const color = updates.color !== void 0 ? updates.color || null : existing.color;
-  const projectId2 = updates.projectId !== void 0 ? updates.projectId || null : existing.projectId;
-  const wasArchived = Boolean(existing.archivedAt);
-  const archived = updates.archived !== void 0 ? Boolean(updates.archived) : wasArchived;
-  if (code === existing.code && name === existing.name && color === existing.color && projectId2 === existing.projectId && archived === wasArchived) {
-    return existing;
-  }
-  if (archived !== wasArchived && !hasArchiveColumn(db2)) {
-    throw new CardGroupError("This Ideafy database cannot archive groups yet. Update the Ideafy app, then try again.");
-  }
-  if (archived && !wasArchived) {
-    const { open } = memberProgress(db2, id);
-    if (open > 0) {
-      throw new CardGroupError(
-        `Chain ${existing.code} has ${open} open card(s); finish or move them before archiving.`,
-        "conflict"
-      );
-    }
-  }
-  if (projectId2 !== existing.projectId && projectId2) {
-    assertProjectExists(db2, projectId2);
-    const strays = getRow(
-      db2,
-      `SELECT COUNT(*) AS count FROM cards WHERE group_id = ? AND project_id IS NOT NULL AND project_id != ?`,
-      id,
-      projectId2
-    );
-    if (Number(strays?.count ?? 0) > 0) {
-      throw new CardGroupError(
-        `Chain ${existing.code} has ${strays.count} card(s) from another project; move them out of the chain first, or keep it global.`,
-        "conflict"
-      );
-    }
-  }
-  const unarchiving = wasArchived && !archived;
-  if (!archived && (unarchiving || code !== existing.code || projectId2 !== existing.projectId)) {
-    const clash = findCodeClash(db2, code, projectId2, id);
-    if (clash && unarchiving && code === existing.code) {
-      if (memberProgress(db2, clash.id).total === 0) {
-        throw new CardGroupError(
-          `Code ${code} is held by an empty chain ${clash.id} (${clash.name}) with no cards. Delete it with delete_group({ id: "${clash.id}" }) and unarchive again, or change this chain's code in the same call.`,
-          "conflict"
-        );
-      }
-      throw new CardGroupError(
-        `Code ${code} is now used by chain ${clash.id} (${clash.name}); change this chain's code in the same call to unarchive it.`,
-        "conflict"
-      );
-    }
-    if (clash) {
-      throw new CardGroupError(`Code ${code} is already used by chain ${clash.id} (${clash.name}).`, "conflict");
-    }
-  }
-  const archivedAt = archived ? existing.archivedAt ?? now : null;
-  if (hasArchiveColumn(db2)) {
-    runChanges(
-      db2,
-      `UPDATE card_groups SET project_id = ?, code = ?, name = ?, color = ?, archived_at = ? WHERE id = ?`,
-      projectId2,
-      code,
-      name,
-      color,
-      archivedAt,
-      id
-    );
-  } else {
-    runChanges(
-      db2,
-      `UPDATE card_groups SET project_id = ?, code = ?, name = ?, color = ? WHERE id = ?`,
-      projectId2,
-      code,
-      name,
-      color,
-      id
-    );
-  }
-  return { ...existing, projectId: projectId2, code, name, color, archivedAt };
-}
-function deleteGroup(db2, id) {
-  return transaction(db2, () => {
-    const group = getGroup(db2, id);
-    if (!group) throw new CardGroupError(`Chain not found: ${id}`, "not_found");
-    const { changes } = runChanges(db2, `UPDATE cards SET group_id = NULL WHERE group_id = ?`, id);
-    runChanges(db2, `DELETE FROM card_groups WHERE id = ?`, id);
-    return { group, releasedCards: changes };
-  });
-}
-function moveCardInChain(db2, cardId, afterCardId, expectedGroupId) {
-  if (afterCardId === cardId) {
-    throw new CardGroupError("afterCardId cannot be the card itself.");
-  }
-  return transaction(db2, () => {
-    const card = getRow(db2, `SELECT group_id AS groupId FROM cards WHERE id = ?`, cardId);
-    if (!card) throw new CardGroupError(`Card not found: ${cardId}`, "not_found");
-    if (expectedGroupId !== void 0 && card.groupId !== expectedGroupId) {
-      throw new CardGroupError("Card is not in this chain.");
-    }
-    if (!card.groupId) {
-      throw new CardGroupError(
-        "This card is in no chain, so it has nothing to order. Pass groupId in the same call to add it to one."
-      );
-    }
-    const members = allRows(
-      db2,
-      `SELECT id, group_order AS groupOrder, task_number AS taskNumber FROM cards WHERE group_id = ?`,
-      card.groupId
-    );
-    if (afterCardId !== null && !members.some((member) => member.id === afterCardId)) {
-      throw new CardGroupError("afterCardId is not in this card's chain. Call list_groups to see the chain.");
-    }
-    const current = [...members].sort(compareByChainOrder);
-    const ids = placeAfter(members, cardId, afterCardId);
-    const position = ids.indexOf(cardId) + 1;
-    if (ids.every((id, index) => id === current[index].id)) {
-      return {
-        groupId: card.groupId,
-        position,
-        total: ids.length,
-        order: current.map((member) => ({ id: member.id, groupOrder: member.groupOrder })),
-        changed: false
-      };
-    }
-    const write = db2.prepare(`UPDATE cards SET group_order = ? WHERE id = ?`);
-    ids.forEach((id, index) => write.run(index + 1, id));
-    return {
-      groupId: card.groupId,
-      position,
-      total: ids.length,
-      order: ids.map((id, index) => ({ id, groupOrder: index + 1 })),
-      changed: true
-    };
-  });
 }
 
 // ../lib/card-ops/ralph-events.ts
@@ -45646,7 +45651,8 @@ ${formatWarning}` : ""}${mockupNoteFor(id)}` }]
         const projectUseWorktrees = project ? Boolean(project.useWorktrees ?? 1) : null;
         const effective = shouldUseWorktree2(
           { useWorktree: cardUseWorktree },
-          project ? { useWorktrees: projectUseWorktrees, mode: project.mode } : null
+          project ? { useWorktrees: projectUseWorktrees, mode: project.mode } : null,
+          { inIntegrationChain: cardIntegrationGroup2(db, cardId) !== null }
         );
         if (!effective) {
           const reason = project?.mode === "work" ? "This card's project is a Work project; Work cards never get a branch." : cardUseWorktree === false ? "Worktree enforcement is disabled for this card (card.useWorktree=false)." : "Worktree enforcement is disabled at the project level (project.useWorktrees=false) and this card has no override.";
@@ -45849,7 +45855,8 @@ ${formatWarning}` : ""}${mockupNoteFor(id)}` }]
               useWorktrees: project.useWorktrees === 1,
               idPrefix: project.idPrefix,
               mode: project.mode
-            } : null
+            } : null,
+            { inIntegrationChain: cardIntegrationGroup2(db, card.id) !== null }
           ) : void 0,
           mode
         );
