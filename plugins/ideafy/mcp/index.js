@@ -24310,14 +24310,19 @@ __export(test_report_state_exports, {
   NOT_SEEN_ON_SCREEN: () => NOT_SEEN_ON_SCREEN,
   PASSED_TITLE: () => PASSED_TITLE,
   PASSED_WITH_NOTES: () => PASSED_WITH_NOTES,
+  WATCH_OUT_TITLE: () => WATCH_OUT_TITLE,
   afterMergeText: () => afterMergeText,
   cardTestReportState: () => cardTestReportState,
   isLanded: () => isLanded,
   lastRunLine: () => lastRunLine,
   needsYouTitle: () => needsYouTitle,
+  noShotText: () => noShotText,
   notesTitle: () => notesTitle,
   runCodeCaveat: () => runCodeCaveat,
-  runCodeStampLine: () => runCodeStampLine
+  runCodeStampLine: () => runCodeStampLine,
+  stalePasses: () => stalePasses,
+  watchOutGroups: () => watchOutGroups,
+  whyParts: () => whyParts
 });
 
 // ../lib/ready-to-merge.ts
@@ -24967,6 +24972,9 @@ function afterMergeText(n) {
 function needsYouTitle(_state) {
   return YOURS_TITLE;
 }
+function noShotText(n) {
+  return `${n} UI check${n === 1 ? " has" : "s have"} no screenshot`;
+}
 function plural2(n, word) {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
@@ -25061,6 +25069,8 @@ function cardTestReportState(allRuns, checklistHtml, asOf = 0, codeChanges, opts
         status: null,
         caveat: null,
         codeCaveat: null,
+        codeChange: null,
+        codeFiles: null,
         runNumber: null,
         runIndex: null,
         videoAt: null,
@@ -25079,7 +25089,10 @@ function cardTestReportState(allRuns, checklistHtml, asOf = 0, codeChanges, opts
     history.reverse();
     const unseen = item.status === "passed" && run2.evidence !== "visual" && isUiItem(text4);
     const caveat = item.status === "passed" ? item.caveat ?? (unseen ? NOT_SEEN_ON_SCREEN : null) : null;
-    const codeCaveat = item.status === "passed" && !merged2 ? runCodeCaveat(codeChanges?.[run2.id], numberOf(runIndex)) : null;
+    const change = item.status === "passed" && !merged2 ? codeChanges?.[run2.id] : void 0;
+    const codeCaveat = change ? runCodeCaveat(change, numberOf(runIndex)) : null;
+    const codeChange = !codeCaveat || !change ? null : change.state === "changed" ? "changed" : "uncommitted";
+    const codeFiles = !codeChange || !change || change.state === "unknown" ? null : change.state === "changed" ? change.files.length : change.uncommitted.length;
     let kind;
     if (item.status === "failed") kind = "problem";
     else if (!task.checked) kind = isAfterMerge(text4) ? "afterMerge" : "needsYou";
@@ -25094,6 +25107,8 @@ function cardTestReportState(allRuns, checklistHtml, asOf = 0, codeChanges, opts
       ...item.impact ? { impact: item.impact } : {},
       caveat,
       codeCaveat,
+      codeChange,
+      codeFiles,
       runNumber: numberOf(runIndex),
       runIndex: runIndex + offset,
       videoAt: run2.video ? testReportItemVideoAt(item) : null,
@@ -25147,6 +25162,90 @@ function cardTestReportState(allRuns, checklistHtml, asOf = 0, codeChanges, opts
     passedButTitle: textOnly && runNotes.length === 0 && passedBut.length > 0 && passedBut.every((p) => p.caveat === NOT_SEEN_ON_SCREEN && !p.codeCaveat) ? "Not seen on screen" : notesTitle(passedBut.length),
     headlineNote
   };
+}
+function whyParts(state) {
+  const parts = [];
+  for (const text4 of tallyDetailParts(state.tally)) {
+    parts.push({ text: text4, tone: / yours\b/.test(text4) ? "you" : /fail/.test(text4) ? "fail" : "muted" });
+  }
+  if (!state.merged && state.ready.failed > 0) parts.push({ text: `${state.ready.failed} failed in the last report`, tone: "fail" });
+  if (!state.merged && state.ready.noShot > 0) parts.push({ text: noShotText(state.ready.noShot), tone: "fail" });
+  if (state.tally.total > 0) {
+    parts.push({ text: state.counts.split(" \xB7 ")[0], tone: "ai" });
+    const stale = stalePasses(state);
+    if (stale > 0) {
+      const last = parts[parts.length - 1];
+      parts.push({ text: stale >= state.passed ? `${state.passed === 1 ? "" : "all "}before later changes` : `${stale} before later changes`, tone: "muted" });
+      last.text = `${last.text},`;
+    }
+  }
+  return parts;
+}
+function stalePasses(state) {
+  return [...state.needsYou, ...state.afterMerge, ...state.passedBut, ...state.worked].filter(
+    (s) => s.codeChange === "changed"
+  ).length;
+}
+var WATCH_OUT_TITLE = "Watch out";
+var sentenceEnd = (text4) => /[.!?…]$/.test(text4.trim()) ? text4.trim() : `${text4.trim()}.`;
+function watchOutGroups(state) {
+  const groups = [];
+  const notes = state.passedBut;
+  const line = (item, note) => ({ sentence: item.sentence, note, item });
+  const stale = notes.filter((s) => s.codeChange === "changed");
+  if (stale.length > 0) {
+    const files = new Set(stale.map((s) => s.codeFiles));
+    const all = stale.length >= state.passed;
+    const count = all && stale.length > 1 ? `All ${stale.length} passes were` : stale.length === 1 ? "1 pass was" : `${stale.length} passes were`;
+    const only = files.size === 1 ? [...files][0] : null;
+    groups.push({
+      key: "stale",
+      kind: "stale",
+      title: `${count} taken before later changes.`,
+      detail: `${only ? `${plural2(only, "file")} changed since. ` : "Later commits touched the card's files. "}Pre-verify again to clear it.`,
+      // Which run each pass is from is the line's own run mark.
+      lines: stale.map((s) => line(s, null))
+    });
+  }
+  const dirty = notes.filter((s) => s.codeChange === "uncommitted");
+  if (dirty.length > 0) {
+    groups.push({
+      key: "uncommitted",
+      kind: "uncommitted",
+      title: `${dirty.length === 1 ? "1 pass" : `${dirty.length} passes`} ran on uncommitted code.`,
+      detail: null,
+      lines: dirty.map((s) => line(s, s.codeCaveat?.split(": ").slice(1).join(": ") || null))
+    });
+  }
+  const byText = /* @__PURE__ */ new Map();
+  for (const s of notes) {
+    if (!s.caveat || s.caveat === NOT_SEEN_ON_SCREEN) continue;
+    const key2 = s.caveat.trim().replace(/[.!]+$/, "").toLowerCase();
+    byText.set(key2, [...byText.get(key2) ?? [], s]);
+  }
+  for (const [key2, items] of byText) {
+    groups.push({
+      key: `note:${key2}`,
+      kind: "note",
+      title: sentenceEnd(items[0].caveat),
+      detail: null,
+      lines: items.map((s) => line(s, null))
+    });
+  }
+  const unseen = notes.filter((s) => s.caveat === NOT_SEEN_ON_SCREEN);
+  if (unseen.length > 0) {
+    groups.push({
+      key: "unseen",
+      kind: "unseen",
+      title: `${unseen.length === 1 ? "1 UI check was" : `${unseen.length} UI checks were`} not seen on screen.`,
+      detail: "The run had no recording.",
+      lines: unseen.map((s) => line(s, null))
+    });
+  }
+  state.runNotes.forEach((note, index) => {
+    groups.push({ key: `run:${index}`, kind: "run", title: "From the last run.", detail: note, lines: [] });
+  });
+  return groups;
 }
 
 // ../lib/card-turn.ts
@@ -38824,7 +38923,7 @@ var SECTION_TITLES = [
   ["passedBut", "Passed with notes (passed with a caveat)"],
   ["worked", "Passed"]
 ];
-var BRIEF_RULES_VERSION = "short-v3";
+var BRIEF_RULES_VERSION = "lang-v4";
 function djb2(text4) {
   let hash2 = 5381;
   for (let i = 0; i < text4.length; i++) hash2 = (hash2 << 5) + hash2 + text4.charCodeAt(i) | 0;
@@ -39044,7 +39143,15 @@ function cardStateLines(state, brief, briefState = state) {
   };
   section2("Problems", state.problems);
   out.push(...yoursAndAfterMerge(state.tally, (entry) => stateItemLine(entry.item)));
-  section2(state.passedButTitle, state.passedBut, state.runNotes);
+  const groups = watchOutGroups(state);
+  if (groups.length > 0) {
+    out.push("", `${WATCH_OUT_TITLE} \xB7 ${groups.length} (does not hold the merge)`);
+    for (const group of groups) {
+      const count = group.lines.length > 0 ? ` (${group.lines.length} check${group.lines.length === 1 ? "" : "s"})` : "";
+      out.push(`- ${group.title}${group.detail ? ` ${group.detail}` : ""}${count}`);
+      for (const entry of group.lines) out.push(`  - ${entry.sentence}${entry.note ? ` \u2014 ${entry.note}` : ""}`);
+    }
+  }
   section2(PASSED_TITLE, state.worked);
   return out;
 }
@@ -41685,7 +41792,7 @@ async function signalUntilGone(target2, { graceMs, pollMs }) {
 function unwrap(ns) {
   return Reflect.get(ns, "default") ?? ns;
 }
-var { buildTestStyleContract: buildTestStyleContract2 } = unwrap(test_style_exports);
+var { buildTestStyleContract: buildTestStyleContract2, detectCardLanguage: detectCardLanguage2 } = unwrap(test_style_exports);
 var { buildPhaseHint: buildPhaseHint2, buildPhasePolicyBody: buildPhasePolicyBody2, buildCreatedCardOpinionClause: buildCreatedCardOpinionClause2, SPLIT_PARENT_PLANNING_RULE: SPLIT_PARENT_PLANNING_RULE2 } = unwrap(phase_policy_exports);
 var { buildGlobalBoundPolicyBody: buildGlobalBoundPolicyBody2, buildMcpServerInstructions: buildMcpServerInstructions2 } = unwrap(global_mode_exports);
 var { AI_OPINION_PLANNING_RULE: AI_OPINION_PLANNING_RULE2 } = unwrap(opinion_exports);
@@ -43923,7 +44030,7 @@ Test Report (report): when you have just verified checklist items yourself \u201
                       steps: { type: "array", items: { type: "string" }, description: "One action each: URL opened, command run, what was clicked or typed." },
                       expected: { type: "string" },
                       observed: { type: "string" },
-                      plainItem: { type: "string", description: "What this item tries, one sentence for someone who has never seen the code: no code, column or file names, commands, ports or card IDs. The run's video and report show it first; item stays word for word." },
+                      plainItem: { type: "string", description: "What this item tries, one sentence for someone who has never seen the code: no code, column or file names, commands, ports or card IDs. The run's video and report show it first; item stays word for word. Write it, and the report's other prose (approach, steps, expected, observed, plainObserved, caveat, screenshot captions), in the card's language: get_card's `language` (`tr` Turkish, `en` English), whatever language this chat is in." },
                       plainObserved: { type: "string", description: "What you saw, in one such sentence. Only what observed also says; on a failed item, what went wrong." },
                       impact: {
                         type: "string",
@@ -44606,6 +44713,10 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           voice,
           mode: normalizeProjectMode2(projectRow?.mode)
         };
+        card.language = detectCardLanguage2({
+          title: card.title,
+          description: card.description
+        });
         if (normalizeProjectMode2(projectRow?.mode) === "work") {
           const storedTemplateId = hasCapability(db, "workTemplate") ? db.prepare(`SELECT work_template_id AS workTemplateId FROM cards WHERE id = ?`).get(card.id)?.workTemplateId ?? null : null;
           Object.assign(card, {
