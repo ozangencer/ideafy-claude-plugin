@@ -25596,10 +25596,12 @@ var ROADMAP_GENERATION_RULES = [
   "Phases in build order: a `validation` phase only when the narrative leaves a real question open that people, not code, answer; one `foundation` phase; then one or more `mvp` phases.",
   `At most ${ROADMAP_DRAFT_MAX_FEATURES} features a phase. A phase that needs more is split in two.`,
   "A feature is one capability the user can see working on its own: a name and one or two sentences of scope. Do not write card counts, chains, estimates or dependencies.",
-  "Features of one phase are independent of each other. What several of them share (auth, data model, deploy) goes to the foundation phase.",
+  "Features of one phase do not have to wait for each other where that can be avoided. What several of them share (auth, data model, deploy) goes to the foundation phase.",
+  "Phases carry comparable amounts of work. One small feature is not a phase: put it in the phase before or after it, even when it builds on a feature of that phase, and say in its scope what it builds on. Open another mvp phase only when there is a phase's worth of work for it.",
   `A validation phase's features are lines the user ticks by hand ("Interview 10 home cooks"), never code. At most ${ROADMAP_DRAFT_MAX_VALIDATION_LINES} lines.`,
   "Everything the narrative mentions that is not v1 goes to `later`, one line each. Nothing is dropped silently.",
-  "Each phase has a `goal`: one sentence saying what is true once it is done."
+  "Each phase has a `goal`: one sentence saying what is true once it is done.",
+  "Write every phase name, feature name, scope and goal in the language the narrative is written in, whatever language you were otherwise told to answer in. Only the JSON keys and the `kind` values stay in English."
 ].map((rule) => `- ${rule}`).join("\n");
 var OUTPUT_SHAPE = `{
   "phases": [
@@ -35905,7 +35907,7 @@ function bringForward(db2, projectId2, phaseId, opts = {}) {
     }
     const before = rows.phases.filter((item) => !item.deferredAt && item.position < phase.position).pop();
     if (!before) throw new RoadmapError(`Phase "${phase.name}" is already first.`);
-    if (before.openedAt) throw new RoadmapError(`Phase "${phase.name}" cannot move ahead of "${before.name}", which is opened.`);
+    if (before.openedAt) throw new RoadmapError(`Phase "${phase.name}" cannot move ahead of "${before.name}", which is already open.`);
     db2.prepare(`UPDATE roadmap_phases SET position = ? WHERE id = ?`).run(before.position, phase.id);
     db2.prepare(`UPDATE roadmap_phases SET position = ? WHERE id = ?`).run(phase.position, before.id);
   });
