@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "ideafy": {
+      "command": "sh",
+      "args": [
+        "./mcp/launch.sh"
+      ],
+      "cwd": ".",
+      "env_vars": [
+        "HOME",
+        "PATH",
+        "IDEAFY_USER_DATA",
+        "IDEAFY_PORT"
+      ]
+    }
+  }
+}

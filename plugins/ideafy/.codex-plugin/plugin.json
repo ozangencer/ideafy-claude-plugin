@@ -1,0 +1,29 @@
+{
+  "name": "ideafy",
+  "version": "0.1.94",
+  "description": "Ideafy kanban integration: card tracking, workflow skills, and Ideafy MCP tools.",
+  "author": {
+    "name": "Ozan Gencer"
+  },
+  "keywords": [
+    "ideafy",
+    "kanban",
+    "workflow",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.codex-mcp.json",
+  "hooks": "./hooks/codex-hooks.json",
+  "interface": {
+    "displayName": "Ideafy",
+    "shortDescription": "Track your work on the Ideafy board from Codex",
+    "developerName": "Ozan Gencer",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://ideafy.dev"
+  }
+}

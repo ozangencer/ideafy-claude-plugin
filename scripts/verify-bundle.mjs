@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Release gate: does the published plugin's MCP server actually start once
-// Claude Code has installed it?
+// a CLI has installed it? Walks every target in targets/index.mjs.
 //
 // Ways it has failed before, all invisible until a user hit them:
 //
@@ -16,15 +16,21 @@
 //    through mcp/launch.sh: under Ideafy's own Electron when the app has
 //    written <userData>/electron-exec, under `node` otherwise.
 //
-// So this does what Claude Code does: copies plugins/ideafy/ into a temp dir,
-// starts the server with the command and args from .mcp.json, and asks it for
-// its tools over stdio. Once per launcher branch:
+// So this does what the CLI does: copies the target's plugin folder into a
+// temp dir, starts the server the way the target's own MCP config says (its
+// command, args and cwd), and asks it for its tools over stdio. Per target,
+// once per launcher branch:
 //
 //   node      no electron-exec file
 //   stale     electron-exec names a binary that is gone, falls back to node
 //   electron  electron-exec names an installed Ideafy (skipped, and said so,
 //             when none is found on this machine)
 //   neither   no file and no node on PATH: a clear error, exit 1
+//
+// First it runs build-manifests --check: a manifest edited by hand, or a
+// version bumped in one place only, fails here. A target with an install check
+// (Codex) also gets a real install into a throwaway home when its CLI is on
+// PATH, and says so when it skips.
 //
 // Run from the repo root: node scripts/verify-bundle.mjs
 //
@@ -37,13 +43,14 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { targets } from "../targets/index.mjs";
+
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const pluginSrc = join(repoRoot, "plugins", "ideafy");
+const meta = JSON.parse(readFileSync(join(repoRoot, "plugin.meta.json"), "utf8"));
 const REQUIRED_TOOL = "get_card";
 const START_TIMEOUT_MS = 15_000;
 
 const work = mkdtempSync(join(tmpdir(), "ideafy-plugin-verify-"));
-const pluginRoot = join(work, "plugin");
 // HOME for every run, so the launcher never finds the maintainer's own
 // ~/Library/Application Support/ideafy/electron-exec.
 const fakeHome = join(work, "home");
@@ -56,22 +63,13 @@ function fail(message, hint) {
   process.exit(1);
 }
 
-for (const file of ["package.json", "package-lock.json"]) {
-  if (existsSync(join(pluginSrc, file))) {
-    fail(
-      `plugins/ideafy/${file} is back`,
-      "Older Ideafy builds run `npm ci` when it is there. Delete it; mcp/package.json carries the module type.",
-    );
-  }
-}
-
-cpSync(pluginSrc, pluginRoot, {
-  recursive: true,
-  filter: (src) => basename(src) !== "node_modules",
+const manifests = spawnSync(process.execPath, [join(repoRoot, "scripts", "build-manifests.mjs"), "--check"], {
+  encoding: "utf8",
 });
-
-const mcp = JSON.parse(readFileSync(join(pluginRoot, ".mcp.json"), "utf8")).mcpServers.ideafy;
-const expand = (value) => value.replaceAll("${CLAUDE_PLUGIN_ROOT}", pluginRoot);
+process.stdout.write(manifests.stdout);
+if (manifests.status !== 0) {
+  fail("manifests differ from what targets/ builds", "Run `node scripts/build-manifests.mjs` and commit the result.");
+}
 
 /** An installed Ideafy's Electron helper binary, or null. */
 function installedElectron() {
@@ -98,9 +96,10 @@ function userDataWith(name, electronExec) {
   return dir;
 }
 
-/** Starts the server as .mcp.json says and returns its tools, or null. */
-async function startAndListTools(userData) {
-  const server = spawn(mcp.command, mcp.args.map(expand), {
+/** Starts the server as the target's MCP config says and returns its tools, or null. */
+async function startAndListTools(launch, userData) {
+  const server = spawn(launch.command, launch.args, {
+    cwd: launch.cwd,
     env: { ...process.env, HOME: fakeHome, IDEAFY_USER_DATA: userData, IDEAFY_MCP_LAUNCH_DEBUG: "1" },
     stdio: ["pipe", "pipe", "pipe"],
   });
@@ -154,8 +153,8 @@ async function startAndListTools(userData) {
   return { tools, stderr };
 }
 
-async function expectStart(label, userData, runtime) {
-  const { tools, stderr } = await startAndListTools(userData);
+async function expectStart(label, launch, userData, runtime) {
+  const { tools, stderr } = await startAndListTools(launch, userData);
   if (!tools) {
     // The thrown message, not the source line Node prints above it.
     const reason = stderr
@@ -175,29 +174,67 @@ async function expectStart(label, userData, runtime) {
   console.log(`✓ ${label}: starts under ${runtime} (${tools.length} tools)`);
 }
 
-await expectStart("no electron-exec file", userDataWith("node"), "node");
-await expectStart(
-  "stale electron-exec",
-  userDataWith("stale", join(work, "gone", "Ideafy Helper")),
-  "node",
-);
-
 const electron = installedElectron();
-if (electron) {
-  await expectStart("installed Ideafy", userDataWith("electron", electron), "electron");
-} else {
-  console.log("– installed Ideafy: skipped, no Ideafy*.app with a Helper binary under /Applications");
-}
 
-// Neither runtime: a sentence the user can act on, not a stack trace.
-const none = spawnSync("/bin/sh", mcp.args.map(expand), {
-  env: { HOME: fakeHome, PATH: join(work, "no-bin"), IDEAFY_USER_DATA: userDataWith("none") },
-  encoding: "utf8",
-});
-if (none.status !== 1 || !/open the Ideafy app once/.test(none.stderr)) {
-  fail("neither runtime: expected exit 1 with the 'open the Ideafy app once' message", `${none.status}: ${none.stderr.trim()}`);
+for (const target of targets) {
+  const pluginSrc = join(repoRoot, target.pluginDir);
+  const at = (label) => `${target.label} · ${label}`;
+
+  for (const file of ["package.json", "package-lock.json"]) {
+    if (existsSync(join(pluginSrc, file))) {
+      fail(
+        `${target.pluginDir}/${file} is back`,
+        "Older Ideafy builds run `npm ci` when it is there. Delete it; mcp/package.json carries the module type.",
+      );
+    }
+  }
+
+  const pluginRoot = join(work, `plugin-${target.id}`);
+  cpSync(pluginSrc, pluginRoot, {
+    recursive: true,
+    filter: (src) => basename(src) !== "node_modules",
+  });
+
+  const configPath = join(pluginRoot, target.mcp.file.slice(target.pluginDir.length + 1));
+  const server = JSON.parse(readFileSync(configPath, "utf8")).mcpServers[meta.name];
+  if (!server) fail(`${target.mcp.file} has no ${meta.name} server`);
+  const launch = target.mcp.launch(server, pluginRoot);
+
+  await expectStart(at("no electron-exec file"), launch, userDataWith(`${target.id}-node`), "node");
+  await expectStart(
+    at("stale electron-exec"),
+    launch,
+    userDataWith(`${target.id}-stale`, join(work, "gone", "Ideafy Helper")),
+    "node",
+  );
+
+  if (electron) {
+    await expectStart(at("installed Ideafy"), launch, userDataWith(`${target.id}-electron`, electron), "electron");
+  } else {
+    console.log(`– ${at("installed Ideafy")}: skipped, no Ideafy*.app with a Helper binary under /Applications`);
+  }
+
+  // Neither runtime: a sentence the user can act on, not a stack trace.
+  const none = spawnSync("/bin/sh", launch.args, {
+    cwd: launch.cwd,
+    env: { HOME: fakeHome, PATH: join(work, "no-bin"), IDEAFY_USER_DATA: userDataWith(`${target.id}-none`) },
+    encoding: "utf8",
+  });
+  if (none.status !== 1 || !/open the Ideafy app once/.test(none.stderr)) {
+    fail(
+      `${at("neither runtime")}: expected exit 1 with the 'open the Ideafy app once' message`,
+      `${none.status}: ${none.stderr.trim()}`,
+    );
+  }
+  console.log(`✓ ${at("neither runtime")}: exits 1 with a clear message`);
+
+  if (target.installCheck) {
+    const result = target.installCheck({ repoRoot, work, meta });
+    if (result.skipped) console.log(`– ${at("real install")}: skipped, ${result.skipped}`);
+    else if (!result.ok) fail(`${at("real install")}: ${result.detail}`);
+    else console.log(`✓ ${at("real install")}: ${result.detail}`);
+  }
 }
-console.log("✓ neither runtime: exits 1 with a clear message");
 
 rmSync(work, { recursive: true, force: true });
 process.exit(0);

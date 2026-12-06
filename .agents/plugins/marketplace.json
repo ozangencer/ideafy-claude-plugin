@@ -1,0 +1,20 @@
+{
+  "name": "ideafy",
+  "interface": {
+    "displayName": "Ideafy"
+  },
+  "plugins": [
+    {
+      "name": "ideafy",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ideafy"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

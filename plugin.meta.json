@@ -1,0 +1,16 @@
+{
+  "name": "ideafy",
+  "version": "0.1.94",
+  "summary": "Ideafy kanban integration: card tracking, workflow skills, and Ideafy MCP tools.",
+  "author": {
+    "name": "Ozan Gencer"
+  },
+  "keywords": [
+    "ideafy",
+    "kanban",
+    "workflow",
+    "mcp"
+  ],
+  "category": "productivity",
+  "repository": "ozangencer/ideafy-claude-plugin"
+}
