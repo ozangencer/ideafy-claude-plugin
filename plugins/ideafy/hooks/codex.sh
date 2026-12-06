@@ -110,8 +110,9 @@ case "$event" in
 
   SessionEnd)
     [ "$APP_RUN" = "1" ] && exit 0
+    # Codex gives this event 3 seconds: release the folder first, one second each.
+    printf '%s' "$body" | IDEAFY_HOOK_MAX_TIME=1 ideafy_post "/api/session-end" >/dev/null 2>&1 || :
     report
-    printf '%s' "$body" | ideafy_post "/api/session-end" >/dev/null 2>&1 || :
     ;;
 
   *)

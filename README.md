@@ -127,9 +127,10 @@ install catches a manifest Codex no longer accepts.
 - The command line `sh "$PLUGIN_ROOT/hooks/codex.sh"` is the same for all seven
   events and must never change; logic goes in the script.
   `scripts/verify-hooks.mjs` fails when an event runs anything else.
-- Timeouts: Codex clamps `SessionEnd` and `Interrupt` hooks to 3s and says so
-  in a warning on every run ("clamping SessionEnd hook timeout to 3s"); the
-  file asks for 5 on every event.
+- Timeouts: Codex clamps `SessionEnd` and `Interrupt` hooks to 3s and, when
+  the file asks for more, says so in a warning on every run ("clamping
+  SessionEnd hook timeout to 3s"). The file asks for 3 on those two and 5 on
+  the rest.
 - Command environment: cwd is the session's cwd, and the whole environment of
   the `codex` process comes through (`IDEAFY_PORT`, `IDEAFY_CARD_ID`,
   `IDEAFY_APP_RUN` all arrived). `PLUGIN_ROOT` and `CLAUDE_PLUGIN_ROOT` both

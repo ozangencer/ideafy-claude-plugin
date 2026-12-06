@@ -61,7 +61,7 @@
           {
             "type": "command",
             "command": "sh \"$PLUGIN_ROOT/hooks/codex.sh\"",
-            "timeout": 5
+            "timeout": 3
           }
         ]
       }
@@ -72,7 +72,7 @@
           {
             "type": "command",
             "command": "sh \"$PLUGIN_ROOT/hooks/codex.sh\"",
-            "timeout": 5
+            "timeout": 3
           }
         ]
       }

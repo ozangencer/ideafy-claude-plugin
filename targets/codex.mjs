@@ -29,7 +29,11 @@ export const HOOK_EVENTS = [
 ];
 /** Never edit: see the hooks file below. */
 export const HOOK_COMMAND = 'sh "$PLUGIN_ROOT/hooks/codex.sh"';
+// Seconds. Codex clamps these two to 3 and prints a warning on every run when
+// the file asks for more. Like the command, a timeout is part of what the user
+// trusted: leave them alone.
 const HOOK_TIMEOUT_S = 5;
+const SHORT_TIMEOUT_S = { SessionEnd: 3, Interrupt: 3 };
 
 const codex = (home, args) =>
   spawnSync("codex", args, { env: { ...process.env, CODEX_HOME: home }, encoding: "utf8" });
@@ -105,7 +109,7 @@ export default {
         hooks: Object.fromEntries(
           HOOK_EVENTS.map((event) => [
             event,
-            [{ hooks: [{ type: "command", command: HOOK_COMMAND, timeout: HOOK_TIMEOUT_S }] }],
+            [{ hooks: [{ type: "command", command: HOOK_COMMAND, timeout: SHORT_TIMEOUT_S[event] ?? HOOK_TIMEOUT_S }] }],
           ]),
         ),
       }),
