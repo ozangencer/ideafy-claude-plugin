@@ -3223,8 +3223,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path15) {
-      let input = path15;
+    function removeDotSegments(path16) {
+      let input = path16;
       const output = [];
       let nextSlash = -1;
       let len = 0;
@@ -3423,8 +3423,8 @@ var require_schemes = __commonJS({
         wsComponent.secure = void 0;
       }
       if (wsComponent.resourceName) {
-        const [path15, query] = wsComponent.resourceName.split("?");
-        wsComponent.path = path15 && path15 !== "/" ? path15 : void 0;
+        const [path16, query] = wsComponent.resourceName.split("?");
+        wsComponent.path = path16 && path16 !== "/" ? path16 : void 0;
         wsComponent.query = query;
         wsComponent.resourceName = void 0;
       }
@@ -6786,12 +6786,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list2, fs3, exportName) {
+    function addFormats(ajv, list2, fs4, exportName) {
       var _a2;
       var _b;
       (_a2 = (_b = ajv.opts.code).formats) !== null && _a2 !== void 0 ? _a2 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list2)
-        ajv.addFormat(f, fs3[f]);
+        ajv.addFormat(f, fs4[f]);
     }
     module.exports = exports = formatsPlugin;
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -7158,8 +7158,8 @@ function getErrorMap() {
 
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path15, errorMaps, issueData } = params;
-  const fullPath = [...path15, ...issueData.path || []];
+  const { data, path: path16, errorMaps, issueData } = params;
+  const fullPath = [...path16, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -7274,11 +7274,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path15, key2) {
+  constructor(parent, value, path16, key2) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path15;
+    this._path = path16;
     this._key = key2;
   }
   get path() {
@@ -10922,10 +10922,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path15) {
-  if (!path15)
+function getElementAtPath(obj, path16) {
+  if (!path16)
     return obj;
-  return path15.reduce((acc, key2) => acc?.[key2], obj);
+  return path16.reduce((acc, key2) => acc?.[key2], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -11308,11 +11308,11 @@ function aborted(x2, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path15, issues) {
+function prefixIssues(path16, issues) {
   return issues.map((iss) => {
     var _a2;
     (_a2 = iss).path ?? (_a2.path = []);
-    iss.path.unshift(path15);
+    iss.path.unshift(path16);
     return iss;
   });
 }
@@ -23808,7 +23808,7 @@ function sanitizeForReminder(value, maxLength = 120) {
   const neutralized = collapsed.replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, '\\"');
   return neutralized.length > maxLength ? `${neutralized.slice(0, maxLength)}\u2026` : neutralized;
 }
-var SPLIT_PARENT_RULE = "This card was split into the cards below. Your job is to join the pieces and show the idea works end to end. Do not redo what the child cards did: read their plans and changes first (get_card). The chain's code reaches this worktree by merge: never cherry-pick, copy or squash a child card's commits into it. When a change from the chain is missing here, stop and say so. Fix a joining gap in your own plan and commit; for a bigger gap, propose a new card. The `## End-to-end` group on its checklist was written before any child existed: when you write the checklist, write that group too, after your own groups and under the same heading, naming the children's real cards, screens and files. A flow that needs nested AI runs or a merge is still a run's to walk on a verify-server copy; give a long one its own group rather than `[manual]`, which stays for what no run on this machine can do. Once every child is ready and the card has neither a plan nor a checklist of its own, its next step is the final test, not a plan: it walks the `## End-to-end` flows as they stand, a failed flow gets one fix through the verify-fix round, and it stops at Ready to merge. Write a plan only if the person asks for one: a plan after the final test sends the card back to In Progress and clears the End-to-end ticks, so the flows are walked again on the new code. Starting that plan with start_card_run takes `planNote`: ask the person what the test showed. When the parent's verify starts, the server writes `## Chain regression \xB7 \u2026` groups itself: the core flows of the children whose files changed on the chain's code since their last pass. It also writes `## Chain leftovers \xB7 \u2026` groups: the items Ralph handed over on a child as `[manual]` or parked, tried once more on the combined code; one that still does not pass stays `[manual]` on the parent. The person's own `[manual]` and `[after-merge]` items on a child are not walked; Merge lists them. A run that writes the checklist never writes, deletes or renames these groups and never changes their items. When you write the checklist after a plan with a `## Joining Gaps` section, every checklist item that section names goes into your own group, word for word as the plan wrote it. When the person asks, you may update the children's detail and plan: in a card chat you propose it as a card-update block, in a terminal you read the child with get_card and write it with update_card, passing the updatedAt you read as expectedUpdatedAt and, for an addition, append: true with only the new section.";
+var SPLIT_PARENT_RULE = "This card was split into the cards below. Your job is to join the pieces and show the idea works end to end. Do not redo what the child cards did: read their plans and changes first (get_card). The chain's code reaches this worktree by merge: never cherry-pick, copy or squash a child card's commits into it. When a change from the chain is missing here, stop and say so. Fix a joining gap in your own plan and commit; for a bigger gap, propose a new card. The `## End-to-end` group on its checklist was written before any child existed: when you write the checklist, write that group too, after your own groups and under the same heading, naming the children's real cards, screens and files. A flow that needs nested AI runs or a merge is still a run's to walk on a verify-server copy; give a long one its own group rather than `[manual]`, which stays for what no run on this machine can do. Once every child is ready and the card has neither a plan nor a checklist of its own, its next step is the final test, not a plan: it walks the `## End-to-end` flows as they stand, a failed flow gets one fix through the verify-fix round, and it stops at Ready to merge. Write a plan only if the person asks for one: a plan after the final test sends the card back to In Progress and clears the End-to-end ticks, so the flows are walked again on the new code. Starting that plan with start_card_run takes `planNote`: ask the person what the test showed. When the parent's verify starts, the server writes `## Chain regression \xB7 \u2026` groups itself: the core flows of the children whose files changed on the chain's code since their last pass. It also writes `## Chain leftovers \xB7 \u2026` groups: the items Vezir handed over on a child as `[manual]` or parked, tried once more on the combined code; one that still does not pass stays `[manual]` on the parent. The person's own `[manual]` and `[after-merge]` items on a child are not walked; Merge lists them. A run that writes the checklist never writes, deletes or renames these groups and never changes their items. When you write the checklist after a plan with a `## Joining Gaps` section, every checklist item that section names goes into your own group, word for word as the plan wrote it. When the person asks, you may update the children's detail and plan: in a card chat you propose it as a card-update block, in a terminal you read the child with get_card and write it with update_card, passing the updatedAt you read as expectedUpdatedAt and, for an addition, append: true with only the new section.";
 var SPLIT_PARENT_PLANNING_RULE = `Before you write this parent's plan, check where the children's code is joined:
 1. Work at the chain's tip. In an app run that is the folder the run works in: the chain's worktree, or the project folder when the card is in no chain. In a terminal session, check the chain's \`chain/...\` branch out in a worktree of its own. Run the project's typecheck and its test suite there \u2014 read the commands from package.json scripts or the project's CLAUDE.md. Give each command at most 5 minutes; when the suite does not finish in that time, run the tests nearest to the files the children changed instead, and say which ones you ran.
 2. A failure in a file the chain did not change is not a gap: when \`git log <default branch>..HEAD -- <file>\` prints nothing, it fails on the default branch already. Give it one sentence under Edge Cases. A dependency that still cannot be found is a setup problem, not a gap: say the code could not be checked, and carry on.
@@ -24291,7 +24291,7 @@ var PLAN_DECISION_RULE = `Decisions you cannot make: when a product or trade-off
 
 More than one card: when writing the plan shows that this card really holds more than one card's work (parts that can each ship on their own, layers that can land separately, or clearly different risks), raise it. If someone can answer you, say so before you save the plan, and narrow the plan to what they decide. In a one-shot run, write \`[NEEDS_DECISION: This plan holds N cards' work: A, B, C. Break it up? \u2014 recommended: keep as one card]\` right above the first step. A long plan alone is no reason, and neither is a card with many files and one risk. Don't raise it for a card already broken out of another unless it is again that big, or for a split the user already turned down.`;
 var PLAN_DECISION_ONE_SHOT_LINE = "Decide when you can; when you can't, write the question as a `[NEEDS_DECISION: \u2026]` line under the step it affects, as the plan rule above says.";
-var RALPH_PLAN_DECISION_LINE = "Ralph mode: this card does not stop on a decision marker \u2014 Ralph takes the option you recommend and logs it for the person to review. End every `[NEEDS_DECISION: \u2026]` line with ` \u2014 recommended: <the option you chose>` and write the step with that option.";
+var RALPH_PLAN_DECISION_LINE = "Vezir mode: this card does not stop on a decision marker \u2014 Vezir takes the option you recommend and logs it for the person to review. End every `[NEEDS_DECISION: \u2026]` line with ` \u2014 recommended: <the option you chose>` and write the step with that option.";
 
 // ../lib/prompts/roadmap-generate.ts
 var roadmap_generate_exports = {};
@@ -24437,10 +24437,10 @@ function normalizeCodeStamp(value) {
   const commit = typeof record2.commit === "string" && SHA.test(record2.commit) ? record2.commit : null;
   const dirty = (Array.isArray(record2.dirty) ? record2.dirty : []).map((entry) => {
     if (!entry || typeof entry !== "object") return null;
-    const path15 = str(entry.path, 500);
-    if (!path15) return null;
+    const path16 = str(entry.path, 500);
+    if (!path16) return null;
     const blob = entry.blob;
-    return { path: path15, blob: typeof blob === "string" && SHA.test(blob) ? blob : null };
+    return { path: path16, blob: typeof blob === "string" && SHA.test(blob) ? blob : null };
   }).filter((entry) => entry !== null).slice(0, 50);
   const total = typeof record2.dirtyTotal === "number" && Number.isFinite(record2.dirtyTotal) ? Math.floor(record2.dirtyTotal) : 0;
   if (!commit && dirty.length === 0) return void 0;
@@ -24739,6 +24739,7 @@ function normalizeRun(value) {
     items,
     warnings: normalizeTestReportWarnings(record2.warnings),
     ...video ? { video } : {},
+    ...record2.evidence === "visual" && str(record2.browser, 40) ? { browser: str(record2.browser, 40) } : {},
     ...Array.isArray(record2.decisions) && record2.decisions.length > 0 ? { decisions: normalizeTestReportDecisions(record2.decisions) } : {},
     ...brief ? { brief } : {},
     ...code ? { code } : {}
@@ -25016,7 +25017,7 @@ function runCodeCaveat(change, runNumber) {
     return `Passed before later changes \xB7 ${plural2(change.files.length, "file")} changed since #${runNumber}`;
   }
   if (change.uncommitted.length > 0) {
-    const names = change.uncommitted.map((path15) => path15.split("/").pop() ?? path15);
+    const names = change.uncommitted.map((path16) => path16.split("/").pop() ?? path16);
     const shown = names.slice(0, 3).join(", ");
     return `Passed with uncommitted code: ${shown}${names.length > 3 ? ` +${names.length - 3}` : ""}`;
   }
@@ -26430,8 +26431,8 @@ function extractPlanFiles(solutionHtml) {
   const section2 = text4.match(/Files to Modify\s*\n([\s\S]*?)(?:\n(?:Implementation Steps|Edge Cases|Dependencies)\b|$)/i);
   return section2 ? pathTokens(section2[1]) : [];
 }
-function normalizePath(path15) {
-  return path15.trim().replace(/^\.\//, "").replace(/\/+$/, "");
+function normalizePath(path16) {
+  return path16.trim().replace(/^\.\//, "").replace(/\/+$/, "");
 }
 function pathsOverlap(a, b2) {
   const globRoot = (p) => /\/\*+$/.test(p) ? p.replace(/\/\*+$/, "/") : null;
@@ -26475,7 +26476,7 @@ function countPlanSteps(solutionHtml) {
 }
 var GENERATED = [/^drizzle\/meta\//, /(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb)$/];
 var isGenerated = (file2) => GENERATED.some((pattern) => pattern.test(file2));
-var dunderless = (path15) => normalizePath(path15).replace(/(^|\/)__([^/]+)__(?=\/|$)/g, "$1$2");
+var dunderless = (path16) => normalizePath(path16).replace(/(^|\/)__([^/]+)__(?=\/|$)/g, "$1$2");
 function comparePlanFiles(planned, touched) {
   const plan = Array.from(new Set(planned.map(normalizePath).filter(Boolean)));
   const branch = Array.from(new Set(touched.map(normalizePath).filter(Boolean)));
@@ -26484,7 +26485,7 @@ function comparePlanFiles(planned, touched) {
   const waiting = [];
   for (const file2 of plan) {
     const key2 = dunderless(file2);
-    const hits = branch.filter((path15) => pathsOverlap(key2, dunderless(path15)));
+    const hits = branch.filter((path16) => pathsOverlap(key2, dunderless(path16)));
     if (hits.length === 0) {
       waiting.push({ path: file2, state: "planned" });
       continue;
@@ -26492,7 +26493,7 @@ function comparePlanFiles(planned, touched) {
     hits.forEach((hit) => used.add(hit));
     done.push({ path: file2.includes("*") ? file2 : hits[0], state: "touched" });
   }
-  const outside = branch.filter((path15) => !used.has(path15) && !isGenerated(path15)).map((path15) => ({ path: path15, state: "outside" }));
+  const outside = branch.filter((path16) => !used.has(path16) && !isGenerated(path16)).map((path16) => ({ path: path16, state: "outside" }));
   return [...done, ...waiting, ...outside];
 }
 
@@ -27253,10 +27254,13 @@ function autopilotModeOf(value) {
   return value === "ralph" ? "ralph" : "default";
 }
 function autopilotModeName(mode) {
-  return mode === "ralph" ? "Ralph" : "Autopilot";
+  return mode === "ralph" ? "Vezir" : "Autopilot";
 }
-var RALPH_BROWSER_PREFIX = "Ralph needs the browser: ";
-var RALPH_BROWSER_UNUSED = "the browser was not used on [ui] items \u2014 Ralph does not accept a text report";
+function withCurrentModeName(text4) {
+  return text4.replace(/\bRalph\b/g, "Vezir");
+}
+var RALPH_BROWSER_PREFIX = "Vezir needs the browser: ";
+var RALPH_BROWSER_UNUSED = "the browser was not used on [ui] items \u2014 Vezir does not accept a text report";
 var DECISION_STOP_PREFIX = "plan needs your decision: ";
 var CHAIN_CONFLICT_STOP_PREFIX = "main did not merge into ";
 function nothingLeftToRun(card) {
@@ -27275,7 +27279,7 @@ function autopilotResume(card) {
 function plural4(n, word) {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
-var CHECKLIST_STOP = /^(\d+ items? (blocked|still unticked|left unticked)\b|not ready to merge:|Ralph finished · \d+ (core )?items? needs? you\b)/;
+var CHECKLIST_STOP = /^(\d+ items? (blocked|still unticked|left unticked)\b|not ready to merge:|(?:Vezir|Ralph) finished · \d+ (core )?items? needs? you\b)/;
 function stopReasonOutdated(card) {
   if (!nothingLeftToRun(card)) return false;
   const reason = card.autopilotStopReason ?? "";
@@ -27331,7 +27335,7 @@ function chainAutopilotStatus(members, opts = {}) {
   const live = members.filter((m2) => m2.status !== "withdrawn");
   const ralph = live.some((m2) => m2.ralph && m2.autopilotStage);
   const accepted = live.reduce((sum, m2) => sum + (m2.accepted ?? 0), 0);
-  let line = ralph ? status.line.replace(/^Autopilot\b/, "Ralph") : status.line;
+  let line = ralph ? status.line.replace(/^Autopilot\b/, "Vezir") : status.line;
   if (accepted > 0) line = `${line} \xB7 ${accepted} accepted`;
   return { ...status, line };
 }
@@ -27735,9 +27739,9 @@ function waitPath(db2, from, to) {
   while (queue.length > 0) {
     const current = queue.shift();
     if (current === to) {
-      const path15 = [];
-      for (let step = current; step !== null; step = previous.get(step) ?? null) path15.unshift(step);
-      return path15;
+      const path16 = [];
+      for (let step = current; step !== null; step = previous.get(step) ?? null) path16.unshift(step);
+      return path16;
     }
     for (const { next } of allRows(
       db2,
@@ -27759,9 +27763,9 @@ function linkOne(db2, cardId, entry, now) {
   if (predecessor.id === cardId) {
     throw new CardDependencyError("self", `${label(card)} cannot wait on itself.`);
   }
-  const path15 = waitPath(db2, predecessor.id, cardId);
-  if (path15) {
-    const names = path15.map((id) => {
+  const path16 = waitPath(db2, predecessor.id, cardId);
+  if (path16) {
+    const names = path16.map((id) => {
       const row = cardRow(db2, id);
       return row ? label(row) : id;
     });
@@ -29625,9 +29629,9 @@ function codeStamp(cwd) {
   if (status === null) return commit ? { commit, dirty: [], dirtyTotal: 0 } : null;
   const paths = [...new Set(parsePorcelainPaths(status))];
   const listed = paths.slice(0, MAX_STAMP_FILES);
-  const present5 = listed.filter((path15) => {
+  const present5 = listed.filter((path16) => {
     try {
-      const full = join2(cwd, path15);
+      const full = join2(cwd, path16);
       return existsSync4(full) && statSync3(full).isFile();
     } catch {
       return false;
@@ -29637,12 +29641,12 @@ function codeStamp(cwd) {
   if (present5.length > 0) {
     const out = run(cwd, ["hash-object", "--", ...present5]);
     const lines2 = out ? out.split("\n") : [];
-    if (lines2.length === present5.length) present5.forEach((path15, index) => hashes.set(path15, lines2[index].trim()));
+    if (lines2.length === present5.length) present5.forEach((path16, index) => hashes.set(path16, lines2[index].trim()));
   }
   if (!commit && listed.length === 0) return null;
   return {
     commit,
-    dirty: listed.map((path15) => ({ path: path15, blob: hashes.get(path15) ?? null })),
+    dirty: listed.map((path16) => ({ path: path16, blob: hashes.get(path16) ?? null })),
     dirtyTotal: paths.length
   };
 }
@@ -29900,17 +29904,17 @@ import path4, { join as join3 } from "path";
 
 // ../lib/verify-copy.ts
 var VERIFY_COPY_ROOT_ENV = "IDEAFY_VERIFY_COPY_ROOT";
-function trimSlashes(path15) {
-  return path15.length > 1 ? path15.replace(/[\\/]+$/, "") : path15;
+function trimSlashes(path16) {
+  return path16.length > 1 ? path16.replace(/[\\/]+$/, "") : path16;
 }
 function verifyCopyRoot(env = process.env) {
   const root = env[VERIFY_COPY_ROOT_ENV]?.trim();
   return root ? trimSlashes(root) : null;
 }
-function isForeignToCopy(path15, env = process.env) {
+function isForeignToCopy(path16, env = process.env) {
   const root = verifyCopyRoot(env);
   if (!root) return false;
-  const target2 = trimSlashes(path15);
+  const target2 = trimSlashes(path16);
   return !(target2 === root || target2.startsWith(`${root}/`) || target2.startsWith(`${root}\\`));
 }
 function copyLiveBranchRefusal(branch, where) {
@@ -30191,7 +30195,7 @@ function recordRalphStopByPerson(db2, cardId, at) {
   if (!hasRalphModeColumn(db2)) return;
   const row = getRow(db2, `SELECT autopilot_mode AS mode FROM cards WHERE id = ?`, cardId);
   if (row?.mode !== "ralph") return;
-  recordRalphEvent(db2, { cardId, kind: "stopped", at, detail: { reason: "taken off Ralph by you", byPerson: true } });
+  recordRalphEvent(db2, { cardId, kind: "stopped", at, detail: { reason: "taken off Vezir by you", byPerson: true } });
 }
 function parseDetail(detail) {
   if (!detail) return {};
@@ -30451,10 +30455,10 @@ function defaultBranchOf(repo) {
   return gitRead(repo, ["rev-parse", "--verify", "--quiet", "refs/heads/main"]) ? "main" : "master";
 }
 function chainWorktreeOf(repo, branch) {
-  let path15 = null;
+  let path16 = null;
   for (const line of (gitRead(repo, ["worktree", "list", "--porcelain"]) ?? "").split("\n")) {
-    if (line.startsWith("worktree ")) path15 = line.slice("worktree ".length);
-    else if (line === `branch refs/heads/${branch}` && path15) return path15;
+    if (line.startsWith("worktree ")) path16 = line.slice("worktree ".length);
+    else if (line === `branch refs/heads/${branch}` && path16) return path16;
   }
   return integrationWorktreePath(repo, branch);
 }
@@ -31143,7 +31147,7 @@ function acknowledgeWrite(db2, input) {
 
 // ../lib/autonomous-run/browser-prereqs.ts
 import { accessSync as accessSync2, constants as constants2, readdirSync, statSync as statSync4 } from "fs";
-import path7 from "path";
+import path8 from "path";
 
 // ../lib/platform/base-provider.ts
 import { join as join5 } from "path";
@@ -31255,6 +31259,32 @@ function parseClickLog(text4, startedAtMs, tab = 0) {
 var CARD_FOLDERS_ENV2 = "IDEAFY_CARD_FOLDERS_ROOT";
 var UNOWNED_GRACE_MS = 10 * 6e4;
 
+// ../lib/preview-browser.ts
+import * as fs3 from "fs";
+import * as os3 from "os";
+import * as path7 from "path";
+var PREVIEW_BROWSERS = [
+  { id: "chrome", name: "Google Chrome", shortName: "Chrome", bundleId: "com.google.Chrome", app: "Google Chrome.app", binary: "Google Chrome" },
+  { id: "safari", name: "Safari", shortName: "Safari", bundleId: "com.apple.Safari", app: "Safari.app" },
+  { id: "arc", name: "Arc", shortName: "Arc", bundleId: "company.thebrowser.Browser", app: "Arc.app" },
+  { id: "firefox", name: "Firefox", shortName: "Firefox", bundleId: "org.mozilla.firefox", app: "Firefox.app" },
+  { id: "edge", name: "Microsoft Edge", shortName: "Edge", bundleId: "com.microsoft.edgemac", app: "Microsoft Edge.app", binary: "Microsoft Edge" },
+  { id: "brave", name: "Brave", shortName: "Brave", bundleId: "com.brave.Browser", app: "Brave Browser.app", binary: "Brave Browser" }
+];
+function appFolders() {
+  return [
+    "/Applications",
+    path7.join(os3.homedir(), "Applications"),
+    "/System/Applications",
+    "/System/Volumes/Preboot/Cryptexes/App/System/Applications"
+  ];
+}
+function installedBrowserExecutable(browser, exists = fs3.existsSync, platform = process.platform) {
+  if (platform !== "darwin" || !browser.binary) return null;
+  const folder = appFolders().find((dir) => exists(path7.join(dir, browser.app)));
+  return folder ? path7.join(folder, browser.app, "Contents", "MacOS", browser.binary) : null;
+}
+
 // ../lib/autonomous-run/browser-prereqs.ts
 var PLAYWRIGHT_MCP_VERSION = "0.0.83";
 var PLAYWRIGHT_MCP_PACKAGE = `@playwright/mcp@${PLAYWRIGHT_MCP_VERSION}`;
@@ -31282,7 +31312,7 @@ function playwrightMcpLaunch(input = {}) {
     if (own) return own;
   }
   const resourcesRoot = input.resourcesRoot ?? appResourcesRoot();
-  const localEntry = path7.join(resourcesRoot, "node_modules", "@playwright", "mcp", "cli.js");
+  const localEntry = path8.join(resourcesRoot, "node_modules", "@playwright", "mcp", "cli.js");
   if (exists(localEntry)) return { kind: "local", command: "node", args: [localEntry] };
   const userDataDir = input.userDataDir === void 0 ? defaultUserDataDir() : input.userDataDir;
   if (userDataDir) {
@@ -31314,7 +31344,7 @@ function findOnPath(binary, pathValue, platform = process.platform) {
   for (const dir of pathValue.split(delimiter2)) {
     if (!dir) continue;
     for (const name of names) {
-      const candidate = path7.join(dir, name);
+      const candidate = path8.join(dir, name);
       if (isExecutableFile2(candidate)) return candidate;
     }
   }
@@ -31324,11 +31354,11 @@ function chromeCandidates(platform = process.platform, env = process.env) {
   const home = env.HOME || env.USERPROFILE || "";
   if (platform === "darwin") {
     const app = "Google Chrome.app/Contents/MacOS/Google Chrome";
-    return [path7.join("/Applications", app), ...home ? [path7.join(home, "Applications", app)] : []];
+    return [path8.join("/Applications", app), ...home ? [path8.join(home, "Applications", app)] : []];
   }
   if (platform === "win32") {
-    const exe = path7.win32.join("Google", "Chrome", "Application", "chrome.exe");
-    return [env.LOCALAPPDATA, env.PROGRAMFILES, env["PROGRAMFILES(X86)"]].filter((root) => Boolean(root)).map((root) => path7.win32.join(root, exe));
+    const exe = path8.win32.join("Google", "Chrome", "Application", "chrome.exe");
+    return [env.LOCALAPPDATA, env.PROGRAMFILES, env["PROGRAMFILES(X86)"]].filter((root) => Boolean(root)).map((root) => path8.win32.join(root, exe));
   }
   return ["/opt/google/chrome/chrome"];
 }
@@ -31337,12 +31367,22 @@ function findChrome(candidates = chromeCandidates()) {
 }
 var NPX_MISSING = "Node/npx was not found on the PATH Ideafy runs agents with";
 var NODE_MISSING = "Node was not found on the PATH Ideafy runs agents with";
-var CHROME_MISSING = "Google Chrome is not installed \u2014 the visual check runs in Chrome";
+var CHROME_MISSING = "No Chromium-based browser is installed \u2014 the visual check runs in Chrome, Edge or Brave";
+var OTHER_CHROMIUM_IDS = ["edge", "brave"];
+function installedChromiumBrowsers(exists, platform = process.platform, runnable = isExecutableFile2) {
+  const found = [];
+  for (const id of OTHER_CHROMIUM_IDS) {
+    const row = PREVIEW_BROWSERS.find((b2) => b2.id === id);
+    const executablePath = row ? installedBrowserExecutable(row, exists, platform) : null;
+    if (executablePath && runnable(executablePath)) found.push({ id, executablePath });
+  }
+  return found;
+}
 function checkBrowserPrereqs(input) {
   const launch = input.launch ?? "npx";
   if (launch === "npx" && !findOnPath("npx", input.pathValue)) return { ok: false, reason: NPX_MISSING };
   if (launch === "local" && !findOnPath("node", input.pathValue)) return { ok: false, reason: NODE_MISSING };
-  if (findChrome(input.chromeCandidates)) return { ok: true };
+  if (findChrome(input.chromeCandidates) || (input.otherBrowsers?.length ?? 0) > 0) return { ok: true };
   if (launch === "npx") return { ok: false, reason: CHROME_MISSING };
   return { ok: true, downloads: "chromium" };
 }
@@ -31357,6 +31397,7 @@ function browserPrereqs() {
   const result = checkBrowserPrereqs({
     pathValue: buildEnv().PATH ?? "",
     chromeCandidates: verifyHidesChrome() ? [] : chromeCandidates(),
+    otherBrowsers: verifyHidesChrome() ? [] : installedChromiumBrowsers(),
     launch: playwrightMcpLaunch().kind
   });
   cached3 = { at: Date.now(), result };
@@ -31464,7 +31505,7 @@ function acceptPlanMarkers(planHtml) {
 }
 
 // ../lib/card-ops/branch-files.ts
-import { existsSync as existsSync9 } from "fs";
+import { existsSync as existsSync10 } from "fs";
 function defaultBranchName(repo) {
   const remote = gitRead(repo, ["symbolic-ref", "refs/remotes/origin/HEAD"]);
   if (remote) return remote.replace("refs/remotes/origin/", "").replace("refs/heads/", "");
@@ -31475,7 +31516,7 @@ function listChangedFiles(repoPath, opts) {
   const base = opts.baseRef || defaultBranchName(repoPath);
   const renames = opts.noRenames ? ["--no-renames"] : [];
   if (opts.worktreePath) {
-    if (!existsSync9(opts.worktreePath)) return [];
+    if (!existsSync10(opts.worktreePath)) return [];
     const mergeBase = gitRead(opts.worktreePath, ["merge-base", base, "HEAD"]);
     if (!mergeBase) return [];
     const stdout = gitRead(opts.worktreePath, ["diff", "--name-only", ...renames, mergeBase]);
@@ -31499,7 +31540,7 @@ function cached4(key2, read) {
 }
 function touchedFiles(db2, cardId, row, repo) {
   const base = chainTipFor(db2, cardId, repo)?.ref ?? defaultBranchName(repo);
-  if (row.worktreeStatus === "active" && row.worktreePath && existsSync9(row.worktreePath)) {
+  if (row.worktreeStatus === "active" && row.worktreePath && existsSync10(row.worktreePath)) {
     const head = currentHead(row.worktreePath);
     const found = cached4(`${row.worktreePath}\0${base}\0${head}`, () => {
       const changed = listChangedFiles(repo, { worktreePath: row.worktreePath, baseRef: base, noRenames: true });
@@ -31679,7 +31720,7 @@ var MAX_RUN_COMMITS = 5;
 function blobsAt(repo, ref, paths) {
   const out = gitRead(repo, ["ls-tree", "-r", ref, "--", ...paths]);
   if (out === null) return null;
-  const blobs = new Map(paths.map((path15) => [path15, null]));
+  const blobs = new Map(paths.map((path16) => [path16, null]));
   for (const line of out.split("\n")) {
     const match = /^\d+ blob ([0-9a-f]{40})\t(.+)$/.exec(line);
     if (match) blobs.set(match[2], match[1]);
@@ -31971,7 +32012,7 @@ function chainCheckWarnings(check2) {
     if (child.offPlan.length) parts.push(`changed outside its plan: ${fileList(child.offPlan)}`);
     if (child.driftCommits) parts.push(`${plural5(child.driftCommits, "commit")} on its files since its checklist`);
     if (child.unticked) parts.push(`${plural5(child.unticked, "item")} not walked`);
-    if (child.decisions.length) parts.push(`${plural5(child.decisions.length, "decision")} taken by Ralph`);
+    if (child.decisions.length) parts.push(`${plural5(child.decisions.length, "decision")} taken by Vezir`);
     return `Chain check \xB7 ${child.name}: ${parts.join("; ")}`;
   });
 }
@@ -32065,7 +32106,7 @@ function chainMergeReview(db2, groupId) {
 function mergeReviewText(review) {
   const lines2 = review.flatMap((card) => [
     ...card.items.map((item) => `- ${card.name}: ${item.text}${item.manual ? " [manual]" : ""}`),
-    ...card.decisions.map((decision) => `- ${card.name}, Ralph decided: ${decision}`)
+    ...card.decisions.map((decision) => `- ${card.name}, Vezir decided: ${decision}`)
   ]);
   return lines2.length > 0 ? lines2.join("\n") : null;
 }
@@ -32146,7 +32187,7 @@ function stateOf(row) {
     retried: !!row.retried,
     fixUsed: !!row.fixUsed,
     mode,
-    // Every Autopilot card runs the verify loop (IDE-815), Ralph or not. A
+    // Every Autopilot card runs the verify loop (IDE-815), Vezir or not. A
     // card that was mid-run before that has empty columns: 3 rounds, count 0,
     // and its clock starts at its next run.
     loop: {
@@ -32279,10 +32320,10 @@ function startAutopilot(db2, cardId, opts = {}) {
       const toReady = readyOnContinue(row);
       if (mode === "ralph") {
         if (!hasModeColumn) {
-          return { ok: false, reason: "ineligible", message: `Cannot send ${displayId} to Ralph: the database has no autopilot_mode column yet \u2014 open the Ideafy app once so it migrates` };
+          return { ok: false, reason: "ineligible", message: `Cannot send ${displayId} to Vezir: the database has no autopilot_mode column yet \u2014 open the Ideafy app once so it migrates` };
         }
         const browser = toReady ? null : (opts.browserCheck ?? browserPrereqs)();
-        if (browser && !browser.ok) return { ok: false, reason: "ineligible", message: `Cannot send ${displayId} to Ralph: ${browser.reason}` };
+        if (browser && !browser.ok) return { ok: false, reason: "ineligible", message: `Cannot send ${displayId} to Vezir: ${browser.reason}` };
       }
       const ineligible = ineligibleReason(row);
       const held = ineligible ? null : sessionHoldRefusal(db2, cardId);
@@ -32731,7 +32772,7 @@ function reviseTests(db2, args) {
 
 // ../lib/card-ops/split-proposals.ts
 import { statSync as statSync5 } from "fs";
-import path8 from "path";
+import path9 from "path";
 
 // ../lib/prompts/mockup-request.ts
 var mockup_request_exports = {};
@@ -32759,20 +32800,20 @@ function listMockupArtifacts(html) {
   if (!html) return [];
   const found = [];
   for (const match of html.matchAll(/<span\b[^>]*data-type="artifactMention"[^>]*>/gi)) {
-    const path15 = match[0].match(/data-path="([^"]*)"/i)?.[1];
-    if (path15 && HTML_FILE.test(path15)) found.push({ at: match.index ?? 0, path: decodeEntities3(path15) });
+    const path16 = match[0].match(/data-path="([^"]*)"/i)?.[1];
+    if (path16 && HTML_FILE.test(path16)) found.push({ at: match.index ?? 0, path: decodeEntities3(path16) });
   }
   for (const match of html.matchAll(/file:\/\/[^"'\s)<]+/gi)) {
     if (!HTML_FILE.test(match[0])) continue;
-    const path15 = fileUrlToPath(decodeEntities3(match[0]));
-    if (path15) found.push({ at: match.index ?? 0, path: path15 });
+    const path16 = fileUrlToPath(decodeEntities3(match[0]));
+    if (path16) found.push({ at: match.index ?? 0, path: path16 });
   }
   const seen = /* @__PURE__ */ new Set();
   const paths = [];
-  for (const { path: path15 } of found.sort((a, b2) => a.at - b2.at)) {
-    if (seen.has(path15)) continue;
-    seen.add(path15);
-    paths.push(path15);
+  for (const { path: path16 } of found.sort((a, b2) => a.at - b2.at)) {
+    if (seen.has(path16)) continue;
+    seen.add(path16);
+    paths.push(path16);
   }
   return paths;
 }
@@ -32793,15 +32834,15 @@ function cardMockupsWithSource(card) {
     ["opinion", card.aiOpinion],
     ["description", card.description]
   ]) {
-    for (const path15 of listMockupArtifacts(html)) {
-      if (!sourceOf.has(path15)) sourceOf.set(path15, source);
+    for (const path16 of listMockupArtifacts(html)) {
+      if (!sourceOf.has(path16)) sourceOf.set(path16, source);
     }
   }
   const planHasOne = [...sourceOf.values()].includes("solution");
   if (!planHasOne) {
-    return cardMockups(card).map((path15) => ({ path: path15, source: sourceOf.get(path15), dimmed: false }));
+    return cardMockups(card).map((path16) => ({ path: path16, source: sourceOf.get(path16), dimmed: false }));
   }
-  return [...sourceOf].map(([path15, source]) => ({ path: path15, source, dimmed: source !== "solution" }));
+  return [...sourceOf].map(([path16, source]) => ({ path: path16, source, dimmed: source !== "solution" }));
 }
 var MOCKUP_OFFER_HINT = `Mockup: if this card changes UI and its target tab (AI Opinion on an ideation card, the plan after that) has no mockup yet, ask the user in one sentence whether they want an HTML mockup. Only on yes, put the whole file in the save_opinion / save_plan text as one fenced block, \`\`\`html artifact="short-name.html"\`, directly above a \`## Mockup\` heading, and put that section at the end of the text; Ideafy saves it into the card folder and shows it as a link. Never draw one unasked. If the tab already has a mockup and the user asks for a new one, replace its link and its \`## Mockup\` section in place, keep the rest of the text as it is, and leave the old file on disk. Whenever you rewrite a text that has a mockup, its link stays directly above its \`## Mockup\` heading, never at the top of the text.`;
 var LINKED_FILE_RULE = `Linking a file that already exists, such as a mockup in a sibling design repo: link it with its absolute path as a file:// link. The card opens it only when it sits in the project folder, the card folder or one of the project's Linked Folders (project settings). Outside those the chip draws dead, so tell the user which folder to link instead of linking it anyway.`;
@@ -33066,7 +33107,7 @@ var MOCKUP_SELECT = `SELECT ai_opinion AS aiOpinion, solution_summary AS solutio
 function mockupsForChild(db2, parentId, childId) {
   const parent = getRow(db2, MOCKUP_SELECT, parentId);
   const child = getRow(db2, MOCKUP_SELECT, childId);
-  const ownFolder = cardArtifactDir(childId) + path8.sep;
+  const ownFolder = cardArtifactDir(childId) + path9.sep;
   const copies = listMockupArtifacts(child?.description).filter((p) => p.startsWith(ownFolder));
   return [.../* @__PURE__ */ new Set([...parent ? cardMockups(parent) : [], ...copies])].filter(isFile2);
 }
@@ -33993,7 +34034,7 @@ var STEP_DESC = {
   autopilot: "Implement, pre-verify every group, stop at Ready to merge",
   ralph: "Autopilot that proves every [ui] item in the browser",
   "chain-autopilot": "Carry every open card of the chain, in order",
-  "chain-ralph": "Ralph on every open card of the chain, in order",
+  "chain-ralph": "Vezir on every open card of the chain, in order",
   "stop-autopilot": "Leave the card where it is; a run going finishes",
   "plan-after-test": "Too big to patch? Back to In Progress",
   discuss: "Open a session about the idea",
@@ -34150,7 +34191,7 @@ function nextStepFor(card, flags, ctx) {
     });
   }
   if (isActiveAutopilotStage(card.autopilotStage ?? null)) {
-    row(ideafy, { id: "stop-autopilot", title: card.autopilotMode === "ralph" ? "Stop Ralph" : "Stop Autopilot", kind: "ai" });
+    row(ideafy, { id: "stop-autopilot", title: card.autopilotMode === "ralph" ? "Stop Vezir" : "Stop Autopilot", kind: "ai" });
   } else if (flags.canStart && ctx.mode !== "work") {
     const html = card.testScenarios ?? "";
     const refusal = autopilotIneligibleReason({
@@ -34176,7 +34217,7 @@ function nextStepFor(card, flags, ctx) {
     if (chain && !chain.closed) {
       const desc = `${chain.count} cards in order${chain.opensBranch ? ", on a new integration branch" : ""}`;
       const chainBlock = autonomousBlock ?? chain.blocked ?? void 0;
-      row(ideafy, { id: "chain-ralph", title: "Send chain to Ralph", desc, kind: "ai", disabledReason: chainBlock });
+      row(ideafy, { id: "chain-ralph", title: "Send chain to Vezir", desc, kind: "ai", disabledReason: chainBlock });
       row(ideafy, { id: "chain-autopilot", title: "Send chain to Autopilot", desc, kind: "ai", disabledReason: chainBlock });
     }
     const singleDesc = chain ? { desc: `This card only; the rest of ${chain.code} is not sent` } : {};
@@ -34191,7 +34232,7 @@ function nextStepFor(card, flags, ctx) {
     }
     row(ideafy, {
       id: "ralph",
-      title: stoppedOn === "ralph" ? "Continue on Ralph" : "Send to Ralph",
+      title: stoppedOn === "ralph" ? "Continue on Vezir" : "Send to Vezir",
       ...finalTest ? { desc: FINAL_TEST_RALPH_DESC } : singleDesc,
       kind: "ai",
       disabledReason
@@ -34710,7 +34751,8 @@ __export(chain_test_report_state_exports, {
   stopCause: () => stopCause,
   stopNextStep: () => stopNextStep
 });
-function stopNextStep(reason) {
+function stopNextStep(stored) {
+  const reason = withCurrentModeName(stored);
   if (/items? blocked/.test(reason)) {
     return "Read that item below. Check it yourself and tick it, or correct its text, then Continue. Continue with no change stops at the same place.";
   }
@@ -34731,10 +34773,11 @@ function stopNextStep(reason) {
 var STOP_CAUSE_LABEL = {
   you: "Waited for you",
   conflict: "Chain conflict",
-  ralph: "Ralph's own failure",
+  ralph: "Vezir's own failure",
   environment: "Environment or network"
 };
-function stopCause(reason, byPerson = false) {
+function stopCause(stored, byPerson = false) {
+  const reason = withCurrentModeName(stored);
   if (byPerson || /items? blocked/.test(reason) || reason.startsWith(DECISION_STOP_PREFIX)) return "you";
   if (/could not go into|conflict/.test(reason)) return "conflict";
   if (/same failure|run failed/.test(reason)) return "ralph";
@@ -34872,7 +34915,7 @@ function chainCaveatText(line) {
   return `${line.cards.join(", ")}: ${line.text}`;
 }
 function chainDecisionText(entry) {
-  return `${entry.displayId} \xB7 ${plural7(entry.count, "decision")} Ralph took`;
+  return `${entry.displayId} \xB7 ${plural7(entry.count, "decision")} Vezir took`;
 }
 var CHAIN_STEPS_TITLE = "What to do";
 var CHAIN_OPTIONAL_TITLE = "Optional \xB7 does not hold the merge";
@@ -34905,7 +34948,7 @@ function chainNextSteps(state) {
       lines: [],
       card: { displayId: stopped.displayId, cardId: card?.id ?? null }
     });
-    if (!stopped.next || /Continue/.test(stopped.next)) add({ key: "continue", title: "Press Continue", detail: "Ralph goes on from where it stopped.", lines: [] });
+    if (!stopped.next || /Continue/.test(stopped.next)) add({ key: "continue", title: "Press Continue", detail: "Vezir goes on from where it stopped.", lines: [] });
   }
   if (state.problems.length > 0) {
     add({ key: "failing", title: `Fix ${plural7(state.problems.length, "failing check")}`, detail: "Their newest result failed.", lines: problemLines(state) });
@@ -34937,7 +34980,7 @@ function chainNextSteps(state) {
     });
   }
   const first = steps[0];
-  title = first.key === "stop" ? `Ralph stopped at ${stopped.displayId}` : first.key === "failing" ? `${plural7(state.problems.length, "check")} ${state.problems.length === 1 ? "is" : "are"} failing` : first.key === "cards" ? first.title : first.key === "final-test" ? `Tick ${plural7(holds.length, "check")}, then merge` : "Merge the chain";
+  title = first.key === "stop" ? `Vezir stopped at ${stopped.displayId}` : first.key === "failing" ? `${plural7(state.problems.length, "check")} ${state.problems.length === 1 ? "is" : "are"} failing` : first.key === "cards" ? first.title : first.key === "final-test" ? `Tick ${plural7(holds.length, "check")}, then merge` : "Merge the chain";
   return { title, steps, optional: outside.length > 0 ? { title: CHAIN_OPTIONAL_TITLE, lines: outside } : null };
 }
 var STATUS_WORDS = {
@@ -36743,7 +36786,7 @@ function chainWriteConflictFor(db2, cardId) {
 }
 
 // ../lib/card-ops/projects.ts
-import * as path9 from "path";
+import * as path10 from "path";
 var OPEN_COLUMNS = ["ideation", "backlog", "bugs", "progress", "test"];
 function toRef4(row) {
   return {
@@ -36757,13 +36800,13 @@ function toRef4(row) {
 function resolveProjectByFolder(db2, dir) {
   if (!dir || typeof dir !== "string") return null;
   const statement = db2.prepare("SELECT * FROM projects WHERE folder_path = ?");
-  let current = path9.resolve(dir);
-  const root = path9.parse(current).root;
+  let current = path10.resolve(dir);
+  const root = path10.parse(current).root;
   for (let i = 0; i < 64; i++) {
     const row = statement.get(current);
     if (row) return toRef4({ ...row });
     if (current === root) return null;
-    const parent = path9.dirname(current);
+    const parent = path10.dirname(current);
     if (parent === current) return null;
     current = parent;
   }
@@ -36781,7 +36824,7 @@ function listProjects(db2, options = {}) {
   if (query) {
     const exact = projects.filter((p) => p.idPrefix.toLowerCase() === query);
     projects = exact.length ? exact : projects.filter(
-      (p) => p.name.toLowerCase().includes(query) || p.idPrefix.toLowerCase().includes(query) || path9.basename(p.folderPath).toLowerCase().includes(query)
+      (p) => p.name.toLowerCase().includes(query) || p.idPrefix.toLowerCase().includes(query) || path10.basename(p.folderPath).toLowerCase().includes(query)
     );
   }
   const withParked = hasParkedColumn(db2);
@@ -36872,23 +36915,23 @@ function projectIdOfCard(db2, cardId) {
 }
 
 // ../lib/linked-folders.ts
-import { existsSync as existsSync10, realpathSync as realpathSync3, statSync as statSync6 } from "fs";
-import { homedir as homedir3 } from "os";
-import path10 from "path";
+import { existsSync as existsSync11, realpathSync as realpathSync3, statSync as statSync6 } from "fs";
+import { homedir as homedir4 } from "os";
+import path11 from "path";
 function parseLinkedFolders(raw) {
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((p) => typeof p === "string" && path10.isAbsolute(p)) : [];
+    return Array.isArray(parsed) ? parsed.filter((p) => typeof p === "string" && path11.isAbsolute(p)) : [];
   } catch {
     return [];
   }
 }
 function isInside2(child, parent) {
-  return child === parent || child.startsWith(parent + path10.sep);
+  return child === parent || child.startsWith(parent + path11.sep);
 }
-function linkedFolderProblem(folder, homeDir = homedir3()) {
-  if (!folder || !path10.isAbsolute(folder)) return "Use an absolute folder path";
+function linkedFolderProblem(folder, homeDir = homedir4()) {
+  if (!folder || !path11.isAbsolute(folder)) return "Use an absolute folder path";
   let real;
   try {
     real = realpathSync3(folder);
@@ -37407,7 +37450,7 @@ async function mergeChain(db2, groupId, opts = {}) {
 }
 
 // ../lib/card-ops/merge-card.ts
-import { existsSync as existsSync11, readFileSync as readFileSync5 } from "fs";
+import { existsSync as existsSync12, readFileSync as readFileSync5 } from "fs";
 function isSplitParent(db2, cardId) {
   const columns2 = db2.prepare(`PRAGMA table_info("cards")`).all();
   if (!columns2.some((column) => column.name === "split_from_card_id")) return false;
@@ -37509,7 +37552,7 @@ async function mergeCard(db2, cardId, opts = {}) {
   }
   const displayId = formatDisplayId(project?.idPrefix, card.taskNumber) ?? `TASK-${card.taskNumber || "X"}`;
   const commitMessage = intoChain ? chainMergeCommitMessage(displayId, card.title, branchName) : mergeCommitMessage(displayId, card.title, branchName);
-  const worktreePath = card.gitWorktreePath && existsSync11(card.gitWorktreePath) ? card.gitWorktreePath : null;
+  const worktreePath = card.gitWorktreePath && existsSync12(card.gitWorktreePath) ? card.gitWorktreePath : null;
   const markConflict = (conflictFiles) => setCardRuntime(db2, cardId, { rebaseConflict: true, conflictFiles }, now());
   let stashSha = null;
   const stashMessage = `kanban-merge-stash-${cardId}-${Date.now()}`;
@@ -37587,7 +37630,7 @@ async function mergeCard(db2, cardId, opts = {}) {
   try {
     if (worktreePath) {
       const gitDir = worktreeGitDir(worktreePath);
-      if (existsSync11(`${gitDir}/rebase-merge`) || existsSync11(`${gitDir}/rebase-apply`) || existsSync11(`${gitDir}/MERGE_HEAD`)) {
+      if (existsSync12(`${gitDir}/rebase-merge`) || existsSync12(`${gitDir}/rebase-apply`) || existsSync12(`${gitDir}/MERGE_HEAD`)) {
         log(`[Merge] Ongoing rebase or merge detected in worktree`);
         const conflictFiles = await unmergedFiles(worktreePath);
         if (!card.rebaseConflict) markConflict(conflictFiles);
@@ -37824,7 +37867,7 @@ function refusalMessage(code, refusals, name = "Autopilot") {
 }
 function startChainAutopilot(db2, groupId, opts = {}) {
   const ralph = opts.mode === "ralph";
-  const name = ralph ? "Ralph" : "Autopilot";
+  const name = ralph ? "Vezir" : "Autopilot";
   const group = getIntegrationGroup(db2, groupId);
   const plain = group ? null : getRow(db2, `SELECT code FROM card_groups WHERE id = ?`, groupId);
   if (!group && !plain) return { ok: false, reason: "not-found", message: "Chain not found" };
@@ -37834,11 +37877,11 @@ function startChainAutopilot(db2, groupId, opts = {}) {
       return {
         ok: false,
         reason: "ineligible",
-        message: `Cannot send ${code} to Ralph: the database has no Chain Ralph columns yet \u2014 open the Ideafy app once so it migrates`
+        message: `Cannot send ${code} to Vezir: the database has no Chain Vezir columns yet \u2014 open the Ideafy app once so it migrates`
       };
     }
     const browser = (opts.browserCheck ?? browserPrereqs)();
-    if (!browser.ok) return { ok: false, reason: "ineligible", message: `Cannot send ${code} to Ralph: ${browser.reason}` };
+    if (!browser.ok) return { ok: false, reason: "ineligible", message: `Cannot send ${code} to Vezir: ${browser.reason}` };
   } else if (!group) {
     return {
       ok: false,
@@ -37861,7 +37904,7 @@ function startChainAutopilot(db2, groupId, opts = {}) {
     const stage = isAutopilotStage(row.stage) ? row.stage : null;
     if (isActiveAutopilotStage(stage) || stage === "ready") {
       if (ralph && isActiveAutopilotStage(stage) && modes.get(row.id) !== "ralph") {
-        refusals.push({ cardId: row.id, displayId: nameOf2(row), reason: "already on Autopilot \u2014 stop the chain, then send it to Ralph" });
+        refusals.push({ cardId: row.id, displayId: nameOf2(row), reason: "already on Autopilot \u2014 stop the chain, then send it to Vezir" });
         continue;
       }
       kept.push(row.id);
@@ -37954,7 +37997,7 @@ function startChainAutopilot(db2, groupId, opts = {}) {
     let message = `Sent ${code} to ${name}: ${opened}${parts.join(", ")}`;
     if (ralph) {
       const rounds = maxRounds !== void 0 ? ` \xB7 stops after the same failure ${ralphRoundsText(maxRounds)}\xD7` : "";
-      message = `Sent ${code} to Ralph: ${opened}${parts.join(", ")}${rounds} \xB7 chain time cap ${chainCapText(queued.length)}`;
+      message = `Sent ${code} to Vezir: ${opened}${parts.join(", ")}${rounds} \xB7 chain time cap ${chainCapText(queued.length)}`;
     }
     return {
       ok: true,
@@ -38298,7 +38341,7 @@ function codexHookLastHeard(db2) {
 }
 
 // ../lib/card-ops/roadmap-open.ts
-import { existsSync as existsSync12, rmSync as rmSync2 } from "fs";
+import { existsSync as existsSync13, rmSync as rmSync2 } from "fs";
 var nowIso2 = () => (/* @__PURE__ */ new Date()).toISOString();
 function hasPhaseProposalTable(db2) {
   return !!getRow(db2, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'roadmap_phase_proposals'");
@@ -38452,7 +38495,7 @@ function applyPhaseProposal(db2, args) {
     for (const id of madeCards) {
       try {
         const folder = cardArtifactDir(id);
-        if (existsSync12(folder)) rmSync2(folder, { recursive: true, force: true });
+        if (existsSync13(folder)) rmSync2(folder, { recursive: true, force: true });
       } catch {
       }
     }
@@ -38736,7 +38779,7 @@ function buildChainCheckSection(check2) {
     if (child.offPlan.length) parts.push(`changed outside its plan: ${child.offPlan.join(", ")}`);
     if (child.driftCommits) parts.push(`${child.driftCommits} commit(s) on its files since its checklist`);
     if (child.unticked) parts.push(`${child.unticked} item(s) nobody walked`);
-    if (child.decisions.length) parts.push(`decisions Ralph took: ${child.decisions.join(" / ")}`);
+    if (child.decisions.length) parts.push(`decisions Vezir took: ${child.decisions.join(" / ")}`);
     return `- ${child.name}: ${parts.join("; ")}`;
   });
   return `
@@ -38857,10 +38900,10 @@ __export(card_mockups_exports, {
   mockupState: () => mockupState,
   resolveCardMockupFile: () => resolveCardMockupFile
 });
-import { existsSync as existsSync13, realpathSync as realpathSync4, statSync as statSync7 } from "fs";
-import path11 from "path";
+import { existsSync as existsSync14, realpathSync as realpathSync4, statSync as statSync7 } from "fs";
+import path12 from "path";
 function isInside3(child, parent) {
-  return child === parent || child.startsWith(parent + path11.sep);
+  return child === parent || child.startsWith(parent + path12.sep);
 }
 function realDir(dir) {
   try {
@@ -38870,7 +38913,7 @@ function realDir(dir) {
   }
 }
 function mockupState(cardId, absPath, cardDir = cardArtifactDir(cardId)) {
-  if (!path11.isAbsolute(absPath) || absPath.includes("\0")) return { state: "missing" };
+  if (!path12.isAbsolute(absPath) || absPath.includes("\0")) return { state: "missing" };
   let real;
   try {
     real = realpathSync4(absPath);
@@ -38880,7 +38923,7 @@ function mockupState(cardId, absPath, cardDir = cardArtifactDir(cardId)) {
   }
   const root = realDir(cardDir);
   if (!root || !isInside3(real, root) || real === root) return { state: "outside" };
-  return { state: "preview", relPath: path11.relative(root, real).split(path11.sep).join("/") };
+  return { state: "preview", relPath: path12.relative(root, real).split(path12.sep).join("/") };
 }
 function resolveCardMockupFile(cardId, segments, cardDir = cardArtifactDir(cardId)) {
   if (segments.length === 0) return null;
@@ -38891,8 +38934,8 @@ function resolveCardMockupFile(cardId, segments, cardDir = cardArtifactDir(cardI
   }
   const root = realDir(cardDir);
   if (!root) return null;
-  const candidate = path11.join(root, ...segments);
-  if (!existsSync13(candidate)) return null;
+  const candidate = path12.join(root, ...segments);
+  if (!existsSync14(candidate)) return null;
   const real = realpathSync4(candidate);
   if (!isInside3(real, root) || real === root || !statSync7(real).isFile()) return null;
   return real;
@@ -38912,11 +38955,11 @@ __export(test_report_files_exports, {
   waitForRunVideos: () => waitForRunVideos
 });
 import { copyFileSync as copyFileSync3, mkdirSync as mkdirSync5, readFileSync as readFileSync6, readdirSync as readdirSync2, rmSync as rmSync3, statSync as statSync8 } from "fs";
-import { homedir as homedir4 } from "os";
-import path12 from "path";
+import { homedir as homedir5 } from "os";
+import path13 from "path";
 var MAX_SCREENSHOT_BYTES = 20 * 1024 * 1024;
 function testReportRunDir(cardId, runId, homeDir) {
-  return path12.join(cardArtifactDir(cardId, homeDir), TEST_REPORT_DIR, runId);
+  return path13.join(cardArtifactDir(cardId, homeDir), TEST_REPORT_DIR, runId);
 }
 function removeTestReportRunDirs(cardId, runs, homeDir) {
   for (const run2 of runs) {
@@ -38939,7 +38982,7 @@ function isFile3(p) {
 function keepWrittenArtifacts(items, runDir) {
   return items.map((item) => ({
     ...item,
-    artifacts: item.artifacts.map((artifact) => ({ ...artifact, file: path12.basename(artifact.file) })).filter((artifact) => isTestReportImageName(artifact.file) && isFile3(path12.join(runDir, artifact.file)))
+    artifacts: item.artifacts.map((artifact) => ({ ...artifact, file: path13.basename(artifact.file) })).filter((artifact) => isTestReportImageName(artifact.file) && isFile3(path13.join(runDir, artifact.file)))
   }));
 }
 function importTerminalArtifacts(items, runDir) {
@@ -38948,9 +38991,9 @@ function importTerminalArtifacts(items, runDir) {
   return items.map((item) => ({
     ...item,
     artifacts: item.artifacts.flatMap((artifact) => {
-      const source = artifact.file.startsWith("~/") ? path12.join(homedir4(), artifact.file.slice(2)) : artifact.file;
-      if (!path12.isAbsolute(source) || !isFile3(source)) return [];
-      const ext = path12.extname(source).toLowerCase();
+      const source = artifact.file.startsWith("~/") ? path13.join(homedir5(), artifact.file.slice(2)) : artifact.file;
+      if (!path13.isAbsolute(source) || !isFile3(source)) return [];
+      const ext = path13.extname(source).toLowerCase();
       const file2 = `shot-${++n}${ext}`;
       if (!isTestReportImageName(file2)) return [];
       try {
@@ -38958,7 +39001,7 @@ function importTerminalArtifacts(items, runDir) {
           mkdirSync5(runDir, { recursive: true });
           made = true;
         }
-        copyFileSync3(source, path12.join(runDir, file2));
+        copyFileSync3(source, path13.join(runDir, file2));
         return [{ ...artifact, file: file2 }];
       } catch {
         return [];
@@ -38977,7 +39020,7 @@ function findRunVideos(runDir) {
   for (const file2 of names) {
     if (!file2.endsWith(".webm") || !isTestReportVideoName(file2)) continue;
     try {
-      const stat = statSync8(path12.join(runDir, file2));
+      const stat = statSync8(path13.join(runDir, file2));
       if (stat.isFile()) videos.push({ file: file2, size: stat.size, birthMs: stat.birthtimeMs || 0 });
     } catch {
     }
@@ -38989,7 +39032,7 @@ function pickRunVideo(runDir, videos) {
   if (videos.length === 1) return { video: videos[0], tab: 0 };
   let counts = /* @__PURE__ */ new Map();
   try {
-    counts = clickCountsByTab(readFileSync6(path12.join(runDir, CLICK_LOG_FILE), "utf8"));
+    counts = clickCountsByTab(readFileSync6(path13.join(runDir, CLICK_LOG_FILE), "utf8"));
   } catch {
   }
   let busiest = -1;
@@ -39018,12 +39061,12 @@ function removeRunVideoFiles(runDir, files) {
   for (const file2 of files ?? findRunVideos(runDir).map((video) => video.file)) {
     if (!isTestReportVideoName(file2)) continue;
     try {
-      rmSync3(path12.join(runDir, file2), { force: true });
+      rmSync3(path13.join(runDir, file2), { force: true });
     } catch (error2) {
       console.warn(`[test-report] could not remove video ${file2}:`, error2);
     }
   }
-  if (!files) rmSync3(path12.join(runDir, CLICK_LOG_FILE), { force: true });
+  if (!files) rmSync3(path13.join(runDir, CLICK_LOG_FILE), { force: true });
 }
 function stampArtifactVideoTimes(items, runDir, offset) {
   return items.map((item) => ({
@@ -39031,7 +39074,7 @@ function stampArtifactVideoTimes(items, runDir, offset) {
     artifacts: item.artifacts.map((artifact) => {
       let mtimeMs = NaN;
       try {
-        mtimeMs = statSync8(path12.join(runDir, artifact.file)).mtimeMs;
+        mtimeMs = statSync8(path13.join(runDir, artifact.file)).mtimeMs;
       } catch {
       }
       return { ...artifact, videoAt: offset(mtimeMs) };
@@ -39132,7 +39175,7 @@ function countsText(run2) {
 }
 function runLine(run2, index, total) {
   const origin = run2.source === "terminal" ? "terminal" : "app";
-  return `#${testReportRunNumber(index, total)} \xB7 ${run2.runAt} \xB7 ${testReportRunLabel(run2)} \xB7 ${run2.evidence} \xB7 ${origin} \xB7 ${countsText(run2)} \xB7 ${codeText(run2)}`;
+  return `#${testReportRunNumber(index, total)} \xB7 ${run2.runAt} \xB7 ${testReportRunLabel(run2)} \xB7 ${run2.evidence}${run2.evidence === "visual" && run2.browser ? ` (${run2.browser})` : ""} \xB7 ${origin} \xB7 ${countsText(run2)} \xB7 ${codeText(run2)}`;
 }
 function codeText(run2) {
   const commit = run2.code?.commit;
@@ -39362,7 +39405,7 @@ function formatChainState(state) {
       if (state.ralph.stopped.next) lines2.push(`Next: ${state.ralph.stopped.next}`);
     }
     for (const entry of state.ralph.decisions) lines2.push(chainDecisionText(entry));
-    section2("Ralph", lines2);
+    section2("Vezir", lines2);
   }
   section2("Cards", state.cards.map((row) => `${row.displayId}${row.isParent ? " (final test)" : ""} \xB7 ${row.title} \u2014 ${row.counts}`));
   return out;
@@ -39391,8 +39434,8 @@ __export(write_exports, {
   writeRunReport: () => writeRunReport
 });
 import { mkdirSync as mkdirSync6, readFileSync as readFileSync7, statSync as statSync9, writeFileSync as writeFileSync4 } from "fs";
-import { homedir as homedir5 } from "os";
-import path13 from "path";
+import { homedir as homedir6 } from "os";
+import path14 from "path";
 
 // ../lib/run-video/plan.ts
 var RUN_VIDEO_VERSION = 1;
@@ -39722,7 +39765,7 @@ function coverBanner(cards, banners) {
   const yours = banners.filter((banner) => banner?.kind === "you").length;
   if (yours > 0) return { kind: "you", detail: `${yours} card${yours === 1 ? "" : "s"} wait${yours === 1 ? "s" : ""} for you`, failed: null };
   const running = banners.filter((banner) => banner?.kind === "ai").length;
-  if (running > 0) return { kind: "ai", detail: `${running} card${running === 1 ? "" : "s"} on Ralph`, failed: null };
+  if (running > 0) return { kind: "ai", detail: `${running} card${running === 1 ? "" : "s"} on Vezir`, failed: null };
   return null;
 }
 function buildSummarySpec(data, stories = /* @__PURE__ */ new Map()) {
@@ -39745,7 +39788,7 @@ function buildSummarySpec(data, stories = /* @__PURE__ */ new Map()) {
     title: data.chain?.name ?? data.cards[0]?.title ?? data.title,
     banner: coverBanner(data.cards, banners),
     meta: [data.projectName, day].filter(Boolean).join(" \xB7 "),
-    // Runs and stops count Ralph's events: a zero there says nothing about the card.
+    // Runs and stops count Vezir's events: a zero there says nothing about the card.
     outcome: [
       `${ticked}/${total} checked`,
       ...data.totals.runs > 0 ? [plural9(data.totals.runs, "run")] : [],
@@ -39853,10 +39896,10 @@ function footprintOf(numstat) {
       if (!match) continue;
       const plus = match[1] === "-" ? 0 : Number(match[1]);
       const minus = match[2] === "-" ? 0 : Number(match[2]);
-      const path15 = renamedTo(match[3]);
+      const path16 = renamedTo(match[3]);
       added += plus;
       removed += minus;
-      files.set(path15, (files.get(path15) ?? 0) + plus + minus);
+      files.set(path16, (files.get(path16) ?? 0) + plus + minus);
     }
   }
   const byArea = /* @__PURE__ */ new Map();
@@ -39875,16 +39918,16 @@ function footprintOf(numstat) {
     paths: [...files.keys()].sort()
   };
 }
-function renamedTo(path15) {
-  const braced = /^(.*)\{(.*) => (.*)\}(.*)$/.exec(path15);
+function renamedTo(path16) {
+  const braced = /^(.*)\{(.*) => (.*)\}(.*)$/.exec(path16);
   if (braced) return `${braced[1]}${braced[3]}${braced[4]}`.replace(/\/\//g, "/");
-  const plain = /^(.*) => (.*)$/.exec(path15);
-  return plain ? plain[2] : path15;
+  const plain = /^(.*) => (.*)$/.exec(path16);
+  return plain ? plain[2] : path16;
 }
 
 // ../lib/run-report/interventions.ts
 var PLAIN = {
-  "took-off": ["card taken off Ralph", "cards taken off Ralph"],
+  "took-off": ["card taken off Vezir", "cards taken off Vezir"],
   "hand-merge": ["card merged into the chain by hand", "cards merged into the chain by hand"],
   "hand-tick": ["item ticked by hand", "items ticked by hand"],
   "hand-edit": ["hand edit of a plan or checklist", "hand edits of a plan or checklist"]
@@ -39892,7 +39935,7 @@ var PLAIN = {
 var CONTINUE_AFTER = {
   you: "after a stop that waited for you",
   conflict: "after a chain conflict",
-  ralph: "after Ralph's own failure",
+  ralph: "after Vezir's own failure",
   environment: "after an environment or network stop"
 };
 function interventionsOf(events, authorship, window) {
@@ -40041,7 +40084,7 @@ function decisionSegments(decisions) {
   const took = [];
   if (accepted > 0) took.push(`took ${plural8(accepted, "decision")} on its own`);
   if (reworded > 0) took.push(`reworded ${plural8(reworded, "item")}`);
-  if (took.length > 0) add(` Ralph ${took.join(" and ")}.`);
+  if (took.length > 0) add(` Vezir ${took.join(" and ")}.`);
   return out;
 }
 var FLAG_PHRASE = {
@@ -40157,7 +40200,7 @@ function summaryInput(data) {
   }
   const accepted = data.decisions.filter((decision) => decision.kind === "acceptance");
   if (accepted.length > 0) {
-    lines2.push("", "Questions Ralph answered on its own (the person never chose):");
+    lines2.push("", "Questions Vezir answered on its own (the person never chose):");
     for (const decision of accepted) {
       lines2.push(`- ${clean(decision.question)}${decision.recommended ? ` \u2014 took: ${clean(decision.recommended)}` : ""}`);
     }
@@ -40307,7 +40350,7 @@ function whereOf(row, landedOn, chainBranch) {
     case "implementing":
     case "verifying":
     case "fixing":
-      return `On Ralph (${row.autopilot_stage})`;
+      return `On Vezir (${row.autopilot_stage})`;
   }
   return { ideation: "Ideation", backlog: "Backlog", bugs: "Bugs", progress: "In Progress", test: "Human Test" }[row.status] ?? row.status;
 }
@@ -40357,7 +40400,7 @@ function timelineOf(events, nameOf4, reportRuns) {
           kind: event.kind,
           cards: [name],
           who: "you",
-          text: `${event.kind === "sent" ? "Sent to Ralph" : "Continued on Ralph"}${limit}`,
+          text: `${event.kind === "sent" ? "Sent to Vezir" : "Continued on Vezir"}${limit}`,
           reason: null,
           next: null,
           failed: false
@@ -40724,8 +40767,8 @@ function reportNextStep(data) {
   if (holds > 0) {
     return { text: `Your turn: ${checks(holds)} before the merge, then Merge & Complete on ${mergeCard3?.displayId ?? "the card"}.`, yourTurn: true };
   }
-  const onRalph = cards.find((card) => card.where.startsWith("On Ralph")) ?? cards.find((card) => card.status !== "completed" && !card.isParent);
-  return { text: onRalph ? `Ralph is still on ${onRalph.displayId}.` : headline, yourTurn: false };
+  const onRalph = cards.find((card) => card.where.startsWith("On Vezir")) ?? cards.find((card) => card.status !== "completed" && !card.isParent);
+  return { text: onRalph ? `Vezir is still on ${onRalph.displayId}.` : headline, yourTurn: false };
 }
 var SELF_FIX_PHASES = /* @__PURE__ */ new Set(["verify-fix", "chain-resolve"]);
 function selfFixesOf(row, displayId, events) {
@@ -40979,12 +41022,12 @@ var GAP_HEADINGS = {
   "ui-text-only": "On-screen items with only text evidence",
   "ticked-by-you": "Ticked by a person, not by a run",
   unticked: "Not ticked: still open or left to you",
-  "core-revision": "Core-flow items Ralph reworded",
-  unverifiable: "Items Ralph could not verify, now yours",
-  "setup-parked": "Items Ralph parked, now yours",
-  "ralph-set-up": "Ralph set up",
-  "accepted-decision": "Decisions Ralph took for you",
-  revision: "Test items Ralph reworded",
+  "core-revision": "Core-flow items Vezir reworded",
+  unverifiable: "Items Vezir could not verify, now yours",
+  "setup-parked": "Items Vezir parked, now yours",
+  "ralph-set-up": "Vezir set up",
+  "accepted-decision": "Decisions Vezir took for you",
+  revision: "Test items Vezir reworded",
   "video-removed": "Recordings no longer on disk",
   "video-left-out": "Recordings not in this file (past the size limit), still on the card",
   "screenshot-missing": "Screenshots whose file is gone"
@@ -41226,18 +41269,18 @@ function renderRunReport(data, embed, summary = { state: "none" }, extras = {}) 
   const who = (value) => `<span class="who ${value === "ideafy" ? "ai" : "you"}">${WHO_LABEL[value]}</span>`;
   const parts = [];
   parts.push(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; media-src data:; font-src data:; style-src 'unsafe-inline'"><meta name="referrer" content="no-referrer"><title>Ralph report \xB7 ${esc2(data.code)}</title><style>${REPORT_FONT_CSS}${CSS}</style></head><body><main>`
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; media-src data:; font-src data:; style-src 'unsafe-inline'"><meta name="referrer" content="no-referrer"><title>Vezir report \xB7 ${esc2(data.code)}</title><style>${REPORT_FONT_CSS}${CSS}</style></head><body><main>`
   );
   const scope = data.chain ? `Chain of ${data.cards.length} card${data.cards.length === 1 ? "" : "s"}` : "Single card";
   const chainNext = data.state?.kind === "chain" ? chainNextSteps(data.state.chain) : null;
   const verdict = chainNext ? chainNext.title : data.state?.kind === "card" ? data.state.card.headline : null;
   if (data.executive && verdict) {
     parts.push(
-      `<header class="top"><p class="kicker">Ralph report \xB7 ${esc2(data.title)}</p>${THEME_PICKER}</header>`,
+      `<header class="top"><p class="kicker">Vezir report \xB7 ${esc2(data.title)}</p>${THEME_PICKER}</header>`,
       `<h1>${pillCodes(esc2(verdict))}</h1>`
     );
   } else {
-    parts.push(`<header class="top"><h1>Ralph report: ${esc2(data.title)}</h1>${THEME_PICKER}</header>`);
+    parts.push(`<header class="top"><h1>Vezir report: ${esc2(data.title)}</h1>${THEME_PICKER}</header>`);
   }
   const nextLine = data.next ? `<p class="next${data.next.yourTurn ? " you" : ""}">${pillCodes(esc2(data.next.text))}</p>` : "";
   const diffOf = (text4) => {
@@ -41399,7 +41442,7 @@ function renderRunReport(data, embed, summary = { state: "none" }, extras = {}) 
   }).join("");
   const decisionsHtml = [`<h2>Decisions</h2>`];
   if (data.decisions.length === 0) {
-    decisionsHtml.push(`<p class="muted">Ralph took no decision for you, reworded no test item and handed none over.</p>`);
+    decisionsHtml.push(`<p class="muted">Vezir took no decision for you, reworded no test item and handed none over.</p>`);
   } else {
     decisionsHtml.push(`<div class="t rows"><table><thead><tr><th>Card</th><th>Kind</th><th>Question or item</th><th>What it took</th></tr></thead><tbody>`);
     for (const decision of data.decisions) {
@@ -41492,9 +41535,9 @@ function renderRunReport(data, embed, summary = { state: "none" }, extras = {}) 
     parts.push(`<p class="small muted">${esc2(card.where)}${card.commit ? ` \xB7 <code>${esc2(card.commit.slice(0, 7))}</code>` : ""}</p>`);
     if (card.chainRegression) parts.push(`<p class="small">${esc2(card.chainRegression)}</p>`);
     if (card.selfFixes === null) {
-      parts.push(`<p class="small muted">What Ralph fixed on its own is not readable here: no git history for this card.</p>`);
+      parts.push(`<p class="small muted">What Vezir fixed on its own is not readable here: no git history for this card.</p>`);
     } else if (card.selfFixes.length > 0) {
-      parts.push(`<h4>What Ralph fixed on its own (${card.selfFixes.length})</h4><ul>`);
+      parts.push(`<h4>What Vezir fixed on its own (${card.selfFixes.length})</h4><ul>`);
       for (const fix of card.selfFixes) {
         parts.push(`<li>${esc2(fix.text)}${fix.commit ? ` <code>${esc2(fix.commit.slice(0, 7))}</code>` : ""}</li>`);
       }
@@ -41596,7 +41639,7 @@ var MIME2 = {
   ".mp4": "video/mp4"
 };
 function runFile(ref, homeDir) {
-  return path13.join(testReportRunDir(ref.cardId, ref.runId, homeDir), path13.basename(ref.file));
+  return path14.join(testReportRunDir(ref.cardId, ref.runId, homeDir), path14.basename(ref.file));
 }
 function fileBytes(target2) {
   try {
@@ -41608,21 +41651,21 @@ function fileBytes(target2) {
 }
 function readyClipBytes(ref, video, homeDir) {
   const runDir = testReportRunDir(ref.cardId, ref.runId, homeDir);
-  const sourceBytes = fileBytes(path13.join(runDir, path13.basename(video.file)));
+  const sourceBytes = fileBytes(path14.join(runDir, path14.basename(video.file)));
   if (sourceBytes === null) return null;
   let note;
   try {
-    note = JSON.parse(readFileSync7(path13.join(runDir, REPORT_CLIP_NOTE), "utf8"));
+    note = JSON.parse(readFileSync7(path14.join(runDir, REPORT_CLIP_NOTE), "utf8"));
   } catch {
     return null;
   }
   if (!note.renderedAt || note.sourceKey !== renderSourceKey(video.file, sourceBytes, clipsFromIntervals(video.intervals))) return null;
-  return fileBytes(path13.join(runDir, REPORT_CLIP_FILE));
+  return fileBytes(path14.join(runDir, REPORT_CLIP_FILE));
 }
 function readClicks(ref, video, homeDir) {
   let text4;
   try {
-    text4 = readFileSync7(path13.join(testReportRunDir(ref.cardId, ref.runId, homeDir), CLICK_LOG_FILE), "utf8");
+    text4 = readFileSync7(path14.join(testReportRunDir(ref.cardId, ref.runId, homeDir), CLICK_LOG_FILE), "utf8");
   } catch {
     return null;
   }
@@ -41630,7 +41673,7 @@ function readClicks(ref, video, homeDir) {
 }
 function readStoredExecSummary(anchorCardId, homeDir) {
   try {
-    const parsed = JSON.parse(readFileSync7(path13.join(cardArtifactDir(anchorCardId, homeDir), "run-report", SUMMARY_FILE_NAME), "utf8"));
+    const parsed = JSON.parse(readFileSync7(path14.join(cardArtifactDir(anchorCardId, homeDir), "run-report", SUMMARY_FILE_NAME), "utf8"));
     return parsed && typeof parsed.basis === "string" ? parsed : null;
   } catch {
     return null;
@@ -41638,7 +41681,7 @@ function readStoredExecSummary(anchorCardId, homeDir) {
 }
 function runReportFilename(code, at, version2 = "full") {
   const safe = code.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "card";
-  return `ralph-report-${safe}-${at.slice(0, 10)}${version2 === "shareable" ? "-shareable" : ""}.html`;
+  return `vezir-report-${safe}-${at.slice(0, 10)}${version2 === "shareable" ? "-shareable" : ""}.html`;
 }
 function collectReportData(db2, cardId, opts = {}) {
   return collectRunReport(db2, cardId, {
@@ -41647,7 +41690,7 @@ function collectReportData(db2, cardId, opts = {}) {
     videoCapBytes: opts.videoCapBytes ?? RUN_REPORT_VIDEO_CAP_BYTES,
     now: opts.now,
     timeZone: opts.timeZone,
-    redactFolders: [[opts.homeDir ?? homedir5(), "~"]],
+    redactFolders: [[opts.homeDir ?? homedir6(), "~"]],
     fileSize: (ref) => fileBytes(runFile(ref, opts.homeDir)),
     readyClipBytes: (ref, video) => readyClipBytes(ref, video, opts.homeDir),
     readClicks: (ref, video) => readClicks(ref, video, opts.homeDir),
@@ -41656,7 +41699,7 @@ function collectReportData(db2, cardId, opts = {}) {
 }
 function summaryLocation(data, homeDir) {
   const anchor = (data.cards.find((card) => card.isParent) ?? data.cards[0]).id;
-  return { anchor, dir: path13.join(cardArtifactDir(anchor, homeDir), "run-report") };
+  return { anchor, dir: path14.join(cardArtifactDir(anchor, homeDir), "run-report") };
 }
 function summarySpecOf(db2, data) {
   return buildSummarySpec(data, new Map(data.cards.map((card) => [card.id, loadCardStory(db2, card.id)])));
@@ -41668,12 +41711,12 @@ function readySummary(data, spec, homeDir) {
   const { dir } = summaryLocation(data, homeDir);
   let note;
   try {
-    note = JSON.parse(readFileSync7(path13.join(dir, SUMMARY_NOTE), "utf8"));
+    note = JSON.parse(readFileSync7(path14.join(dir, SUMMARY_NOTE), "utf8"));
   } catch {
     return null;
   }
   if (!note.renderedAt || note.sourceKey !== summarySourceKey(spec)) return null;
-  const file2 = path13.join(dir, SUMMARY_FILE);
+  const file2 = path14.join(dir, SUMMARY_FILE);
   const bytes = fileBytes(file2);
   return bytes === null ? null : { file: file2, bytes };
 }
@@ -41689,7 +41732,7 @@ function summaryRunNumbers(spec, data) {
   return [...used].sort((a, b2) => a - b2);
 }
 function cardSummaryDir(cardId, homeDir) {
-  return path13.join(cardArtifactDir(cardId, homeDir), "run-report");
+  return path14.join(cardArtifactDir(cardId, homeDir), "run-report");
 }
 function cardSummarySourceKey(spec) {
   return JSON.stringify([SUMMARY_VERSION, spec.cards.map((card) => card.clips)]);
@@ -41710,17 +41753,17 @@ function cardSummaryState(db2, cardId, opts = {}) {
   const dir = cardSummaryDir(cardId, opts.homeDir);
   let note = null;
   try {
-    note = JSON.parse(readFileSync7(path13.join(dir, CARD_SUMMARY_NOTE), "utf8"));
+    note = JSON.parse(readFileSync7(path14.join(dir, CARD_SUMMARY_NOTE), "utf8"));
   } catch {
   }
   const current = note?.sourceKey === cardSummarySourceKey(spec);
-  const file2 = path13.join(dir, CARD_SUMMARY_FILE);
+  const file2 = path14.join(dir, CARD_SUMMARY_FILE);
   if (current && note?.renderedAt && fileBytes(file2) !== null) return { state: "ready", file: file2, version: note.renderedAt, runs: summaryRunNumbers(spec, data) };
   if (current && (note?.failures ?? 0) >= RENDER_MAX_FAILURES) return { state: "none" };
   return cardSummaryWanted(row.status, parseTestReports(row.test_reports) ?? [], opts.now) ? { state: "pending" } : { state: "none" };
 }
 function dataUri(file2) {
-  const mime = MIME2[path13.extname(file2).toLowerCase()];
+  const mime = MIME2[path14.extname(file2).toLowerCase()];
   if (!mime) return null;
   try {
     return `data:${mime};base64,${readFileSync7(file2).toString("base64")}`;
@@ -41815,7 +41858,7 @@ function buildShareableRunReport(db2, cardId, opts) {
       }
     }
     const versionNote = overCap2 ? "Shareable version \xB7 over 25 MB even without media, so none is in it \xB7 full recordings stay on the card" : "Shareable version \xB7 full recordings stay on the card";
-    const page = renderRunReport(data, (ref) => MIME2[path13.extname(ref.file).toLowerCase()] ? tokenOf(runFile(ref, opts.homeDir)) : null, summary, {
+    const page = renderRunReport(data, (ref) => MIME2[path14.extname(ref.file).toLowerCase()] ? tokenOf(runFile(ref, opts.homeDir)) : null, summary, {
       versionNote,
       cardSummaries: cardRows
     });
@@ -41866,7 +41909,7 @@ function buildRunReport(db2, cardId, opts = {}) {
     data = collectReportData(db2, cardId, { ...opts, videoCapBytes: Math.max(0, cap - ready.bytes) }) ?? data;
   }
   const html = renderRunReport(data, (ref) => {
-    const mime = MIME2[path13.extname(ref.file).toLowerCase()];
+    const mime = MIME2[path14.extname(ref.file).toLowerCase()];
     if (!mime) return null;
     try {
       return `data:${mime};base64,${readFileSync7(runFile(ref, opts.homeDir)).toString("base64")}`;
@@ -41886,9 +41929,9 @@ function buildRunReport(db2, cardId, opts = {}) {
 function writeRunReport(db2, cardId, opts = {}) {
   const built = buildRunReport(db2, cardId, opts);
   if (!built) return null;
-  const folder = path13.join(cardArtifactDir(cardId, opts.homeDir), "run-report");
+  const folder = path14.join(cardArtifactDir(cardId, opts.homeDir), "run-report");
   mkdirSync6(folder, { recursive: true });
-  const file2 = path13.join(folder, built.filename);
+  const file2 = path14.join(folder, built.filename);
   writeFileSync4(file2, built.html);
   return { path: file2, bytes: built.bytes, videosEmbedded: built.videosEmbedded, videosLeftOut: built.videosLeftOut, summaryVideo: built.summaryVideo };
 }
@@ -42281,9 +42324,9 @@ function loadSqlite() {
     );
   }
 }
-function openDatabase(path15) {
+function openDatabase(path16) {
   const { DatabaseSync } = loadSqlite();
-  const db2 = new DatabaseSync(path15);
+  const db2 = new DatabaseSync(path16);
   db2.exec("PRAGMA journal_mode = WAL");
   db2.exec("PRAGMA foreign_keys = ON");
   db2.exec("PRAGMA busy_timeout = 5000");
@@ -42293,7 +42336,7 @@ function openDatabase(path15) {
 // index.ts
 import { resolve as resolve5, dirname as dirname2, relative as relative2, isAbsolute as isAbsolute2, sep as sep2 } from "path";
 import { fileURLToPath } from "url";
-import { homedir as homedir7 } from "os";
+import { homedir as homedir8 } from "os";
 import { mkdirSync as mkdirSync8 } from "fs";
 
 // node_modules/uuid/dist/esm/stringify.js
@@ -42474,15 +42517,15 @@ var CAPABILITIES = {
   splitProposals: ["card_split_proposals", "card_id"],
   /** autopilot_stage (0035) — the card's Autopilot stage, written by queue_card's `autopilot`. */
   autopilot: ["cards", "autopilot_stage"],
-  /** autopilot_mode (0038) — Ralph (IDE-731), written by queue_card's `mode: "ralph"`. */
+  /** autopilot_mode (0038) — Vezir (IDE-731), written by queue_card's `mode: "ralph"`. */
   ralph: ["cards", "autopilot_mode"],
   /** card_decisions (0039) — the decision ledger (IDE-732), read by get_card's `decisions`. */
   decisions: ["card_decisions", "card_id"],
-  /** autopilot_fail_count (0040) — Ralph's same-failure counter and round limit (IDE-733), written by queue_card's `maxRounds`. */
+  /** autopilot_fail_count (0040) — Vezir's same-failure counter and round limit (IDE-733), written by queue_card's `maxRounds`. */
   ralphLoop: ["cards", "autopilot_fail_count"],
-  /** ralph_deadline (0041) — Chain Ralph's time cap (IDE-734), written by queue_card's `groupId` + `mode: "ralph"`. */
+  /** ralph_deadline (0041) — Chain Vezir's time cap (IDE-734), written by queue_card's `groupId` + `mode: "ralph"`. */
   chainRalph: ["card_groups", "ralph_deadline"],
-  /** ralph_events (0042) — what Ralph did on a card (IDE-747), read by export_run_report. */
+  /** ralph_events (0042) — what Vezir did on a card (IDE-747), read by export_run_report. */
   ralphEvents: ["ralph_events", "card_id"],
   /** parked_at (0043) — a card parked below its column, written by update_card's `parked`. */
   parked: ["cards", "parked_at"],
@@ -42517,8 +42560,8 @@ function missingCapabilityMessage(tool, capability) {
 }
 
 // output-paths.ts
-import { existsSync as existsSync14, realpathSync as realpathSync5, statSync as statSync10 } from "fs";
-import { homedir as homedir6 } from "os";
+import { existsSync as existsSync15, realpathSync as realpathSync5, statSync as statSync10 } from "fs";
+import { homedir as homedir7 } from "os";
 import { isAbsolute, relative, resolve as resolve4, sep } from "path";
 var OutputPathError = class extends Error {
 };
@@ -42536,7 +42579,7 @@ function resolveOutputPath(projectFolder, inputPath) {
   if (!trimmed) {
     throw new OutputPathError("save_output needs a path to the file that was written.");
   }
-  const expanded = trimmed === "~" || trimmed.startsWith("~/") ? resolve4(homedir6(), trimmed.slice(2)) : trimmed;
+  const expanded = trimmed === "~" || trimmed.startsWith("~/") ? resolve4(homedir7(), trimmed.slice(2)) : trimmed;
   const absolute = isAbsolute(expanded) ? resolve4(expanded) : resolve4(projectFolder, expanded);
   let projectReal;
   try {
@@ -42546,7 +42589,7 @@ function resolveOutputPath(projectFolder, inputPath) {
       `The card's project folder does not exist on this machine: ${projectFolder}. Nothing was recorded.`
     );
   }
-  if (!existsSync14(absolute)) {
+  if (!existsSync15(absolute)) {
     throw new OutputPathError(
       `File not found: ${absolute}. save_output records a file that already exists \u2014 write it first, then call save_output again.`
     );
@@ -42842,12 +42885,12 @@ function appPort(runtime = null, env = process.env) {
   if (runtime?.appState === "open" && runtime.port?.trim()) return runtime.port.trim();
   return "3030";
 }
-async function callApp(method, path15, body, options = {}) {
+async function callApp(method, path16, body, options = {}) {
   const port = options.port ?? appPort();
   const doFetch = options.fetchImpl ?? fetch;
   let response;
   try {
-    response = await doFetch(`http://127.0.0.1:${port}${path15}`, {
+    response = await doFetch(`http://127.0.0.1:${port}${path16}`, {
       method,
       headers: body === void 0 ? void 0 : { "Content-Type": "application/json" },
       body: body === void 0 ? void 0 : JSON.stringify(body),
@@ -43193,7 +43236,7 @@ function mergeChainText(result) {
 
 // test-report.ts
 import { readFileSync as readFileSync9 } from "node:fs";
-import path14 from "node:path";
+import path15 from "node:path";
 function readTerminalReport(db2, report) {
   if (!hasCapability(db2, "testReports")) {
     return { ok: false, message: missingCapabilityMessage("save_tests", "testReports") };
@@ -43335,7 +43378,7 @@ function readTestReport(db2, card, opts = {}) {
         checklistHtml: row?.testScenarios ?? null,
         screenshotsAttached: Boolean(opts.screenshots),
         // The recording's absolute path (IDE-699), for a terminal to open.
-        videoPath: run2.video ? path14.join(testReportRunDir2(card.id, run2.id, opts.homeDir), run2.video.file) : null,
+        videoPath: run2.video ? path15.join(testReportRunDir2(card.id, run2.id, opts.homeDir), run2.video.file) : null,
         summaryLine: summary?.state === "ready" ? `Summary video: ${summary.file}` : summary?.state === "pending" ? "Summary video: not ready yet; the app makes it while it is open and no run is going." : null,
         codeChanges,
         // IDE-810: after the merge the after-merge items count as left (isLanded, IDE-823).
@@ -43355,7 +43398,7 @@ function readTestReport(db2, card, opts = {}) {
     tried++;
     let data;
     try {
-      data = readFileSync9(path14.join(dir, artifact.file)).toString("base64");
+      data = readFileSync9(path15.join(dir, artifact.file)).toString("base64");
     } catch {
       continue;
     }
@@ -43379,7 +43422,7 @@ function readTestReport(db2, card, opts = {}) {
 }
 
 // git-helpers.ts
-import { existsSync as existsSync15, mkdirSync as mkdirSync7 } from "fs";
+import { existsSync as existsSync16, mkdirSync as mkdirSync7 } from "fs";
 async function getCurrentBranch3(cwd) {
   try {
     return await getCurrentBranch2(cwd);
@@ -43391,7 +43434,7 @@ async function createWorktree2(projectPath, branchName, baseBranch) {
   const worktreePath = getWorktreePath2(projectPath, branchName);
   const baseDir = getWorktreeBaseDir2(projectPath);
   try {
-    if (!existsSync15(baseDir)) {
+    if (!existsSync16(baseDir)) {
       mkdirSync7(baseDir, { recursive: true });
     }
     if (await worktreeExists2(projectPath, worktreePath)) {
@@ -43429,9 +43472,9 @@ async function listUncommittedFiles(cwd, files) {
     if (files && files.length > 0) args.push("--", ...files);
     const { stdout } = await git2(cwd, ...args);
     return stdout.split("\n").filter((line) => line.length > 3).map((line) => {
-      const path15 = line.slice(3);
-      const arrow = path15.indexOf(" -> ");
-      return (arrow === -1 ? path15 : path15.slice(arrow + 4)).replace(/^"|"$/g, "");
+      const path16 = line.slice(3);
+      const arrow = path16.indexOf(" -> ");
+      return (arrow === -1 ? path16 : path16.slice(arrow + 4)).replace(/^"|"$/g, "");
     });
   } catch {
     return [];
@@ -43649,7 +43692,7 @@ function markdownCheckboxStats(markdown) {
 }
 var __dirname = dirname2(fileURLToPath(import.meta.url));
 function getDefaultDataDir() {
-  const home = homedir7();
+  const home = homedir8();
   switch (process.platform) {
     case "darwin":
       return resolve5(home, "Library/Application Support/ideafy");
@@ -43817,7 +43860,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
     tools: [
       {
         name: "get_card",
-        description: "Get a kanban card by ID. When the card belongs to a chain, `chain` gives its place in that chain: position/total, predecessors and successors in chain order (displayId, title, status), and `next`, the chain's first member that is neither completed nor withdrawn. `chain.mainConflict: { files }` appears when bringing main into the chain's integration branch would conflict (a dry run; nothing is merged). When the card has blocked-by links, `blockedBy` lists the cards it waits on and `blocks` the cards waiting on it, each with displayId, title, status, `landed` (its code is already in what this card would start from) and the link's note. When an opinion or plan suggested a link the user has not answered yet, `suggestedBlockedBy` lists those cards with the reason: ask the user, then add_dependency on yes or remove_dependency on no. When an opinion proposed breaking the card into cards and the user has not answered, `splitProposal` holds the cards: ask the user, then split_card on yes or split_card with keepAsOne on no. `split` names the card this one was broken out of (`parent`) and the cards broken out of it (`children`), with `role`, the one sentence this relation gives the card: a parent joins its children and shows the whole works end to end, a child keeps to its own scope. Each child carries `status`, `tests` (ticked/total such as 4/6, null without a checklist), a short `plan` summary, the `files` its plan names, and `ready`: Completed, in Human Test with every item ticked and its branch merged, or in its chain's branch, whatever its ticks say. A parent waits on its children by this stricter rule, so a child's `landed` in `blockedBy` follows `ready`; every other link keeps the plain code-is-in rule. `split.chainRegression` on a split parent says which children its verify re-walks as `## Chain regression \xB7 \u2026` groups on the chain's combined code (`written: true` with `at`, `tip` and every child's `reason`: changed, conflict-resolved, no-stamp, unchanged, no-core), or before that verify a `preview` of what it would pick today; once a run walked those groups, `measured` adds per child the items walked, passed first time, fixed after a work round and handed over (environment or code), with the groups' approximate run cost (null when a run reported none, never 0). `split.chainLeftovers` does the same for the `## Chain leftovers \xB7 \u2026` groups, the items Ralph handed over on a child (`[manual]` as could not verify, or parked) tried once more on the combined code: `written: true` with `at` and each child's items with `kind` and Ralph's `reason`, or a `preview`. `split.strayChildren` on a split parent lists children that left its chain or its link but still count, so its end-to-end test waits on them: ask the user whether to detach each (update_card splitFrom: null) or put it back. `split.unwalkedChildItems` counts the items a child in the chain left that nothing walks, those the parent took over as Chain leftovers counted on the parent's line while unticked there, and `split.mergeReview` lists them per card with what Ralph decided there, read only, as the Merge window does. `finalTestReady: true` means a split parent with every child ready and no plan or checklist of its own: its next step is the End-to-end test (start_card_run), not a plan. When the card has a Test Report, `testReport` gives how many runs it holds and how the newest came out; read the runs themselves with get_test_report. When commits have touched the card's files since its checklist was written, `testsDrift` lists them (base, files, commits, total): the checklist may have gone stale. `planDrift` does the same since its plan was written: the code wins over the plan. When the plan's Files list and what the card's work changed disagree, `planVsBranch` lists both sides: `touched`, `untouched` (planned, not changed yet) and `offPlan` (changed, not in the plan), read from its worktree, its branch, or (`source: commits`) its `Card:` trailer commits. When a Backlog or Bugs card's plan carries `[NEEDS_DECISION: \u2026]` questions, `planDecisions` lists them: the card does not start or queue until the user writes the decision into the plan and deletes the marker. `decisions` is the card's decision ledger, read only: each question Ralph took with the recommended option (kind `acceptance`, with `recommended` and the plan `step` it shaped); its plan shows them as `[NEEDS_DECISION accepted: \u2026]`. Kind `revision` is a checklist item Ralph reworded (`originalText`, `newText`, `reason`; source `ralph-verify-core` when it was a core-flow item on a checklist Ralph wrote itself). Source `ralph-unverifiable` is an item Ralph could not verify on this machine (`item`, `reason`), now `[manual]` and the person's. `authorship` says who wrote and who last edited each tab (`you` or `ideafy`, with the date) and who ticked each checked item, so you can see what the user changed by hand. `story` is the card's eight steps (Idea, Verdict, Argued, Plan, Built, Proof, Your test, Merge; seven on a Work card) with who moves at each and its state (done, now, todo, skipped), the step in play as `now`, and `banner`, whose move it is in the words of the app's turn banner (null when nobody's). `roadmap`, only when the project has an approved roadmap, gives the card's `placement` (the feature it was opened as, Evaluate's decision, or not_checked) and `section`, the short roadmap: the open phase and its features, the next phase, the first Later lines.",
+        description: "Get a kanban card by ID. When the card belongs to a chain, `chain` gives its place in that chain: position/total, predecessors and successors in chain order (displayId, title, status), and `next`, the chain's first member that is neither completed nor withdrawn. `chain.mainConflict: { files }` appears when bringing main into the chain's integration branch would conflict (a dry run; nothing is merged). When the card has blocked-by links, `blockedBy` lists the cards it waits on and `blocks` the cards waiting on it, each with displayId, title, status, `landed` (its code is already in what this card would start from) and the link's note. When an opinion or plan suggested a link the user has not answered yet, `suggestedBlockedBy` lists those cards with the reason: ask the user, then add_dependency on yes or remove_dependency on no. When an opinion proposed breaking the card into cards and the user has not answered, `splitProposal` holds the cards: ask the user, then split_card on yes or split_card with keepAsOne on no. `split` names the card this one was broken out of (`parent`) and the cards broken out of it (`children`), with `role`, the one sentence this relation gives the card: a parent joins its children and shows the whole works end to end, a child keeps to its own scope. Each child carries `status`, `tests` (ticked/total such as 4/6, null without a checklist), a short `plan` summary, the `files` its plan names, and `ready`: Completed, in Human Test with every item ticked and its branch merged, or in its chain's branch, whatever its ticks say. A parent waits on its children by this stricter rule, so a child's `landed` in `blockedBy` follows `ready`; every other link keeps the plain code-is-in rule. `split.chainRegression` on a split parent says which children its verify re-walks as `## Chain regression \xB7 \u2026` groups on the chain's combined code (`written: true` with `at`, `tip` and every child's `reason`: changed, conflict-resolved, no-stamp, unchanged, no-core), or before that verify a `preview` of what it would pick today; once a run walked those groups, `measured` adds per child the items walked, passed first time, fixed after a work round and handed over (environment or code), with the groups' approximate run cost (null when a run reported none, never 0). `split.chainLeftovers` does the same for the `## Chain leftovers \xB7 \u2026` groups, the items Vezir handed over on a child (`[manual]` as could not verify, or parked) tried once more on the combined code: `written: true` with `at` and each child's items with `kind` and Vezir's `reason`, or a `preview`. `split.strayChildren` on a split parent lists children that left its chain or its link but still count, so its end-to-end test waits on them: ask the user whether to detach each (update_card splitFrom: null) or put it back. `split.unwalkedChildItems` counts the items a child in the chain left that nothing walks, those the parent took over as Chain leftovers counted on the parent's line while unticked there, and `split.mergeReview` lists them per card with what Vezir decided there, read only, as the Merge window does. `finalTestReady: true` means a split parent with every child ready and no plan or checklist of its own: its next step is the End-to-end test (start_card_run), not a plan. When the card has a Test Report, `testReport` gives how many runs it holds and how the newest came out; read the runs themselves with get_test_report. When commits have touched the card's files since its checklist was written, `testsDrift` lists them (base, files, commits, total): the checklist may have gone stale. `planDrift` does the same since its plan was written: the code wins over the plan. When the plan's Files list and what the card's work changed disagree, `planVsBranch` lists both sides: `touched`, `untouched` (planned, not changed yet) and `offPlan` (changed, not in the plan), read from its worktree, its branch, or (`source: commits`) its `Card:` trailer commits. When a Backlog or Bugs card's plan carries `[NEEDS_DECISION: \u2026]` questions, `planDecisions` lists them: the card does not start or queue until the user writes the decision into the plan and deletes the marker. `decisions` is the card's decision ledger, read only: each question Vezir took with the recommended option (kind `acceptance`, with `recommended` and the plan `step` it shaped); its plan shows them as `[NEEDS_DECISION accepted: \u2026]`. Kind `revision` is a checklist item Vezir reworded (`originalText`, `newText`, `reason`; source `ralph-verify-core` when it was a core-flow item on a checklist Vezir wrote itself). Source `ralph-unverifiable` is an item Vezir could not verify on this machine (`item`, `reason`), now `[manual]` and the person's. `authorship` says who wrote and who last edited each tab (`you` or `ideafy`, with the date) and who ticked each checked item, so you can see what the user changed by hand. `story` is the card's eight steps (Idea, Verdict, Argued, Plan, Built, Proof, Your test, Merge; seven on a Work card) with who moves at each and its state (done, now, todo, skipped), the step in play as `now`, and `banner`, whose move it is in the words of the app's turn banner (null when nobody's). `roadmap`, only when the project has an approved roadmap, gives the card's `placement` (the feature it was opened as, Evaluate's decision, or not_checked) and `section`, the short roadmap: the open phase and its features, the next phase, the first Later lines.",
         inputSchema: {
           type: "object",
           properties: {
@@ -43859,7 +43902,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       ...ROADMAP_TOOLS,
       {
         name: "export_run_report",
-        description: "Write a Ralph run report as one HTML file with its screenshots and videos inside: the same file as the app's Download report. It opens on a double-click, on a phone too, with no server. A card in a chain reports its whole chain. Holds where each card stands and which commit it landed with, the timeline with each stop's reason, the decisions Ralph took, the test results, time and cost, and a rule-based Look at first list. On top sits an executive summary whose numbers are the code's; its two paragraphs labelled Written by AI are the ones the app last wrote and only while they still match the report (this tool makes no AI call, so they may be missing). Built from the card as it is now, so write it again after a Continue. Screenshots and videos may contain sensitive data: say so when you hand the path over. Pass version: shareable for the file the app's Shareable link gives (under 25 MB, summary videos and screenshots, no local paths). Returns the file's path, its size, how many videos did not fit under the size limit and whether the summary video is in the file. Nothing on the card changes.",
+        description: "Write a Vezir run report as one HTML file with its screenshots and videos inside: the same file as the app's Download report. It opens on a double-click, on a phone too, with no server. A card in a chain reports its whole chain. Holds where each card stands and which commit it landed with, the timeline with each stop's reason, the decisions Vezir took, the test results, time and cost, and a rule-based Look at first list. On top sits an executive summary whose numbers are the code's; its two paragraphs labelled Written by AI are the ones the app last wrote and only while they still match the report (this tool makes no AI call, so they may be missing). Built from the card as it is now, so write it again after a Continue. Screenshots and videos may contain sensitive data: say so when you hand the path over. Pass version: shareable for the file the app's Shareable link gives (under 25 MB, summary videos and screenshots, no local paths). Returns the file's path, its size, how many videos did not fit under the size limit and whether the summary video is in the file. Nothing on the card changes.",
         inputSchema: {
           type: "object",
           properties: {
@@ -44517,12 +44560,12 @@ The server writes the card's verdict, score, priority and complexity from those 
             },
             mode: {
               type: "string",
-              enum: ["default", "ralph"],
-              description: `Only with autopilot: true (a cardId or a groupId), and only when the user explicitly asked for Ralph (IDE-731): "ralph" sends the card to Ralph, the app's Send to Ralph \u2014 Autopilot's same verify loop plus a Playwright gate, visual proof for [ui] items and the chain extras. Ralph does not start unless this machine has the Playwright browser (npx and Google Chrome); the refusal names what is missing and writes nothing. On a checklist group with [ui] items Ralph does not accept a text report: a run that never used the browser stops the card instead. Groups with no [ui] items run as on Autopilot. Omitted, the card keeps the mode it was last on (Continue on a stopped Ralph card stays Ralph); "default" puts it back on plain Autopilot. With groupId it is Chain Ralph (IDE-734), the app's Send chain to Ralph: every open member goes on Ralph with the same maxRounds, under a chain time cap of 3 hours per queued card. A chain with no integration branch gets one (chain/\u2026) when no member has started yet \u2014 sending to Ralph is the user's yes to it, and the reply names the branch; a chain with a started member is refused with the list of what started. Merge & Complete to main stays the user's.`
+              enum: ["default", "ralph", "vezir"],
+              description: `Only with autopilot: true (a cardId or a groupId), and only when the user explicitly asked for Vezir (IDE-731): "ralph" sends the card to Vezir, the app's Send to Vezir (the value keeps Vezir's earlier name; "vezir" is accepted and means the same) \u2014 Autopilot's same verify loop plus a Playwright gate, visual proof for [ui] items and the chain extras. Vezir does not start unless this machine has the Playwright browser (npx and Google Chrome); the refusal names what is missing and writes nothing. On a checklist group with [ui] items Vezir does not accept a text report: a run that never used the browser stops the card instead. Groups with no [ui] items run as on Autopilot. Omitted, the card keeps the mode it was last on (Continue on a stopped Vezir card stays Vezir); "default" puts it back on plain Autopilot. With groupId it is Chain Vezir (IDE-734), the app's Send chain to Vezir: every open member goes on Vezir with the same maxRounds, under a chain time cap of 3 hours per queued card. A chain with no integration branch gets one (chain/\u2026) when no member has started yet \u2014 sending to Vezir is the user's yes to it, and the reply names the branch; a chain with a started member is refused with the list of what started. Merge & Complete to main stays the user's.`
             },
             maxRounds: {
               oneOf: [{ type: "integer", minimum: 1, maximum: 10 }, { type: "string", enum: ["unlimited"] }],
-              description: `Only with autopilot: true (IDE-733; every mode since IDE-815), the app's round stepper on Send to Autopilot and Send to Ralph (with groupId, only with mode: "ralph", for every member of the chain): how many times the same failure may come back before Autopilot stops the card \u2014 1 to 10, or "unlimited" (it still stops after 3 hours). A failure is the same when the same checklist item in the same group fails again, even after Autopilot reworded it. Omitted, the project's last value is used (3 when there is none). The value given becomes the project's last value.`
+              description: `Only with autopilot: true (IDE-733; every mode since IDE-815), the app's round stepper on Send to Autopilot and Send to Vezir (with groupId, only with mode: "ralph", for every member of the chain): how many times the same failure may come back before Autopilot stops the card \u2014 1 to 10, or "unlimited" (it still stops after 3 hours). A failure is the same when the same checklist item in the same group fails again, even after Autopilot reworded it. Omitted, the project's last value is used (3 when there is none). The value given becomes the project's last value.`
             }
           }
         }
@@ -44944,7 +44987,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             card.autopilot = {
               stage: autopilot.stage,
               stopReason: autopilot.stopReason,
-              // IDE-731: "ralph" or "default"; continue a Ralph card with mode: "ralph".
+              // IDE-731: "ralph" or "default"; continue a Vezir card with mode: "ralph".
               mode: autopilot.mode ?? "default",
               // IDE-733: the loop's round limit (0 = none) and how many rounds in a row failed the same way (every mode since IDE-815).
               ...autopilot.loop ? { maxRounds: autopilot.loop.maxRounds, failCount: autopilot.loop.failCount } : {}
@@ -45085,7 +45128,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         const written = writeRunReport2(db, id, { version: version2 });
         if (!written) {
           return {
-            content: [{ type: "text", text: `export_run_report: ${rawId} has no Ralph run to report. Nothing was written.` }],
+            content: [{ type: "text", text: `export_run_report: ${rawId} has no Vezir run to report. Nothing was written.` }],
             isError: true
           };
         }
@@ -46433,7 +46476,8 @@ ${waiting}` : ""}` : choice === "silent" ? `${bound} This session is outside eve
             isError: true
           };
         }
-        const { cardId: rawCardId, groupId: rawGroupId, afterCardId: rawAfterCardId, scope: rawScope, autopilot, mode: rawMode, visual: rawVisual } = args;
+        const { cardId: rawCardId, groupId: rawGroupId, afterCardId: rawAfterCardId, scope: rawScope, autopilot, mode: inputMode, visual: rawVisual } = args;
+        const rawMode = inputMode === "vezir" ? "ralph" : inputMode;
         if (rawVisual !== void 0 && typeof rawVisual !== "boolean") {
           return { content: [{ type: "text", text: "queue_card: visual must be true or false. Nothing was written." }], isError: true };
         }
@@ -46456,7 +46500,7 @@ ${waiting}` : ""}` : choice === "silent" ? `${bound} This session is outside eve
         }
         if (rawMode !== void 0) {
           if (rawMode !== "default" && rawMode !== "ralph") {
-            return { content: [{ type: "text", text: `queue_card: mode must be "default" or "ralph". Nothing was written.` }], isError: true };
+            return { content: [{ type: "text", text: `queue_card: mode must be "default", "ralph" or "vezir". Nothing was written.` }], isError: true };
           }
           if (autopilot !== true) {
             return { content: [{ type: "text", text: "queue_card: mode goes with autopilot: true. Nothing was written." }], isError: true };
@@ -46528,12 +46572,12 @@ ${waiting}` : ""}` : choice === "silent" ? `${bound} This session is outside eve
           );
           if (!started.ok) {
             const conflict = started.chainConflict;
-            const nextStep = started.heldBySession ? ` ${sessionHoldNextStep2(rawMode === "ralph" ? "Ralph" : "Autopilot")}` : conflict ? ` Conflicting files: ${conflict.files.join(", ")}. Solve it in ${conflict.worktreePath} (git merge main, fix, commit, never a rebase), then send it again. Solve with AI on the card in the app does the same.` : "";
+            const nextStep = started.heldBySession ? ` ${sessionHoldNextStep2(rawMode === "ralph" ? "Vezir" : "Autopilot")}` : conflict ? ` Conflicting files: ${conflict.files.join(", ")}. Solve it in ${conflict.worktreePath} (git merge main, fix, commit, never a rebase), then send it again. Solve with AI on the card in the app does the same.` : "";
             return { content: [{ type: "text", text: `queue_card: ${started.message}. Nothing was written.${nextStep}` }], isError: true };
           }
           const runtime2 = readRuntime2(db);
           if (started.ready) {
-            const ralphName = started.mode === "ralph" ? "Ralph" : "Autopilot";
+            const ralphName = started.mode === "ralph" ? "Vezir" : "Autopilot";
             let where = "";
             if (started.ready.land) {
               const landed = await landReadyChainMembers2(db, started.ready.land.groupId);
@@ -46555,7 +46599,7 @@ ${waiting}` : ""}` : choice === "silent" ? `${bound} This session is outside eve
           return {
             content: [{
               type: "text",
-              text: `${started.displayId} is on ${started.mode === "ralph" ? "Ralph" : "Autopilot"}${ralphLimit} (${started.stage}) at #${started.rank} in the run queue. ${armed2} It stops at Ready to merge or with a reason on the card; merging stays the user's call.` + (started.mode === "ralph" ? " A [ui] group whose run never used the browser stops it \u2014 Ralph does not accept a text report." : "") + chainNote
+              text: `${started.displayId} is on ${started.mode === "ralph" ? "Vezir" : "Autopilot"}${ralphLimit} (${started.stage}) at #${started.rank} in the run queue. ${armed2} It stops at Ready to merge or with a reason on the card; merging stays the user's call.` + (started.mode === "ralph" ? " A [ui] group whose run never used the browser stops it \u2014 Vezir does not accept a text report." : "") + chainNote
             }]
           };
         }
