@@ -24285,13 +24285,29 @@ var plan_decision_exports = {};
 __export(plan_decision_exports, {
   PLAN_DECISION_ONE_SHOT_LINE: () => PLAN_DECISION_ONE_SHOT_LINE,
   PLAN_DECISION_RULE: () => PLAN_DECISION_RULE,
-  RALPH_PLAN_DECISION_LINE: () => RALPH_PLAN_DECISION_LINE
+  RALPH_PLAN_DECISION_LINE: () => RALPH_PLAN_DECISION_LINE,
+  buildDecisionAnswerMessage: () => buildDecisionAnswerMessage
 });
-var PLAN_DECISION_RULE = `Decisions you cannot make: when a product or trade-off question cannot be settled from the code, the description or the opinion, write \`[NEEDS_DECISION: one-line question, with its options]\` on its own line right under the step it affects, and write that step with the option you recommend. Keep the question on one line with no square brackets inside. Never use it for something the code can answer. While the marker stays in the plan the card does not start or queue; the user answers by writing the decision into the plan and deleting the marker.
+var PLAN_DECISION_RULE = `Decisions you cannot make: when a product or trade-off question cannot be settled from the code, the description or the opinion, write \`[NEEDS_DECISION: one-line question \u2014 options: first option | second option \u2014 recommended: first option]\` on its own line right under the step it affects, and write that step with the option you recommend. Name two to four options, each short enough for a button, one of them the recommended one, word for word. Keep the marker on one line with no square brackets inside and no \`|\` inside an option. Never use it for something the code can answer. While the marker stays in the plan the card does not start or queue; the user answers it on the card, by picking an option or writing their own.
 
-More than one card: when writing the plan shows that this card really holds more than one card's work (parts that can each ship on their own, layers that can land separately, or clearly different risks), raise it. If someone can answer you, say so before you save the plan, and narrow the plan to what they decide. In a one-shot run, write \`[NEEDS_DECISION: This plan holds N cards' work: A, B, C. Break it up? \u2014 recommended: keep as one card]\` right above the first step. A long plan alone is no reason, and neither is a card with many files and one risk. Don't raise it for a card already broken out of another unless it is again that big, or for a split the user already turned down.`;
+More than one card: when writing the plan shows that this card really holds more than one card's work (parts that can each ship on their own, layers that can land separately, or clearly different risks), raise it. If someone can answer you, say so before you save the plan, and narrow the plan to what they decide. In a one-shot run, write \`[NEEDS_DECISION: This plan holds N cards' work: A, B, C. Break it up? \u2014 options: keep as one card | break it up \u2014 recommended: keep as one card]\` right above the first step. A long plan alone is no reason, and neither is a card with many files and one risk. Don't raise it for a card already broken out of another unless it is again that big, or for a split the user already turned down.`;
 var PLAN_DECISION_ONE_SHOT_LINE = "Decide when you can; when you can't, write the question as a `[NEEDS_DECISION: \u2026]` line under the step it affects, as the plan rule above says.";
-var RALPH_PLAN_DECISION_LINE = "Vezir mode: this card does not stop on a decision marker \u2014 Vezir takes the option you recommend and logs it for the person to review. End every `[NEEDS_DECISION: \u2026]` line with ` \u2014 recommended: <the option you chose>` and write the step with that option.";
+var RALPH_PLAN_DECISION_LINE = "Vezir mode: this card does not stop on a decision marker \u2014 Vezir takes the option you recommend and logs it for the person to review. Every `[NEEDS_DECISION: \u2026]` line ends with ` \u2014 recommended: <the option you chose>`, and its step is written with that option.";
+function buildDecisionAnswerMessage(answers) {
+  const lines2 = answers.map((answer, index) => `${index + 1}. ${answer.question}
+   Decision: ${answer.choice}`);
+  return `I answered the plan's open ${answers.length === 1 ? "decision" : "decisions"} on the card:
+
+${lines2.join("\n")}
+
+Update the plan for ${answers.length === 1 ? "this decision" : "these decisions"}:
+- Change only the steps, edge cases and file notes the ${answers.length === 1 ? "decision" : "decisions"} really ${answers.length === 1 ? "changes" : "change"}. Leave every other sentence, name and heading exactly as it is: do not rephrase, reorder or rename anything else.
+- Rewrite each answered marker in place as \`[NEEDS_DECISION decided: <the question and its tails as written> \u2014 chosen: <the decision>]\`. Ask no new question about what I just decided. Leave any other open marker as it is.
+- Give the whole updated plan as this tab's plan, in the same block you would use for a plan I could apply.
+- Outside that block write two or three short lines at most: which steps changed, by number, and what changed in each. Do not repeat the plan there, and do not mention the marker.
+
+The plan is saved for me as soon as you answer, so do not ask me to apply it.`;
+}
 
 // ../lib/prompts/roadmap-generate.ts
 var roadmap_generate_exports = {};
@@ -25061,9 +25077,9 @@ function cardTestReportState(allRuns, checklistHtml, asOf = 0, codeChanges, opts
     const text4 = plainTaskText(task.rawText);
     const newest = latest.get(task.normalized);
     if (!newest) {
-      const waits = !task.checked && isAfterMerge(text4);
+      const waits2 = !task.checked && isAfterMerge(text4);
       const state2 = {
-        kind: task.checked ? "worked" : waits ? "afterMerge" : "needsYou",
+        kind: task.checked ? "worked" : waits2 ? "afterMerge" : "needsYou",
         checklistText: text4,
         sentence: stripItemTokens(text4),
         observed: null,
@@ -25078,7 +25094,7 @@ function cardTestReportState(allRuns, checklistHtml, asOf = 0, codeChanges, opts
         textOnly: false,
         history: []
       };
-      (task.checked ? worked : waits ? afterMerge : needsYou).push(state2);
+      (task.checked ? worked : waits2 ? afterMerge : needsYou).push(state2);
       continue;
     }
     const { item, run: run2, runIndex } = newest;
@@ -25342,14 +25358,14 @@ function deriveFeature(feature, phase, cards, groups) {
   };
 }
 var finished = (state) => state === "done" || state === "dropped";
-function deriveRoadmap(roadmap, phases, features, waits, cards, groups) {
+function deriveRoadmap(roadmap, phases, features, waits2, cards, groups) {
   const groupMap = groups ? new Map(groups.map((group) => [group.id, group])) : null;
   const phaseById = new Map(phases.map((phase) => [phase.id, phase]));
   const derived = /* @__PURE__ */ new Map();
   for (const feature of features) {
     derived.set(feature.id, deriveFeature(feature, feature.phaseId ? phaseById.get(feature.phaseId) : void 0, cards, groupMap));
   }
-  for (const wait of waits) {
+  for (const wait of waits2) {
     const feature = derived.get(wait.featureId);
     const target2 = derived.get(wait.waitsForFeatureId);
     if (!feature || !target2 || finished(target2.state)) continue;
@@ -25413,7 +25429,7 @@ function deriveRoadmap(roadmap, phases, features, waits, cards, groups) {
     }))
   };
 }
-function validateRoadmap(phases, features, waits, opts = {}) {
+function validateRoadmap(phases, features, waits2, opts = {}) {
   const max = opts.maxFeatures ?? ROADMAP_MAX_FEATURES;
   const phaseById = new Map(phases.map((phase) => [phase.id, phase]));
   const featureById = new Map(features.map((feature) => [feature.id, feature]));
@@ -25436,7 +25452,7 @@ function validateRoadmap(phases, features, waits, opts = {}) {
     }
   }
   const edges = /* @__PURE__ */ new Map();
-  for (const wait of waits) {
+  for (const wait of waits2) {
     const from = featureById.get(wait.featureId);
     const to = featureById.get(wait.waitsForFeatureId);
     if (!from || !to) return "A feature waits for a feature that is not on this roadmap.";
@@ -25550,8 +25566,8 @@ var PLACEMENT_WORDS = {
 };
 function featureLine(feature, validation) {
   const state = validation ? feature.state === "done" ? "ticked" : "not ticked" : feature.state === "open" ? `open, ${feature.cards.done}/${feature.cards.total} cards done` : feature.state.replace("_", " ");
-  const waits = feature.waitsFor.length ? `, waits for ${feature.waitsFor.map((item) => item.name).join(", ")}` : "";
-  return `- ${feature.name} (${state}${waits})`;
+  const waits2 = feature.waitsFor.length ? `, waits for ${feature.waitsFor.map((item) => item.name).join(", ")}` : "";
+  return `- ${feature.name} (${state}${waits2})`;
 }
 function roadmapPromptSection(roadmap, placement) {
   if (!roadmap || roadmap.status !== "approved") return "";
@@ -25961,13 +25977,13 @@ function makeSingleCard(feature) {
 function phaseProposalCounts(proposal) {
   const { features } = proposal;
   const depths = waitDepths(features);
-  const waits = features.filter((feature) => feature.waitsFor.length > 0).length;
+  const waits2 = features.filter((feature) => feature.waitsFor.length > 0).length;
   return {
     cards: features.reduce((sum, feature) => sum + feature.cards.length, 0),
     chains: features.filter((feature) => feature.kind === "chain").length,
     singles: features.filter((feature) => feature.kind === "card").length,
-    startNow: features.length - waits,
-    waits,
+    startNow: features.length - waits2,
+    waits: waits2,
     waitDepth: depths ? Math.max(0, ...depths.values()) : 0
   };
 }
@@ -26066,13 +26082,18 @@ function readNarrativeForChat(projectFolderPath, narrativePath) {
 var plan_decisions_exports = {};
 __export(plan_decisions_exports, {
   ACCEPTED_DECISION_RE: () => ACCEPTED_DECISION_RE,
+  DECIDED_DECISION_RE: () => DECIDED_DECISION_RE,
   PLAN_DECISION_RE: () => PLAN_DECISION_RE,
   decodeEntities: () => decodeEntities,
   findAcceptedDecisions: () => findAcceptedDecisions,
+  findDecidedDecisions: () => findDecidedDecisions,
   findPlanDecisions: () => findPlanDecisions,
   hasOpenPlanDecision: () => hasOpenPlanDecision,
   isDecisionPlaceholder: () => isDecisionPlaceholder,
+  isRecommendedChoice: () => isRecommendedChoice,
+  openPlanDecisionDetails: () => openPlanDecisionDetails,
   openPlanDecisions: () => openPlanDecisions,
+  parseDecision: () => parseDecision,
   planText: () => planText
 });
 var PLAN_DECISION_RE = /\[NEEDS_DECISION:([^\]\n]*)\]/gi;
@@ -26106,6 +26127,39 @@ function findAcceptedDecisions(planHtmlOrMarkdown) {
   if (!planHtmlOrMarkdown || !/NEEDS_DECISION accepted/i.test(planHtmlOrMarkdown)) return [];
   return markerQuestions(planText(planHtmlOrMarkdown), ACCEPTED_DECISION_RE);
 }
+var DECIDED_DECISION_RE = /\[NEEDS_DECISION decided:([^\]\n]*)\]/gi;
+function findDecidedDecisions(planHtmlOrMarkdown) {
+  if (!planHtmlOrMarkdown || !/NEEDS_DECISION decided/i.test(planHtmlOrMarkdown)) return [];
+  return markerQuestions(planText(planHtmlOrMarkdown), DECIDED_DECISION_RE);
+}
+var DECISION_TAIL_RE = /\s*[—–]\s*(options|recommended|chosen):\s*|\s+-{1,2}\s*(options|recommended|chosen):\s*/gi;
+var sameOption = (a, b2) => a.trim().toLocaleLowerCase() === b2.trim().toLocaleLowerCase();
+function parseDecision(markerText) {
+  const text4 = markerText.replace(/\s+/g, " ").trim();
+  const tails = [];
+  for (const m2 of text4.matchAll(new RegExp(DECISION_TAIL_RE.source, "gi"))) {
+    tails.push({ key: (m2[1] ?? m2[2]).toLowerCase(), at: m2.index ?? 0, from: (m2.index ?? 0) + m2[0].length });
+  }
+  const value = (key2) => {
+    const i = tails.findIndex((tail) => tail.key === key2);
+    if (i < 0) return null;
+    const out = text4.slice(tails[i].from, tails[i + 1]?.at ?? text4.length).trim();
+    return out || null;
+  };
+  const question = (tails.length > 0 ? text4.slice(0, tails[0].at).trim() : text4) || text4;
+  const recommended = value("recommended");
+  let options = (value("options") ?? "").split("|").map((option) => option.trim()).filter(Boolean).filter((option, index, all) => all.findIndex((other) => sameOption(other, option)) === index);
+  if (recommended && options.length > 0) {
+    const listed = options.find((option) => sameOption(option, recommended));
+    options = [listed ?? recommended, ...options.filter((option) => !sameOption(option, recommended))];
+  }
+  return { text: text4, question, options, recommended, chosen: value("chosen") };
+}
+function isRecommendedChoice(choice, detail) {
+  const flat2 = choice.replace(/\s+/g, " ").trim();
+  if (flat2.toLowerCase() === "recommended") return true;
+  return !!detail.recommended && sameOption(flat2, detail.recommended);
+}
 function planText(planHtmlOrMarkdown, opts = {}) {
   const text4 = planHtmlOrMarkdown.replace(/<pre[\s>][\s\S]*?<\/pre>/gi, " ").replace(/<code(?:\s[^>]*)?>([\s\S]*?)<\/code>/gi, (_whole, inner) => opts.keepInlineCode ? inner : " ").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(?:p|li|h[1-6]|div|blockquote)>/gi, "\n").replace(/<[^>]*>/g, "");
   return decodeEntities(text4).replace(/```[\s\S]*?```/g, " ").replace(/`([^`\n]*)`/g, (_whole, inner) => opts.keepInlineCode ? inner : " ");
@@ -26121,6 +26175,9 @@ function markerQuestions(text4, re2) {
 function hasOpenPlanDecision(card) {
   if (card.status !== "backlog" && card.status !== "bugs") return false;
   return findPlanDecisions(card.solutionSummary).length > 0;
+}
+function openPlanDecisionDetails(card) {
+  return openPlanDecisions(card).map(parseDecision);
 }
 function openPlanDecisions(card) {
   if (card.status !== "backlog" && card.status !== "bugs") return [];
@@ -26863,6 +26920,7 @@ __export(card_ops_exports, {
   addOutputPath: () => addOutputPath,
   addTestReportWarnings: () => addTestReportWarnings,
   allRows: () => allRows,
+  answerPlanDecisions: () => answerPlanDecisions,
   appendPlanRefresh: () => appendPlanRefresh,
   applyPhaseProposal: () => applyPhaseProposal,
   applyRoadmapOp: () => applyRoadmapOp,
@@ -26970,6 +27028,7 @@ __export(card_ops_exports, {
   hasBaseCommitColumns: () => hasBaseCommitColumns,
   hasChainRalphColumn: () => hasChainRalphColumn,
   hasDecisionLedger: () => hasDecisionLedger,
+  hasDecisionUndo: () => hasDecisionUndo,
   hasDependencyTable: () => hasDependencyTable,
   hasIntegrationColumns: () => hasIntegrationColumns,
   hasParkedColumn: () => hasParkedColumn,
@@ -27027,6 +27086,8 @@ __export(card_ops_exports, {
   persistCardFieldArtifacts: () => persistCardFieldArtifacts,
   placeCardFromMarker: () => placeCardFromMarker,
   planBranchFilesFor: () => planBranchFilesFor,
+  planDecisionRefusal: () => planDecisionRefusal,
+  planDecisionUndo: () => planDecisionUndo,
   planDriftFor: () => planDriftFor,
   planDriftLine: () => planDriftLine,
   projectIdOfCard: () => projectIdOfCard,
@@ -27117,6 +27178,7 @@ __export(card_ops_exports, {
   tickItem: () => tickItem,
   tickValidationLine: () => tickValidationLine,
   transaction: () => transaction,
+  undoPlanDecision: () => undoPlanDecision,
   undoSnapshot: () => undoSnapshot,
   unlinkFeature: () => unlinkFeature,
   unwalkedChildItems: () => unwalkedChildItems,
@@ -29616,8 +29678,8 @@ function currentHead(cwd) {
   const head = run(cwd, ["rev-parse", "HEAD"]);
   return head && /^[0-9a-f]{40}$/.test(head) ? head : null;
 }
-function commitExists(cwd, sha) {
-  return run(cwd, ["cat-file", "-e", `${sha}^{commit}`]) !== null;
+function commitExists(cwd, sha2) {
+  return run(cwd, ["cat-file", "-e", `${sha2}^{commit}`]) !== null;
 }
 function gitRead(cwd, args) {
   return run(cwd, args);
@@ -30576,8 +30638,8 @@ function chainMergeForCard(db2, cardId) {
 function chainTipFor(db2, cardId, repo) {
   const group = cardIntegrationGroup(db2, cardId);
   if (!group?.integrationBranch) return null;
-  const sha = gitRead(repo, ["rev-parse", "--verify", "--quiet", `refs/heads/${group.integrationBranch}`]);
-  return sha && /^[0-9a-f]{40}$/.test(sha) ? { ref: group.integrationBranch, sha } : null;
+  const sha2 = gitRead(repo, ["rev-parse", "--verify", "--quiet", `refs/heads/${group.integrationBranch}`]);
+  return sha2 && /^[0-9a-f]{40}$/.test(sha2) ? { ref: group.integrationBranch, sha: sha2 } : null;
 }
 function cardColumns(db2) {
   return new Set(db2.prepare(`PRAGMA table_info("cards")`).all().map((c) => c.name));
@@ -30714,8 +30776,8 @@ function planRefreshSection(text4) {
   if (!heading) return { found: false };
   const start = heading.index + (heading[0].length - heading[0].trimStart().length);
   const after = text4.slice(heading.index + heading[0].length);
-  const sha = SUBHEADING_SHA_RE.exec(after)?.[1] ?? null;
-  return { found: true, start, sha };
+  const sha2 = SUBHEADING_SHA_RE.exec(after)?.[1] ?? null;
+  return { found: true, start, sha: sha2 };
 }
 
 // ../lib/card-authorship.ts
@@ -31408,6 +31470,7 @@ function browserPrereqs() {
 var RALPH_CORE_REVISION_SOURCE = "ralph-verify-core";
 var RALPH_UNVERIFIABLE_SOURCE = "ralph-unverifiable";
 var RALPH_SETUP_SOURCE = "ralph-setup";
+var YOUR_PLAN_DECISION_SOURCE = "you-plan-decision";
 function setupStateOf(newText) {
   const text4 = newText ?? "granted";
   if (text4.startsWith("parked: ")) return { state: "parked", detail: text4.slice("parked: ".length) };
@@ -31451,22 +31514,17 @@ function foldDecisions(entries) {
   }
   return out;
 }
-var RECOMMENDED_RE = /\s*[—–]\s*recommended:\s*|\s+-{1,2}\s*recommended:\s*/i;
 var OPEN_MARKER_RE = /\[NEEDS_DECISION:([^\]\n]*)\]/gi;
 var CODE_RE = /(<pre[\s>][\s\S]*?<\/pre>|<code[\s>][\s\S]*?<\/code>|```[\s\S]*?```|`[^`\n]*`)/gi;
 var EXCERPT_MAX = 240;
 var INLINE_RECOMMENDED_MAX = 120;
 function splitRecommended(text4) {
-  const clean = text4.replace(/\s+/g, " ").trim();
-  const m2 = RECOMMENDED_RE.exec(clean);
-  if (!m2) return { question: clean, recommended: null };
-  const question = clean.slice(0, m2.index).trim();
-  const recommended = clean.slice(m2.index + m2[0].length).trim();
-  return { question: question || clean, recommended: recommended || null };
+  const { question, recommended } = parseDecision(text4);
+  return { question, recommended };
 }
 function shorten(text4, max) {
-  const flat = text4.replace(/\s+/g, " ").trim();
-  return flat.length > max ? `${flat.slice(0, max - 1).trimEnd()}\u2026` : flat;
+  const flat2 = text4.replace(/\s+/g, " ").trim();
+  return flat2.length > max ? `${flat2.slice(0, max - 1).trimEnd()}\u2026` : flat2;
 }
 function stepExcerptBefore(planBefore) {
   const lines2 = planText(planBefore, { keepInlineCode: true }).split("\n");
@@ -31481,27 +31539,62 @@ function stepExcerptBefore(planBefore) {
 function escapeHtml3(text4) {
   return text4.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
-function acceptPlanMarkers(planHtml) {
-  const accepted = [];
-  if (!/NEEDS_DECISION:/i.test(planHtml)) return { html: planHtml, accepted };
+function rewriteOpenMarkers(planHtml, rewrite) {
+  if (!/NEEDS_DECISION:/i.test(planHtml)) return planHtml;
   const parts = planHtml.split(CODE_RE);
   let offset = 0;
-  const out = parts.map((part, index) => {
+  return parts.map((part, index) => {
     const start = offset;
     offset += part.length;
     if (index % 2 === 1) return part;
     return part.replace(OPEN_MARKER_RE, (whole, raw, at) => {
       const text4 = decodeEntities(raw.replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
       if (isDecisionPlaceholder(text4)) return whole;
-      const { question, recommended } = splitRecommended(text4);
-      const stepExcerpt = stepExcerptBefore(planHtml.slice(0, start + at));
-      accepted.push({ question, recommended: recommended ?? stepExcerpt, stepExcerpt });
-      if (recommended) return `[NEEDS_DECISION accepted:${raw}]`;
-      const tail = stepExcerpt ? shorten(stepExcerpt.replace(/[[\]]/g, ""), INLINE_RECOMMENDED_MAX) : "the option the step above is written with";
-      return `[NEEDS_DECISION accepted:${raw.replace(/\s+$/, "")} \u2014 recommended: ${escapeHtml3(tail)}]`;
+      return rewrite({ whole, raw, text: text4, stepExcerpt: stepExcerptBefore(planHtml.slice(0, start + at)) });
     });
+  }).join("");
+}
+function acceptPlanMarkers(planHtml) {
+  const accepted = [];
+  const html = rewriteOpenMarkers(planHtml, ({ raw, text: text4, stepExcerpt }) => {
+    const { question, recommended } = splitRecommended(text4);
+    accepted.push({ question, recommended: recommended ?? stepExcerpt, stepExcerpt });
+    if (recommended) return `[NEEDS_DECISION accepted:${raw}]`;
+    const tail = stepExcerpt ? shorten(stepExcerpt.replace(/[[\]]/g, ""), INLINE_RECOMMENDED_MAX) : "the option the step above is written with";
+    return `[NEEDS_DECISION accepted:${raw.replace(/\s+$/, "")} \u2014 recommended: ${escapeHtml3(tail)}]`;
   });
-  return { html: out.join(""), accepted };
+  return { html, accepted };
+}
+var flat = (text4) => text4.replace(/\s+/g, " ").trim();
+var CHOSEN_MAX = 200;
+function answerFor(markerText, answers) {
+  const detail = parseDecision(markerText);
+  return answers.find((answer) => {
+    const asked = flat(answer.question);
+    return asked === detail.text || asked === detail.question || parseDecision(asked).question === detail.question;
+  });
+}
+function decidePlanMarkers(planHtml, answers) {
+  const decided = [];
+  const html = rewriteOpenMarkers(planHtml, ({ whole, raw, text: text4, stepExcerpt }) => {
+    const answer = answerFor(text4, answers);
+    if (!answer) return whole;
+    const detail = parseDecision(text4);
+    const tookRecommended = isRecommendedChoice(answer.choice, detail);
+    const chosen = shorten(
+      (tookRecommended ? detail.recommended ?? "the recommended option" : flat(answer.choice)).replace(/[[\]]/g, ""),
+      CHOSEN_MAX
+    );
+    decided.push({
+      question: detail.question,
+      recommended: detail.recommended ?? stepExcerpt,
+      chosen,
+      stepExcerpt,
+      tookRecommended
+    });
+    return `[NEEDS_DECISION decided:${raw.replace(/\s+$/, "")} \u2014 chosen: ${escapeHtml3(chosen)}]`;
+  });
+  return { html, decided };
 }
 
 // ../lib/card-ops/branch-files.ts
@@ -31611,7 +31704,34 @@ function hasDecisionLedger(db2) {
   if (has) tableCache2.set(db2, true);
   return has;
 }
+var undoCache = /* @__PURE__ */ new WeakMap();
+function hasDecisionUndo(db2) {
+  if (undoCache.get(db2)) return true;
+  if (!hasDecisionLedger(db2)) return false;
+  const columns2 = db2.prepare(`PRAGMA table_info("card_decisions")`).all();
+  const has = columns2.some((column) => column.name === "plan_after_hash");
+  if (has) undoCache.set(db2, true);
+  return has;
+}
 function recordDecision(db2, entry) {
+  if (entry.planAfterHash && hasDecisionUndo(db2)) {
+    return runChanges(
+      db2,
+      `INSERT INTO card_decisions (card_id, kind, question, recommended, step_excerpt, original_text, new_text, source, created_at, plan_before, plan_after_hash)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      entry.cardId,
+      entry.kind,
+      entry.question,
+      entry.recommended ?? null,
+      entry.stepExcerpt ?? null,
+      entry.originalText ?? null,
+      entry.newText ?? null,
+      entry.source,
+      entry.now,
+      entry.planBefore ?? null,
+      entry.planAfterHash
+    ).lastInsertRowid;
+  }
   return runChanges(
     db2,
     `INSERT INTO card_decisions (card_id, kind, question, recommended, step_excerpt, original_text, new_text, source, created_at)
@@ -31659,8 +31779,9 @@ function listCardDecisions(db2, cardId) {
   return allRows(
     db2,
     `SELECT id, kind, question, recommended, step_excerpt, original_text, new_text, source, created_at
-     FROM card_decisions WHERE card_id = ? ORDER BY created_at, id`,
-    cardId
+     FROM card_decisions WHERE card_id = ? AND source <> ? ORDER BY created_at, id`,
+    cardId,
+    YOUR_PLAN_DECISION_SOURCE
   ).map((row) => ({
     id: Number(row.id),
     kind: row.kind,
@@ -31758,9 +31879,9 @@ function codeChangeFor(repo, tip, watched, code, opts = {}) {
   const log = gitRead(repo, ["log", "--no-merges", `-${MAX_RUN_COMMITS}`, "--format=%H%x1f%s%x1f%cI%x1e", `${commit}..${tip}`, "--", ...files]);
   const commits = [];
   for (const record2 of (log ?? "").split("")) {
-    const [sha, subject, at] = record2.replace(/^\n+/, "").split("");
-    if (!sha || !/^[0-9a-f]{40}$/.test(sha.trim())) continue;
-    commits.push({ sha: sha.trim(), subject: (subject ?? "").trim(), at: (at ?? "").trim() });
+    const [sha2, subject, at] = record2.replace(/^\n+/, "").split("");
+    if (!sha2 || !/^[0-9a-f]{40}$/.test(sha2.trim())) continue;
+    commits.push({ sha: sha2.trim(), subject: (subject ?? "").trim(), at: (at ?? "").trim() });
   }
   return { state: "changed", files, commits, uncommitted };
 }
@@ -31857,10 +31978,10 @@ function driftSince(db2, cardId, field, opts = {}) {
     const skipTrailer = skipped.length > 0 ? new RegExp(`^Card: (?:${skipped.map(escapeRegExp3).join("|")})\\s*$`, "m") : null;
     const commits = [];
     for (const record2 of log.split("")) {
-      const [sha, subject, at, body] = record2.replace(/^\n+/, "").split("");
-      if (!sha || !/^[0-9a-f]{40}$/.test(sha.trim())) continue;
+      const [sha2, subject, at, body] = record2.replace(/^\n+/, "").split("");
+      if (!sha2 || !/^[0-9a-f]{40}$/.test(sha2.trim())) continue;
       if (skipTrailer?.test(body ?? "")) continue;
-      commits.push({ sha: sha.trim(), subject: (subject ?? "").trim(), at: (at ?? "").trim() });
+      commits.push({ sha: sha2.trim(), subject: (subject ?? "").trim(), at: (at ?? "").trim() });
     }
     return { base, files: watched, commits: commits.slice(0, MAX_LISTED), total: commits.length, head: chainTip?.sha ?? currentHead(repo) };
   } catch {
@@ -32271,7 +32392,7 @@ function autopilotLine(db2, cardId) {
   const askToContinue = `Call ${queueCallFor(cardId, mode)} only after the user explicitly says yes. ${ownHoldLine(name)}`;
   if (resume === "decision-answered") return `In your first sentence: ${autopilotContinueQuestion(cardId, mode)}`;
   if (resume === "decision-open") {
-    return `${name} stopped on this card: ${sanitizeForReminder(stopReason || "no reason given", 200)}. Say so in your first sentence: the user answers the decision in the plan and deletes its [NEEDS_DECISION] marker before ${name} can continue.`;
+    return `${name} stopped on this card: ${sanitizeForReminder(stopReason || "no reason given", 200)}. Say so in your first sentence: the user answers the plan's open decision before ${name} can continue: on the card in the app, or here in their own words, which you then pass to answer_plan_decisions.`;
   }
   if (resume === "chain-conflict") {
     const next = nothingLeftToRun(row) ? `Its checklist leaves a run nothing, so do not offer to continue on ${name}.` : `Once the conflict is solved in the chain's worktree (git merge main, fix, commit, never a rebase), ask whether to continue on ${name}. ${askToContinue}`;
@@ -32571,10 +32692,10 @@ function appendPlanRefresh(db2, args) {
   if (!saved.ok) return saved;
   return { ...saved, added: merged2.added, base };
 }
-function refreshBase(db2, cardId, sha) {
-  if (sha) {
+function refreshBase(db2, cardId, sha2) {
+  if (sha2) {
     const folder = cardRepoFolder(db2, cardId);
-    const full = folder ? gitRead(folder, ["rev-parse", "--verify", "--quiet", `${sha}^{commit}`]) : null;
+    const full = folder ? gitRead(folder, ["rev-parse", "--verify", "--quiet", `${sha2}^{commit}`]) : null;
     if (full && /^[0-9a-f]{40}$/.test(full)) return full;
   }
   return cardHead(db2, cardId);
@@ -33801,6 +33922,7 @@ var card_phase_exports = {};
 __export(card_phase_exports, {
   BOARD_PHASE_ACTIONS: () => BOARD_PHASE_ACTIONS,
   QUICK_FIX_STATUSES: () => QUICK_FIX_STATUSES,
+  SEND_MODE_DESC: () => SEND_MODE_DESC,
   canEvaluateFor: () => canEvaluateFor,
   canGenerateFor: () => canGenerateFor,
   canPreVerify: () => canPreVerify,
@@ -34031,8 +34153,8 @@ var STEP_DESC = {
   "quick-fix": "Straight to code, no plan first",
   generate: "Write the document from the description",
   queue: "Runs when the queue reaches it",
-  autopilot: "Implement, pre-verify every group, stop at Ready to merge",
-  ralph: "Autopilot that proves every [ui] item in the browser",
+  autopilot: "Builds and tests on its own. Stops to ask when unsure.",
+  ralph: "Decides for you, proves every screen in the browser.",
   "chain-autopilot": "Carry every open card of the chain, in order",
   "chain-ralph": "Vezir on every open card of the chain, in order",
   "stop-autopilot": "Leave the card where it is; a run going finishes",
@@ -34057,6 +34179,10 @@ var PLAY_DESC = {
   implementation: "Ideafy builds it from the plan",
   retest: "",
   verify: "Ideafy walks the group and ticks what passes"
+};
+var SEND_MODE_DESC = {
+  default: STEP_DESC.autopilot,
+  ralph: STEP_DESC.ralph
 };
 var TERMINAL_DESC = {
   planning: "Write the plan with Claude in a session",
@@ -34116,6 +34242,7 @@ function nextStepFor(card, flags, ctx) {
     const full = { ...r, desc: r.desc ?? STEP_DESC[r.id] };
     if (!full.disabledReason) delete full.disabledReason;
     if (!full.meta) delete full.meta;
+    if (!full.modeDesc) delete full.modeDesc;
     list2.push(full);
   };
   if (flags.canEvaluate) {
@@ -34217,8 +34344,8 @@ function nextStepFor(card, flags, ctx) {
     if (chain && !chain.closed) {
       const desc = `${chain.count} cards in order${chain.opensBranch ? ", on a new integration branch" : ""}`;
       const chainBlock = autonomousBlock ?? chain.blocked ?? void 0;
-      row(ideafy, { id: "chain-ralph", title: "Send chain to Vezir", desc, kind: "ai", disabledReason: chainBlock });
-      row(ideafy, { id: "chain-autopilot", title: "Send chain to Autopilot", desc, kind: "ai", disabledReason: chainBlock });
+      row(ideafy, { id: "chain-ralph", title: "Send chain to Vezir", desc, modeDesc: STEP_DESC.ralph, kind: "ai", disabledReason: chainBlock });
+      row(ideafy, { id: "chain-autopilot", title: "Send chain to Autopilot", desc, modeDesc: STEP_DESC.autopilot, kind: "ai", disabledReason: chainBlock });
     }
     const singleDesc = chain ? { desc: `This card only; the rest of ${chain.code} is not sent` } : {};
     if (stoppedOn !== "ralph") {
@@ -34226,6 +34353,7 @@ function nextStepFor(card, flags, ctx) {
         id: "autopilot",
         title: stoppedOn === "autopilot" ? "Continue on Autopilot" : "Send to Autopilot",
         ...finalTest ? { desc: FINAL_TEST_AUTOPILOT_DESC } : singleDesc,
+        modeDesc: finalTest ? FINAL_TEST_AUTOPILOT_DESC : STEP_DESC.autopilot,
         kind: "ai",
         disabledReason
       });
@@ -34234,6 +34362,7 @@ function nextStepFor(card, flags, ctx) {
       id: "ralph",
       title: stoppedOn === "ralph" ? "Continue on Vezir" : "Send to Vezir",
       ...finalTest ? { desc: FINAL_TEST_RALPH_DESC } : singleDesc,
+      modeDesc: finalTest ? FINAL_TEST_RALPH_DESC : STEP_DESC.ralph,
       kind: "ai",
       disabledReason
     });
@@ -34760,7 +34889,7 @@ function stopNextStep(stored) {
     return "Two cards touched the same lines. Press Merge on the card to solve the conflict; the chain goes on by itself.";
   }
   if (reason.startsWith(DECISION_STOP_PREFIX)) {
-    return "Answer the decision in the plan and delete its marker, then Continue.";
+    return "Answer the decision on the card's plan, then Continue.";
   }
   if (/same failure/.test(reason)) return "A real failure keeps coming back. Solve it in the card's chat, then Continue.";
   if (reason.startsWith(RALPH_BROWSER_PREFIX) || reason === RALPH_BROWSER_UNUSED || reason.includes(RALPH_BROWSER_UNUSED)) {
@@ -35737,14 +35866,14 @@ function readRows(db2, roadmap) {
     `SELECT ${FEATURE_COLS} FROM roadmap_features WHERE roadmap_id = ? ORDER BY position`,
     roadmap.id
   ).map((feature) => ({ ...feature, prerequisite: !!feature.prerequisite }));
-  const waits = allRows(
+  const waits2 = allRows(
     db2,
     `SELECT w.feature_id AS featureId, w.waits_for_feature_id AS waitsForFeatureId
        FROM roadmap_feature_waits w JOIN roadmap_features f ON f.id = w.feature_id
       WHERE f.roadmap_id = ?`,
     roadmap.id
   );
-  return { roadmap, phases, features, waits };
+  return { roadmap, phases, features, waits: waits2 };
 }
 function derive(db2, rows) {
   const cards = allRows(
@@ -36696,6 +36825,140 @@ function updateCard(db2, args) {
   });
 }
 
+// ../lib/card-ops/plan-decision.ts
+import { createHash as createHash2 } from "node:crypto";
+var sha = (text4) => createHash2("sha256").update(text4).digest("hex");
+var waits = (status) => status === "backlog" || status === "bugs";
+function answerPlanDecisions(db2, args) {
+  return transaction(db2, () => {
+    const row = getRow(
+      db2,
+      `SELECT status, solution_summary AS plan FROM cards WHERE id = ?`,
+      args.cardId
+    );
+    if (!row) return { ok: false, reason: "not-found" };
+    if (!waits(row.status)) return { ok: false, reason: "not-waiting" };
+    const current = row.plan ?? "";
+    if (args.expectedPlan !== void 0 && args.expectedPlan !== current) return { ok: false, reason: "plan-changed" };
+    const open = findPlanDecisions(current);
+    if (open.length === 0) return { ok: false, reason: "no-open-decision" };
+    const stray = args.answers.find((answer) => !open.some((text4) => answerFor(text4, [answer])));
+    if (stray) return { ok: false, reason: "unknown-question", question: stray.question };
+    const asked = decidePlanMarkers(current, args.answers);
+    if (asked.decided.length === 0) return { ok: false, reason: "no-open-decision" };
+    const rewritten = !!args.newPlanHtml;
+    if (!rewritten && asked.decided.some((marker) => !marker.tookRecommended)) return { ok: false, reason: "needs-plan" };
+    const html = rewritten ? decidePlanMarkers(args.newPlanHtml, args.answers).html : asked.html;
+    const saved = savePlan(db2, { id: args.cardId, html, now: args.now, author: args.author, moveTo: null, base: false });
+    if (!saved.ok) return { ok: false, reason: "not-found" };
+    let undoable = false;
+    if (hasDecisionLedger(db2)) {
+      undoable = hasDecisionUndo(db2);
+      if (undoable) {
+        runChanges(
+          db2,
+          `UPDATE card_decisions SET plan_before = NULL, plan_after_hash = NULL WHERE card_id = ? AND source = ?`,
+          args.cardId,
+          YOUR_PLAN_DECISION_SOURCE
+        );
+      }
+      asked.decided.forEach((marker, index) => {
+        recordDecision(db2, {
+          cardId: args.cardId,
+          kind: "decision",
+          question: marker.question,
+          recommended: marker.recommended,
+          stepExcerpt: marker.stepExcerpt,
+          newText: marker.chosen,
+          source: YOUR_PLAN_DECISION_SOURCE,
+          now: args.now,
+          ...index === 0 ? { planBefore: current, planAfterHash: sha(saved.html) } : {}
+        });
+      });
+    }
+    return {
+      ok: true,
+      html: saved.html,
+      decided: asked.decided,
+      rewritten,
+      status: saved.status,
+      undoable,
+      ...saved.autopilotDecisionAnswered ? { autopilotDecisionAnswered: true } : {}
+    };
+  });
+}
+function newestAnswer(db2, cardId) {
+  if (!hasDecisionUndo(db2)) return void 0;
+  return getRow(
+    db2,
+    `SELECT id, plan_before AS planBefore, plan_after_hash AS planAfterHash, created_at AS createdAt
+     FROM card_decisions
+     WHERE card_id = ? AND source = ? AND plan_before IS NOT NULL AND plan_after_hash IS NOT NULL
+     ORDER BY created_at DESC, id DESC LIMIT 1`,
+    cardId,
+    YOUR_PLAN_DECISION_SOURCE
+  );
+}
+function planDecisionUndo(db2, cardId) {
+  const answer = newestAnswer(db2, cardId);
+  if (!answer) return null;
+  const row = getRow(db2, `SELECT status, solution_summary AS plan FROM cards WHERE id = ?`, cardId);
+  if (!row || !waits(row.status) || sha(row.plan ?? "") !== answer.planAfterHash) return null;
+  const answers = allRows(
+    db2,
+    `SELECT question, recommended, new_text AS chosen FROM card_decisions
+     WHERE card_id = ? AND source = ? AND created_at = ? ORDER BY id`,
+    cardId,
+    YOUR_PLAN_DECISION_SOURCE,
+    answer.createdAt
+  ).map((entry) => ({ question: entry.question, recommended: entry.recommended, chosen: entry.chosen ?? "" }));
+  return { planBefore: answer.planBefore, decidedAt: answer.createdAt, answers };
+}
+function undoPlanDecision(db2, args) {
+  return transaction(db2, () => {
+    const row = getRow(
+      db2,
+      `SELECT status, solution_summary AS plan FROM cards WHERE id = ?`,
+      args.cardId
+    );
+    if (!row) return { ok: false, reason: "not-found" };
+    const answer = newestAnswer(db2, args.cardId);
+    if (!answer) return { ok: false, reason: "nothing-to-undo" };
+    if (!waits(row.status)) return { ok: false, reason: "not-waiting" };
+    if (sha(row.plan ?? "") !== answer.planAfterHash) return { ok: false, reason: "plan-changed" };
+    const saved = savePlan(db2, { id: args.cardId, html: answer.planBefore, now: args.now, author: args.author, moveTo: null, base: false });
+    if (!saved.ok) return { ok: false, reason: "not-found" };
+    const removed = runChanges(
+      db2,
+      `DELETE FROM card_decisions WHERE card_id = ? AND source = ? AND created_at = ?`,
+      args.cardId,
+      YOUR_PLAN_DECISION_SOURCE,
+      answer.createdAt
+    );
+    return { ok: true, html: saved.html, reopened: removed.changes };
+  });
+}
+function planDecisionRefusal(reason) {
+  switch (reason) {
+    case "not-found":
+      return "Card not found.";
+    case "not-waiting":
+      return "Only a card in Backlog or Bugs waits on its plan's decisions.";
+    case "no-open-decision":
+      return "The plan has no open decision.";
+    case "unknown-question":
+      return "The plan does not ask that question.";
+    case "plan-changed":
+      return "The plan changed in the meantime, so nothing was written.";
+    case "needs-plan":
+      return "An answer other than the recommended option changes the plan's steps: the rewritten plan is needed with it.";
+    case "nothing-to-undo":
+      return "There is no decision to undo.";
+    default:
+      return "The decision was not saved.";
+  }
+}
+
 // ../lib/card-ops/chain.ts
 function chainMembers(db2, cardId) {
   const card = getRow(db2, "SELECT group_id AS groupId FROM cards WHERE id = ?", cardId);
@@ -37331,16 +37594,16 @@ async function pushStash(cwd, label2, opts = {}) {
   const after = await readStashRef(cwd);
   return after && after !== before ? after : null;
 }
-async function popStash(cwd, sha) {
+async function popStash(cwd, sha2) {
   const { stdout } = await git(cwd, "stash", "list", "--format=%H");
-  const index = stdout.split("\n").map((line) => line.trim()).indexOf(sha);
+  const index = stdout.split("\n").map((line) => line.trim()).indexOf(sha2);
   if (index === -1) {
-    throw new Error(`Stash ${sha.slice(0, 7)} is no longer in the stash list`);
+    throw new Error(`Stash ${sha2.slice(0, 7)} is no longer in the stash list`);
   }
   await git(cwd, "stash", "pop", `stash@{${index}}`);
 }
-function describeStash(label2, sha) {
-  return `"${label2}" (${sha.slice(0, 7)})`;
+function describeStash(label2, sha2) {
+  return `"${label2}" (${sha2.slice(0, 7)})`;
 }
 
 // ../lib/card-ops/merge-chain.ts
@@ -42111,7 +42374,7 @@ var {
   narrativeForChat: narrativeForChat2,
   readNarrativeForChat: readNarrativeForChat2
 } = unwrap(narrative_sections_exports);
-var { findPlanDecisions: findPlanDecisions2, openPlanDecisions: openPlanDecisions2 } = unwrap(plan_decisions_exports);
+var { findPlanDecisions: findPlanDecisions2, openPlanDecisions: openPlanDecisions2, openPlanDecisionDetails: openPlanDecisionDetails2, parseDecision: parseDecision2 } = unwrap(plan_decisions_exports);
 var { linkCardReferences: linkCardReferences2 } = unwrap(card_links_exports);
 var { buildChainContext: buildChainContext2, compareByChainOrder: compareByChainOrder2, finalTestPlanOpen: finalTestPlanOpen2, isFinished: isFinished3, placeAfter: placeAfter2 } = unwrap(chain_order_exports);
 var { extractPlanFiles: extractPlanFiles2, htmlToText: htmlToText2, normalizePath: normalizePath2, pathsOverlap: pathsOverlap2, countPlanSteps: countPlanSteps2, comparePlanFiles: comparePlanFiles2, isGenerated: isGenerated2 } = unwrap(plan_files_exports);
@@ -42193,6 +42456,10 @@ var {
   listChangedFiles: listChangedFilesSync,
   confirmPlanCurrent: confirmPlanCurrent2,
   appendPlanRefresh: appendPlanRefresh2,
+  answerPlanDecisions: answerPlanDecisions2,
+  undoPlanDecision: undoPlanDecision2,
+  planDecisionUndo: planDecisionUndo2,
+  planDecisionRefusal: planDecisionRefusal2,
   updateCard: updateCard2,
   createCard: createCard2,
   addOutputPath: addOutputPath2,
@@ -42228,6 +42495,7 @@ var {
   unwalkedChildItems: unwalkedChildItems2,
   unwalkedChildItemsText: unwalkedChildItemsText2,
   IDEAFY_AUTHOR: IDEAFY_AUTHOR2,
+  YOU_AUTHOR: YOU_AUTHOR2,
   getSplitProposal: getSplitProposal2,
   saveSplitProposal: saveSplitProposal2,
   dismissSplitProposal: dismissSplitProposal2,
@@ -42804,8 +43072,8 @@ ${JSON.stringify(stored.proposal, null, 2)}`
       const result = applyPhaseProposal2(db2, { projectId: projectId2, phaseId, author: IDEAFY_AUTHOR2 });
       const lines2 = result.features.map((feature) => {
         const ids = feature.cards.map((card2) => card2.displayId ?? card2.title).join(", ");
-        const waits = feature.waitsFor.length ? `, waits for ${feature.waitsFor.join(", ")}` : ", starts now";
-        return `- ${feature.name}: ${feature.groupCode ? `chain ${feature.groupCode} (${ids})` : ids}${waits}`;
+        const waits2 = feature.waitsFor.length ? `, waits for ${feature.waitsFor.join(", ")}` : ", starts now";
+        return `- ${feature.name}: ${feature.groupCode ? `chain ${feature.groupCode} (${ids})` : ids}${waits2}`;
       });
       return text3(`${result.phaseName} is open: ${result.cards} ${result.cards === 1 ? "card" : "cards"} in Backlog.
 ${lines2.join("\n")}`);
@@ -43860,7 +44128,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
     tools: [
       {
         name: "get_card",
-        description: "Get a kanban card by ID. When the card belongs to a chain, `chain` gives its place in that chain: position/total, predecessors and successors in chain order (displayId, title, status), and `next`, the chain's first member that is neither completed nor withdrawn. `chain.mainConflict: { files }` appears when bringing main into the chain's integration branch would conflict (a dry run; nothing is merged). When the card has blocked-by links, `blockedBy` lists the cards it waits on and `blocks` the cards waiting on it, each with displayId, title, status, `landed` (its code is already in what this card would start from) and the link's note. When an opinion or plan suggested a link the user has not answered yet, `suggestedBlockedBy` lists those cards with the reason: ask the user, then add_dependency on yes or remove_dependency on no. When an opinion proposed breaking the card into cards and the user has not answered, `splitProposal` holds the cards: ask the user, then split_card on yes or split_card with keepAsOne on no. `split` names the card this one was broken out of (`parent`) and the cards broken out of it (`children`), with `role`, the one sentence this relation gives the card: a parent joins its children and shows the whole works end to end, a child keeps to its own scope. Each child carries `status`, `tests` (ticked/total such as 4/6, null without a checklist), a short `plan` summary, the `files` its plan names, and `ready`: Completed, in Human Test with every item ticked and its branch merged, or in its chain's branch, whatever its ticks say. A parent waits on its children by this stricter rule, so a child's `landed` in `blockedBy` follows `ready`; every other link keeps the plain code-is-in rule. `split.chainRegression` on a split parent says which children its verify re-walks as `## Chain regression \xB7 \u2026` groups on the chain's combined code (`written: true` with `at`, `tip` and every child's `reason`: changed, conflict-resolved, no-stamp, unchanged, no-core), or before that verify a `preview` of what it would pick today; once a run walked those groups, `measured` adds per child the items walked, passed first time, fixed after a work round and handed over (environment or code), with the groups' approximate run cost (null when a run reported none, never 0). `split.chainLeftovers` does the same for the `## Chain leftovers \xB7 \u2026` groups, the items Vezir handed over on a child (`[manual]` as could not verify, or parked) tried once more on the combined code: `written: true` with `at` and each child's items with `kind` and Vezir's `reason`, or a `preview`. `split.strayChildren` on a split parent lists children that left its chain or its link but still count, so its end-to-end test waits on them: ask the user whether to detach each (update_card splitFrom: null) or put it back. `split.unwalkedChildItems` counts the items a child in the chain left that nothing walks, those the parent took over as Chain leftovers counted on the parent's line while unticked there, and `split.mergeReview` lists them per card with what Vezir decided there, read only, as the Merge window does. `finalTestReady: true` means a split parent with every child ready and no plan or checklist of its own: its next step is the End-to-end test (start_card_run), not a plan. When the card has a Test Report, `testReport` gives how many runs it holds and how the newest came out; read the runs themselves with get_test_report. When commits have touched the card's files since its checklist was written, `testsDrift` lists them (base, files, commits, total): the checklist may have gone stale. `planDrift` does the same since its plan was written: the code wins over the plan. When the plan's Files list and what the card's work changed disagree, `planVsBranch` lists both sides: `touched`, `untouched` (planned, not changed yet) and `offPlan` (changed, not in the plan), read from its worktree, its branch, or (`source: commits`) its `Card:` trailer commits. When a Backlog or Bugs card's plan carries `[NEEDS_DECISION: \u2026]` questions, `planDecisions` lists them: the card does not start or queue until the user writes the decision into the plan and deletes the marker. `decisions` is the card's decision ledger, read only: each question Vezir took with the recommended option (kind `acceptance`, with `recommended` and the plan `step` it shaped); its plan shows them as `[NEEDS_DECISION accepted: \u2026]`. Kind `revision` is a checklist item Vezir reworded (`originalText`, `newText`, `reason`; source `ralph-verify-core` when it was a core-flow item on a checklist Vezir wrote itself). Source `ralph-unverifiable` is an item Vezir could not verify on this machine (`item`, `reason`), now `[manual]` and the person's. `authorship` says who wrote and who last edited each tab (`you` or `ideafy`, with the date) and who ticked each checked item, so you can see what the user changed by hand. `story` is the card's eight steps (Idea, Verdict, Argued, Plan, Built, Proof, Your test, Merge; seven on a Work card) with who moves at each and its state (done, now, todo, skipped), the step in play as `now`, and `banner`, whose move it is in the words of the app's turn banner (null when nobody's). `roadmap`, only when the project has an approved roadmap, gives the card's `placement` (the feature it was opened as, Evaluate's decision, or not_checked) and `section`, the short roadmap: the open phase and its features, the next phase, the first Later lines.",
+        description: "Get a kanban card by ID. When the card belongs to a chain, `chain` gives its place in that chain: position/total, predecessors and successors in chain order (displayId, title, status), and `next`, the chain's first member that is neither completed nor withdrawn. `chain.mainConflict: { files }` appears when bringing main into the chain's integration branch would conflict (a dry run; nothing is merged). When the card has blocked-by links, `blockedBy` lists the cards it waits on and `blocks` the cards waiting on it, each with displayId, title, status, `landed` (its code is already in what this card would start from) and the link's note. When an opinion or plan suggested a link the user has not answered yet, `suggestedBlockedBy` lists those cards with the reason: ask the user, then add_dependency on yes or remove_dependency on no. When an opinion proposed breaking the card into cards and the user has not answered, `splitProposal` holds the cards: ask the user, then split_card on yes or split_card with keepAsOne on no. `split` names the card this one was broken out of (`parent`) and the cards broken out of it (`children`), with `role`, the one sentence this relation gives the card: a parent joins its children and shows the whole works end to end, a child keeps to its own scope. Each child carries `status`, `tests` (ticked/total such as 4/6, null without a checklist), a short `plan` summary, the `files` its plan names, and `ready`: Completed, in Human Test with every item ticked and its branch merged, or in its chain's branch, whatever its ticks say. A parent waits on its children by this stricter rule, so a child's `landed` in `blockedBy` follows `ready`; every other link keeps the plain code-is-in rule. `split.chainRegression` on a split parent says which children its verify re-walks as `## Chain regression \xB7 \u2026` groups on the chain's combined code (`written: true` with `at`, `tip` and every child's `reason`: changed, conflict-resolved, no-stamp, unchanged, no-core), or before that verify a `preview` of what it would pick today; once a run walked those groups, `measured` adds per child the items walked, passed first time, fixed after a work round and handed over (environment or code), with the groups' approximate run cost (null when a run reported none, never 0). `split.chainLeftovers` does the same for the `## Chain leftovers \xB7 \u2026` groups, the items Vezir handed over on a child (`[manual]` as could not verify, or parked) tried once more on the combined code: `written: true` with `at` and each child's items with `kind` and Vezir's `reason`, or a `preview`. `split.strayChildren` on a split parent lists children that left its chain or its link but still count, so its end-to-end test waits on them: ask the user whether to detach each (update_card splitFrom: null) or put it back. `split.unwalkedChildItems` counts the items a child in the chain left that nothing walks, those the parent took over as Chain leftovers counted on the parent's line while unticked there, and `split.mergeReview` lists them per card with what Vezir decided there, read only, as the Merge window does. `finalTestReady: true` means a split parent with every child ready and no plan or checklist of its own: its next step is the End-to-end test (start_card_run), not a plan. When the card has a Test Report, `testReport` gives how many runs it holds and how the newest came out; read the runs themselves with get_test_report. When commits have touched the card's files since its checklist was written, `testsDrift` lists them (base, files, commits, total): the checklist may have gone stale. `planDrift` does the same since its plan was written: the code wins over the plan. When the plan's Files list and what the card's work changed disagree, `planVsBranch` lists both sides: `touched`, `untouched` (planned, not changed yet) and `offPlan` (changed, not in the plan), read from its worktree, its branch, or (`source: commits`) its `Card:` trailer commits. When a Backlog or Bugs card's plan carries `[NEEDS_DECISION: \u2026]` questions, `planDecisions` lists them, each with its `question`, its `options` (empty on an older marker) and the `recommended` one the plan is written with: the card does not start or queue until the user answers. Ask the user, then pass their answer to answer_plan_decisions; never answer for them. A question the user answered stays in the plan as `[NEEDS_DECISION decided: \u2026 \u2014 chosen: \u2026]`. `decisions` is the card's decision ledger, read only: each question Vezir took with the recommended option (kind `acceptance`, with `recommended` and the plan `step` it shaped); its plan shows them as `[NEEDS_DECISION accepted: \u2026]`. Kind `revision` is a checklist item Vezir reworded (`originalText`, `newText`, `reason`; source `ralph-verify-core` when it was a core-flow item on a checklist Vezir wrote itself). Source `ralph-unverifiable` is an item Vezir could not verify on this machine (`item`, `reason`), now `[manual]` and the person's. `authorship` says who wrote and who last edited each tab (`you` or `ideafy`, with the date) and who ticked each checked item, so you can see what the user changed by hand. `story` is the card's eight steps (Idea, Verdict, Argued, Plan, Built, Proof, Your test, Merge; seven on a Work card) with who moves at each and its state (done, now, todo, skipped), the step in play as `now`, and `banner`, whose move it is in the words of the app's turn banner (null when nobody's). `roadmap`, only when the project has an approved roadmap, gives the card's `placement` (the feature it was opened as, Evaluate's decision, or not_checked) and `section`, the short roadmap: the open phase and its features, the next phase, the first Later lines.",
         inputSchema: {
           type: "object",
           properties: {
@@ -44283,6 +44551,34 @@ ${buildPlanFormatGuide2()}`
               type: "boolean",
               description: `solutionSummary is only an "Updates against code" / "Koda g\xF6re g\xFCncellemeler" section (see REFRESH): append it to the plan instead of replacing it, keep the card's column, and move the plan's base commit to the sha its dated subheading names (HEAD if none). Refused when the heading is missing.`
             }
+          },
+          required: ["id"]
+        }
+      },
+      {
+        name: "answer_plan_decisions",
+        description: "Answer the open questions in a card's plan (get_card's `planDecisions`), the same as the decision box on the card in the app. Only on the user's own answer: never pick for them, and ask when they have not said. `choice: \"recommended\"` takes the option the plan is already written with: the question closes, the steps stay as they are and no plan is needed. Any other choice, one of the question's options or the user's own words, changes steps: rewrite only the steps that decision changes, leave the rest of the plan word for word, and send the whole plan as `plan` in the same call; without it nothing is written. An answered question stays in the plan as `[NEEDS_DECISION decided: \u2026 \u2014 chosen: \u2026]`, which nothing waits on; you need not write that form yourself, a question you leave open in `plan` is closed for you. The card stays in its column: once no question is open it can start or queue. Only a Backlog or Bugs card waits on its plan. `undo: true` (no answers) takes the user's last answer back while the plan is still the one that answer saved: the plan returns to what it was and its questions open again.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            id: { type: "string", description: "Card ID: UUID, display ID (e.g., KAN-54), or task number" },
+            answers: {
+              type: "array",
+              description: "One entry per question being answered. Questions left out stay open.",
+              items: {
+                type: "object",
+                properties: {
+                  question: { type: "string", description: "The question as planDecisions gives it (its `question`, or the marker's whole text)." },
+                  choice: { type: "string", description: "`recommended`, one of the question's options, or the user's decision in their own words." }
+                },
+                required: ["question", "choice"]
+              }
+            },
+            plan: {
+              type: "string",
+              description: "The whole plan in markdown, rewritten for the answers. Required when any choice is not the recommended option; leave out when every choice is."
+            },
+            undo: { type: "boolean", description: "Take the user's last answer back instead of answering. Only when the user asks." }
           },
           required: ["id"]
         }
@@ -44963,9 +45259,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             offPlan: pathsIn("outside")
           };
         }
-        const planDecisions = openPlanDecisions2(card);
+        const planDecisions = openPlanDecisionDetails2(card);
         if (planDecisions.length > 0) {
-          card.planDecisions = planDecisions;
+          card.planDecisions = planDecisions.map(({ text: text4, question, options, recommended }) => ({
+            question,
+            options,
+            recommended,
+            text: text4
+          }));
         }
         const cardWithReports = card;
         const reportRuns = parseTestReports2(cardWithReports.testReports);
@@ -45409,11 +45710,11 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         try {
           if (name === "add_dependency") {
             const result2 = addDependency2(db, { cardId, blockedBy, note, now: (/* @__PURE__ */ new Date()).toISOString() });
-            const waits = `${nameOf4(cardId)} waits on ${nameOf4(result2.blockedById)}`;
+            const waits2 = `${nameOf4(cardId)} waits on ${nameOf4(result2.blockedById)}`;
             return {
               content: [{
                 type: "text",
-                text: result2.created ? `${waits} now. Starting or queueing ${nameOf4(cardId)} warns until ${nameOf4(result2.blockedById)}'s code lands.` : `${waits} already${note !== void 0 ? "; its note was updated" : ""}.`
+                text: result2.created ? `${waits2} now. Starting or queueing ${nameOf4(cardId)} warns until ${nameOf4(result2.blockedById)}'s code lands.` : `${waits2} already${note !== void 0 ? "; its note was updated" : ""}.`
               }]
             };
           }
@@ -45816,6 +46117,49 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         return {
           content: [{ type: "text", text: `Plan saved to card ${id}. Card is in "${readStatus(id)}".${suggested ? ` ${suggested}` : ""}${resume}${formatWarning ? `
 ${formatWarning}` : ""}${mockupNoteFor(id)}` }]
+        };
+      }
+      case "answer_plan_decisions": {
+        const { id: rawId, answers: rawAnswers, plan, undo } = args;
+        const id = resolveCardRef2(db, rawId);
+        if (!id) return { content: [{ type: "text", text: `Card not found: ${rawId}` }], isError: true };
+        const now = (/* @__PURE__ */ new Date()).toISOString();
+        if (undo) {
+          const undone = undoPlanDecision2(db, { cardId: id, author: YOU_AUTHOR2, now });
+          if (!undone.ok) {
+            return { content: [{ type: "text", text: `answer_plan_decisions: nothing undone. ${planDecisionRefusal2(undone.reason)}` }], isError: true };
+          }
+          const open = findPlanDecisions2(undone.html).length;
+          return {
+            content: [{ type: "text", text: `The last decision on card ${id} was undone: the plan is back as it was, with ${open} open ${open === 1 ? "question" : "questions"}. Card is in "${readStatus(id)}".` }]
+          };
+        }
+        const answers = Array.isArray(rawAnswers) ? rawAnswers.flatMap((entry) => {
+          const answer = entry;
+          return typeof answer?.question === "string" && typeof answer?.choice === "string" && answer.question.trim() && answer.choice.trim() ? [{ question: answer.question.trim(), choice: answer.choice.trim() }] : [];
+        }) : [];
+        if (answers.length === 0) {
+          return {
+            content: [{ type: "text", text: "answer_plan_decisions refused: send answers (each with question and choice), or undo: true." }],
+            isError: true
+          };
+        }
+        const newPlanHtml = typeof plan === "string" && plan.trim() ? cardFieldHtml(id, plan) : null;
+        const saved = answerPlanDecisions2(db, { cardId: id, answers, newPlanHtml, author: newPlanHtml ? IDEAFY_AUTHOR2 : YOU_AUTHOR2, now });
+        if (!saved.ok) {
+          const detail = saved.reason === "unknown-question" && saved.question ? ` ("${saved.question}"). get_card's planDecisions lists the open ones.` : saved.reason === "needs-plan" ? " Rewrite the steps the decision changes and send the whole plan as `plan` in the same call." : "";
+          return {
+            content: [{ type: "text", text: `answer_plan_decisions: nothing written. ${planDecisionRefusal2(saved.reason)}${detail}` }],
+            isError: true
+          };
+        }
+        const left = findPlanDecisions2(saved.html).length;
+        const decided = saved.decided.map((marker) => `"${marker.question}" \u2192 ${marker.chosen}`).join("; ");
+        const next = left > 0 ? ` ${left} ${left === 1 ? "question is" : "questions are"} still open.` : " No question is open: the card can start or queue.";
+        const resume = saved.autopilotDecisionAnswered ? ` ${autopilotContinueQuestion2(id, autopilotModeFor2(db, id))}` : "";
+        const takeBack = saved.undoable ? " The user can take it back with Undo on the card, or here with undo: true." : "";
+        return {
+          content: [{ type: "text", text: `Decision saved on card ${id}: ${decided}.${saved.rewritten ? " The plan was replaced with the rewritten one." : " The plan's steps are unchanged."}${next} Card is in "${readStatus(id)}".${takeBack}${resume}` }]
         };
       }
       case "save_tests": {
