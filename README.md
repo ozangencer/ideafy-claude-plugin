@@ -104,35 +104,88 @@ install catches a manifest Codex no longer accepts.
   starts to read must be added to `env_vars` in `targets/codex.mjs`.
 - In `codex exec` the server started with no approval prompt.
 
-**Hooks** (for the card that adapts them)
+**Hooks**
 
-- Trust: without persisted trust a plugin hook does not run in `codex exec`, and
-  nothing is printed about it. `--dangerously-bypass-hook-trust` runs it for one
-  invocation. The interactive trust prompt, and whether it returns on every
-  release, could not be measured from a non-interactive run; the earlier finding
-  stands that trust is stored per command, so a hook's command line must never
-  change between releases — logic goes in the script.
-- Command environment: cwd is the session's cwd. `PLUGIN_ROOT` and
-  `CLAUDE_PLUGIN_ROOT` both point at the cache folder; `PLUGIN_DATA` and
-  `CLAUDE_PLUGIN_DATA` at `$CODEX_HOME/plugins/data/ideafy-ideafy`.
+- Trust, interactive (measured 2026-12-06 over a pty): the first interactive
+  `codex` after the install opens "Hooks need review · 7 hooks are new or
+  changed" with three choices: Review hooks, Trust all and continue, Continue
+  without trusting (hooks won't run). Trusting writes one
+  `[hooks.state."ideafy@ideafy:hooks/codex-hooks.json:<event>:0:0"]` table per
+  event to `config.toml`, each with a `trusted_hash` and a
+  `trusted_content_hash`. The key names the plugin, the hooks file, the event
+  and the entry's position: no version, no cache path.
+- Trust across releases: after trusting, `codex exec` ran the hooks with no
+  flag. It still did after a version bump and reinstall (`plugin add` moved the
+  cache folder to the new version), and after a bump that also changed
+  `hooks/codex.sh`. So a release does not ask again as long as
+  `hooks/codex-hooks.json` keeps its entries: same events, same order, same
+  command line. Not measured: changing the command line or the timeout, which
+  is exactly what the rule below forbids.
+- Without persisted trust a plugin hook does not run in `codex exec`, and
+  nothing is printed about it: policy and edit check are off and the user sees
+  no sign of it. `--dangerously-bypass-hook-trust` runs it for one invocation.
+- The command line `sh "$PLUGIN_ROOT/hooks/codex.sh"` is the same for all seven
+  events and must never change; logic goes in the script.
+  `scripts/verify-hooks.mjs` fails when an event runs anything else.
+- Timeouts: Codex clamps `SessionEnd` and `Interrupt` hooks to 3s and says so
+  in a warning on every run ("clamping SessionEnd hook timeout to 3s"); the
+  file asks for 5 on every event.
+- Command environment: cwd is the session's cwd, and the whole environment of
+  the `codex` process comes through (`IDEAFY_PORT`, `IDEAFY_CARD_ID`,
+  `IDEAFY_APP_RUN` all arrived). `PLUGIN_ROOT` and `CLAUDE_PLUGIN_ROOT` both
+  point at the cache folder; `PLUGIN_DATA` and `CLAUDE_PLUGIN_DATA` at
+  `$CODEX_HOME/plugins/data/ideafy-ideafy`.
 - stdin, `UserPromptSubmit`: `session_id`, `turn_id`, `transcript_path`, `cwd`,
   `hook_event_name`, `model`, `permission_mode`, `prompt`.
 - stdin, `PreToolUse`: the same head, then `tool_name`, `tool_input`,
   `tool_use_id`. A file edit is `tool_name: "apply_patch"` with the whole patch
-  as text in `tool_input.command` (`*** Add File: <path>` / `*** Update File:`),
-  so the path is parsed out of the patch. A shell command is `tool_name: "Bash"`
-  with `tool_input.command`. Matchers `*` and `Write|Edit`-style alternations
-  are accepted.
-- Refusing: exit 2 with the reason on stderr. Codex reports "Command blocked by
-  PreToolUse hook: <reason>" to the model and the edit does not happen.
-- Context: `UserPromptSubmit` stdout reached the session transcript both as
-  plain text and as `{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"…"}}`.
-  The model did not act on a planted instruction in either run; how firmly it
-  follows hook context is not settled here.
+  as text in `tool_input.command` (`*** Add File: <path>` / `*** Update File:`
+  / `*** Delete File:` / `*** Move to:`), so the paths are parsed out of the
+  patch, by the app (`lib/codex-patch-files.ts`). A shell command is
+  `tool_name: "Bash"` with `tool_input.command`.
+- Refusing: exit 2 with the reason on stderr. Codex prints `hook: PreToolUse
+  Blocked`, reports "Command blocked by PreToolUse hook: <reason>" to the model
+  and the edit does not happen. Measured end to end: an `apply_patch` on a file
+  with someone else's uncommitted change was refused with the app's sentence,
+  and the model quoted it instead of working around it.
+- Context: the hook prints
+  `{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"…"}}`
+  and the model follows it. Measured end to end with the real policy: in a
+  registered project, a first prompt asking for a code change was answered with
+  only "Create this as a Backlog card?", as the creation offer tells it to. The
+  plain-text form was not compared again; the JSON form is the one in use.
+- Policy size, as Codex gets it on every turn of a bound session (characters,
+  before the card's own extra lines): no card yet 2833 (once), ideation 2476,
+  backlog 2342, bugs 2422, in progress 2766, test 2130. A real in-progress chain
+  card with its extra lines came to 3228. Roughly 600 to 800 tokens a turn.
+- An app run is skipped: with `IDEAFY_APP_RUN=1` the script asks for no policy
+  and reports nothing, and an `apply_patch` gets the branch check only. A test
+  started from inside an Ideafy run inherits that variable; unset it
+  (`env -u IDEAFY_APP_RUN`) or the hook looks dead.
+
+**What the hook does** (`plugins/ideafy/hooks/codex.sh`)
+
+| Event | Asks the app | Prints |
+| --- | --- | --- |
+| `UserPromptSubmit` | `/api/hook-context?provider=codex`, then `/api/session-activity` in the background | the policy JSON, or nothing |
+| `PreToolUse` | `/api/session-activity` in the background; for `apply_patch` also `/api/pre-edit-check?provider=codex&folderCheck=1` and waits | a refusal on stderr, exit 2 |
+| `SessionEnd` | `/api/session-activity`, `/api/session-end` | nothing |
+| the other four | `/api/session-activity` in the background | nothing |
+
+App closed: nothing is printed and the edit goes through. The one exception is
+a short "launch Ideafy" note on a prompt, only in a registered project that is
+not a Work project.
 
 **Not done here**
 
 - The skill text still says "Edit/Write" where Codex says `apply_patch`.
+- The policy `bind_session_to_card` returns still carries Claude's tool names;
+  the next turn's hook gives the Codex wording.
+- A machine that also has the entry the app writes into `~/.codex/hooks.json`
+  reports every event to `session-activity` twice. Policy and edit check come
+  from the plugin only, so they do not double.
+- A file written by a shell command (`sed -i`, `cat >`) does not pass through
+  `apply_patch` and is not checked, as with Bash in Claude Code.
 - A machine that has both this plugin and the `ideafy` entry the app writes into
   `config.toml` would list the tools twice.
 
