@@ -34695,11 +34695,16 @@ function buildCardStory(card, inputs = EMPTY_STORY_INPUTS, ctx = {}) {
 // ../lib/chain-test-report-state.ts
 var chain_test_report_state_exports = {};
 __export(chain_test_report_state_exports, {
+  CHAIN_OPTIONAL_TITLE: () => CHAIN_OPTIONAL_TITLE,
+  CHAIN_STEPS_TITLE: () => CHAIN_STEPS_TITLE,
   STOP_CAUSE_LABEL: () => STOP_CAUSE_LABEL,
   TEXT_ONLY_CAVEAT: () => TEXT_ONLY_CAVEAT,
+  chainCardsHint: () => chainCardsHint,
   chainCaveatText: () => chainCaveatText,
   chainDecisionText: () => chainDecisionText,
+  chainNextSteps: () => chainNextSteps,
   chainTestReportState: () => chainTestReportState,
+  chainWatchOutGroups: () => chainWatchOutGroups,
   stopCause: () => stopCause,
   stopNextStep: () => stopNextStep
 });
@@ -34768,6 +34773,7 @@ function chainTestReportState(members, opts = {}) {
         id: member.id,
         displayId: member.displayId,
         title: member.title,
+        status: member.status,
         isParent,
         evidence: null,
         passed: 0,
@@ -34808,6 +34814,7 @@ function chainTestReportState(members, opts = {}) {
       id: member.id,
       displayId: member.displayId,
       title: member.title,
+      status: member.status,
       isParent,
       evidence,
       passed: memberPassed,
@@ -34864,6 +34871,146 @@ function chainCaveatText(line) {
 }
 function chainDecisionText(entry) {
   return `${entry.displayId} \xB7 ${plural7(entry.count, "decision")} Ralph took`;
+}
+var CHAIN_STEPS_TITLE = "What to do";
+var CHAIN_OPTIONAL_TITLE = "Optional \xB7 does not hold the merge";
+function chainNextSteps(state) {
+  const steps = [];
+  const group = (key2) => state.tally.yoursGroups.find((entry) => entry.key === key2)?.lines ?? [];
+  const holds = group("holds");
+  const onMain = group("afterMergeNow");
+  const outside = group("outside");
+  const add = (step) => steps.push({ ...step, open: steps.length === 0, yours: step.key !== "cards" });
+  let title;
+  if (state.merged) {
+    const lines2 = [...onMain, ...holds, ...outside];
+    if (lines2.length > 0) {
+      add({ key: "on-main", title: `Try ${plural7(lines2.length, "check")} on main and tick ${lines2.length === 1 ? "it" : "them"}`, detail: null, lines: lines2 });
+    }
+    if (state.problems.length > 0) {
+      add({ key: "failing", title: `Look at ${plural7(state.problems.length, "failing check")}`, detail: "Their newest result failed.", lines: problemLines(state) });
+    }
+    title = lines2.length > 0 ? `Try ${plural7(lines2.length, "check")} on main` : state.problems.length > 0 ? `${plural7(state.problems.length, "check")} failing on main` : "Nothing left to do";
+    return { title, steps, optional: null };
+  }
+  const stopped = state.ralph?.stopped ?? null;
+  if (stopped) {
+    const card = state.cards.find((row) => row.displayId === stopped.displayId);
+    add({
+      key: "stop",
+      title: `Solve the stop in ${stopped.displayId}`,
+      detail: [`Stopped: ${stopped.reason.replace(/[.\s]+$/, "")}.`, stopped.next].filter(Boolean).join(" "),
+      lines: [],
+      card: { displayId: stopped.displayId, cardId: card?.id ?? null }
+    });
+    if (!stopped.next || /Continue/.test(stopped.next)) add({ key: "continue", title: "Press Continue", detail: "Ralph goes on from where it stopped.", lines: [] });
+  }
+  if (state.problems.length > 0) {
+    add({ key: "failing", title: `Fix ${plural7(state.problems.length, "failing check")}`, detail: "Their newest result failed.", lines: problemLines(state) });
+  }
+  const notReady = state.cards.filter((row) => !row.isParent && !row.ready);
+  if (notReady.length > 0) {
+    add({
+      key: "cards",
+      title: `${plural7(notReady.length, "card")} ${notReady.length === 1 ? "is" : "are"} still to finish`,
+      detail: notReady.map((row) => `${row.displayId} ${STATUS_WORDS[row.status] ?? row.status}`).join(", "),
+      lines: []
+    });
+  }
+  if (holds.length > 0) {
+    add({ key: "final-test", title: `Tick ${plural7(holds.length, "check")} in the final test`, detail: "It holds the merge.", lines: holds });
+  }
+  add({
+    key: "merge",
+    title: "Merge the chain",
+    detail: steps.length === 0 ? "Every card is ready and the final test is walked." : "Opens once the steps above are done.",
+    lines: []
+  });
+  if (state.afterMerge.length > 0) {
+    add({
+      key: "after-merge",
+      title: `Try ${plural7(state.afterMerge.length, "check")} on main`,
+      detail: "After the merge.",
+      lines: state.tally.afterMergeLines
+    });
+  }
+  const first = steps[0];
+  title = first.key === "stop" ? `Ralph stopped at ${stopped.displayId}` : first.key === "failing" ? `${plural7(state.problems.length, "check")} ${state.problems.length === 1 ? "is" : "are"} failing` : first.key === "cards" ? first.title : first.key === "final-test" ? `Tick ${plural7(holds.length, "check")}, then merge` : "Merge the chain";
+  return { title, steps, optional: outside.length > 0 ? { title: CHAIN_OPTIONAL_TITLE, lines: outside } : null };
+}
+var STATUS_WORDS = {
+  ideation: "in Ideation",
+  backlog: "in Backlog",
+  bugs: "in Bugs",
+  progress: "in progress",
+  test: "in Human Test",
+  completed: "completed"
+};
+function problemLines(state) {
+  return state.problems.filter((line) => line.item).map((line) => ({ displayId: line.displayId, cardId: line.cardId, item: line.item }));
+}
+function chainWatchOutGroups(state) {
+  const cards = { stale: [], uncommitted: [], text: [], unseen: [] };
+  const byCard = [];
+  for (const row of state.cards) {
+    if (!row.state) continue;
+    const ref = { displayId: row.displayId, cardId: row.id };
+    if (row.state.textOnly) cards.text.push({ ...ref, count: 1 });
+    const notes = [];
+    for (const entry of watchOutGroups(row.state)) {
+      if (entry.kind === "stale" || entry.kind === "uncommitted") cards[entry.kind].push({ ...ref, count: entry.lines.length });
+      else if (entry.kind === "unseen") {
+        if (!row.state.textOnly) cards.unseen.push({ ...ref, count: entry.lines.length });
+      } else if (entry.kind === "note") for (const line of entry.lines) notes.push({ sentence: line.sentence, note: entry.title });
+      else if (entry.detail) notes.push({ sentence: null, note: entry.detail });
+    }
+    if (notes.length > 0) byCard.push({ ...ref, notes });
+  }
+  const sum = (list2) => list2.reduce((total, card) => total + card.count, 0);
+  const groups = [];
+  const stale = sum(cards.stale);
+  if (stale > 0) {
+    groups.push({
+      key: "stale",
+      title: `${stale === 1 ? "1 pass was" : `${stale >= state.tally.passed ? "All " : ""}${stale} passes were`} taken before later changes.`,
+      detail: "Later commits touched their cards' files. Pre-verify again to clear it.",
+      cards: cards.stale
+    });
+  }
+  const dirty = sum(cards.uncommitted);
+  if (dirty > 0) groups.push({ key: "uncommitted", title: `${dirty === 1 ? "1 pass" : `${dirty} passes`} ran on uncommitted code.`, detail: null, cards: cards.uncommitted });
+  if (cards.text.length > 0) {
+    groups.push({
+      key: "text",
+      title: `${cards.text.length === 1 ? "1 card was" : `${cards.text.length} cards were`} tested as text only.`,
+      detail: `${cards.text.length === 1 ? "Its run has" : "Their runs have"} no recording.`,
+      cards: cards.text
+    });
+  }
+  const unseen = sum(cards.unseen);
+  if (unseen > 0) groups.push({ key: "unseen", title: `${unseen === 1 ? "1 UI check was" : `${unseen} UI checks were`} not seen on screen.`, detail: null, cards: cards.unseen });
+  const noted2 = byCard.reduce((total, card) => total + card.notes.length, 0);
+  if (noted2 > 0) {
+    groups.push({
+      key: "notes",
+      title: `${noted2 === 1 ? "1 note" : `${noted2} notes`} from the runs,`,
+      detail: `in ${plural7(byCard.length, "card")}.`,
+      cards: byCard.map((card) => ({ displayId: card.displayId, cardId: card.cardId, count: card.notes.length })),
+      byCard
+    });
+  }
+  return groups;
+}
+function chainCardsHint(state) {
+  const rows = state.cards.filter((row) => row.state);
+  const allPassed = rows.filter((row) => /^(\d+) of \1 passed$/.test(row.counts)).length;
+  const failing = rows.filter((row) => row.failing > 0).length;
+  const forYou = rows.length - allPassed - failing;
+  const parts = [];
+  if (failing > 0) parts.push(`${failing} failing`);
+  if (forYou > 0) parts.push(`${forYou} with checks left`);
+  if (allPassed > 0) parts.push(`${allPassed} all passed`);
+  return parts.join(" \xB7 ");
 }
 
 // ../lib/card-ops/story.ts
@@ -35274,7 +35421,7 @@ function brokenOutParent(db2, cardId) {
 }
 var ATTACHED_NOTE = "child of this split";
 var LOCKED_PARENT_STATUSES = /* @__PURE__ */ new Set(["test", "completed", "withdrawn"]);
-var STATUS_WORDS = {
+var STATUS_WORDS2 = {
   test: "in Human Test",
   completed: "completed",
   withdrawn: "withdrawn"
@@ -35300,7 +35447,7 @@ var nameOf = (row) => formatDisplayId(row.idPrefix, row.taskNumber) ?? `"${row.t
 function lockedReason(parent) {
   if (!LOCKED_PARENT_STATUSES.has(parent.status)) return null;
   const tail = parent.status === "test" ? "; move it back to In Progress first" : "";
-  return `${nameOf(parent)} is ${STATUS_WORDS[parent.status]}${tail}.`;
+  return `${nameOf(parent)} is ${STATUS_WORDS2[parent.status]}${tail}.`;
 }
 function hasChildren(db2, cardId) {
   return !!getRow(db2, "SELECT 1 AS found FROM cards WHERE split_from_card_id = ? LIMIT 1", cardId);
@@ -39188,7 +39335,24 @@ function formatChainState(state) {
   };
   section2("Problems", state.problems.map((line) => line.item ? `${line.displayId} \xB7 ${line.sentence}` : line.sentence));
   out.push(...yoursAndAfterMerge(state.tally, (entry) => `- ${entry.displayId} \xB7 ${entry.item.sentence}`));
-  section2(state.notesTitle, state.passedBut.map(chainCaveatText));
+  const next = chainNextSteps(state);
+  if (next.steps.length > 0) {
+    out.push("", `${CHAIN_STEPS_TITLE}: ${next.title}`);
+    next.steps.forEach((step, index) => {
+      out.push(`${index + 1}. ${step.title}${step.detail ? ` \xB7 ${step.detail}` : ""}${step.open ? "" : " (not yet)"}`);
+    });
+  }
+  const groups = chainWatchOutGroups(state);
+  if (groups.length > 0) {
+    out.push("", `${WATCH_OUT_TITLE} \xB7 ${groups.length} (does not hold the merge)`);
+    for (const group of groups) {
+      const cards = group.cards.map((card) => `${card.displayId}${card.count > 1 ? ` \xB7 ${card.count}` : ""}`).join(", ");
+      out.push(`- ${group.title}${group.detail ? ` ${group.detail}` : ""}${group.byCard ? "" : ` (${cards})`}`);
+      for (const card of group.byCard ?? []) {
+        for (const note of card.notes) out.push(`  - ${card.displayId}: ${note.sentence ? `${note.sentence} \u2014 ` : ""}${note.note}`);
+      }
+    }
+  }
   if (state.ralph) {
     const lines2 = [];
     if (state.ralph.stopped) {
@@ -39795,7 +39959,7 @@ var SUMMARY_PARAGRAPH_MAX = 1200;
 function joinSegments(segments) {
   return segments.map((segment) => segment.text).join("");
 }
-var SUMMARY_RULES_VERSION = "exec-4";
+var SUMMARY_RULES_VERSION = "exec-5";
 function plural8(count, one, many = `${one}s`) {
   return `${count} ${count === 1 ? one : many}`;
 }
@@ -40711,6 +40875,27 @@ section.summary-video{margin:16px 0 12px}
 tr.total td{font-weight:600;border-top:1px solid rgba(var(--ink),.3)}
 section.summary-video video{margin:6px 0 4px}
 .note{border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--muted);margin:12px 0}
+.kicker{font-size:12px;color:var(--muted);margin:2px 0 0;flex:1 1 320px}
+.lead{font-size:15.5px;line-height:1.6;margin:14px 0 2px}
+.by{font-size:11.5px;color:var(--muted);margin:0 0 4px}
+ol.steps{list-style:none;margin:6px 0 0;padding:0}
+ol.steps>li{display:flex;gap:12px;margin:0;padding:10px 0;border-top:1px solid var(--you-line)}
+ol.steps>li:first-child{border-top:0}
+ol.steps .n{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--you);color:var(--you);font:500 11.5px/19px "Geist Mono",ui-monospace,Menlo,monospace;text-align:center}
+ol.steps .b{min-width:0;flex:1}
+ol.steps .b>p{margin:0}
+ol.steps li.off .n{border-color:rgba(var(--ink),.25);color:var(--muted)}
+ol.steps li.off strong{color:var(--muted)}
+ol.steps strong,.watch strong{font-weight:500}
+details.why{display:inline;border:0;padding:0;margin:0}
+details.why>summary{display:inline-flex;font-size:12px;color:var(--fg)}
+details.why[open]{display:block}
+.caveats details{border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 0;margin:0}
+.caveats details:first-of-type{border-top:0}
+dl.facts{display:grid;grid-template-columns:130px 1fr;margin:20px 0 0;font-size:13.5px}
+dl.facts dt{color:var(--muted);padding:8px 12px 8px 0;border-top:1px solid var(--line)}
+dl.facts dd{margin:0;padding:8px 0;border-top:1px solid var(--line)}
+dl.facts dd p{margin:0}
 .exec{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px 18px 14px;margin:0 0 12px}
 .exec h2{margin:14px 0 2px}
 .next{font-size:14px;font-weight:500;margin:2px 0}
@@ -40735,6 +40920,8 @@ body{font-size:15px}
 h1{font-size:18px}
 p.num{white-space:normal}
 .exec,.turn{padding-left:14px;padding-right:14px}
+dl.facts{grid-template-columns:1fr}
+dl.facts dd{border-top:0;padding-top:0}
 .rows table,.rows tbody{display:block;min-width:0;width:100%}
 .rows thead{display:none}
 .rows tr,.rows td{display:block;width:100%}
@@ -40838,15 +41025,38 @@ function segmentsHtml(esc2, segments) {
 function tallyOf(data) {
   return data.state.kind === "chain" ? data.state.chain.tally : data.state.card.tally;
 }
+var WHY_SHOWN = 140;
+function whyHtml(esc2, reason) {
+  if (reason.length <= WHY_SHOWN) return ` <span class="small muted">\u2014 why: ${esc2(reason)}</span>`;
+  const head = reason.slice(0, WHY_SHOWN);
+  const cut = Math.max(head.lastIndexOf(": "), head.lastIndexOf(". "));
+  const at = cut > 20 ? cut : head.lastIndexOf(" ");
+  return ` <span class="small muted">\u2014 why: ${esc2(reason.slice(0, at).replace(/[:.]$/, ""))}.</span> <details class="why"><summary>What the run said</summary><p class="small muted">${esc2(reason.slice(at + 1).trim())}</p></details>`;
+}
+function checkRowHtml(esc2, line, single, why, note) {
+  const reason = why(line);
+  const raw = line.item.checklistText;
+  const tokens = raw ? raw.slice(itemTokensStart(raw)).trim() : "";
+  const body = `${withChips(esc2, tokens ? `${line.item.sentence} ${tokens}` : line.item.sentence)}${reason ? whyHtml(esc2, reason) : ""}${note ? `<br><span class="small muted">${esc2(note)}</span>` : ""}`;
+  return pillRow(esc2, line.displayId ?? single ?? "", body);
+}
+function stepsHtml(next, esc2, why) {
+  const out = [`<ol class="steps">`];
+  next.steps.forEach((step, index) => {
+    out.push(
+      `<li${step.open ? "" : ' class="off"'}><span class="n">${index + 1}</span><div class="b"><p><strong>${pillCodes(esc2(step.title))}</strong>${step.detail ? ` <span class="muted">\xB7 ${pillCodes(esc2(step.detail))}</span>` : ""}</p>${step.lines.length > 0 ? `<ul>${step.lines.map((line) => checkRowHtml(esc2, line, null, why, null)).join("")}</ul>` : ""}</div></li>`
+    );
+  });
+  out.push(`</ol>`);
+  if (next.optional) {
+    out.push(`<p class="grp">${esc2(next.optional.title)} \xB7 ${next.optional.lines.length}</p>`, `<ul>`);
+    out.push(...next.optional.lines.map((line) => checkRowHtml(esc2, line, null, why, null)), `</ul>`);
+  }
+  return out;
+}
 function yoursSectionHtml(tally, esc2, single, why) {
   const out = [];
-  const row = (line, note) => {
-    const reason = why(line);
-    const raw = line.item.checklistText;
-    const tokens = raw ? raw.slice(itemTokensStart(raw)).trim() : "";
-    const body = `${withChips(esc2, tokens ? `${line.item.sentence} ${tokens}` : line.item.sentence)}${reason ? ` <span class="small muted">\u2014 why: ${esc2(reason)}</span>` : ""}${note ? `<br><span class="small muted">${esc2(note)}</span>` : ""}`;
-    return pillRow(esc2, line.displayId ?? single ?? "", body);
-  };
+  const row = (line, note) => checkRowHtml(esc2, line, single, why, note);
   const titled = showYoursGroupTitles(tally);
   for (const group of tally.yoursGroups) {
     if (titled) out.push(`<p class="grp">${esc2(group.title)} \xB7 ${group.lines.length}</p>`);
@@ -40890,7 +41100,10 @@ function cardStateHtml(data, esc2) {
     if (tally.afterMerge > 0) parts.push(`${AFTER_MERGE_TITLE} \xB7 ${tally.afterMerge}`);
     if (parts.length > 0) out.push(`<p class="small muted">${esc2(parts.join(", "))}: in Your turn above.</p>`);
   };
-  const headline = (text4, detail) => `<p><strong class="${text4 === "Ready to merge" ? "ok" : "bad"}">${esc2(text4)}</strong>${detail ? ` \xB7 ${esc2(detail)}` : ""}</p>`;
+  const headline = (text4, detail) => (
+    // Rust is for a real failure: "Merged" and "Not ready to merge" are states, not failures.
+    `<p><strong${text4 === "Ready to merge" ? ' class="ok"' : ""}>${esc2(text4)}</strong>${detail ? ` \xB7 ${esc2(detail)}` : ""}</p>`
+  );
   const aiLine = (text4) => `<p class="small muted"><span class="who ai">AI SUMMARY</span> ${esc2(text4)}</p>`;
   let hasAi = false;
   if (data.state.kind === "chain") {
@@ -40901,7 +41114,23 @@ function cardStateHtml(data, esc2) {
     const itemLine = (line) => line.item ? pillRow(esc2, line.displayId, esc2(line.sentence)) : esc2(line.sentence);
     list2("Problems", chain.problems.map(itemLine), "bad");
     pointer();
-    notes(chain.notesTitle, chain.passedBut.map((line) => `<li class="r"><span>${idPills(esc2, line.cards)}</span><span class="body">${esc2(line.text)}</span></li>`));
+    const byCard = chainWatchOutGroups(chain).find((group) => group.key === "notes")?.byCard ?? [];
+    if (byCard.length > 0) {
+      const total = byCard.reduce((sum, entry) => sum + entry.notes.length, 0);
+      out.push(
+        `<details class="caveats"><summary>Notes from the runs \xB7 ${total} in ${byCard.length} card${byCard.length === 1 ? "" : "s"}</summary>`
+      );
+      for (const entry of byCard) {
+        out.push(
+          `<details><summary>${idPill(esc2, entry.displayId)} ${entry.notes.length} note${entry.notes.length === 1 ? "" : "s"}</summary><ul>`,
+          ...entry.notes.map(
+            (note) => `<li>${note.sentence ? `${esc2(note.sentence)}<br>` : ""}<span class="muted">${esc2(note.note)}</span></li>`
+          ),
+          `</ul></details>`
+        );
+      }
+      out.push(`</details>`);
+    }
     out.push(`<div class="t"><table><thead><tr><th>Card</th><th>Checks</th></tr></thead><tbody>`);
     for (const row of chain.cards) {
       const ai = data.state.aiSummary[row.id];
@@ -40936,23 +41165,42 @@ function cardStateHtml(data, esc2) {
   );
   return out;
 }
-function executiveHtml(data, nextLine, esc2) {
+function executiveHtml(data, esc2) {
   const exec = data.executive;
-  if (!exec) return [];
-  const ai = (text4) => text4 ? `<p><span class="who ai">WRITTEN BY AI</span>${esc2(text4)}</p>` : `<p class="small muted">AI summary not written yet.</p>`;
-  const row = (title, body) => `<h4>${title}</h4>${body}`;
-  return [
-    `<section class="exec"><h2>Executive summary</h2>`,
-    row("Outcome and next step", nextLine || `<p class="muted">\u2014</p>`),
-    row("What was delivered", ai(exec.ai?.delivered)),
-    row("How sure we are", `<p>${exec.sureParts ? segmentsHtml(esc2, exec.sureParts) : esc2(exec.sure)}</p>`),
-    row("What it fixed on its own", `<p>${exec.selfFixParts ? segmentsHtml(esc2, exec.selfFixParts) : esc2(exec.selfFixes)}</p>`),
+  if (!exec) return { lead: [], watch: [], facts: [] };
+  const by = `<p class="by"><span class="who ai">WRITTEN BY AI</span></p>`;
+  const lead = exec.ai?.delivered ? [`<p class="lead">${esc2(exec.ai.delivered)}</p>`, by] : [`<p class="small muted">AI summary not written yet.</p>`];
+  const lines2 = [];
+  if (data.state?.kind === "chain") {
+    for (const group of chainWatchOutGroups(data.state.chain)) {
+      const pills = group.cards.map((card) => `<span class="id">${esc2(card.displayId)}${card.count > 1 ? ` \xB7 ${card.count}` : ""}</span>`).join(" ");
+      lines2.push(
+        group.byCard ? `<li><strong>${esc2(group.title)}</strong> <span class="muted">${esc2(group.detail ?? "")} Listed by card under Card state, in Evidence.</span></li>` : `<li><strong>${esc2(group.title)}</strong>${group.detail ? ` <span class="muted">${esc2(group.detail)}</span>` : ""} ${pills}</li>`
+      );
+    }
+  } else if (data.state?.kind === "card") {
+    for (const group of watchOutGroups(data.state.card)) {
+      lines2.push(`<li><strong>${esc2(group.title)}</strong>${group.detail ? ` <span class="muted">${esc2(group.detail)}</span>` : ""}</li>`);
+    }
+  }
+  const watch = [];
+  if (exec.ai?.watch || lines2.length > 0) {
+    watch.push(`<section class="watch"><h2>${esc2(WATCH_OUT_TITLE)}${lines2.length > 0 ? ` \xB7 ${lines2.length}` : ""} <span class="muted small">\xB7 holds nothing back</span></h2>`);
+    if (exec.ai?.watch) watch.push(`<p>${esc2(exec.ai.watch)}</p>`, by);
+    if (lines2.length > 0) watch.push(`<ul>`, ...lines2, `</ul>`);
+    watch.push(`</section>`);
+  }
+  const fact = (title, body) => `<dt>${title}</dt><dd>${body}</dd>`;
+  const facts = [
+    `<dl class="facts">`,
+    fact("How sure we are", `<p>${exec.sureParts ? segmentsHtml(esc2, exec.sureParts) : esc2(exec.sure)}</p>`),
+    fact("What it fixed on its own", `<p>${exec.selfFixParts ? segmentsHtml(esc2, exec.selfFixParts) : esc2(exec.selfFixes)}</p>`),
     // IDE-805: the code's size and the kinds of change to know of; no diff.
-    exec.touchedParts && exec.touchedParts.length > 0 ? row("What it touched", `<p>${segmentsHtml(esc2, exec.touchedParts)}</p>`) : "",
-    row("Watch out for", ai(exec.ai?.watch)),
-    row("Cost and time", `<p>${esc2(exec.cost)}</p><p>${esc2(exec.interventions)}</p><p class="small muted">${esc2(INTERVENTIONS_NOTE)}</p>`),
-    `</section>`
+    exec.touchedParts && exec.touchedParts.length > 0 ? fact("What it touched", `<p>${segmentsHtml(esc2, exec.touchedParts)}</p>`) : "",
+    fact("Cost and time", `<p>${esc2(exec.cost)}</p><p>${esc2(exec.interventions)}</p><p class="small muted">${esc2(INTERVENTIONS_NOTE)}</p>`),
+    `</dl>`
   ];
+  return { lead, watch, facts };
 }
 function renderRunReport(data, embed, summary = { state: "none" }, extras = {}) {
   const esc2 = (value) => {
@@ -40979,7 +41227,16 @@ function renderRunReport(data, embed, summary = { state: "none" }, extras = {}) 
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; media-src data:; font-src data:; style-src 'unsafe-inline'"><meta name="referrer" content="no-referrer"><title>Ralph report \xB7 ${esc2(data.code)}</title><style>${REPORT_FONT_CSS}${CSS}</style></head><body><main>`
   );
   const scope = data.chain ? `Chain of ${data.cards.length} card${data.cards.length === 1 ? "" : "s"}` : "Single card";
-  parts.push(`<header class="top"><h1>Ralph report: ${esc2(data.title)}</h1>${THEME_PICKER}</header>`);
+  const chainNext = data.state?.kind === "chain" ? chainNextSteps(data.state.chain) : null;
+  const verdict = chainNext ? chainNext.title : data.state?.kind === "card" ? data.state.card.headline : null;
+  if (data.executive && verdict) {
+    parts.push(
+      `<header class="top"><p class="kicker">Ralph report \xB7 ${esc2(data.title)}</p>${THEME_PICKER}</header>`,
+      `<h1>${pillCodes(esc2(verdict))}</h1>`
+    );
+  } else {
+    parts.push(`<header class="top"><h1>Ralph report: ${esc2(data.title)}</h1>${THEME_PICKER}</header>`);
+  }
   const nextLine = data.next ? `<p class="next${data.next.yourTurn ? " you" : ""}">${pillCodes(esc2(data.next.text))}</p>` : "";
   const diffOf = (text4) => {
     const at = text4.indexOf(" \u2192 ");
@@ -41011,10 +41268,12 @@ function renderRunReport(data, embed, summary = { state: "none" }, extras = {}) 
     return gap?.why ?? null;
   };
   const single = data.cards.length === 1 ? data.cards[0].displayId : null;
-  const turnBody = yoursSectionHtml(tally, esc2, single, reasonOf);
+  const stepped = data.executive && chainNext && chainNext.steps.length > 0 ? chainNext : null;
+  const turnBody = stepped ? stepsHtml(stepped, esc2, reasonOf) : yoursSectionHtml(tally, esc2, single, reasonOf);
   const readyNoChecks = tally.yours === 0 && data.next?.yourTurn && !data.chain?.mergedCommit;
-  const turnTitle = tally.yours > 0 ? `${GAP_GROUP_TITLE.yours} \xB7 ${tally.yours}` : readyNoChecks ? `${GAP_GROUP_TITLE.yours} \xB7 Merge` : AFTER_MERGE_TITLE;
-  const yoursHtml = turnBody.length > 0 ? [`<div class="${tally.yours > 0 || readyNoChecks ? "turn" : "exec"}"><h2>${esc2(turnTitle)}</h2>`, ...turnBody, `</div>`] : [];
+  const yourMove = stepped ? stepped.steps[0].yours : false;
+  const turnTitle = tally.yours > 0 ? `${GAP_GROUP_TITLE.yours} \xB7 ${tally.yours}` : readyNoChecks ? `${GAP_GROUP_TITLE.yours} \xB7 Merge` : stepped ? yourMove ? GAP_GROUP_TITLE.yours : "What happens next" : AFTER_MERGE_TITLE;
+  const yoursHtml = turnBody.length > 0 ? [`<div class="${tally.yours > 0 || readyNoChecks || yourMove ? "turn" : "exec"}"><h2>${esc2(turnTitle)}</h2>`, ...turnBody, `</div>`] : [];
   const summaryVideoHtml = [];
   if (summary.state === "in-file") {
     const seconds = Math.round(summary.durationSec);
@@ -41157,7 +41416,8 @@ function renderRunReport(data, embed, summary = { state: "none" }, extras = {}) 
   }
   const cardStateSection = data.state ? cardStateHtml(data, esc2) : [];
   if (data.executive) {
-    parts.push(...executiveHtml(data, nextLine, esc2), ...yoursHtml, ...summaryVideoHtml, metaHtml, noteHtml2);
+    const exec = executiveHtml(data, esc2);
+    parts.push(nextLine, ...exec.lead, ...yoursHtml, ...exec.watch, ...summaryVideoHtml, ...exec.facts, metaHtml, noteHtml2);
     parts.push(`<details class="evidence"><summary>Evidence</summary>`);
     parts.push(...beforeMergeHtml, ...changesHtml, ...stopsHtml, ...cardStateSection, ...cardVideosHtml, ...summaryHtml, ...decisionsHtml, ...timelineHtml);
   } else {
