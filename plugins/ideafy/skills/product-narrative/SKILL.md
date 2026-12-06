@@ -1,7 +1,7 @@
 ---
 name: product-narrative
 allowed-tools: Read, Write, Bash, Grep, Glob, Edit
-argument-hint: [optional output path] [work]
+argument-hint: "[optional output path] [work]"
 description: Interview the creator and write a rich product narrative, the document later AI runs use to judge whether an idea fits the product. Reads the codebase first, follows up where answers are thin, and updates an existing narrative in place. In a Work project it reads the folder's documents instead and writes the project brief.
 version: "2.1.1"
 ---

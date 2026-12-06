@@ -1,0 +1,42 @@
+{
+  "ideafy": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "d=\"${PLUGIN_ROOT:-$PWD}\"; [ -f \"$d/hooks/antigravity.sh\" ] || d=\"$HOME/.gemini/config/plugins/ideafy\"; sh \"$d/hooks/antigravity.sh\" PreInvocation",
+        "timeout": 5
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=\"${PLUGIN_ROOT:-$PWD}\"; [ -f \"$d/hooks/antigravity.sh\" ] || d=\"$HOME/.gemini/config/plugins/ideafy\"; sh \"$d/hooks/antigravity.sh\" PreToolUse",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=\"${PLUGIN_ROOT:-$PWD}\"; [ -f \"$d/hooks/antigravity.sh\" ] || d=\"$HOME/.gemini/config/plugins/ideafy\"; sh \"$d/hooks/antigravity.sh\" PostToolUse",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "d=\"${PLUGIN_ROOT:-$PWD}\"; [ -f \"$d/hooks/antigravity.sh\" ] || d=\"$HOME/.gemini/config/plugins/ideafy\"; sh \"$d/hooks/antigravity.sh\" Stop",
+        "timeout": 5
+      }
+    ]
+  }
+}

@@ -14,7 +14,7 @@
 // Lives outside plugins/ideafy/ on purpose: maintainer tooling.
 
 import { spawn } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
 // Through the index: codex.mjs imports its helpers from there.
 import "../targets/index.mjs";
 import { HOOK_COMMAND, HOOK_EVENTS } from "../targets/codex.mjs";
+import { hookCommand as agyCommand, HOOK_EVENTS as AGY_EVENTS } from "../targets/antigravity.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const pluginRoot = join(repoRoot, "plugins", "ideafy");
@@ -96,10 +97,10 @@ async function check(label, fn) {
   requests = [];
   try {
     await fn();
-    console.log(`✓ Codex hook · ${label}`);
+    console.log(`✓ hook · ${label}`);
   } catch (error) {
     failed += 1;
-    console.error(`✗ Codex hook · ${label}`);
+    console.error(`✗ hook · ${label}`);
     console.error(`  ${error.message}`);
   }
 }
@@ -193,6 +194,100 @@ await check("the app's own run gets the branch check only", async () => {
   expect(sent("/api/pre-edit-check")[0]?.query.appRun === "1", "the edit check did not carry appRun=1");
 });
 
+
+// ---------------------------------------------------------------------------
+// Antigravity (IDE-904): hooks/antigravity.sh, run the way agy runs it, with
+// agy's camelCase payload. agy hooks are synchronous and read stdout as JSON.
+// ---------------------------------------------------------------------------
+
+const AGY_POLICY = '{"injectSteps":[{"systemMessage":{"systemMessage":"You are in Ideafy project \\"Acme\\"."}}]}';
+const AGY_DENIAL = '{"decision":"deny","reason":"Ideafy: src/a.ts has uncommitted changes this session did not make."}';
+// As agy 1.4.8 sends them: no hookEventName, no cwd (the event is the argument).
+const agyHead = { conversationId: "c-verify", workspacePaths: [work], modelName: "gemini", lastUserInput: "hello" };
+const invocation = (n) => ({ ...agyHead, invocationNum: n, initialNumSteps: 1 });
+const agyTool = (name, args) => ({ ...agyHead, stepIdx: 1, toolCall: { name, args } });
+const eventOf = (payload) => ("invocationNum" in payload ? "PreInvocation" : "toolCall" in payload ? "PreToolUse" : "Stop");
+
+function runAgy(payload, env = {}, cwd = join(work, "plain")) {
+  return new Promise((resolve) => {
+    // The manifest's line; PLUGIN_ROOT left unset, so its fallback is what runs.
+    const fakeHome = join(work, "agy-home");
+    const staged = join(fakeHome, ".gemini", "config", "plugins");
+    mkdirSync(staged, { recursive: true });
+    try { symlinkSync(pluginRoot, join(staged, "ideafy")); } catch { /* already linked */ }
+    mkdirSync(cwd, { recursive: true });
+    const child = spawn("sh", ["-c", agyCommand(eventOf(payload))], {
+      cwd,
+      env: { PATH: process.env.PATH, HOME: fakeHome, IDEAFY_USER_DATA: work, IDEAFY_PORT: String(port), ...env },
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (chunk) => (stdout += chunk));
+    child.stderr.on("data", (chunk) => (stderr += chunk));
+    child.on("close", (code) => resolve({ code, stdout, stderr }));
+    child.stdin.end(JSON.stringify(payload));
+  });
+}
+
+await check("agy: every event runs the one fixed line with a 5 s timeout", async () => {
+  const file = JSON.parse(readFileSync(join(pluginRoot, "hooks.json"), "utf8"));
+  const group = file.ideafy ?? {};
+  expect(JSON.stringify(Object.keys(group)) === JSON.stringify(AGY_EVENTS), `events ${JSON.stringify(Object.keys(group))}`);
+  for (const event of AGY_EVENTS) {
+    const handlers = group[event].flatMap((h) => (h.hooks ? h.hooks : [h]));
+    expect(handlers.length === 1 && handlers[0].command === agyCommand(event) && handlers[0].timeout === 5, `${event}: ${JSON.stringify(handlers)}`);
+  }
+});
+
+await check("agy: the policy is printed on a turn's first call", async () => {
+  answers = { "/api/hook-context": AGY_POLICY };
+  const out = await runAgy(invocation(0));
+  expect(out.code === 0 && out.stdout.trim() === AGY_POLICY, `exit ${out.code}, stdout ${JSON.stringify(out.stdout)}`);
+  const context = sent("/api/hook-context")[0];
+  expect(context?.query.provider === "antigravity" && context.query.event === "PreInvocation", `hook-context query ${JSON.stringify(context?.query)}`);
+  const activity = await waitFor("/api/session-activity");
+  expect(activity?.query.provider === "antigravity" && activity.query.event === "PreInvocation" && /^\d*$/.test(activity.query.pid ?? ""), `session-activity query ${JSON.stringify(activity?.query)}`);
+});
+
+await check("agy: run from the plugin folder with no PLUGIN_ROOT, the script is found by cwd", async () => {
+  answers = { "/api/hook-context": AGY_POLICY };
+  const out = await runAgy(invocation(0), {}, pluginRoot);
+  expect(out.code === 0 && out.stdout.trim() === AGY_POLICY, `exit ${out.code}, stdout ${JSON.stringify(out.stdout)}, stderr ${JSON.stringify(out.stderr)}`);
+});
+
+await check("agy: a later call of the turn prints an empty answer when the server says 204", async () => {
+  const out = await runAgy(invocation(2));
+  expect(out.code === 0 && out.stdout.trim() === "{}", `stdout ${JSON.stringify(out.stdout)}`);
+});
+
+await check("agy: a refused write_file comes back as the deny JSON", async () => {
+  answers = { "/api/pre-edit-check": AGY_DENIAL };
+  const out = await runAgy(agyTool("write_file", { Path: "src/a.ts", Content: "x" }));
+  expect(out.code === 0 && out.stdout.trim() === AGY_DENIAL, `exit ${out.code}, stdout ${JSON.stringify(out.stdout)}`);
+  const asked = sent("/api/pre-edit-check")[0];
+  expect(asked?.query.provider === "antigravity" && asked.query.folderCheck === "1" && asked.query.appRun === "0", `pre-edit-check query ${JSON.stringify(asked?.query)}`);
+});
+
+await check("agy: a clean edit and any other tool are allowed; only file tools are checked", async () => {
+  const edit = await runAgy(agyTool("edit_file", { Path: "src/a.ts", Target: "a", Replacement: "b" }));
+  expect(edit.stdout.trim() === '{"decision":"allow"}', `edit stdout ${JSON.stringify(edit.stdout)}`);
+  requests = [];
+  const other = await runAgy(agyTool("run_command", { CommandLine: "ls" }));
+  expect(other.stdout.trim() === '{"decision":"allow"}', `run_command stdout ${JSON.stringify(other.stdout)}`);
+  await settle();
+  expect(sent("/api/pre-edit-check").length === 0, "run_command asked the edit check");
+});
+
+await check("agy: the app's own run gets the branch check only", async () => {
+  answers = { "/api/hook-context": AGY_POLICY };
+  const asPrompt = await runAgy(invocation(0), { IDEAFY_APP_RUN: "1" });
+  expect(asPrompt.stdout.trim() === "{}", `prompt stdout ${JSON.stringify(asPrompt.stdout)}`);
+  await runAgy(agyTool("write_file", { Path: "src/a.ts", Content: "x" }), { IDEAFY_APP_RUN: "1" });
+  await settle();
+  expect(sent("/api/hook-context").length === 0 && sent("/api/session-activity").length === 0, `asked ${requests.map((r) => r.path).join(", ")}`);
+  expect(sent("/api/pre-edit-check")[0]?.query.appRun === "1", "the edit check did not carry appRun=1");
+});
+
 await new Promise((resolve) => server.close(resolve));
 
 await check("a closed app is silent and lets the edit through", async () => {
@@ -201,6 +296,13 @@ await check("a closed app is silent and lets the edit through", async () => {
   expect(asPrompt.code === 0 && asPrompt.stdout === "" && asPrompt.stderr === "", `prompt: exit ${asPrompt.code}, stdout ${JSON.stringify(asPrompt.stdout)}`);
   const asEdit = await run(tool("apply_patch", { command: PATCH }));
   expect(asEdit.code === 0 && asEdit.stdout === "" && asEdit.stderr === "", `edit: exit ${asEdit.code}, stderr ${JSON.stringify(asEdit.stderr)}`);
+});
+
+await check("agy: a closed app is silent and lets the edit through", async () => {
+  const asPrompt = await runAgy(invocation(0));
+  expect(asPrompt.code === 0 && asPrompt.stdout.trim() === "{}", `prompt: exit ${asPrompt.code}, stdout ${JSON.stringify(asPrompt.stdout)}`);
+  const asEdit = await runAgy(agyTool("write_file", { Path: "src/a.ts", Content: "x" }));
+  expect(asEdit.code === 0 && asEdit.stdout.trim() === '{"decision":"allow"}', `edit: exit ${asEdit.code}, stdout ${JSON.stringify(asEdit.stdout)}`);
 });
 
 rmSync(work, { recursive: true, force: true });

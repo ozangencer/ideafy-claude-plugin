@@ -11,8 +11,9 @@
 
 import claude from "./claude.mjs";
 import codex from "./codex.mjs";
+import antigravity from "./antigravity.mjs";
 
-export const targets = [claude, codex];
+export const targets = [claude, codex, antigravity];
 
 /** `{ "a": 1 }` as every manifest in this repo is written. */
 export const json = (value) => JSON.stringify(value, null, 2) + "\n";

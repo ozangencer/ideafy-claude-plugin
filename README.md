@@ -53,6 +53,7 @@ a target only adds its own manifests next to them.
 |---|---|---|---|---|
 | Claude Code | `.claude-plugin/marketplace.json` | `plugins/ideafy/.claude-plugin/plugin.json` | `plugins/ideafy/.mcp.json` | `plugins/ideafy/hooks/hooks.json` (by hand) |
 | Codex | `.agents/plugins/marketplace.json` | `plugins/ideafy/.codex-plugin/plugin.json` | `plugins/ideafy/.codex-mcp.json` | `plugins/ideafy/hooks/codex-hooks.json` (generated, empty for now) |
+| Antigravity | none (installed from the folder or the repo URL) | `plugins/ideafy/.antigravity-plugin/plugin.json` | `plugins/ideafy/mcp_config.json` | `plugins/ideafy/hooks.json` (generated) |
 
 A new CLI is a file in `targets/` and a line in `targets/index.mjs`. A target
 exports: `files(meta)` (the manifests it writes), `mcp` (its config file and how
@@ -190,6 +191,53 @@ not a Work project.
 - A machine that has both this plugin and the `ideafy` entry the app writes into
   `config.toml` would list the tools twice.
 
+## Antigravity contract
+
+What `agy` (Antigravity CLI) does with this plugin, measured on agy 1.4.8 with
+a hook that wrote its stdin to a file, then with the generated `hooks.json`
+and `hooks/antigravity.sh` against a fake Ideafy server. Where the docs at
+antigravity.google/docs/hooks disagree, the measurement wins.
+
+- **Layout.** agy reads `.antigravity-plugin/plugin.json`, `mcp_config.json`,
+  `hooks.json` and `skills/` at the plugin root; Claude's `.mcp.json` and
+  `hooks/hooks.json` are reported as "never loaded" warnings and ignored, so
+  the three CLIs share `plugins/ideafy/`. `agy plugin validate --json` passes
+  with those two warnings only. Its YAML parser rejected
+  `argument-hint: [a] [b]` unquoted, which dropped `product-narrative`; the
+  value is quoted now.
+- **Install.** `agy plugin install <local plugin folder>` stages a copy in
+  `~/.gemini/config/plugins/ideafy/` and installs 2 skills, 1 MCP server
+  (`ideafy`, namespaced `ideafy_ideafy` at runtime) and 1 hook group, enabled,
+  with no approval asked. `agy plugin list --json` prints
+  `[{ name, enabled, version, source, path, skills, mcpServers, hooks }]`.
+  Install from the GitHub URL of this multi-plugin repo: not measured.
+- **Payload.** camelCase JSON with `conversationId`, `workspacePaths`,
+  `lastUserInput`, `modelName`, `transcriptPath`, `artifactDirectoryPath`.
+  **No `hookEventName` and no `cwd`**, although the docs list both: every
+  event's command passes its name as the script's argument, and the session's
+  folder is the first workspace path. PreToolUse carries
+  `toolCall: { args, name }` (`write_file` / `edit_file` with `args.Path`);
+  Stop carries `terminationReason`, `fullyIdle`, `executionNum`.
+- **Turns.** PreInvocation fires before every model call. `invocationNum`
+  restarts at 0 on every user turn (checked over a resumed second turn), so
+  the server answers only call 0 and 204 after. A `systemMessage` injected on
+  call 0 stays in front of the turn's later calls (the reply after a tool
+  call still followed it).
+- **Refusal.** `{"decision":"deny","reason":…}` from PreToolUse blocks the
+  call; the model sees the reason and reports it. Other tools get
+  `{"decision":"allow"}`, which hands them on to agy's own policy.
+- **Hook cwd and PLUGIN_ROOT.** A hook runs with its `hooks.json` folder as
+  cwd; `PLUGIN_ROOT` was not set for a workspace hook. The command tries
+  `$PLUGIN_ROOT`, then the cwd, then `~/.gemini/config/plugins/ideafy`.
+  Whether an installed plugin's hook gets `PLUGIN_ROOT`: not measured (a
+  throwaway HOME has no agy sign-in, so no turn could run there).
+- **Not seen.** PostToolUse did not fire in `-p` runs, neither after a
+  successful nor after a refused `write_file`. agy has no permission event and
+  no session end: Stop closes every turn, and a closed agy is noticed by its
+  pid and the app's writer TTL.
+- **Cancel.** `terminationReason: "USER_CANCELED"` on Esc: from the docs, not
+  measured.
+
 ## Releasing
 
 Only `plugins/ideafy/` reaches users; keep maintainer notes in this file, not in the plugin folder. `plugin.meta.json`, `targets/` and `scripts/` stay outside it for the same reason.
@@ -209,6 +257,7 @@ targets/                          one file per CLI, listed in index.mjs
 scripts/                          build-manifests.mjs, verify-bundle.mjs
 .claude-plugin/marketplace.json   Claude Code marketplace index (generated)
 .agents/plugins/marketplace.json  Codex marketplace index (generated)
+                                  (Antigravity has no index: plugins/ideafy/.antigravity-plugin/plugin.json)
 plugins/
   └─ ideafy/                      the plugin, shared by every target
 ```

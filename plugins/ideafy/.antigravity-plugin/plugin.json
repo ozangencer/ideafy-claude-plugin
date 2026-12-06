@@ -1,0 +1,18 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "ideafy",
+  "displayName": "Ideafy",
+  "version": "0.1.94",
+  "description": "Ideafy kanban integration: card tracking, workflow skills, and Ideafy MCP tools.",
+  "author": {
+    "name": "Ozan Gencer"
+  },
+  "repository": "https://github.com/ozangencer/ideafy-claude-plugin",
+  "homepage": "https://ideafy.dev",
+  "keywords": [
+    "ideafy",
+    "kanban",
+    "workflow",
+    "mcp"
+  ]
+}
