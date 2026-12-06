@@ -30,7 +30,8 @@
 // First it runs build-manifests --check: a manifest edited by hand, or a
 // version bumped in one place only, fails here. A target with an install check
 // (Codex) also gets a real install into a throwaway home when its CLI is on
-// PATH, and says so when it skips.
+// PATH, and says so when it skips. Then scripts/verify-hooks.mjs: the Codex
+// hook script, run against a fake server.
 //
 // Run from the repo root: node scripts/verify-bundle.mjs
 //
@@ -69,6 +70,16 @@ const manifests = spawnSync(process.execPath, [join(repoRoot, "scripts", "build-
 process.stdout.write(manifests.stdout);
 if (manifests.status !== 0) {
   fail("manifests differ from what targets/ builds", "Run `node scripts/build-manifests.mjs` and commit the result.");
+}
+
+// The Codex hook against a fake server: policy on stdout, a refused edit as
+// exit 2, silence when the app is closed. Before the targets, so each target's
+// own lines stay together.
+const hooks = spawnSync(process.execPath, [join(repoRoot, "scripts", "verify-hooks.mjs")], { encoding: "utf8" });
+process.stdout.write(hooks.stdout);
+if (hooks.status !== 0) {
+  process.stderr.write(hooks.stderr);
+  fail("the Codex hook does not behave as the contract says", "Run `node scripts/verify-hooks.mjs` for the failing check.");
 }
 
 /** An installed Ideafy's Electron helper binary, or null. */

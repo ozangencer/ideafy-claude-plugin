@@ -16,6 +16,21 @@ const HOOKS_NAME = "hooks/codex-hooks.json";
 const MCP = `${PLUGIN_DIR}/${MCP_NAME}`;
 const HOOKS = `${PLUGIN_DIR}/${HOOKS_NAME}`;
 
+// The events the Ideafy app listens to from a Codex session (its own
+// ~/.codex/hooks.json entry names the same seven).
+export const HOOK_EVENTS = [
+  "UserPromptSubmit",
+  "PreToolUse",
+  "PostToolUse",
+  "PermissionRequest",
+  "Stop",
+  "Interrupt",
+  "SessionEnd",
+];
+/** Never edit: see the hooks file below. */
+export const HOOK_COMMAND = 'sh "$PLUGIN_ROOT/hooks/codex.sh"';
+const HOOK_TIMEOUT_S = 5;
+
 const codex = (home, args) =>
   spawnSync("codex", args, { env: { ...process.env, CODEX_HOME: home }, encoding: "utf8" });
 
@@ -79,12 +94,21 @@ export default {
       }),
     },
     {
-      // The slot, not the content. Naming this file is what keeps Codex from
-      // running Claude's hooks/hooks.json; the hooks themselves arrive with
-      // the card that adapts them. A command written here must never change
-      // between releases: Codex stores hook trust per command.
+      // One fixed line for every event; hooks/codex.sh reads the event from
+      // stdin and decides. The line must never change between releases: Codex
+      // stores hook trust per command, and a new byte here asks every user to
+      // approve the hook again. Logic goes in the script. Naming this file in
+      // the manifest is also what keeps Codex from running Claude's
+      // hooks/hooks.json.
       path: HOOKS,
-      content: json({ hooks: {} }),
+      content: json({
+        hooks: Object.fromEntries(
+          HOOK_EVENTS.map((event) => [
+            event,
+            [{ hooks: [{ type: "command", command: HOOK_COMMAND, timeout: HOOK_TIMEOUT_S }] }],
+          ]),
+        ),
+      }),
     },
   ],
 
