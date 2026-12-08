@@ -54,6 +54,7 @@ a target only adds its own manifests next to them.
 | Claude Code | `.claude-plugin/marketplace.json` | `plugins/ideafy/.claude-plugin/plugin.json` | `plugins/ideafy/.mcp.json` | `plugins/ideafy/hooks/hooks.json` (by hand) |
 | Codex | `.agents/plugins/marketplace.json` | `plugins/ideafy/.codex-plugin/plugin.json` | `plugins/ideafy/.codex-mcp.json` | `plugins/ideafy/hooks/codex-hooks.json` (generated, empty for now) |
 | Antigravity | none (installed from the folder or the repo URL) | `plugins/ideafy/.antigravity-plugin/plugin.json` | `plugins/ideafy/mcp_config.json` | `plugins/ideafy/hooks.json` (generated) |
+| OpenCode | none (the Ideafy app puts a loader in `~/.config/opencode/plugins/`) | `plugins/ideafy/.opencode-plugin/plugin.json` | the manifest's `mcpServers`, registered by the module's `config` hook | `plugins/ideafy/opencode/index.js` (by hand) |
 
 A new CLI is a file in `targets/` and a line in `targets/index.mjs`. A target
 exports: `files(meta)` (the manifests it writes), `mcp` (its config file and how
@@ -238,6 +239,80 @@ antigravity.google/docs/hooks disagree, the measurement wins.
 - **Cancel.** `terminationReason: "USER_CANCELED"` on Esc: from the docs, not
   measured.
 
+## OpenCode contract
+
+What OpenCode does with this plugin, measured on opencode 1.19.6 with a probe
+plugin that logged every hook and event (`opencode run --auto`), then with
+`plugins/ideafy/opencode/index.js` loaded from a throwaway
+`XDG_CONFIG_HOME` against a fake Ideafy server. The V2 plugin API is read from
+OpenCode's docs and not released yet: everything marked "docs" is untried.
+
+- **Install.** OpenCode loads every `.js` in `~/.config/opencode/plugins/`
+  with no config key. `opencode plugin <module>` takes an npm name only; the
+  docs' `opencode plugin add github:…::path:…` belongs to V2. So the Ideafy
+  app downloads this repo's plugin folder and writes a one-line loader there:
+  `export { default } from "file:///…/plugins/ideafy/opencode/index.js";`.
+  No npm package. Writing that file is the app's job (IDE-914).
+- **Module shape.** A path plugin must default-export an object with `id`
+  and `server()`; OpenCode checks `server`/`tui` and ignores other keys, so
+  `setup()` (V2) sits on the same object. Without a default object the loader
+  falls back to calling every exported function, which is why the module
+  exports nothing else at runtime. Plugin input:
+  `client, project, worktree, directory, experimental_workspace, serverUrl, $`.
+- **MCP.** The `config` hook sets `cfg.mcp.ideafy = { type: "local",
+  command: ["sh", "<plugin>/mcp/launch.sh"], enabled: true }` from the
+  manifest's launch line. It shows up in `opencode mcp list` (the target's
+  `installCheck` relies on that).
+- **Policy.** `chat.message(input, output)` with
+  `input = { sessionID, messageID, agent, model }`; the module pushes the
+  policy as a `synthetic: true` text part with a `prt_` id onto
+  `output.parts`. The model followed it in a live run. The experimental
+  system-prompt hook is not used.
+- **File tools.** Depend on the model: most use `write`
+  (`{ filePath, content }`) and `edit` (`{ filePath, oldString, newString }`);
+  OpenAI models only `apply_patch` (`{ patchText }`, Codex's patch format,
+  several files per call). Paths arrive absolute.
+- **Refusal.** `tool.execute.before({ tool, sessionID, callID }, { args })`:
+  throwing stops the call, OpenCode prints `Error: <message>` and the model
+  reports it (live: "The write was blocked by an Ideafy hook").
+- **Events.** `session.created`, `session.updated`, `session.status`
+  (`{ sessionID, status: { type: "busy" | "idle" } }`), `session.idle`,
+  `session.diff`, `file.edited` (`{ file }`). `opencode run` ends with
+  `session.idle`; no session-end event.
+- **Signals.** A SIGTERM/SIGINT listener in a plugin keeps OpenCode from
+  exiting (the process hung). The module registers none; a closed session is
+  freed by the pid every report carries (`process.pid` is OpenCode itself).
+- **Not measured.** The interactive TUI (only `opencode run` was tried), what
+  arrives when its terminal tab closes, the permission event (`permission.*`
+  and the `permission.ask` hook: a probe run without `--auto` hung before
+  logging anything), and V2 at runtime.
+
+### Wire contract with the app
+
+The module carries, it decides nothing. Every request has `provider=opencode`
+and a snake_case body like Claude's and Codex's: `session_id`, `cwd`,
+`hook_event_name`, plus per event:
+
+| OpenCode | Endpoint | `hook_event_name` | Body extras |
+|---|---|---|---|
+| `chat.message` | `/api/hook-context?provider=opencode&card_hint=<IDEAFY_CARD_ID>` | `UserPromptSubmit` | `prompt` (the user's non-synthetic text) |
+| `tool.execute.before`, `write` / `edit` | `/api/pre-edit-check?provider=opencode&folderCheck=1&appRun=0\|1` | `PreToolUse` | `tool_name: "Write"` / `"Edit"`, `tool_input` with `file_path` (OpenCode's other args kept) |
+| `tool.execute.before`, `apply_patch` | same | `PreToolUse` | `tool_name: "apply_patch"`, `tool_input.patch` (the whole patch; the server splits files with `codexPatchFiles`) |
+| every turn and tool, `session.created`, `session.idle`, `session.status`, `file.edited` | `/api/session-activity?provider=opencode&card=<id>&pid=<OpenCode pid>` | the event above, `SessionStart`, `Stop`, `session.status`, `file.edited` | `status`, `file_path` |
+
+Answers: a policy is read as JSON (`additionalContext`, top level or under
+`hookSpecificOutput`) or plain text; a refusal as JSON
+(`permissionDecisionReason` or `reason`) or plain text; 204 is nothing. Until
+the server knows `provider=opencode` it takes the Claude path: the policy
+arrives in `<system-reminder>` with Claude's tool names, `write`/`edit` are
+checked and `apply_patch` passes unchecked.
+
+Timing as in `hooks/codex.sh`: policy and edit check wait at most 3 s, reports
+go out unawaited with 1 s, a turn's report after its policy. App closed: no
+policy, edit goes ahead, plus a one-time "launch Ideafy" note only in a
+registered non-Work project (same `sqlite3` lookup). `IDEAFY_APP_RUN=1`: the
+branch check only.
+
 ## Releasing
 
 Only `plugins/ideafy/` reaches users; keep maintainer notes in this file, not in the plugin folder. `plugin.meta.json`, `targets/` and `scripts/` stay outside it for the same reason.
@@ -258,6 +333,7 @@ scripts/                          build-manifests.mjs, verify-bundle.mjs
 .claude-plugin/marketplace.json   Claude Code marketplace index (generated)
 .agents/plugins/marketplace.json  Codex marketplace index (generated)
                                   (Antigravity has no index: plugins/ideafy/.antigravity-plugin/plugin.json)
+                                  (OpenCode has no index: the app writes a loader; see "OpenCode contract")
 plugins/
   └─ ideafy/                      the plugin, shared by every target
 ```

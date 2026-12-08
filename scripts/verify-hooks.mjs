@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Release gate for the Codex hook: runs plugins/ideafy/hooks/codex.sh the way
+// Release gate for the plugin hooks (Codex, Antigravity, OpenCode). For Codex it runs plugins/ideafy/hooks/codex.sh the way
 // Codex does (the event as JSON on stdin) against a fake Ideafy server, and
 // checks what it asked the server, what it printed and how it exited.
 //
@@ -13,12 +13,12 @@
 //
 // Lives outside plugins/ideafy/ on purpose: maintainer tooling.
 
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 // Through the index: codex.mjs imports its helpers from there.
 import "../targets/index.mjs";
@@ -288,6 +288,155 @@ await check("agy: the app's own run gets the branch check only", async () => {
   expect(sent("/api/pre-edit-check")[0]?.query.appRun === "1", "the edit check did not carry appRun=1");
 });
 
+// ---------------------------------------------------------------------------
+// OpenCode (IDE-913): plugins/ideafy/opencode/index.js, imported in Node and
+// called with the inputs measured on opencode 1.19.6 (V1), then a fake V2 ctx.
+// The module throws to refuse a tool and pushes the policy as a message part.
+// ---------------------------------------------------------------------------
+
+const { default: ocPlugin } = await import(pathToFileURL(join(pluginRoot, "opencode", "index.js")).href);
+const ocEnv = (extra = {}) => ({ HOME: work, IDEAFY_USER_DATA: work, IDEAFY_PORT: String(port), ...extra });
+const OC_POLICY_TEXT = 'You are in Ideafy project "Acme".';
+const OC_PATCH = `*** Begin Patch\n*** Update File: ${work}/src/a.ts\n@@\n-a\n+b\n*** End Patch\n*** Begin Patch\n*** Add File: ${work}/src/b.ts\n+b\n*** End Patch`;
+const ocMessage = (text) => ({
+  input: { sessionID: "ses_verify", messageID: "msg_1", agent: "build" },
+  output: { message: { id: "msg_1" }, parts: [{ id: "prt_1", sessionID: "ses_verify", messageID: "msg_1", type: "text", text }] },
+});
+async function ocRefusal(hooks, tool, args) {
+  try {
+    await hooks["tool.execute.before"]({ tool, sessionID: "ses_verify", callID: "call_1" }, { args });
+    return null;
+  } catch (error) {
+    return error;
+  }
+}
+
+await check("opencode: the module exports one default with server() and setup()", async () => {
+  expect(ocPlugin?.id === "ideafy" && typeof ocPlugin.server === "function" && typeof ocPlugin.setup === "function", `default is ${JSON.stringify(Object.keys(ocPlugin ?? {}))}`);
+  const named = Object.keys(await import(pathToFileURL(join(pluginRoot, "opencode", "index.js")).href)).filter((k) => k !== "default" && k !== "mcpEntry");
+  expect(named.length === 0, `extra exports ${named.join(", ")}`);
+});
+
+await check("opencode: the config hook registers ideafy from the manifest's launch line", async () => {
+  const hooks = await ocPlugin.server({ directory: work }, {}, ocEnv());
+  const cfg = { mcp: { other: { type: "local", command: ["x"] } } };
+  await hooks.config(cfg);
+  const manifest = JSON.parse(readFileSync(join(pluginRoot, ".opencode-plugin", "plugin.json"), "utf8"));
+  const line = manifest.mcpServers.ideafy;
+  expect(cfg.mcp.other && cfg.mcp.ideafy?.type === "local" && cfg.mcp.ideafy.enabled === true, `mcp ${JSON.stringify(cfg.mcp)}`);
+  expect(JSON.stringify(cfg.mcp.ideafy.command) === JSON.stringify([line.command, join(pluginRoot, "mcp", "launch.sh")]), `command ${JSON.stringify(cfg.mcp.ideafy.command)}`);
+});
+
+await check("opencode: a message gets the policy as a synthetic part, then the turn is reported", async () => {
+  answers = { "/api/hook-context": POLICY };
+  const hooks = await ocPlugin.server({ directory: work }, {}, ocEnv({ IDEAFY_CARD_ID: "card-1" }));
+  const { input, output } = ocMessage("hello");
+  await hooks["chat.message"](input, output);
+  const added = output.parts[1];
+  expect(output.parts.length === 2 && added.type === "text" && added.synthetic === true && added.text === OC_POLICY_TEXT, `parts ${JSON.stringify(output.parts)}`);
+  expect(/^prt_/.test(added.id) && added.messageID === "msg_1" && added.sessionID === "ses_verify", `part ${JSON.stringify(added)}`);
+  const context = sent("/api/hook-context")[0];
+  expect(context?.query.provider === "opencode" && context.query.card_hint === "card-1", `hook-context query ${JSON.stringify(context?.query)}`);
+  const body = JSON.parse(context.body);
+  expect(body.prompt === "hello" && body.session_id === "ses_verify" && body.cwd === work && body.hook_event_name === "UserPromptSubmit", `hook-context body ${context.body}`);
+  const activity = await waitFor("/api/session-activity");
+  expect(activity?.query.provider === "opencode" && activity.query.pid === String(process.pid), `session-activity query ${JSON.stringify(activity?.query)}`);
+  expect(requests.indexOf(context) < requests.indexOf(activity), "session-activity went out before hook-context");
+});
+
+await check("opencode: a plain-text policy (the server's Claude path) is added as it came", async () => {
+  answers = { "/api/hook-context": "<system-reminder>policy</system-reminder>" };
+  const hooks = await ocPlugin.server({ directory: work }, {}, ocEnv());
+  const { input, output } = ocMessage("hello");
+  await hooks["chat.message"](input, output);
+  expect(output.parts[1]?.text === "<system-reminder>policy</system-reminder>", `parts ${JSON.stringify(output.parts)}`);
+});
+
+await check("opencode: no policy adds no part", async () => {
+  const hooks = await ocPlugin.server({ directory: work }, {}, ocEnv());
+  const { input, output } = ocMessage("hello");
+  await hooks["chat.message"](input, output);
+  expect(output.parts.length === 1, `parts ${JSON.stringify(output.parts)}`);
+});
+
+await check("opencode: write, edit and a two-file apply_patch go to the edit check as the app reads them", async () => {
+  const hooks = await ocPlugin.server({ directory: work }, {}, ocEnv());
+  expect((await ocRefusal(hooks, "write", { filePath: `${work}/src/a.ts`, content: "x" })) === null, "write was refused on 204");
+  expect((await ocRefusal(hooks, "edit", { filePath: `${work}/src/a.ts`, oldString: "a", newString: "b" })) === null, "edit was refused on 204");
+  expect((await ocRefusal(hooks, "apply_patch", { patchText: OC_PATCH })) === null, "apply_patch was refused on 204");
+  const asked = sent("/api/pre-edit-check").map((r) => ({ query: r.query, body: JSON.parse(r.body) }));
+  expect(asked.length === 3, `asked ${asked.length} time(s)`);
+  expect(asked.every((a) => a.query.provider === "opencode" && a.query.folderCheck === "1" && a.query.appRun === "0"), `queries ${JSON.stringify(asked.map((a) => a.query))}`);
+  const [w, e, p] = asked.map((a) => a.body);
+  expect(w.tool_name === "Write" && w.tool_input.file_path === `${work}/src/a.ts` && w.tool_input.content === "x" && !("filePath" in w.tool_input), `write ${JSON.stringify(w)}`);
+  expect(e.tool_name === "Edit" && e.tool_input.file_path === `${work}/src/a.ts` && e.tool_input.oldString === "a", `edit ${JSON.stringify(e)}`);
+  expect(p.tool_name === "apply_patch" && p.tool_input.patch === OC_PATCH && p.hook_event_name === "PreToolUse" && p.session_id === "ses_verify", `apply_patch ${JSON.stringify(p)}`);
+});
+
+await check("opencode: a refusal throws with the reason, JSON or plain text", async () => {
+  const hooks = await ocPlugin.server({ directory: work }, {}, ocEnv());
+  answers = { "/api/pre-edit-check": JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: DENIAL } }) };
+  const asJson = await ocRefusal(hooks, "edit", { filePath: `${work}/src/a.ts`, oldString: "a", newString: "b" });
+  expect(asJson?.message === DENIAL, `JSON refusal ${asJson?.message}`);
+  answers = { "/api/pre-edit-check": DENIAL };
+  const asText = await ocRefusal(hooks, "apply_patch", { patchText: OC_PATCH });
+  expect(asText?.message === DENIAL, `text refusal ${asText?.message}`);
+});
+
+await check("opencode: another tool is reported and never waits for the edit check", async () => {
+  answers = { "/api/pre-edit-check": DENIAL };
+  const hooks = await ocPlugin.server({ directory: work }, {}, ocEnv());
+  expect((await ocRefusal(hooks, "bash", { command: "ls" })) === null, "bash was refused");
+  const activity = await waitFor("/api/session-activity");
+  expect(JSON.parse(activity?.body ?? "{}").tool_name === "bash", "bash was not reported");
+  await settle();
+  expect(sent("/api/pre-edit-check").length === 0, "the edit check was asked for bash");
+});
+
+await check("opencode: session events are reported as the app names them; others are dropped", async () => {
+  const hooks = await ocPlugin.server({ directory: work }, {}, ocEnv());
+  await hooks.event({ event: { type: "session.created", properties: { info: { id: "ses_verify" } } } });
+  await hooks.event({ event: { type: "session.idle", properties: { sessionID: "ses_verify" } } });
+  await hooks.event({ event: { type: "message.updated", properties: { sessionID: "ses_verify" } } });
+  await settle();
+  const names = sent("/api/session-activity").map((r) => JSON.parse(r.body).hook_event_name).sort();
+  expect(JSON.stringify(names) === JSON.stringify(["SessionStart", "Stop"]), `reported ${JSON.stringify(names)}`);
+});
+
+await check("opencode: the app's own run gets the branch check only", async () => {
+  answers = { "/api/hook-context": POLICY };
+  const hooks = await ocPlugin.server({ directory: work }, {}, ocEnv({ IDEAFY_APP_RUN: "1" }));
+  const { input, output } = ocMessage("hello");
+  await hooks["chat.message"](input, output);
+  expect(output.parts.length === 1, "the app's run got a policy");
+  await ocRefusal(hooks, "write", { filePath: `${work}/src/a.ts`, content: "x" });
+  await hooks.event({ event: { type: "session.idle", properties: { sessionID: "ses_verify" } } });
+  await settle();
+  expect(sent("/api/hook-context").length === 0 && sent("/api/session-activity").length === 0, `asked ${requests.map((r) => r.path).join(", ")}`);
+  expect(sent("/api/pre-edit-check")[0]?.query.appRun === "1", "the edit check did not carry appRun=1");
+});
+
+await check("opencode V2: a fake ctx gets the same policy, refusal and MCP entry", async () => {
+  const registered = {};
+  const ctx = {
+    directory: work,
+    session: { hook: (name, fn) => (registered[`session.${name}`] = fn) },
+    tool: { hook: (name, fn) => (registered[`tool.${name}`] = fn) },
+    mcp: { transform: (fn) => (registered.mcp = fn) },
+    event: { subscribe: (fn) => (registered.event = fn) },
+  };
+  await ocPlugin.setup(ctx, ocEnv());
+  expect(["session.prompt", "tool.execute.before", "mcp", "event"].every((k) => typeof registered[k] === "function"), `registered ${Object.keys(registered).join(", ")}`);
+  answers = { "/api/hook-context": POLICY, "/api/pre-edit-check": DENIAL };
+  const result = await registered["session.prompt"]({ sessionID: "ses_v2", text: "hello" });
+  expect(result?.context === OC_POLICY_TEXT, `prompt returned ${JSON.stringify(result)}`);
+  let refused = null;
+  try { await registered["tool.execute.before"]({ sessionID: "ses_v2", tool: "write", args: { filePath: `${work}/a.ts`, content: "x" } }); } catch (error) { refused = error; }
+  expect(refused?.message === DENIAL, `refusal ${refused?.message}`);
+  const servers = registered.mcp({ other: {} });
+  expect(servers.other && servers.ideafy?.command?.[1] === join(pluginRoot, "mcp", "launch.sh"), `servers ${JSON.stringify(servers)}`);
+});
+
 await new Promise((resolve) => server.close(resolve));
 
 await check("a closed app is silent and lets the edit through", async () => {
@@ -305,8 +454,34 @@ await check("agy: a closed app is silent and lets the edit through", async () =>
   expect(asEdit.code === 0 && asEdit.stdout.trim() === '{"decision":"allow"}', `edit: exit ${asEdit.code}, stdout ${JSON.stringify(asEdit.stdout)}`);
 });
 
+await check("opencode: a closed app adds no policy and lets the edit through", async () => {
+  // HOME and IDEAFY_USER_DATA hold no Ideafy database, so no launch note either.
+  const hooks = await ocPlugin.server({ directory: work }, {}, ocEnv());
+  const { input, output } = ocMessage("hello");
+  await hooks["chat.message"](input, output);
+  expect(output.parts.length === 1, `parts ${JSON.stringify(output.parts)}`);
+  expect((await ocRefusal(hooks, "apply_patch", { patchText: OC_PATCH })) === null, "the edit was refused with the app closed");
+});
+
+await check("opencode: a closed app in a registered project gets the launch note once", async () => {
+  const db = join(work, "kanban.db");
+  const made = spawnSync("sqlite3", [db, `CREATE TABLE projects (folder_path TEXT, mode TEXT); INSERT INTO projects VALUES ('${work}', 'development');`], { encoding: "utf8" });
+  if (made.status !== 0) return; // no sqlite3 here: the module stays silent, which the check above covers
+  try {
+    const hooks = await ocPlugin.server({ directory: join(work, "src") }, {}, ocEnv());
+    const first = ocMessage("hello");
+    await hooks["chat.message"](first.input, first.output);
+    expect(/Ideafy app is not running/.test(first.output.parts[1]?.text ?? ""), `first turn ${JSON.stringify(first.output.parts)}`);
+    const second = ocMessage("again");
+    await hooks["chat.message"](second.input, second.output);
+    expect(second.output.parts.length === 1, "the note came back on the second turn");
+  } finally {
+    rmSync(db, { force: true });
+  }
+});
+
 rmSync(work, { recursive: true, force: true });
 if (failed > 0) {
-  console.error(`✗ Codex hook: ${failed} check(s) failed`);
+  console.error(`✗ plugin hooks: ${failed} check(s) failed`);
   process.exit(1);
 }

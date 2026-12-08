@@ -1,0 +1,13 @@
+{
+  "name": "ideafy",
+  "version": "0.1.95",
+  "description": "Ideafy kanban integration: card tracking, workflow skills, and Ideafy MCP tools.",
+  "mcpServers": {
+    "ideafy": {
+      "command": "sh",
+      "args": [
+        "./mcp/launch.sh"
+      ]
+    }
+  }
+}

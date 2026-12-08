@@ -1,0 +1,208 @@
+// The transport both OpenCode entry points share: which port the Ideafy app
+// listens on, how a request goes out, and how OpenCode's input becomes the
+// snake_case event the app's hook routes already read from Claude and Codex.
+//
+// No card rule lives here. The policy text, the edit check's verdict and what a
+// session event means all come from the server (/api/hook-context,
+// /api/pre-edit-check, /api/session-activity); this file only carries them.
+//
+// Only node:* modules and fetch: the same file runs in OpenCode's Bun and in
+// Node, where scripts/verify-hooks.mjs drives it.
+//
+// Every failure stays open: app closed, slow or erroring means no policy and
+// the edit goes ahead. The one exception is a short "launch Ideafy" note, only
+// in a folder that is a registered project and not a Work project.
+
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+
+const PROVIDER = "opencode";
+/** Milliseconds: a policy or an edit check; a background report. */
+const REQUEST_MS = 3000;
+const REPORT_MS = 1000;
+
+/** OpenCode's file tools, as the app's edit check names them. */
+const FILE_TOOLS = { write: "Write", edit: "Edit", apply_patch: "apply_patch" };
+
+/** OpenCode's events, as the app's hook routes name them. Others are dropped. */
+const SESSION_EVENTS = {
+  "session.created": "SessionStart",
+  "session.idle": "Stop",
+  "session.status": "session.status",
+  "file.edited": "file.edited",
+};
+
+export const APP_CLOSED_NOTE =
+  "The Ideafy app is not running, so card tracking and the edit check are off for this session. This folder is an Ideafy project: ask the user once whether to launch Ideafy (open -b com.ozangencer.ideafy). Do not ask again on later turns.";
+
+const dataDir = (env) => env.IDEAFY_USER_DATA || join(homedir(), "Library", "Application Support", "ideafy");
+
+/** IDEAFY_PORT alone when set; else <userData>/app-port, then 3030 (ideafy-port.sh). */
+export function ideafyPorts(env = process.env) {
+  if (env.IDEAFY_PORT) return [env.IDEAFY_PORT];
+  let filePort = "";
+  try {
+    filePort = readFileSync(join(dataDir(env), "app-port"), "utf8").split("\n")[0].replace(/\D/g, "");
+  } catch {
+    /* no file: the default port only */
+  }
+  return filePort && filePort !== "3030" ? [filePort, "3030"] : ["3030"];
+}
+
+/**
+ * POSTs `body` as JSON to the first port that answers.
+ * Resolves { state: "ok", text } | { state: "down" } (no port answered) |
+ * { state: "slow" } (a server took the request but ran out of time: the port
+ * loop stops there, like ideafy_post).
+ */
+export async function ideafyPost(path, body, { env = process.env, timeoutMs = REQUEST_MS } = {}) {
+  for (const port of ideafyPorts(env)) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(`http://127.0.0.1:${port}${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+      const text = await res.text();
+      // A server that answers 404 is not Ideafy: try the next port.
+      if (res.ok) return { state: "ok", text: res.status === 204 ? "" : text };
+    } catch (error) {
+      if (error?.name === "AbortError") return { state: "slow" };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return { state: "down" };
+}
+
+/** A string or the JSON field the server wraps it in; empty when neither. */
+function unwrap(text, keys) {
+  const trimmed = (text || "").trim();
+  if (!trimmed) return "";
+  if (!trimmed.startsWith("{")) return trimmed;
+  try {
+    const parsed = JSON.parse(trimmed);
+    for (const scope of [parsed.hookSpecificOutput, parsed]) {
+      for (const key of keys) {
+        if (scope && typeof scope[key] === "string" && scope[key].trim()) return scope[key].trim();
+      }
+    }
+    return "";
+  } catch {
+    return trimmed;
+  }
+}
+export const readPolicy = (text) => unwrap(text, ["additionalContext"]);
+export const readDenial = (text) => unwrap(text, ["permissionDecisionReason", "reason"]);
+
+/**
+ * Is `cwd` a registered project (or inside one) that is not a Work project?
+ * Any doubt (no sqlite3, no database) is a no, so the note stays out.
+ */
+export function trackedAndNotWork(cwd, env = process.env) {
+  const db = join(dataDir(env), "kanban.db");
+  if (!existsSync(db)) return false;
+  const dir = String(cwd).replaceAll("'", "''");
+  const sql = `SELECT 'mode=' || COALESCE(mode, '') FROM projects WHERE folder_path = '${dir}' OR substr('${dir}', 1, length(folder_path) + 1) = folder_path || '/' ORDER BY length(folder_path) DESC LIMIT 1;`;
+  try {
+    const out = spawnSync("sqlite3", [db, sql], { encoding: "utf8", timeout: REPORT_MS });
+    if (out.status !== 0) return false;
+    const mode = out.stdout.trim();
+    return mode !== "" && mode !== "mode=work";
+  } catch {
+    return false;
+  }
+}
+
+/** OpenCode's tool call as the app's PreToolUse event; null for a tool the edit check does not read. */
+export function toolInput(tool, args = {}) {
+  const name = FILE_TOOLS[tool];
+  if (!name) return null;
+  if (name === "apply_patch") return { tool_name: name, tool_input: { patch: String(args.patchText ?? args.patch ?? "") } };
+  const input = { ...args, file_path: args.filePath ?? args.file_path };
+  delete input.filePath;
+  return { tool_name: name, tool_input: input };
+}
+
+/** OpenCode's event as { hook_event_name, session_id, ... }; null when the app does not listen to it. */
+export function sessionEvent(event) {
+  const name = SESSION_EVENTS[event?.type];
+  if (!name) return null;
+  const props = event.properties ?? {};
+  const sessionId = props.sessionID ?? props.info?.id ?? "";
+  const extra = {};
+  if (event.type === "file.edited" && props.file) extra.file_path = props.file;
+  if (event.type === "session.status" && props.status) extra.status = props.status;
+  return { hook_event_name: name, session_id: sessionId, ...extra };
+}
+
+/**
+ * One OpenCode process's link to the app. `directory` is the session's folder
+ * (OpenCode hands it to the plugin), `env` the process environment.
+ * The entry points call:
+ *   prompt(sessionId, text)       → the policy text to add, or ""
+ *   beforeTool(sessionId, tool, args) → throws Error(reason) when refused
+ *   event(event)                  → reports a session event, never throws
+ */
+export function createIdeafy({ directory, env = process.env } = {}) {
+  const cwd = directory || process.cwd();
+  const appRun = env.IDEAFY_APP_RUN === "1";
+  const card = String(env.IDEAFY_CARD_ID || "").replace(/[^A-Za-z0-9_-]/g, "");
+  const activityQuery = `provider=${PROVIDER}&card=${card}&pid=${process.pid}`;
+  let noteGiven = false;
+
+  const base = (sessionId, hookEvent) => ({ session_id: sessionId || "", cwd, hook_event_name: hookEvent });
+
+  /** Fire and forget, one second at most: never delays a turn or a tool. */
+  const report = (payload) => {
+    if (appRun || !payload.session_id) return;
+    ideafyPost(`/api/session-activity?${activityQuery}`, payload, { env, timeoutMs: REPORT_MS }).catch(() => {});
+  };
+
+  return {
+    async prompt(sessionId, text) {
+      if (appRun) return "";
+      const payload = { ...base(sessionId, "UserPromptSubmit"), prompt: text ?? "" };
+      let policy = "";
+      try {
+        const res = await ideafyPost(`/api/hook-context?provider=${PROVIDER}&card_hint=${card}`, payload, { env });
+        if (res.state === "ok") policy = readPolicy(res.text);
+        // Only a closed app gets the note; a slow one says nothing.
+        else if (res.state === "down" && !noteGiven && trackedAndNotWork(cwd, env)) {
+          noteGiven = true;
+          policy = APP_CLOSED_NOTE;
+        }
+      } catch {
+        policy = "";
+      }
+      // After the policy, so the server sees the session's first turn there first.
+      report(payload);
+      return policy;
+    },
+
+    async beforeTool(sessionId, tool, args) {
+      const mapped = toolInput(tool, args);
+      const payload = { ...base(sessionId, "PreToolUse"), ...(mapped ?? { tool_name: tool, tool_input: args ?? {} }) };
+      report(payload);
+      if (!mapped) return;
+      let denial = "";
+      try {
+        const res = await ideafyPost(`/api/pre-edit-check?provider=${PROVIDER}&folderCheck=1&appRun=${appRun ? 1 : 0}`, payload, { env });
+        if (res.state === "ok") denial = readDenial(res.text);
+      } catch {
+        denial = "";
+      }
+      if (denial) throw new Error(denial);
+    },
+
+    event(event) {
+      const mapped = sessionEvent(event);
+      if (mapped) report({ ...mapped, cwd });
+    },
+  };
+}
