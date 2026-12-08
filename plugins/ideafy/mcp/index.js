@@ -3223,8 +3223,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path16) {
-      let input = path16;
+    function removeDotSegments(path17) {
+      let input = path17;
       const output = [];
       let nextSlash = -1;
       let len = 0;
@@ -3423,8 +3423,8 @@ var require_schemes = __commonJS({
         wsComponent.secure = void 0;
       }
       if (wsComponent.resourceName) {
-        const [path16, query] = wsComponent.resourceName.split("?");
-        wsComponent.path = path16 && path16 !== "/" ? path16 : void 0;
+        const [path17, query] = wsComponent.resourceName.split("?");
+        wsComponent.path = path17 && path17 !== "/" ? path17 : void 0;
         wsComponent.query = query;
         wsComponent.resourceName = void 0;
       }
@@ -6786,12 +6786,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list2, fs4, exportName) {
+    function addFormats(ajv, list2, fs5, exportName) {
       var _a2;
       var _b;
       (_a2 = (_b = ajv.opts.code).formats) !== null && _a2 !== void 0 ? _a2 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list2)
-        ajv.addFormat(f, fs4[f]);
+        ajv.addFormat(f, fs5[f]);
     }
     module.exports = exports = formatsPlugin;
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -7158,8 +7158,8 @@ function getErrorMap() {
 
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path16, errorMaps, issueData } = params;
-  const fullPath = [...path16, ...issueData.path || []];
+  const { data, path: path17, errorMaps, issueData } = params;
+  const fullPath = [...path17, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -7274,11 +7274,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path16, key2) {
+  constructor(parent, value, path17, key2) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path16;
+    this._path = path17;
     this._key = key2;
   }
   get path() {
@@ -10922,10 +10922,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path16) {
-  if (!path16)
+function getElementAtPath(obj, path17) {
+  if (!path17)
     return obj;
-  return path16.reduce((acc, key2) => acc?.[key2], obj);
+  return path17.reduce((acc, key2) => acc?.[key2], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -11308,11 +11308,11 @@ function aborted(x2, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path16, issues) {
+function prefixIssues(path17, issues) {
   return issues.map((iss) => {
     var _a2;
     (_a2 = iss).path ?? (_a2.path = []);
-    iss.path.unshift(path16);
+    iss.path.unshift(path17);
     return iss;
   });
 }
@@ -24453,10 +24453,10 @@ function normalizeCodeStamp(value) {
   const commit = typeof record2.commit === "string" && SHA.test(record2.commit) ? record2.commit : null;
   const dirty = (Array.isArray(record2.dirty) ? record2.dirty : []).map((entry) => {
     if (!entry || typeof entry !== "object") return null;
-    const path16 = str(entry.path, 500);
-    if (!path16) return null;
+    const path17 = str(entry.path, 500);
+    if (!path17) return null;
     const blob = entry.blob;
-    return { path: path16, blob: typeof blob === "string" && SHA.test(blob) ? blob : null };
+    return { path: path17, blob: typeof blob === "string" && SHA.test(blob) ? blob : null };
   }).filter((entry) => entry !== null).slice(0, 50);
   const total = typeof record2.dirtyTotal === "number" && Number.isFinite(record2.dirtyTotal) ? Math.floor(record2.dirtyTotal) : 0;
   if (!commit && dirty.length === 0) return void 0;
@@ -25033,7 +25033,7 @@ function runCodeCaveat(change, runNumber) {
     return `Passed before later changes \xB7 ${plural2(change.files.length, "file")} changed since #${runNumber}`;
   }
   if (change.uncommitted.length > 0) {
-    const names = change.uncommitted.map((path16) => path16.split("/").pop() ?? path16);
+    const names = change.uncommitted.map((path17) => path17.split("/").pop() ?? path17);
     const shown = names.slice(0, 3).join(", ");
     return `Passed with uncommitted code: ${shown}${names.length > 3 ? ` +${names.length - 3}` : ""}`;
   }
@@ -25656,7 +25656,16 @@ ${OUTPUT_SHAPE}
 ${narrative.trim()}
 `;
 }
-function roadmapGenerationGuide() {
+function roadmapGenerationGuide(hasCode = false) {
+  if (hasCode) {
+    return `This project has no roadmap yet, and it already has code.
+
+Ideafy does not draft a roadmap from the narrative here: the narrative alone cannot tell what is built from what is left. Do not draft one unprompted. If the user asks for a roadmap: read the product narrative and the code as it stands, leave out what the code already does, and write the phases for the work that is left with save_roadmap. Rules:
+
+${ROADMAP_GENERATION_RULES}
+
+save_roadmap writes a draft only. Approving it is the user's decision: tell them the draft is ready to review in Ideafy, and call update_roadmap with op "approve" only when they explicitly ask you to.`;
+  }
   return `This project has no roadmap yet.
 
 To draft one: read the project's product narrative, then write the draft with save_roadmap. Rules:
@@ -26488,8 +26497,8 @@ function extractPlanFiles(solutionHtml) {
   const section2 = text4.match(/Files to Modify\s*\n([\s\S]*?)(?:\n(?:Implementation Steps|Edge Cases|Dependencies)\b|$)/i);
   return section2 ? pathTokens(section2[1]) : [];
 }
-function normalizePath(path16) {
-  return path16.trim().replace(/^\.\//, "").replace(/\/+$/, "");
+function normalizePath(path17) {
+  return path17.trim().replace(/^\.\//, "").replace(/\/+$/, "");
 }
 function pathsOverlap(a, b2) {
   const globRoot = (p) => /\/\*+$/.test(p) ? p.replace(/\/\*+$/, "/") : null;
@@ -26533,7 +26542,7 @@ function countPlanSteps(solutionHtml) {
 }
 var GENERATED = [/^drizzle\/meta\//, /(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb)$/];
 var isGenerated = (file2) => GENERATED.some((pattern) => pattern.test(file2));
-var dunderless = (path16) => normalizePath(path16).replace(/(^|\/)__([^/]+)__(?=\/|$)/g, "$1$2");
+var dunderless = (path17) => normalizePath(path17).replace(/(^|\/)__([^/]+)__(?=\/|$)/g, "$1$2");
 function comparePlanFiles(planned, touched) {
   const plan = Array.from(new Set(planned.map(normalizePath).filter(Boolean)));
   const branch = Array.from(new Set(touched.map(normalizePath).filter(Boolean)));
@@ -26542,7 +26551,7 @@ function comparePlanFiles(planned, touched) {
   const waiting = [];
   for (const file2 of plan) {
     const key2 = dunderless(file2);
-    const hits = branch.filter((path16) => pathsOverlap(key2, dunderless(path16)));
+    const hits = branch.filter((path17) => pathsOverlap(key2, dunderless(path17)));
     if (hits.length === 0) {
       waiting.push({ path: file2, state: "planned" });
       continue;
@@ -26550,7 +26559,7 @@ function comparePlanFiles(planned, touched) {
     hits.forEach((hit) => used.add(hit));
     done.push({ path: file2.includes("*") ? file2 : hits[0], state: "touched" });
   }
-  const outside = branch.filter((path16) => !used.has(path16) && !isGenerated(path16)).map((path16) => ({ path: path16, state: "outside" }));
+  const outside = branch.filter((path17) => !used.has(path17) && !isGenerated(path17)).map((path17) => ({ path: path17, state: "outside" }));
   return [...done, ...waiting, ...outside];
 }
 
@@ -26990,6 +26999,7 @@ __export(card_ops_exports, {
   clearParked: () => clearParked,
   clearQueue: () => clearQueue,
   codexHookLastHeard: () => codexHookLastHeard,
+  codexOfferPending: () => codexOfferPending,
   completedAtFor: () => completedAtFor,
   completedAtOnCreate: () => completedAtOnCreate,
   confirmPlanCurrent: () => confirmPlanCurrent,
@@ -27060,6 +27070,7 @@ __export(card_ops_exports, {
   listQueueRows: () => listQueueRows,
   listWorkTemplates: () => listWorkTemplates,
   loadStoryInputs: () => loadStoryInputs,
+  markCodexOfferShown: () => markCodexOfferShown,
   markPhaseOpened: () => markPhaseOpened,
   markTestReportVideosRemoved: () => markTestReportVideosRemoved,
   mergeCard: () => mergeCard,
@@ -27090,6 +27101,7 @@ __export(card_ops_exports, {
   planDecisionUndo: () => planDecisionUndo,
   planDriftFor: () => planDriftFor,
   planDriftLine: () => planDriftLine,
+  projectFolderHasCode: () => projectFolderHasCode,
   projectIdOfCard: () => projectIdOfCard,
   queueDisplayId: () => queueDisplayId,
   queueKindOf: () => queueKindOf,
@@ -27398,7 +27410,7 @@ function chainAutopilotStatus(members, opts = {}) {
   const ralph = live.some((m2) => m2.ralph && m2.autopilotStage);
   const accepted = live.reduce((sum, m2) => sum + (m2.accepted ?? 0), 0);
   let line = ralph ? status.line.replace(/^Autopilot\b/, "Vezir") : status.line;
-  if (accepted > 0) line = `${line} \xB7 ${accepted} accepted`;
+  if (accepted > 0) line = `${line} \xB7 made ${accepted} plan decision${accepted === 1 ? "" : "s"} for you`;
   return { ...status, line };
 }
 function chainAutopilotStatusOf(members) {
@@ -27801,9 +27813,9 @@ function waitPath(db2, from, to) {
   while (queue.length > 0) {
     const current = queue.shift();
     if (current === to) {
-      const path16 = [];
-      for (let step = current; step !== null; step = previous.get(step) ?? null) path16.unshift(step);
-      return path16;
+      const path17 = [];
+      for (let step = current; step !== null; step = previous.get(step) ?? null) path17.unshift(step);
+      return path17;
     }
     for (const { next } of allRows(
       db2,
@@ -27825,9 +27837,9 @@ function linkOne(db2, cardId, entry, now) {
   if (predecessor.id === cardId) {
     throw new CardDependencyError("self", `${label(card)} cannot wait on itself.`);
   }
-  const path16 = waitPath(db2, predecessor.id, cardId);
-  if (path16) {
-    const names = path16.map((id) => {
+  const path17 = waitPath(db2, predecessor.id, cardId);
+  if (path17) {
+    const names = path17.map((id) => {
       const row = cardRow(db2, id);
       return row ? label(row) : id;
     });
@@ -29691,9 +29703,9 @@ function codeStamp(cwd) {
   if (status === null) return commit ? { commit, dirty: [], dirtyTotal: 0 } : null;
   const paths = [...new Set(parsePorcelainPaths(status))];
   const listed = paths.slice(0, MAX_STAMP_FILES);
-  const present5 = listed.filter((path16) => {
+  const present5 = listed.filter((path17) => {
     try {
-      const full = join2(cwd, path16);
+      const full = join2(cwd, path17);
       return existsSync4(full) && statSync3(full).isFile();
     } catch {
       return false;
@@ -29703,12 +29715,12 @@ function codeStamp(cwd) {
   if (present5.length > 0) {
     const out = run(cwd, ["hash-object", "--", ...present5]);
     const lines2 = out ? out.split("\n") : [];
-    if (lines2.length === present5.length) present5.forEach((path16, index) => hashes.set(path16, lines2[index].trim()));
+    if (lines2.length === present5.length) present5.forEach((path17, index) => hashes.set(path17, lines2[index].trim()));
   }
   if (!commit && listed.length === 0) return null;
   return {
     commit,
-    dirty: listed.map((path16) => ({ path: path16, blob: hashes.get(path16) ?? null })),
+    dirty: listed.map((path17) => ({ path: path17, blob: hashes.get(path17) ?? null })),
     dirtyTotal: paths.length
   };
 }
@@ -29966,17 +29978,17 @@ import path4, { join as join3 } from "path";
 
 // ../lib/verify-copy.ts
 var VERIFY_COPY_ROOT_ENV = "IDEAFY_VERIFY_COPY_ROOT";
-function trimSlashes(path16) {
-  return path16.length > 1 ? path16.replace(/[\\/]+$/, "") : path16;
+function trimSlashes(path17) {
+  return path17.length > 1 ? path17.replace(/[\\/]+$/, "") : path17;
 }
 function verifyCopyRoot(env = process.env) {
   const root = env[VERIFY_COPY_ROOT_ENV]?.trim();
   return root ? trimSlashes(root) : null;
 }
-function isForeignToCopy(path16, env = process.env) {
+function isForeignToCopy(path17, env = process.env) {
   const root = verifyCopyRoot(env);
   if (!root) return false;
-  const target2 = trimSlashes(path16);
+  const target2 = trimSlashes(path17);
   return !(target2 === root || target2.startsWith(`${root}/`) || target2.startsWith(`${root}\\`));
 }
 function copyLiveBranchRefusal(branch, where) {
@@ -30517,10 +30529,10 @@ function defaultBranchOf(repo) {
   return gitRead(repo, ["rev-parse", "--verify", "--quiet", "refs/heads/main"]) ? "main" : "master";
 }
 function chainWorktreeOf(repo, branch) {
-  let path16 = null;
+  let path17 = null;
   for (const line of (gitRead(repo, ["worktree", "list", "--porcelain"]) ?? "").split("\n")) {
-    if (line.startsWith("worktree ")) path16 = line.slice("worktree ".length);
-    else if (line === `branch refs/heads/${branch}` && path16) return path16;
+    if (line.startsWith("worktree ")) path17 = line.slice("worktree ".length);
+    else if (line === `branch refs/heads/${branch}` && path17) return path17;
   }
   return integrationWorktreePath(repo, branch);
 }
@@ -31841,7 +31853,7 @@ var MAX_RUN_COMMITS = 5;
 function blobsAt(repo, ref, paths) {
   const out = gitRead(repo, ["ls-tree", "-r", ref, "--", ...paths]);
   if (out === null) return null;
-  const blobs = new Map(paths.map((path16) => [path16, null]));
+  const blobs = new Map(paths.map((path17) => [path17, null]));
   for (const line of out.split("\n")) {
     const match = /^\d+ blob ([0-9a-f]{40})\t(.+)$/.exec(line);
     if (match) blobs.set(match[2], match[1]);
@@ -32921,20 +32933,20 @@ function listMockupArtifacts(html) {
   if (!html) return [];
   const found = [];
   for (const match of html.matchAll(/<span\b[^>]*data-type="artifactMention"[^>]*>/gi)) {
-    const path16 = match[0].match(/data-path="([^"]*)"/i)?.[1];
-    if (path16 && HTML_FILE.test(path16)) found.push({ at: match.index ?? 0, path: decodeEntities3(path16) });
+    const path17 = match[0].match(/data-path="([^"]*)"/i)?.[1];
+    if (path17 && HTML_FILE.test(path17)) found.push({ at: match.index ?? 0, path: decodeEntities3(path17) });
   }
   for (const match of html.matchAll(/file:\/\/[^"'\s)<]+/gi)) {
     if (!HTML_FILE.test(match[0])) continue;
-    const path16 = fileUrlToPath(decodeEntities3(match[0]));
-    if (path16) found.push({ at: match.index ?? 0, path: path16 });
+    const path17 = fileUrlToPath(decodeEntities3(match[0]));
+    if (path17) found.push({ at: match.index ?? 0, path: path17 });
   }
   const seen = /* @__PURE__ */ new Set();
   const paths = [];
-  for (const { path: path16 } of found.sort((a, b2) => a.at - b2.at)) {
-    if (seen.has(path16)) continue;
-    seen.add(path16);
-    paths.push(path16);
+  for (const { path: path17 } of found.sort((a, b2) => a.at - b2.at)) {
+    if (seen.has(path17)) continue;
+    seen.add(path17);
+    paths.push(path17);
   }
   return paths;
 }
@@ -32955,15 +32967,15 @@ function cardMockupsWithSource(card) {
     ["opinion", card.aiOpinion],
     ["description", card.description]
   ]) {
-    for (const path16 of listMockupArtifacts(html)) {
-      if (!sourceOf.has(path16)) sourceOf.set(path16, source);
+    for (const path17 of listMockupArtifacts(html)) {
+      if (!sourceOf.has(path17)) sourceOf.set(path17, source);
     }
   }
   const planHasOne = [...sourceOf.values()].includes("solution");
   if (!planHasOne) {
-    return cardMockups(card).map((path16) => ({ path: path16, source: sourceOf.get(path16), dimmed: false }));
+    return cardMockups(card).map((path17) => ({ path: path17, source: sourceOf.get(path17), dimmed: false }));
   }
-  return [...sourceOf].map(([path16, source]) => ({ path: path16, source, dimmed: source !== "solution" }));
+  return [...sourceOf].map(([path17, source]) => ({ path: path17, source, dimmed: source !== "solution" }));
 }
 var MOCKUP_OFFER_HINT = `Mockup: if this card changes UI and its target tab (AI Opinion on an ideation card, the plan after that) has no mockup yet, ask the user in one sentence whether they want an HTML mockup. Only on yes, put the whole file in the save_opinion / save_plan text as one fenced block, \`\`\`html artifact="short-name.html"\`, directly above a \`## Mockup\` heading, and put that section at the end of the text; Ideafy saves it into the card folder and shows it as a link. Never draw one unasked. If the tab already has a mockup and the user asks for a new one, replace its link and its \`## Mockup\` section in place, keep the rest of the text as it is, and leave the old file on disk. Whenever you rewrite a text that has a mockup, its link stays directly above its \`## Mockup\` heading, never at the top of the text.`;
 var LINKED_FILE_RULE = `Linking a file that already exists, such as a mockup in a sibling design repo: link it with its absolute path as a file:// link. The card opens it only when it sits in the project folder, the card folder or one of the project's Linked Folders (project settings). Outside those the chip draws dead, so tell the user which folder to link instead of linking it anyway.`;
@@ -35419,6 +35431,17 @@ function normalizeCardPlatform(value) {
 // ../lib/work-templates.ts
 var WORK_TEMPLATES_SETTING_KEY = "work_templates";
 var SKILL_DECIDES_EXT = "";
+var NO_TEMPLATE_ID = "none";
+var NO_WORK_TEMPLATE = {
+  id: NO_TEMPLATE_ID,
+  name: "No template",
+  skill: null,
+  promptPreset: "",
+  outputExt: SKILL_DECIDES_EXT
+};
+function isWorkTemplateChoice(templates, id) {
+  return id === NO_TEMPLATE_ID || templates.some((t) => t.id === id);
+}
 function normalizeOutputExt(value) {
   const raw = typeof value === "string" ? value.trim().toLowerCase() : "";
   const bare = raw.replace(/^\.+/, "").replace(/[^a-z0-9]/g, "");
@@ -35434,7 +35457,7 @@ function normalizeWorkTemplates(value) {
     }
   }
   if (!Array.isArray(parsed)) return DEFAULT_WORK_TEMPLATES;
-  const seen = /* @__PURE__ */ new Set();
+  const seen = /* @__PURE__ */ new Set([NO_TEMPLATE_ID]);
   const templates = [];
   for (const entry of parsed) {
     if (!entry || typeof entry !== "object") continue;
@@ -35463,6 +35486,7 @@ function initialWorkTemplateId(templates, lastId) {
   return resolveWorkTemplate(templates, lastId).id;
 }
 function resolveWorkTemplate(templates, templateId) {
+  if (templateId === NO_TEMPLATE_ID) return NO_WORK_TEMPLATE;
   const list2 = templates.length ? templates : DEFAULT_WORK_TEMPLATES;
   return list2.find((t) => t.id === templateId) ?? list2[0];
 }
@@ -35505,7 +35529,7 @@ function checkWorkTemplateId(db2, projectId2, value) {
   if (!projectId2) return { ok: false, reason: "no-project", templates: [] };
   if (!isWorkProject(db2, projectId2)) return { ok: false, reason: "not-work-project", templates: [] };
   const templates = listWorkTemplates(db2, projectId2);
-  if (typeof id === "string" && templates.some((t) => t.id === id)) return { ok: true, id };
+  if (typeof id === "string" && isWorkTemplateChoice(templates, id)) return { ok: true, id };
   return { ok: false, reason: "unknown-id", templates };
 }
 function workTemplateIdError(value, check2) {
@@ -35515,7 +35539,7 @@ function workTemplateIdError(value, check2) {
     case "not-work-project":
       return "workTemplateId only applies to Work projects";
     case "unknown-id":
-      return `workTemplateId ${JSON.stringify(value)} is not a template. Valid: ${check2.templates.map((t) => `${t.id} \xB7 ${t.name}`).join(", ")}`;
+      return `workTemplateId ${JSON.stringify(value)} is not a template. Valid: ${check2.templates.map((t) => `${t.id} \xB7 ${t.name}`).join(", ")}, ${NO_TEMPLATE_ID} \xB7 No template`;
   }
 }
 function cardWorkTemplate(db2, projectId2, workTemplateId) {
@@ -35844,6 +35868,103 @@ function extractSplitFence(text4) {
   return parsed.ok ? { found: true, text: cleaned, proposal: parsed.proposal } : { found: true, text: cleaned, error: parsed.error };
 }
 
+// ../lib/project-has-code.ts
+import * as fs4 from "fs";
+import * as path10 from "path";
+var CODE_EXTENSIONS = /* @__PURE__ */ new Set([
+  ".ts",
+  ".tsx",
+  ".js",
+  ".jsx",
+  ".mjs",
+  ".cjs",
+  ".vue",
+  ".svelte",
+  ".astro",
+  ".py",
+  ".rb",
+  ".php",
+  ".go",
+  ".rs",
+  ".java",
+  ".kt",
+  ".kts",
+  ".scala",
+  ".cs",
+  ".fs",
+  ".swift",
+  ".m",
+  ".mm",
+  ".c",
+  ".cc",
+  ".cpp",
+  ".h",
+  ".hpp",
+  ".dart",
+  ".ex",
+  ".exs",
+  ".lua",
+  ".r",
+  ".jl",
+  ".sql",
+  ".sh",
+  ".html",
+  ".css",
+  ".scss",
+  ".abap",
+  ".cds"
+]);
+var SKIPPED_DIRS = /* @__PURE__ */ new Set([
+  "node_modules",
+  "dist",
+  "build",
+  "out",
+  "target",
+  "vendor",
+  "docs",
+  "doc",
+  "coverage",
+  "images",
+  "assets",
+  "public",
+  "static",
+  "tmp",
+  "temp",
+  "venv",
+  "__pycache__"
+]);
+var MAX_DEPTH = 3;
+var MAX_ENTRIES = 4e3;
+var TTL_MS2 = 6e4;
+var cache = /* @__PURE__ */ new Map();
+function scan(dir, depth2, budget) {
+  let entries;
+  try {
+    entries = fs4.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return false;
+  }
+  const dirs = [];
+  for (const entry of entries) {
+    if (budget.left-- <= 0) return false;
+    if (entry.name.startsWith(".")) continue;
+    if (entry.isFile()) {
+      if (CODE_EXTENSIONS.has(path10.extname(entry.name).toLowerCase())) return true;
+    } else if (entry.isDirectory() && depth2 < MAX_DEPTH && !SKIPPED_DIRS.has(entry.name.toLowerCase())) {
+      dirs.push(path10.join(dir, entry.name));
+    }
+  }
+  return dirs.some((child) => scan(child, depth2 + 1, budget));
+}
+function projectHasCode(folderPath, now = Date.now()) {
+  if (!folderPath) return false;
+  const cached5 = cache.get(folderPath);
+  if (cached5 && now - cached5.at < TTL_MS2) return cached5.value;
+  const value = scan(folderPath, 0, { left: MAX_ENTRIES });
+  cache.set(folderPath, { at: now, value });
+  return value;
+}
+
 // ../lib/card-ops/roadmap.ts
 var RoadmapError = class extends Error {
   constructor(message) {
@@ -36000,6 +36121,10 @@ function mustFeature(rows, featureId) {
   return feature;
 }
 var nextPosition = (rows, phaseId) => Math.max(0, ...rows.features.filter((feature) => feature.phaseId === phaseId).map((feature) => feature.position)) + 1;
+function projectFolderHasCode(db2, projectId2) {
+  const row = getRow(db2, "SELECT folder_path AS folderPath FROM projects WHERE id = ?", projectId2);
+  return projectHasCode(row?.folderPath);
+}
 function saveRoadmapDraft(db2, input) {
   return transaction(db2, () => {
     if (!getRow(db2, `SELECT id FROM projects WHERE id = ?`, input.projectId)) {
@@ -37049,7 +37174,7 @@ function chainWriteConflictFor(db2, cardId) {
 }
 
 // ../lib/card-ops/projects.ts
-import * as path10 from "path";
+import * as path11 from "path";
 var OPEN_COLUMNS = ["ideation", "backlog", "bugs", "progress", "test"];
 function toRef4(row) {
   return {
@@ -37063,13 +37188,13 @@ function toRef4(row) {
 function resolveProjectByFolder(db2, dir) {
   if (!dir || typeof dir !== "string") return null;
   const statement = db2.prepare("SELECT * FROM projects WHERE folder_path = ?");
-  let current = path10.resolve(dir);
-  const root = path10.parse(current).root;
+  let current = path11.resolve(dir);
+  const root = path11.parse(current).root;
   for (let i = 0; i < 64; i++) {
     const row = statement.get(current);
     if (row) return toRef4({ ...row });
     if (current === root) return null;
-    const parent = path10.dirname(current);
+    const parent = path11.dirname(current);
     if (parent === current) return null;
     current = parent;
   }
@@ -37087,7 +37212,7 @@ function listProjects(db2, options = {}) {
   if (query) {
     const exact = projects.filter((p) => p.idPrefix.toLowerCase() === query);
     projects = exact.length ? exact : projects.filter(
-      (p) => p.name.toLowerCase().includes(query) || p.idPrefix.toLowerCase().includes(query) || path10.basename(p.folderPath).toLowerCase().includes(query)
+      (p) => p.name.toLowerCase().includes(query) || p.idPrefix.toLowerCase().includes(query) || path11.basename(p.folderPath).toLowerCase().includes(query)
     );
   }
   const withParked = hasParkedColumn(db2);
@@ -37143,9 +37268,9 @@ function globalEditDenial(args) {
 // ../lib/card-ops/card-links.ts
 function createCardResolver(db2, projectId2) {
   let projects = null;
-  const cache = /* @__PURE__ */ new Map();
+  const cache2 = /* @__PURE__ */ new Map();
   return (displayId) => {
-    if (cache.has(displayId)) return cache.get(displayId);
+    if (cache2.has(displayId)) return cache2.get(displayId);
     const match = displayId.match(/^([A-Z][A-Z0-9]*)-(\d+)$/);
     let found = null;
     if (match) {
@@ -37166,7 +37291,7 @@ function createCardResolver(db2, projectId2) {
         if (card) found = { id: card.id, displayId, title: card.title };
       }
     }
-    cache.set(displayId, found);
+    cache2.set(displayId, found);
     return found;
   };
 }
@@ -37180,21 +37305,21 @@ function projectIdOfCard(db2, cardId) {
 // ../lib/linked-folders.ts
 import { existsSync as existsSync11, realpathSync as realpathSync3, statSync as statSync6 } from "fs";
 import { homedir as homedir4 } from "os";
-import path11 from "path";
+import path12 from "path";
 function parseLinkedFolders(raw) {
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((p) => typeof p === "string" && path11.isAbsolute(p)) : [];
+    return Array.isArray(parsed) ? parsed.filter((p) => typeof p === "string" && path12.isAbsolute(p)) : [];
   } catch {
     return [];
   }
 }
 function isInside2(child, parent) {
-  return child === parent || child.startsWith(parent + path11.sep);
+  return child === parent || child.startsWith(parent + path12.sep);
 }
 function linkedFolderProblem(folder, homeDir = homedir4()) {
-  if (!folder || !path11.isAbsolute(folder)) return "Use an absolute folder path";
+  if (!folder || !path12.isAbsolute(folder)) return "Use an absolute folder path";
   let real;
   try {
     real = realpathSync3(folder);
@@ -37832,7 +37957,7 @@ async function mergeCard(db2, cardId, opts = {}) {
       return `Stash could not be restored automatically. Changes remain in stash ${stashName}. Run 'git stash list' and resolve manually.`;
     }
   };
-  const closeEmptyParent = async () => {
+  const closeEmpty = async () => {
     if (card.gitWorktreePath) {
       const removed = await removeWorktree(workingDir, card.gitWorktreePath, log);
       if (!removed.success) log(`[Merge] Failed to remove worktree: ${removed.error}`);
@@ -37877,7 +38002,9 @@ async function mergeCard(db2, cardId, opts = {}) {
       }
       clearAutopilot(db2, cardId);
     });
-    log(`[Merge] ${branchName} has no commits; split parent closed without a merge`);
+    log(
+      intoChain ? `[Merge] ${branchName} has no commits; card takes its place in ${targetBranch} without a merge` : `[Merge] ${branchName} has no commits; split parent closed without a merge`
+    );
     return {
       kind: "ok",
       cardId,
@@ -37886,7 +38013,7 @@ async function mergeCard(db2, cardId, opts = {}) {
       targetBranch,
       displayId,
       noCommits: true,
-      message: intoChain ? `Branch ${branchName} has no commits; card stays in Human Test until the chain lands` : `Branch ${branchName} has no commits; nothing was merged, worktree and branch removed`,
+      message: intoChain ? `Branch ${branchName} has no commits; card takes its place in the chain` : `Branch ${branchName} has no commits; nothing was merged, worktree and branch removed`,
       stashRestoreWarning: null
     };
   };
@@ -37919,8 +38046,8 @@ async function mergeCard(db2, cardId, opts = {}) {
       const count = parseInt(stdout.trim(), 10);
       log(`[Merge] Branch has ${count} commits ahead of ${targetBranch}`);
       if (count === 0) {
-        if (!isSplitParent(db2, cardId)) return { kind: "noCommits", targetBranch };
-        return await closeEmptyParent();
+        if (!intoChain && !isSplitParent(db2, cardId)) return { kind: "noCommits", targetBranch };
+        return await closeEmpty();
       }
     } catch (countError) {
       log(`[Merge] Could not check commit count: ${countError}`);
@@ -38335,6 +38462,9 @@ function whyNotLanded(result) {
       return `conflicts in ${result.conflictFiles.join(", ") || "its branch"}`;
     case "uncommittedInWorktree":
       return "uncommitted changes in its worktree";
+    // Not reached from landReadyChainMembers since IDE-910: into a chain an
+    // empty branch takes its place (mergeCard answers ok, noCommits: true).
+    // Kept for the type and for a caller that merges outside a chain.
     case "noCommits":
       return "its branch has no commits";
     case "targetNotCheckedOut":
@@ -38496,16 +38626,31 @@ function recordCodexTurn(db2, input) {
   runChanges(
     db2,
     `INSERT INTO ideafy_sessions (session_id, project_id, state, card_id, provider, cwd, created_at, updated_at)
-     VALUES (?, ?, ?, ?, 'codex', ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     input.sessionId,
     input.projectId,
     cardId ? "bound" : "offered",
     cardId,
+    input.provider ?? "codex",
     input.cwd,
     input.now,
     input.now
   );
   return cardId ? "bound" : "offered";
+}
+function codexOfferPending(row) {
+  return (row.provider === "codex" || row.provider === "antigravity") && row.state === "offered" && row.createdAt === row.updatedAt;
+}
+function markCodexOfferShown(db2, sessionId, now) {
+  const row = getRow(
+    db2,
+    `SELECT created_at FROM ideafy_sessions WHERE session_id = ?`,
+    sessionId
+  );
+  if (!row) return;
+  const created = Date.parse(row.created_at);
+  const at = Number.isNaN(created) || now > created ? now : created + 1;
+  runChanges(db2, `UPDATE ideafy_sessions SET updated_at = ? WHERE session_id = ?`, new Date(at).toISOString(), sessionId);
 }
 function bindSession(db2, input) {
   if (sessionRow(db2, input.sessionId)) {
@@ -38542,7 +38687,7 @@ function bindCodexSessionFromTool(db2, input) {
     sessionId: input.sessionId,
     cardId: resolved,
     projectId: input.projectId,
-    provider: "codex",
+    provider: input.provider ?? "codex",
     cwd: input.cwd,
     now: input.now
   });
@@ -38570,7 +38715,7 @@ function findFreshUnboundCodexSession(db2, now, opts = {}) {
   const since = new Date(now - (opts.windowMs ?? CODEX_BIND_FALLBACK_MS)).toISOString();
   const all = db2.prepare(
     `SELECT session_id, cwd FROM ideafy_sessions
-       WHERE provider = 'codex' AND state = 'offered' AND updated_at >= ?
+       WHERE provider IN ('codex', 'antigravity') AND state = 'offered' AND updated_at >= ?
        ORDER BY updated_at DESC`
   ).all(since);
   const near = opts.cwd ? all.filter((row) => row.cwd && sameTree(row.cwd, opts.cwd)) : [];
@@ -39164,9 +39309,9 @@ __export(card_mockups_exports, {
   resolveCardMockupFile: () => resolveCardMockupFile
 });
 import { existsSync as existsSync14, realpathSync as realpathSync4, statSync as statSync7 } from "fs";
-import path12 from "path";
+import path13 from "path";
 function isInside3(child, parent) {
-  return child === parent || child.startsWith(parent + path12.sep);
+  return child === parent || child.startsWith(parent + path13.sep);
 }
 function realDir(dir) {
   try {
@@ -39176,7 +39321,7 @@ function realDir(dir) {
   }
 }
 function mockupState(cardId, absPath, cardDir = cardArtifactDir(cardId)) {
-  if (!path12.isAbsolute(absPath) || absPath.includes("\0")) return { state: "missing" };
+  if (!path13.isAbsolute(absPath) || absPath.includes("\0")) return { state: "missing" };
   let real;
   try {
     real = realpathSync4(absPath);
@@ -39186,7 +39331,7 @@ function mockupState(cardId, absPath, cardDir = cardArtifactDir(cardId)) {
   }
   const root = realDir(cardDir);
   if (!root || !isInside3(real, root) || real === root) return { state: "outside" };
-  return { state: "preview", relPath: path12.relative(root, real).split(path12.sep).join("/") };
+  return { state: "preview", relPath: path13.relative(root, real).split(path13.sep).join("/") };
 }
 function resolveCardMockupFile(cardId, segments, cardDir = cardArtifactDir(cardId)) {
   if (segments.length === 0) return null;
@@ -39197,7 +39342,7 @@ function resolveCardMockupFile(cardId, segments, cardDir = cardArtifactDir(cardI
   }
   const root = realDir(cardDir);
   if (!root) return null;
-  const candidate = path12.join(root, ...segments);
+  const candidate = path13.join(root, ...segments);
   if (!existsSync14(candidate)) return null;
   const real = realpathSync4(candidate);
   if (!isInside3(real, root) || real === root || !statSync7(real).isFile()) return null;
@@ -39217,12 +39362,12 @@ __export(test_report_files_exports, {
   testReportRunDir: () => testReportRunDir,
   waitForRunVideos: () => waitForRunVideos
 });
-import { copyFileSync as copyFileSync3, mkdirSync as mkdirSync5, readFileSync as readFileSync6, readdirSync as readdirSync2, rmSync as rmSync3, statSync as statSync8 } from "fs";
+import { copyFileSync as copyFileSync3, mkdirSync as mkdirSync5, readFileSync as readFileSync6, readdirSync as readdirSync3, rmSync as rmSync3, statSync as statSync8 } from "fs";
 import { homedir as homedir5 } from "os";
-import path13 from "path";
+import path14 from "path";
 var MAX_SCREENSHOT_BYTES = 20 * 1024 * 1024;
 function testReportRunDir(cardId, runId, homeDir) {
-  return path13.join(cardArtifactDir(cardId, homeDir), TEST_REPORT_DIR, runId);
+  return path14.join(cardArtifactDir(cardId, homeDir), TEST_REPORT_DIR, runId);
 }
 function removeTestReportRunDirs(cardId, runs, homeDir) {
   for (const run2 of runs) {
@@ -39245,7 +39390,7 @@ function isFile3(p) {
 function keepWrittenArtifacts(items, runDir) {
   return items.map((item) => ({
     ...item,
-    artifacts: item.artifacts.map((artifact) => ({ ...artifact, file: path13.basename(artifact.file) })).filter((artifact) => isTestReportImageName(artifact.file) && isFile3(path13.join(runDir, artifact.file)))
+    artifacts: item.artifacts.map((artifact) => ({ ...artifact, file: path14.basename(artifact.file) })).filter((artifact) => isTestReportImageName(artifact.file) && isFile3(path14.join(runDir, artifact.file)))
   }));
 }
 function importTerminalArtifacts(items, runDir) {
@@ -39254,9 +39399,9 @@ function importTerminalArtifacts(items, runDir) {
   return items.map((item) => ({
     ...item,
     artifacts: item.artifacts.flatMap((artifact) => {
-      const source = artifact.file.startsWith("~/") ? path13.join(homedir5(), artifact.file.slice(2)) : artifact.file;
-      if (!path13.isAbsolute(source) || !isFile3(source)) return [];
-      const ext = path13.extname(source).toLowerCase();
+      const source = artifact.file.startsWith("~/") ? path14.join(homedir5(), artifact.file.slice(2)) : artifact.file;
+      if (!path14.isAbsolute(source) || !isFile3(source)) return [];
+      const ext = path14.extname(source).toLowerCase();
       const file2 = `shot-${++n}${ext}`;
       if (!isTestReportImageName(file2)) return [];
       try {
@@ -39264,7 +39409,7 @@ function importTerminalArtifacts(items, runDir) {
           mkdirSync5(runDir, { recursive: true });
           made = true;
         }
-        copyFileSync3(source, path13.join(runDir, file2));
+        copyFileSync3(source, path14.join(runDir, file2));
         return [{ ...artifact, file: file2 }];
       } catch {
         return [];
@@ -39275,7 +39420,7 @@ function importTerminalArtifacts(items, runDir) {
 function findRunVideos(runDir) {
   let names;
   try {
-    names = readdirSync2(runDir);
+    names = readdirSync3(runDir);
   } catch {
     return [];
   }
@@ -39283,7 +39428,7 @@ function findRunVideos(runDir) {
   for (const file2 of names) {
     if (!file2.endsWith(".webm") || !isTestReportVideoName(file2)) continue;
     try {
-      const stat = statSync8(path13.join(runDir, file2));
+      const stat = statSync8(path14.join(runDir, file2));
       if (stat.isFile()) videos.push({ file: file2, size: stat.size, birthMs: stat.birthtimeMs || 0 });
     } catch {
     }
@@ -39295,7 +39440,7 @@ function pickRunVideo(runDir, videos) {
   if (videos.length === 1) return { video: videos[0], tab: 0 };
   let counts = /* @__PURE__ */ new Map();
   try {
-    counts = clickCountsByTab(readFileSync6(path13.join(runDir, CLICK_LOG_FILE), "utf8"));
+    counts = clickCountsByTab(readFileSync6(path14.join(runDir, CLICK_LOG_FILE), "utf8"));
   } catch {
   }
   let busiest = -1;
@@ -39324,12 +39469,12 @@ function removeRunVideoFiles(runDir, files) {
   for (const file2 of files ?? findRunVideos(runDir).map((video) => video.file)) {
     if (!isTestReportVideoName(file2)) continue;
     try {
-      rmSync3(path13.join(runDir, file2), { force: true });
+      rmSync3(path14.join(runDir, file2), { force: true });
     } catch (error2) {
       console.warn(`[test-report] could not remove video ${file2}:`, error2);
     }
   }
-  if (!files) rmSync3(path13.join(runDir, CLICK_LOG_FILE), { force: true });
+  if (!files) rmSync3(path14.join(runDir, CLICK_LOG_FILE), { force: true });
 }
 function stampArtifactVideoTimes(items, runDir, offset) {
   return items.map((item) => ({
@@ -39337,7 +39482,7 @@ function stampArtifactVideoTimes(items, runDir, offset) {
     artifacts: item.artifacts.map((artifact) => {
       let mtimeMs = NaN;
       try {
-        mtimeMs = statSync8(path13.join(runDir, artifact.file)).mtimeMs;
+        mtimeMs = statSync8(path14.join(runDir, artifact.file)).mtimeMs;
       } catch {
       }
       return { ...artifact, videoAt: offset(mtimeMs) };
@@ -39698,7 +39843,7 @@ __export(write_exports, {
 });
 import { mkdirSync as mkdirSync6, readFileSync as readFileSync7, statSync as statSync9, writeFileSync as writeFileSync4 } from "fs";
 import { homedir as homedir6 } from "os";
-import path14 from "path";
+import path15 from "path";
 
 // ../lib/run-video/plan.ts
 var RUN_VIDEO_VERSION = 1;
@@ -40159,10 +40304,10 @@ function footprintOf(numstat) {
       if (!match) continue;
       const plus = match[1] === "-" ? 0 : Number(match[1]);
       const minus = match[2] === "-" ? 0 : Number(match[2]);
-      const path16 = renamedTo(match[3]);
+      const path17 = renamedTo(match[3]);
       added += plus;
       removed += minus;
-      files.set(path16, (files.get(path16) ?? 0) + plus + minus);
+      files.set(path17, (files.get(path17) ?? 0) + plus + minus);
     }
   }
   const byArea = /* @__PURE__ */ new Map();
@@ -40181,11 +40326,11 @@ function footprintOf(numstat) {
     paths: [...files.keys()].sort()
   };
 }
-function renamedTo(path16) {
-  const braced = /^(.*)\{(.*) => (.*)\}(.*)$/.exec(path16);
+function renamedTo(path17) {
+  const braced = /^(.*)\{(.*) => (.*)\}(.*)$/.exec(path17);
   if (braced) return `${braced[1]}${braced[3]}${braced[4]}`.replace(/\/\//g, "/");
-  const plain = /^(.*) => (.*)$/.exec(path16);
-  return plain ? plain[2] : path16;
+  const plain = /^(.*) => (.*)$/.exec(path17);
+  return plain ? plain[2] : path17;
 }
 
 // ../lib/run-report/interventions.ts
@@ -40714,7 +40859,8 @@ function timelineOf(events, nameOf4, reportRuns) {
           kind: "in_chain",
           cards: [name],
           who: detail.by ?? "ideafy",
-          text: `Went into ${detail.target ?? "the chain"}${short(detail.commit) ? ` as ${short(detail.commit)}` : ""}`,
+          // IDE-910: a member with no commit here still takes its place.
+          text: `Went into ${detail.target ?? "the chain"}${short(detail.commit) ? ` as ${short(detail.commit)}` : " \xB7 no commits in this repository"}`,
           reason: null,
           next: null,
           failed: false
@@ -41902,7 +42048,7 @@ var MIME2 = {
   ".mp4": "video/mp4"
 };
 function runFile(ref, homeDir) {
-  return path14.join(testReportRunDir(ref.cardId, ref.runId, homeDir), path14.basename(ref.file));
+  return path15.join(testReportRunDir(ref.cardId, ref.runId, homeDir), path15.basename(ref.file));
 }
 function fileBytes(target2) {
   try {
@@ -41914,21 +42060,21 @@ function fileBytes(target2) {
 }
 function readyClipBytes(ref, video, homeDir) {
   const runDir = testReportRunDir(ref.cardId, ref.runId, homeDir);
-  const sourceBytes = fileBytes(path14.join(runDir, path14.basename(video.file)));
+  const sourceBytes = fileBytes(path15.join(runDir, path15.basename(video.file)));
   if (sourceBytes === null) return null;
   let note;
   try {
-    note = JSON.parse(readFileSync7(path14.join(runDir, REPORT_CLIP_NOTE), "utf8"));
+    note = JSON.parse(readFileSync7(path15.join(runDir, REPORT_CLIP_NOTE), "utf8"));
   } catch {
     return null;
   }
   if (!note.renderedAt || note.sourceKey !== renderSourceKey(video.file, sourceBytes, clipsFromIntervals(video.intervals))) return null;
-  return fileBytes(path14.join(runDir, REPORT_CLIP_FILE));
+  return fileBytes(path15.join(runDir, REPORT_CLIP_FILE));
 }
 function readClicks(ref, video, homeDir) {
   let text4;
   try {
-    text4 = readFileSync7(path14.join(testReportRunDir(ref.cardId, ref.runId, homeDir), CLICK_LOG_FILE), "utf8");
+    text4 = readFileSync7(path15.join(testReportRunDir(ref.cardId, ref.runId, homeDir), CLICK_LOG_FILE), "utf8");
   } catch {
     return null;
   }
@@ -41936,7 +42082,7 @@ function readClicks(ref, video, homeDir) {
 }
 function readStoredExecSummary(anchorCardId, homeDir) {
   try {
-    const parsed = JSON.parse(readFileSync7(path14.join(cardArtifactDir(anchorCardId, homeDir), "run-report", SUMMARY_FILE_NAME), "utf8"));
+    const parsed = JSON.parse(readFileSync7(path15.join(cardArtifactDir(anchorCardId, homeDir), "run-report", SUMMARY_FILE_NAME), "utf8"));
     return parsed && typeof parsed.basis === "string" ? parsed : null;
   } catch {
     return null;
@@ -41962,7 +42108,7 @@ function collectReportData(db2, cardId, opts = {}) {
 }
 function summaryLocation(data, homeDir) {
   const anchor = (data.cards.find((card) => card.isParent) ?? data.cards[0]).id;
-  return { anchor, dir: path14.join(cardArtifactDir(anchor, homeDir), "run-report") };
+  return { anchor, dir: path15.join(cardArtifactDir(anchor, homeDir), "run-report") };
 }
 function summarySpecOf(db2, data) {
   return buildSummarySpec(data, new Map(data.cards.map((card) => [card.id, loadCardStory(db2, card.id)])));
@@ -41974,12 +42120,12 @@ function readySummary(data, spec, homeDir) {
   const { dir } = summaryLocation(data, homeDir);
   let note;
   try {
-    note = JSON.parse(readFileSync7(path14.join(dir, SUMMARY_NOTE), "utf8"));
+    note = JSON.parse(readFileSync7(path15.join(dir, SUMMARY_NOTE), "utf8"));
   } catch {
     return null;
   }
   if (!note.renderedAt || note.sourceKey !== summarySourceKey(spec)) return null;
-  const file2 = path14.join(dir, SUMMARY_FILE);
+  const file2 = path15.join(dir, SUMMARY_FILE);
   const bytes = fileBytes(file2);
   return bytes === null ? null : { file: file2, bytes };
 }
@@ -41995,7 +42141,7 @@ function summaryRunNumbers(spec, data) {
   return [...used].sort((a, b2) => a - b2);
 }
 function cardSummaryDir(cardId, homeDir) {
-  return path14.join(cardArtifactDir(cardId, homeDir), "run-report");
+  return path15.join(cardArtifactDir(cardId, homeDir), "run-report");
 }
 function cardSummarySourceKey(spec) {
   return JSON.stringify([SUMMARY_VERSION, spec.cards.map((card) => card.clips)]);
@@ -42016,17 +42162,17 @@ function cardSummaryState(db2, cardId, opts = {}) {
   const dir = cardSummaryDir(cardId, opts.homeDir);
   let note = null;
   try {
-    note = JSON.parse(readFileSync7(path14.join(dir, CARD_SUMMARY_NOTE), "utf8"));
+    note = JSON.parse(readFileSync7(path15.join(dir, CARD_SUMMARY_NOTE), "utf8"));
   } catch {
   }
   const current = note?.sourceKey === cardSummarySourceKey(spec);
-  const file2 = path14.join(dir, CARD_SUMMARY_FILE);
+  const file2 = path15.join(dir, CARD_SUMMARY_FILE);
   if (current && note?.renderedAt && fileBytes(file2) !== null) return { state: "ready", file: file2, version: note.renderedAt, runs: summaryRunNumbers(spec, data) };
   if (current && (note?.failures ?? 0) >= RENDER_MAX_FAILURES) return { state: "none" };
   return cardSummaryWanted(row.status, parseTestReports(row.test_reports) ?? [], opts.now) ? { state: "pending" } : { state: "none" };
 }
 function dataUri(file2) {
-  const mime = MIME2[path14.extname(file2).toLowerCase()];
+  const mime = MIME2[path15.extname(file2).toLowerCase()];
   if (!mime) return null;
   try {
     return `data:${mime};base64,${readFileSync7(file2).toString("base64")}`;
@@ -42121,7 +42267,7 @@ function buildShareableRunReport(db2, cardId, opts) {
       }
     }
     const versionNote = overCap2 ? "Shareable version \xB7 over 25 MB even without media, so none is in it \xB7 full recordings stay on the card" : "Shareable version \xB7 full recordings stay on the card";
-    const page = renderRunReport(data, (ref) => MIME2[path14.extname(ref.file).toLowerCase()] ? tokenOf(runFile(ref, opts.homeDir)) : null, summary, {
+    const page = renderRunReport(data, (ref) => MIME2[path15.extname(ref.file).toLowerCase()] ? tokenOf(runFile(ref, opts.homeDir)) : null, summary, {
       versionNote,
       cardSummaries: cardRows
     });
@@ -42172,7 +42318,7 @@ function buildRunReport(db2, cardId, opts = {}) {
     data = collectReportData(db2, cardId, { ...opts, videoCapBytes: Math.max(0, cap - ready.bytes) }) ?? data;
   }
   const html = renderRunReport(data, (ref) => {
-    const mime = MIME2[path14.extname(ref.file).toLowerCase()];
+    const mime = MIME2[path15.extname(ref.file).toLowerCase()];
     if (!mime) return null;
     try {
       return `data:${mime};base64,${readFileSync7(runFile(ref, opts.homeDir)).toString("base64")}`;
@@ -42192,9 +42338,9 @@ function buildRunReport(db2, cardId, opts = {}) {
 function writeRunReport(db2, cardId, opts = {}) {
   const built = buildRunReport(db2, cardId, opts);
   if (!built) return null;
-  const folder = path14.join(cardArtifactDir(cardId, opts.homeDir), "run-report");
+  const folder = path15.join(cardArtifactDir(cardId, opts.homeDir), "run-report");
   mkdirSync6(folder, { recursive: true });
-  const file2 = path14.join(folder, built.filename);
+  const file2 = path15.join(folder, built.filename);
   writeFileSync4(file2, built.html);
   return { path: file2, bytes: built.bytes, videosEmbedded: built.videosEmbedded, videosLeftOut: built.videosLeftOut, summaryVideo: built.summaryVideo };
 }
@@ -42418,6 +42564,7 @@ var {
   getRoadmap: getRoadmap2,
   roadmapContextForCard: roadmapContextForCard2,
   saveRoadmapDraft: saveRoadmapDraft2,
+  projectFolderHasCode: projectFolderHasCode2,
   applyPhaseProposal: applyPhaseProposal2,
   checkPhaseCanOpen: checkPhaseCanOpen2,
   dismissPhaseProposal: dismissPhaseProposal2,
@@ -42592,9 +42739,9 @@ function loadSqlite() {
     );
   }
 }
-function openDatabase(path16) {
+function openDatabase(path17) {
   const { DatabaseSync } = loadSqlite();
-  const db2 = new DatabaseSync(path16);
+  const db2 = new DatabaseSync(path17);
   db2.exec("PRAGMA journal_mode = WAL");
   db2.exec("PRAGMA foreign_keys = ON");
   db2.exec("PRAGMA busy_timeout = 5000");
@@ -43052,7 +43199,7 @@ function roadmapTool(db2, name, args) {
   try {
     if (name === "get_roadmap") {
       const roadmap2 = getRoadmap2(db2, projectId2);
-      return roadmap2 ? text3(JSON.stringify(withProposals(db2, roadmap2), null, 2)) : text3(roadmapGenerationGuide2());
+      return roadmap2 ? text3(JSON.stringify(withProposals(db2, roadmap2), null, 2)) : text3(roadmapGenerationGuide2(projectFolderHasCode2(db2, projectId2)));
     }
     if (name === "propose_phase" || PROPOSAL_OPS.includes(args.op)) {
       if (!hasCapability(db2, "roadmapProposals")) return text3(missingCapabilityMessage(name, "roadmapProposals"), true);
@@ -43153,12 +43300,12 @@ function appPort(runtime = null, env = process.env) {
   if (runtime?.appState === "open" && runtime.port?.trim()) return runtime.port.trim();
   return "3030";
 }
-async function callApp(method, path16, body, options = {}) {
+async function callApp(method, path17, body, options = {}) {
   const port = options.port ?? appPort();
   const doFetch = options.fetchImpl ?? fetch;
   let response;
   try {
-    response = await doFetch(`http://127.0.0.1:${port}${path16}`, {
+    response = await doFetch(`http://127.0.0.1:${port}${path17}`, {
       method,
       headers: body === void 0 ? void 0 : { "Content-Type": "application/json" },
       body: body === void 0 ? void 0 : JSON.stringify(body),
@@ -43369,7 +43516,7 @@ function mergeCardText(result) {
         return {
           ok: true,
           text: withStashWarning(
-            result.newStatus === "in_chain" ? `${result.displayId} had no commits, so nothing was merged. It stays in Human Test, in chain; its worktree was removed and branch ${result.branchName} is kept until the chain lands. The chain reaches main with merge_chain.` : `${result.displayId} had no commits, so nothing was merged. Its worktree and branch ${result.branchName} were deleted${result.newStatus === "completed" ? " and it moved to Completed" : ""}.`,
+            result.newStatus === "in_chain" ? `${result.displayId} had no commits, so nothing was merged; the card takes its place in the chain ${result.targetBranch}. It stays in Human Test, in chain; its worktree was removed and branch ${result.branchName} is kept until the chain lands. The chain reaches main with merge_chain.` : `${result.displayId} had no commits, so nothing was merged. Its worktree and branch ${result.branchName} were deleted${result.newStatus === "completed" ? " and it moved to Completed" : ""}.`,
             result.stashRestoreWarning
           )
         };
@@ -43504,7 +43651,7 @@ function mergeChainText(result) {
 
 // test-report.ts
 import { readFileSync as readFileSync9 } from "node:fs";
-import path15 from "node:path";
+import path16 from "node:path";
 function readTerminalReport(db2, report) {
   if (!hasCapability(db2, "testReports")) {
     return { ok: false, message: missingCapabilityMessage("save_tests", "testReports") };
@@ -43646,7 +43793,7 @@ function readTestReport(db2, card, opts = {}) {
         checklistHtml: row?.testScenarios ?? null,
         screenshotsAttached: Boolean(opts.screenshots),
         // The recording's absolute path (IDE-699), for a terminal to open.
-        videoPath: run2.video ? path15.join(testReportRunDir2(card.id, run2.id, opts.homeDir), run2.video.file) : null,
+        videoPath: run2.video ? path16.join(testReportRunDir2(card.id, run2.id, opts.homeDir), run2.video.file) : null,
         summaryLine: summary?.state === "ready" ? `Summary video: ${summary.file}` : summary?.state === "pending" ? "Summary video: not ready yet; the app makes it while it is open and no run is going." : null,
         codeChanges,
         // IDE-810: after the merge the after-merge items count as left (isLanded, IDE-823).
@@ -43666,7 +43813,7 @@ function readTestReport(db2, card, opts = {}) {
     tried++;
     let data;
     try {
-      data = readFileSync9(path15.join(dir, artifact.file)).toString("base64");
+      data = readFileSync9(path16.join(dir, artifact.file)).toString("base64");
     } catch {
       continue;
     }
@@ -43740,9 +43887,9 @@ async function listUncommittedFiles(cwd, files) {
     if (files && files.length > 0) args.push("--", ...files);
     const { stdout } = await git2(cwd, ...args);
     return stdout.split("\n").filter((line) => line.length > 3).map((line) => {
-      const path16 = line.slice(3);
-      const arrow = path16.indexOf(" -> ");
-      return (arrow === -1 ? path16 : path16.slice(arrow + 4)).replace(/^"|"$/g, "");
+      const path17 = line.slice(3);
+      const arrow = path17.indexOf(" -> ");
+      return (arrow === -1 ? path17 : path17.slice(arrow + 4)).replace(/^"|"$/g, "");
     });
   } catch {
     return [];
@@ -44256,7 +44403,7 @@ ${buildPlanFormatGuide2()}`
             },
             workTemplateId: {
               type: ["string", "null"],
-              description: "Work projects only: the template Generate runs this card with. null clears it (the first template runs). Valid ids are in list_projects / get_project_by_folder (workTemplates); an unknown id or a Development project is rejected."
+              description: 'Work projects only: the template Generate runs this card with. "none" runs it with no template (no skill or instructions; the run picks the file type from the card). null clears it (the first template runs). Valid ids are in list_projects / get_project_by_folder (workTemplates); an unknown id or a Development project is rejected.'
             },
             splitFrom: {
               type: ["string", "null"],
@@ -44498,7 +44645,7 @@ ${buildPlanFormatGuide2()}`
             },
             workTemplateId: {
               type: ["string", "null"],
-              description: "Work projects only: the template Generate runs this card with. Omit or null and the card starts with the template last chosen in its project (the first one if none). Valid ids are in list_projects / get_project_by_folder (workTemplates); an unknown id or a Development project is rejected."
+              description: 'Work projects only: the template Generate runs this card with. "none" means no template (no skill or instructions; the run picks the file type from the card). Omit or null and the card starts with the template last chosen in its project (the first one if none). Valid ids are in list_projects / get_project_by_folder (workTemplates); an unknown id or a Development project is rejected.'
             }
           },
           required: ["title", "projectId"]
@@ -46552,7 +46699,7 @@ ${formatWarning}` : ""}${mockupNoteFor(id)}` }]
               content: [
                 {
                   type: "text",
-                  text: fallback.kind === "many" ? `${fallback.count} Codex sessions started a turn in the last two minutes and none is bound; pass sessionId to say which one.` : "No session to bind: pass sessionId. In Codex, install the hooks in Ideafy's Settings \u2192 Connections (Codex CLI row) so the board can see this session."
+                  text: fallback.kind === "many" ? `${fallback.count} Codex sessions started a turn in the last two minutes and none is bound; pass sessionId to say which one.` : "No session to bind: pass sessionId. In Codex, install the hooks in Ideafy's Settings \u2192 AI providers (Codex row) so the board can see this session."
                 }
               ],
               isError: true
