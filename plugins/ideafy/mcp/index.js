@@ -27336,6 +27336,11 @@ function withCurrentModeName(text4) {
 var RALPH_BROWSER_PREFIX = "Vezir needs the browser: ";
 var RALPH_BROWSER_UNUSED = "the browser was not used on [ui] items \u2014 Vezir does not accept a text report";
 var DECISION_STOP_PREFIX = "plan needs your decision: ";
+function decisionStopQuestion(reason) {
+  if (!reason?.startsWith(DECISION_STOP_PREFIX)) return null;
+  return parseDecision(reason.slice(DECISION_STOP_PREFIX.length)).question || null;
+}
+var DECISION_STOP_HEADLINE = DECISION_STOP_PREFIX.replace(/:\s*$/, "");
 var CHAIN_CONFLICT_STOP_PREFIX = "main did not merge into ";
 function nothingLeftToRun(card) {
   if (card.status !== "test") return false;
@@ -27370,6 +27375,8 @@ function autopilotStopText(card) {
     const manual = manualLeftIn(parseTestProgress(card.testScenarios ?? ""));
     return manual > 0 ? manualYoursText(manual) : "checklist done since";
   }
+  const question = decisionStopQuestion(card.autopilotStopReason);
+  if (question) return `${DECISION_STOP_HEADLINE} \xB7 ${question}`;
   return card.autopilotStopReason || "no reason given";
 }
 function landsAtReady(ready) {
@@ -34170,6 +34177,7 @@ var STEP_DESC = {
   "chain-autopilot": "Carry every open card of the chain, in order",
   "chain-ralph": "Vezir on every open card of the chain, in order",
   "stop-autopilot": "Leave the card where it is; a run going finishes",
+  "leave-autopilot": "Stops for good; you take it from here",
   "plan-after-test": "Too big to patch? Back to In Progress",
   discuss: "Open a session about the idea",
   argue: "Push back on the opinion in the card chat",
@@ -34377,6 +34385,14 @@ function nextStepFor(card, flags, ctx) {
       modeDesc: finalTest ? FINAL_TEST_RALPH_DESC : STEP_DESC.ralph,
       kind: "ai",
       disabledReason
+    });
+  }
+  if (card.autopilotStage === "stopped" && !autopilotNothingToDo(card)) {
+    const name = card.autopilotMode === "ralph" ? "Vezir" : "Autopilot";
+    row(ideafy, {
+      id: "leave-autopilot",
+      title: `Take off ${name}`,
+      kind: "neutral"
     });
   }
   if (flags.canStart && ctx.mode !== "work" && finalTestPlanOpen(card)) {
@@ -38622,7 +38638,7 @@ function recordCodexTurn(db2, input) {
     );
     return "offered";
   }
-  const cardId = input.cardHint ? cardInProject(db2, input.cardHint, input.projectId) : null;
+  const cardId = input.cardHint ? resolveCardInProject(db2, input.cardHint, input.projectId) : null;
   runChanges(
     db2,
     `INSERT INTO ideafy_sessions (session_id, project_id, state, card_id, provider, cwd, created_at, updated_at)
@@ -38639,7 +38655,7 @@ function recordCodexTurn(db2, input) {
   return cardId ? "bound" : "offered";
 }
 function codexOfferPending(row) {
-  return (row.provider === "codex" || row.provider === "antigravity") && row.state === "offered" && row.createdAt === row.updatedAt;
+  return (row.provider === "codex" || row.provider === "antigravity" || row.provider === "opencode") && row.state === "offered" && row.createdAt === row.updatedAt;
 }
 function markCodexOfferShown(db2, sessionId, now) {
   const row = getRow(
@@ -38715,7 +38731,7 @@ function findFreshUnboundCodexSession(db2, now, opts = {}) {
   const since = new Date(now - (opts.windowMs ?? CODEX_BIND_FALLBACK_MS)).toISOString();
   const all = db2.prepare(
     `SELECT session_id, cwd FROM ideafy_sessions
-       WHERE provider IN ('codex', 'antigravity') AND state = 'offered' AND updated_at >= ?
+       WHERE provider IN ('codex', 'antigravity', 'opencode') AND state = 'offered' AND updated_at >= ?
        ORDER BY updated_at DESC`
   ).all(since);
   const near = opts.cwd ? all.filter((row) => row.cwd && sameTree(row.cwd, opts.cwd)) : [];
