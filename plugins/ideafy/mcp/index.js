@@ -2808,8 +2808,8 @@ var require_validate = __commonJS({
           return data;
       }
       let expr = data;
-      const segments = jsonPointer.split("/");
-      for (const segment of segments) {
+      const segments2 = jsonPointer.split("/");
+      for (const segment of segments2) {
         if (segment) {
           data = (0, codegen_1._)`${data}${(0, codegen_1.getProperty)((0, util_1.unescapeJsonPointer)(segment))}`;
           expr = (0, codegen_1._)`${expr} && ${data}`;
@@ -4225,15 +4225,15 @@ var require_core = __commonJS({
       errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
         if (!errors || errors.length === 0)
           return "No errors";
-        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text4, msg) => text4 + separator + msg);
+        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text5, msg) => text5 + separator + msg);
       }
       $dataMetaSchema(metaSchema, keywordsJsonPointers) {
         const rules = this.RULES.all;
         metaSchema = JSON.parse(JSON.stringify(metaSchema));
         for (const jsonPointer of keywordsJsonPointers) {
-          const segments = jsonPointer.split("/").slice(1);
+          const segments2 = jsonPointer.split("/").slice(1);
           let keywords = metaSchema;
-          for (const seg of segments)
+          for (const seg of segments2)
             keywords = keywords[seg];
           for (const key2 in rules) {
             const rule = rules[key2];
@@ -20881,18 +20881,18 @@ function withoutCode(markdown) {
 function prepare(markdownOrHtml) {
   return withoutCode(normalize(markdownOrHtml));
 }
-function section(text4, heading) {
-  const match = heading.exec(text4);
+function section(text5, heading) {
+  const match = heading.exec(text5);
   if (!match) return null;
-  const after = text4.slice(match.index + match[0].length);
+  const after = text5.slice(match.index + match[0].length);
   const next = NEXT_HEADING.exec(after);
   return `${match[1]}
 ${next ? after.slice(0, next.index) : after}`;
 }
-function verdictWordIn(text4) {
-  const tag = VERDICT_TAG.exec(text4);
+function verdictWordIn(text5) {
+  const tag = VERDICT_TAG.exec(text5);
   if (tag) return WORD_ALIASES[tag[1].toLowerCase().replace(/[\s_-]+/g, " ")] ?? null;
-  const body = section(text4, VERDICT_HEADING);
+  const body = section(text5, VERDICT_HEADING);
   if (body === null) return null;
   const match = WORD.exec(body);
   if (!match) return null;
@@ -20902,16 +20902,16 @@ function toScore(raw) {
   const value = Math.round(Number(raw));
   return Number.isFinite(value) && value >= 0 && value <= 10 ? value : null;
 }
-function scoreIn(text4) {
-  const tag = SCORE_TAG.exec(text4);
+function scoreIn(text5) {
+  const tag = SCORE_TAG.exec(text5);
   if (tag) return toScore(tag[1]);
-  const body = section(text4, SCORE_HEADING);
+  const body = section(text5, SCORE_HEADING);
   if (body === null) return null;
   const match = OUT_OF_TEN.exec(body);
   return match ? toScore(match[1]) : null;
 }
-function roadmapIn(text4) {
-  const tag = ROADMAP_TAG.exec(text4);
+function roadmapIn(text5) {
+  const tag = ROADMAP_TAG.exec(text5);
   if (!tag) return null;
   const target2 = (tag[2] ?? "").replace(/\s+/g, " ").trim();
   if (tag[2] !== void 0 && (!target2 || /^<.*>$/.test(target2))) return null;
@@ -20950,17 +20950,17 @@ function normalizeComplexity(value) {
   }
 }
 function parseOpinionMarkers(markdownOrHtml) {
-  const text4 = prepare(markdownOrHtml);
-  const verdictWord = verdictWordIn(text4);
-  const priority = PRIORITY_TAG.exec(text4);
-  const complexity = COMPLEXITY_TAG.exec(text4);
+  const text5 = prepare(markdownOrHtml);
+  const verdictWord = verdictWordIn(text5);
+  const priority = PRIORITY_TAG.exec(text5);
+  const complexity = COMPLEXITY_TAG.exec(text5);
   return {
     verdictWord,
     verdict: verdictWordToAiVerdict(verdictWord),
-    score: scoreIn(text4),
+    score: scoreIn(text5),
     priority: priority ? priority[1].toLowerCase() : null,
     complexity: complexity ? normalizeComplexity(complexity[1]) : null,
-    roadmap: roadmapIn(text4)
+    roadmap: roadmapIn(text5)
   };
 }
 function describeOpinionMarkers(markers) {
@@ -21093,19 +21093,19 @@ var NAMED = {
   nbsp: " "
 };
 var ENTITY = /&(#\d+|#x[0-9a-f]+|amp|lt|gt|quot|apos|nbsp);/gi;
-function decodeHtmlEntities(text4) {
-  return text4.replace(ENTITY, (match, body) => {
+function decodeHtmlEntities(text5) {
+  return text5.replace(ENTITY, (match, body) => {
     if (body[0] !== "#") return NAMED[body.toLowerCase()] ?? match;
     const hex3 = body[1] === "x" || body[1] === "X";
     const code = parseInt(body.slice(hex3 ? 2 : 1), hex3 ? 16 : 10);
     return code > 0 && code <= 1114111 ? String.fromCodePoint(code) : match;
   });
 }
-function plainTextLabel(html, maxChars) {
-  const text4 = decodeHtmlEntities(html.replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
-  if (maxChars === void 0) return text4;
-  const chars = Array.from(text4);
-  return chars.length > maxChars ? `${chars.slice(0, maxChars).join("").trimEnd()}\u2026` : text4;
+function plainTextLabel(html3, maxChars) {
+  const text5 = decodeHtmlEntities(html3.replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
+  if (maxChars === void 0) return text5;
+  const chars = Array.from(text5);
+  return chars.length > maxChars ? `${chars.slice(0, maxChars).join("").trimEnd()}\u2026` : text5;
 }
 
 // ../lib/markdown.ts
@@ -22319,9 +22319,9 @@ d.setOptions({
   gfm: true,
   breaks: true
 });
-function convertCheckboxListHtmlToTaskList(html) {
-  if (!html) return html;
-  return html.replace(
+function convertCheckboxListHtmlToTaskList(html3) {
+  if (!html3) return html3;
+  return html3.replace(
     /<ul\b([^>]*)>\s*((?:<li\b[^>]*>\s*<input[^>]*type="checkbox"[^>]*>[\s\S]*?<\/li>\s*)+)<\/ul>/gi,
     (_match, attrs, items) => {
       if (/data-type\s*=\s*"taskList"/i.test(attrs)) {
@@ -22329,12 +22329,12 @@ function convertCheckboxListHtmlToTaskList(html) {
       }
       const taskItems = items.replace(
         /<li\b([^>]*)>\s*<input([^>]*)type="checkbox"([^>]*)>\s*([\s\S]*?)<\/li>/gi,
-        (_itemMatch, liAttrs, before, after, text4) => {
+        (_itemMatch, liAttrs, before, after, text5) => {
           if (/data-type\s*=\s*"taskItem"/i.test(liAttrs)) {
-            return `<li${liAttrs}><input${before}type="checkbox"${after}>${text4}</li>`;
+            return `<li${liAttrs}><input${before}type="checkbox"${after}>${text5}</li>`;
           }
           const isChecked = /\bchecked\b/i.test(before) || /\bchecked\b/i.test(after);
-          const trimmed = text4.trim();
+          const trimmed = text5.trim();
           const paragraph = /<p\b/i.test(trimmed) ? trimmed : `<p>${trimmed}</p>`;
           return `<li data-type="taskItem" data-checked="${isChecked}"><label><input type="checkbox"${isChecked ? ' checked="checked"' : ""}><span></span></label><div>${paragraph}</div></li>`;
         }
@@ -22347,11 +22347,11 @@ function markdownToTiptapHtml(markdown) {
   if (!markdown || markdown.trim() === "") {
     return "";
   }
-  let html = d.parse(markdown);
-  return convertCheckboxListHtmlToTaskList(html);
+  let html3 = d.parse(markdown);
+  return convertCheckboxListHtmlToTaskList(html3);
 }
-function wrapBareTaskItems(html) {
-  return html.replace(
+function wrapBareTaskItems(html3) {
+  return html3.replace(
     /(<li\b[^>]*data-type="taskItem"[^>]*>)([\s\S]*?)(<\/li>)/gi,
     (match, open, body, close) => {
       if (/<(p|ul|ol)\b/i.test(body)) return match;
@@ -22360,9 +22360,9 @@ function wrapBareTaskItems(html) {
     }
   );
 }
-function normalizeTestsHtml(html) {
-  if (!html) return html;
-  return wrapBareTaskItems(convertCheckboxListHtmlToTaskList(html)).replace(
+function normalizeTestsHtml(html3) {
+  if (!html3) return html3;
+  return wrapBareTaskItems(convertCheckboxListHtmlToTaskList(html3)).replace(
     /<ul\b([^>]*)>([\s\S]*?)<\/ul>/gi,
     (match, attrs, inner) => {
       if (/data-type\s*=\s*"taskList"/i.test(attrs)) return match;
@@ -22380,8 +22380,8 @@ function normalizeTestsHtml(html) {
     }
   );
 }
-function normalizeTaskText(text4) {
-  return decodeHtmlEntities(text4.replace(/<[^>]*>/g, " ")).toLowerCase().replace(/[.,;:!?/\\|()[\]{}<>@#$%^&*"'`~=+\-_]/g, " ").replace(/\s+/g, " ").trim();
+function normalizeTaskText(text5) {
+  return decodeHtmlEntities(text5.replace(/<[^>]*>/g, " ")).toLowerCase().replace(/[.,;:!?/\\|()[\]{}<>@#$%^&*"'`~=+\-_]/g, " ").replace(/\s+/g, " ").trim();
 }
 function levenshtein(a, b2, cap) {
   if (a === b2) return 0;
@@ -22443,9 +22443,9 @@ var TASK_ITEM_OPEN = String.raw`<li\b(?=[^>]*data-type="taskItem")`;
 function taskItemCheckRegex() {
   return new RegExp(String.raw`${TASK_ITEM_OPEN}([^>]*data-checked=")(?:true|false)("[^>]*>.*?<p>)(.*?)(<\/p>)`, "gi");
 }
-function extractTaskItems(html) {
+function extractTaskItems(html3) {
   const items = [];
-  const normalized = normalizeTestsHtml(html);
+  const normalized = normalizeTestsHtml(html3);
   const regex = new RegExp(String.raw`${TASK_ITEM_OPEN}[^>]*data-checked="(true|false)"[^>]*>.*?<p>(.*?)<\/p>`, "gi");
   let match;
   while ((match = regex.exec(normalized)) !== null) {
@@ -22458,53 +22458,53 @@ function extractTaskItems(html) {
   }
   return items;
 }
-function matchTaskItem(text4, html) {
-  const target2 = normalizeTaskText(text4);
+function matchTaskItem(text5, html3) {
+  const target2 = normalizeTaskText(text5);
   if (!target2) return null;
-  const items = extractTaskItems(html);
+  const items = extractTaskItems(html3);
   const key2 = findFuzzyMatch(target2, items.map((i) => i.normalized));
   return key2 ? items.find((i) => i.normalized === key2) ?? null : null;
 }
-function closestTaskText(text4, candidates) {
-  const target2 = normalizeTaskText(text4);
+function closestTaskText(text5, candidates) {
+  const target2 = normalizeTaskText(text5);
   if (!target2) return -1;
   const keys = candidates.map(normalizeTaskText);
   const key2 = findFuzzyMatch(target2, keys.filter(Boolean));
   return key2 ? keys.indexOf(key2) : -1;
 }
-function untickTaskItems(html, itemTexts2) {
-  return setTaskItemsChecked(html, itemTexts2, false);
+function untickTaskItems(html3, itemTexts2) {
+  return setTaskItemsChecked(html3, itemTexts2, false);
 }
-function tickTaskItems(html, itemTexts2) {
-  return setTaskItemsChecked(html, itemTexts2, true);
+function tickTaskItems(html3, itemTexts2) {
+  return setTaskItemsChecked(html3, itemTexts2, true);
 }
-function setTaskItemsChecked(html, itemTexts2, checked) {
-  const keys = extractTaskItems(html).map((i) => i.normalized);
+function setTaskItemsChecked(html3, itemTexts2, checked) {
+  const keys = extractTaskItems(html3).map((i) => i.normalized);
   const hits = new Set(
-    itemTexts2.map((text4) => normalizeTaskText(text4)).filter(Boolean).map((target2) => findFuzzyMatch(target2, keys)).filter((key2) => key2 !== null)
+    itemTexts2.map((text5) => normalizeTaskText(text5)).filter(Boolean).map((target2) => findFuzzyMatch(target2, keys)).filter((key2) => key2 !== null)
   );
-  if (hits.size === 0) return html;
-  return normalizeTestsHtml(html).replace(
+  if (hits.size === 0) return html3;
+  return normalizeTestsHtml(html3).replace(
     taskItemCheckRegex(),
-    (fullMatch, prefix, middle, text4, suffix) => {
-      if (!hits.has(normalizeTaskText(text4))) return fullMatch;
-      return `<li${prefix}${checked}${middle}${text4}${suffix}`.replace(
+    (fullMatch, prefix, middle, text5, suffix) => {
+      if (!hits.has(normalizeTaskText(text5))) return fullMatch;
+      return `<li${prefix}${checked}${middle}${text5}${suffix}`.replace(
         /<input type="checkbox"(?:\s+checked="checked")?>/,
         checked ? '<input type="checkbox" checked="checked">' : '<input type="checkbox">'
       );
     }
   );
 }
-function taskItemSpans(html) {
+function taskItemSpans(html3) {
   const spans = [];
   const open = new RegExp(TASK_ITEM_OPEN, "gi");
   let match;
-  while ((match = open.exec(html)) !== null) {
+  while ((match = open.exec(html3)) !== null) {
     const tags = /<\/?li\b[^>]*>/gi;
     tags.lastIndex = match.index;
     let depth2 = 0;
     let tag;
-    while ((tag = tags.exec(html)) !== null) {
+    while ((tag = tags.exec(html3)) !== null) {
       depth2 += tag[0][1] === "/" ? -1 : 1;
       if (depth2 === 0) break;
     }
@@ -22515,22 +22515,22 @@ function taskItemSpans(html) {
   }
   return spans;
 }
-function noteSpans(html) {
+function noteSpans(html3) {
   const spans = [];
   const tags = /<(\/?)li\b[^>]*>|<p\b[^>]*>([\s\S]*?)<\/p>/gi;
   let depth2 = 0;
   let tag;
-  while ((tag = tags.exec(html)) !== null) {
+  while ((tag = tags.exec(html3)) !== null) {
     if (tag[2] === void 0) depth2 = Math.max(0, depth2 + (tag[1] ? -1 : 1));
     else if (depth2 === 0) spans.push({ start: tag.index, end: tag.index + tag[0].length, text: tag[2] });
   }
   return spans;
 }
 function matchRevisions(normalizedHtml, revisions) {
-  const keyOf = (html) => normalizeTaskText(plainTaskText(html.replace(/<br\s*\/?>/gi, " ")));
+  const keyOf = (html3) => normalizeTaskText(plainTaskText(html3.replace(/<br\s*\/?>/gi, " ")));
   const items = taskItemSpans(normalizedHtml).map((span) => {
-    const text4 = normalizedHtml.slice(span.start, span.end).match(/<p[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? "";
-    return { ...span, kind: "item", key: keyOf(text4) };
+    const text5 = normalizedHtml.slice(span.start, span.end).match(/<p[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? "";
+    return { ...span, kind: "item", key: keyOf(text5) };
   });
   const notes = noteSpans(normalizedHtml).map((span) => ({ start: span.start, end: span.end, kind: "note", key: keyOf(span.text) }));
   const taken = /* @__PURE__ */ new Set();
@@ -22543,11 +22543,11 @@ function matchRevisions(normalizedHtml, revisions) {
     return { start: span.start, end: span.end, kind: span.kind };
   });
 }
-function findRevisionTargets(html, revisions) {
-  return matchRevisions(normalizeTestsHtml(html || ""), revisions).map((span) => span !== null);
+function findRevisionTargets(html3, revisions) {
+  return matchRevisions(normalizeTestsHtml(html3 || ""), revisions).map((span) => span !== null);
 }
-function reviseTaskItems(html, revisions) {
-  const normalized = normalizeTestsHtml(html || "");
+function reviseTaskItems(html3, revisions) {
+  const normalized = normalizeTestsHtml(html3 || "");
   const matches = matchRevisions(normalized, revisions);
   const replacements = /* @__PURE__ */ new Map();
   const missing = [];
@@ -22557,7 +22557,7 @@ function reviseTaskItems(html, revisions) {
     if (!span || !fresh) missing.push(revision.from);
     else replacements.set(span.start, { end: span.end, html: fresh });
   });
-  if (missing.length > 0 || replacements.size === 0) return { html, missing };
+  if (missing.length > 0 || replacements.size === 0) return { html: html3, missing };
   let out = "";
   let cursor = 0;
   for (const start of [...replacements.keys()].sort((a, b2) => a - b2)) {
@@ -22567,18 +22567,18 @@ function reviseTaskItems(html, revisions) {
   }
   return { html: out + normalized.slice(cursor), missing };
 }
-function taskItemHtml(text4) {
-  const line = text4.replace(/^\s*(?:[-*+]\s+)?(?:\[[ xX]\]\s*)?/, "").replace(/\s+/g, " ").trim();
+function taskItemHtml(text5) {
+  const line = text5.replace(/^\s*(?:[-*+]\s+)?(?:\[[ xX]\]\s*)?/, "").replace(/\s+/g, " ").trim();
   if (!line) return null;
-  const html = markdownToTiptapHtml(`- [ ] ${line}`);
-  const span = taskItemSpans(html)[0];
-  return span ? html.slice(span.start, span.end) : null;
+  const html3 = markdownToTiptapHtml(`- [ ] ${line}`);
+  const span = taskItemSpans(html3)[0];
+  return span ? html3.slice(span.start, span.end) : null;
 }
-function noteHtml(text4) {
-  const line = text4.replace(/^\s*(?:[-*+]\s+)?(?:\[[ xX]\]\s*)?/, "").replace(/\s+/g, " ").trim();
+function noteHtml(text5) {
+  const line = text5.replace(/^\s*(?:[-*+]\s+)?(?:\[[ xX]\]\s*)?/, "").replace(/\s+/g, " ").trim();
   if (!line) return null;
-  const html = markdownToTiptapHtml(line).trim();
-  return /^<p>[\s\S]*<\/p>$/i.test(html) && !/<\/p>[\s\S]*<p>/i.test(html) ? html : null;
+  const html3 = markdownToTiptapHtml(line).trim();
+  return /^<p>[\s\S]*<\/p>$/i.test(html3) && !/<\/p>[\s\S]*<p>/i.test(html3) ? html3 : null;
 }
 function countRetainedItems(existingHtml, newHtml) {
   const existing = extractTaskItems(existingHtml);
@@ -22650,13 +22650,13 @@ function mergeTestCheckState(existingHtml, newHtml) {
   for (const item of existingItems) checkedMap.set(item.normalized, item.checked);
   return normalizeTestsHtml(newHtml).replace(
     taskItemCheckRegex(),
-    (fullMatch, prefix, middle, text4, suffix) => {
-      const normalized = normalizeTaskText(text4);
+    (fullMatch, prefix, middle, text5, suffix) => {
+      const normalized = normalizeTaskText(text5);
       if (!normalized) return fullMatch;
       const matchedKey = findFuzzyMatch(normalized, existingKeys);
       const wasChecked = matchedKey ? checkedMap.get(matchedKey) : false;
       if (wasChecked) {
-        const result = `<li${prefix}true${middle}${text4}${suffix}`;
+        const result = `<li${prefix}true${middle}${text5}${suffix}`;
         return result.replace(
           /<input type="checkbox"(?:\s+checked="checked")?>/,
           '<input type="checkbox" checked="checked">'
@@ -22676,14 +22676,14 @@ function mergeStaleTestWrite(existingHtml, formHtml) {
   const existingNormalized = normalizeTestsHtml(existingHtml);
   const updatedExisting = existingNormalized.replace(
     taskItemCheckRegex(),
-    (fullMatch, prefix, middle, text4, suffix) => {
-      const normalized = normalizeTaskText(text4);
+    (fullMatch, prefix, middle, text5, suffix) => {
+      const normalized = normalizeTaskText(text5);
       if (!normalized) return fullMatch;
       const matchedKey = findFuzzyMatch(normalized, formKeys);
       if (!matchedKey) return fullMatch;
       const formState = formByKey.get(matchedKey);
       if (!formState) return fullMatch;
-      const result = `<li${prefix}${formState.checked}${middle}${text4}${suffix}`;
+      const result = `<li${prefix}${formState.checked}${middle}${text5}${suffix}`;
       return result.replace(
         /<input type="checkbox"(?:\s+checked="checked")?>/,
         formState.checked ? '<input type="checkbox" checked="checked">' : '<input type="checkbox">'
@@ -22701,27 +22701,27 @@ function mergeStaleTestWrite(existingHtml, formHtml) {
   }).join("\n");
   return updatedExisting.replace(/<\/ul>\s*$/i, `${appendHtml}</ul>`);
 }
-function testScenariosToMarkdown(html) {
-  if (!html) return "";
+function testScenariosToMarkdown(html3) {
+  if (!html3) return "";
   const parts = [];
   const tokenRegex = /<h([1-6])[^>]*>([\s\S]*?)<\/h[1-6]>|<li([^>]*data-type="taskItem"[^>]*)>([\s\S]*?)<\/li>|<p[^>]*>([\s\S]*?)<\/p>/gi;
   let match;
-  while ((match = tokenRegex.exec(html)) !== null) {
+  while ((match = tokenRegex.exec(html3)) !== null) {
     const [, hLevel, hText, liAttrs, liBody, pText] = match;
     if (hLevel) {
       const level = Math.min(parseInt(hLevel, 10), 6);
-      const text4 = hText.replace(/<[^>]*>/g, "").trim();
-      if (text4) parts.push(`${"#".repeat(level)} ${text4}`);
+      const text5 = hText.replace(/<[^>]*>/g, "").trim();
+      if (text5) parts.push(`${"#".repeat(level)} ${text5}`);
     } else if (liAttrs !== void 0) {
       const checkedMatch = liAttrs.match(/data-checked="(true|false)"/i);
       const checked = checkedMatch ? checkedMatch[1] === "true" : false;
       const inner = liBody.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
-      const text4 = (inner ? inner[1] : liBody).replace(/<[^>]*>/g, "").trim();
-      if (text4) parts.push(`- [${checked ? "x" : " "}] ${text4}`);
+      const text5 = (inner ? inner[1] : liBody).replace(/<[^>]*>/g, "").trim();
+      if (text5) parts.push(`- [${checked ? "x" : " "}] ${text5}`);
     } else if (pText) {
-      const text4 = pText.replace(/<[^>]*>/g, "").trim();
-      if (text4 && !text4.includes("[ ]") && !text4.includes("[x]")) {
-        parts.push(text4);
+      const text5 = pText.replace(/<[^>]*>/g, "").trim();
+      if (text5 && !text5.includes("[ ]") && !text5.includes("[x]")) {
+        parts.push(text5);
       }
     }
   }
@@ -22730,11 +22730,11 @@ function testScenariosToMarkdown(html) {
 function plainTaskText(rawText) {
   return decodeHtmlEntities(rawText.replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
 }
-function normalizeHeading(text4) {
-  return decodeHtmlEntities(text4.replace(/<[^>]*>/g, "")).replace(/[*_`]/g, "").replace(/\s+/g, " ").trim().replace(/\s*:$/, "").toLocaleLowerCase("tr");
+function normalizeHeading(text5) {
+  return decodeHtmlEntities(text5.replace(/<[^>]*>/g, "")).replace(/[*_`]/g, "").replace(/\s+/g, " ").trim().replace(/\s*:$/, "").toLocaleLowerCase("tr");
 }
-function dedupeKey(text4) {
-  return normalizeTaskText(decodeHtmlEntities(text4.replace(/<[^>]*>/g, " "))) || null;
+function dedupeKey(text5) {
+  return normalizeTaskText(decodeHtmlEntities(text5.replace(/<[^>]*>/g, " "))) || null;
 }
 function sectionEnd(blocks, headingIdx) {
   const level = blocks[headingIdx].level;
@@ -22814,14 +22814,14 @@ var MD_TASK_PREFIX = /^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s*)?/;
 function tokenizeMarkdownSections(markdown) {
   const blocks = [];
   const lines2 = markdown.replace(/\r\n?/g, "\n").split("\n");
-  let current = [];
+  let current2 = [];
   let currentIsList = false;
   const flush = () => {
-    if (!current.length) return;
-    const raw = current.join("\n");
-    const text4 = currentIsList ? raw.replace(MD_TASK_PREFIX, "") : raw;
-    blocks.push({ key: null, level: 0, raw, dedupe: dedupeKey(text4), list: currentIsList });
-    current = [];
+    if (!current2.length) return;
+    const raw = current2.join("\n");
+    const text5 = currentIsList ? raw.replace(MD_TASK_PREFIX, "") : raw;
+    blocks.push({ key: null, level: 0, raw, dedupe: dedupeKey(text5), list: currentIsList });
+    current2 = [];
     currentIsList = false;
   };
   for (let i = 0; i < lines2.length; i++) {
@@ -22853,11 +22853,11 @@ function tokenizeMarkdownSections(markdown) {
     }
     if (MD_LIST_ITEM.test(line)) {
       flush();
-      current = [line];
+      current2 = [line];
       currentIsList = true;
       continue;
     }
-    current.push(line);
+    current2.push(line);
   }
   flush();
   return blocks;
@@ -22880,18 +22880,18 @@ function mergeTestMarkdownSections(existing, incoming) {
   return { markdown: joinMarkdownBlocks(blocks), added };
 }
 var HTML_VOID_TAG = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i;
-function splitTopLevelHtml(html) {
+function splitTopLevelHtml(html3) {
   const parts = [];
   const tagRe = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b[^>]*?(\/?)>/g;
   let depth2 = 0;
   let start = -1;
   let lastEnd = 0;
   let match;
-  while ((match = tagRe.exec(html)) !== null) {
+  while ((match = tagRe.exec(html3)) !== null) {
     if (!match[2]) continue;
     if (depth2 === 0) {
-      const text4 = html.slice(lastEnd, match.index).trim();
-      if (text4) parts.push(`<p>${text4}</p>`);
+      const text5 = html3.slice(lastEnd, match.index).trim();
+      if (text5) parts.push(`<p>${text5}</p>`);
       start = match.index;
     }
     const closing = match[1] === "/";
@@ -22900,17 +22900,17 @@ function splitTopLevelHtml(html) {
     else if (!selfClosing) depth2++;
     if (depth2 < 0) return null;
     if (depth2 === 0) {
-      parts.push(html.slice(start, tagRe.lastIndex));
+      parts.push(html3.slice(start, tagRe.lastIndex));
       lastEnd = tagRe.lastIndex;
     }
   }
   if (depth2 !== 0) return null;
-  const tail = html.slice(lastEnd).trim();
+  const tail = html3.slice(lastEnd).trim();
   if (tail) parts.push(`<p>${tail}</p>`);
   return parts;
 }
-function tokenizeHtmlSections(html) {
-  const parts = splitTopLevelHtml(html);
+function tokenizeHtmlSections(html3) {
+  const parts = splitTopLevelHtml(html3);
   if (!parts) return null;
   return parts.map((raw) => {
     const heading = raw.match(/^<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>$/i);
@@ -22962,23 +22962,23 @@ function isVerifyScope(value) {
   return value === "next" || value === "all";
 }
 var CORE_HEADING = /^(core\s*flow|temel\s*ak[ıi][şs])$/;
-function isCoreHeading(text4) {
-  return CORE_HEADING.test(headingText(text4).toLowerCase());
+function isCoreHeading(text5) {
+  return CORE_HEADING.test(headingText(text5).toLowerCase());
 }
 var H2 = /<h2\b[^>]*>([\s\S]*?)<\/h2>/gi;
-function countChecks(html) {
-  const checked = (html.match(/data-checked="true"/g) || []).length;
-  const unchecked = (html.match(/data-checked="false"/g) || []).length;
+function countChecks(html3) {
+  const checked = (html3.match(/data-checked="true"/g) || []).length;
+  const unchecked = (html3.match(/data-checked="false"/g) || []).length;
   return { checked, total: checked + unchecked };
 }
 function headingText(raw) {
   return plainTextLabel(raw).replace(/^#+\s*/, "");
 }
-function splitSections(html) {
+function splitSections(html3) {
   const headings = [];
   H2.lastIndex = 0;
   let match;
-  while ((match = H2.exec(html)) !== null) {
+  while ((match = H2.exec(html3)) !== null) {
     headings.push({
       heading: headingText(match[1]),
       bodyStart: match.index + match[0].length
@@ -22986,72 +22986,72 @@ function splitSections(html) {
   }
   return headings.map((h, index) => {
     const next = headings[index + 1];
-    const end = next ? html.lastIndexOf("<h2", next.bodyStart) : html.length;
-    return { heading: h.heading, label: h.heading.toLowerCase(), body: html.slice(h.bodyStart, end) };
+    const end = next ? html3.lastIndexOf("<h2", next.bodyStart) : html3.length;
+    return { heading: h.heading, label: h.heading.toLowerCase(), body: html3.slice(h.bodyStart, end) };
   });
 }
-function coreFlowFirst(html) {
+function coreFlowFirst(html3) {
   const starts = [];
   H2.lastIndex = 0;
   let match;
-  while ((match = H2.exec(html)) !== null) {
+  while ((match = H2.exec(html3)) !== null) {
     starts.push({ start: match.index, core: CORE_HEADING.test(headingText(match[1]).toLowerCase()) });
   }
   const coreIndex = starts.findIndex((s) => s.core);
-  if (coreIndex <= 0) return html;
+  if (coreIndex <= 0) return html3;
   const first = starts[0].start;
   const coreStart = starts[coreIndex].start;
-  const coreEnd = starts[coreIndex + 1]?.start ?? html.length;
-  return html.slice(0, first) + html.slice(coreStart, coreEnd) + html.slice(first, coreStart) + html.slice(coreEnd);
+  const coreEnd = starts[coreIndex + 1]?.start ?? html3.length;
+  return html3.slice(0, first) + html3.slice(coreStart, coreEnd) + html3.slice(first, coreStart) + html3.slice(coreEnd);
 }
 var SPLIT_FLOWS_HEADING = "End-to-end";
 var SPLIT_FLOWS_LABEL = SPLIT_FLOWS_HEADING.toLowerCase();
 var CHAIN_REGRESSION_HEADING = "Chain regression";
 var CHAIN_REGRESSION_LABEL = CHAIN_REGRESSION_HEADING.toLowerCase();
-function isChainRegressionHeading(text4) {
-  return headingText(text4).toLowerCase().startsWith(CHAIN_REGRESSION_LABEL);
+function isChainRegressionHeading(text5) {
+  return headingText(text5).toLowerCase().startsWith(CHAIN_REGRESSION_LABEL);
 }
 var CHAIN_LEFTOVERS_HEADING = "Chain leftovers";
 var CHAIN_LEFTOVERS_LABEL = CHAIN_LEFTOVERS_HEADING.toLowerCase();
-function isChainLeftoversHeading(text4) {
-  return headingText(text4).toLowerCase().startsWith(CHAIN_LEFTOVERS_LABEL);
+function isChainLeftoversHeading(text5) {
+  return headingText(text5).toLowerCase().startsWith(CHAIN_LEFTOVERS_LABEL);
 }
-function sectionBlocks(html) {
+function sectionBlocks(html3) {
   const starts = [];
   H2.lastIndex = 0;
   let match;
-  while ((match = H2.exec(html)) !== null) {
+  while ((match = H2.exec(html3)) !== null) {
     starts.push({ label: headingText(match[1]).toLowerCase(), start: match.index });
   }
-  return starts.map((s, index) => ({ ...s, end: starts[index + 1]?.start ?? html.length }));
+  return starts.map((s, index) => ({ ...s, end: starts[index + 1]?.start ?? html3.length }));
 }
-function groupSectionsHtml(html, groups) {
+function groupSectionsHtml(html3, groups) {
   const wanted = new Set(groups.map((group) => `${group.heading.toLowerCase()}${group.occurrence}`));
   const seen = /* @__PURE__ */ new Map();
   let out = "";
-  for (const block of sectionBlocks(html)) {
+  for (const block of sectionBlocks(html3)) {
     const occurrence = (seen.get(block.label) ?? 0) + 1;
     seen.set(block.label, occurrence);
-    if (wanted.has(`${block.label}${occurrence}`)) out += html.slice(block.start, block.end);
+    if (wanted.has(`${block.label}${occurrence}`)) out += html3.slice(block.start, block.end);
   }
   return out;
 }
-function withoutSplitFlows(html) {
-  let rest = html;
-  for (const block of sectionBlocks(html).reverse()) {
+function withoutSplitFlows(html3) {
+  let rest = html3;
+  for (const block of sectionBlocks(html3).reverse()) {
     if (block.label === SPLIT_FLOWS_LABEL || block.label.startsWith(CHAIN_REGRESSION_LABEL) || block.label.startsWith(CHAIN_LEFTOVERS_LABEL)) {
       rest = rest.slice(0, block.start) + rest.slice(block.end);
     }
   }
   return rest;
 }
-function chainRegressionSectionsHtml(html) {
-  if (!html) return "";
-  return sectionBlocks(html).filter((block) => block.label.startsWith(CHAIN_REGRESSION_LABEL)).map((block) => html.slice(block.start, block.end)).join("");
+function chainRegressionSectionsHtml(html3) {
+  if (!html3) return "";
+  return sectionBlocks(html3).filter((block) => block.label.startsWith(CHAIN_REGRESSION_LABEL)).map((block) => html3.slice(block.start, block.end)).join("");
 }
-function chainLeftoversSectionsHtml(html) {
-  if (!html) return "";
-  return sectionBlocks(html).filter((block) => block.label.startsWith(CHAIN_LEFTOVERS_LABEL)).map((block) => html.slice(block.start, block.end)).join("");
+function chainLeftoversSectionsHtml(html3) {
+  if (!html3) return "";
+  return sectionBlocks(html3).filter((block) => block.label.startsWith(CHAIN_LEFTOVERS_LABEL)).map((block) => html3.slice(block.start, block.end)).join("");
 }
 function coveredLeftovers(parentTests) {
   const out = /* @__PURE__ */ new Map();
@@ -23066,42 +23066,42 @@ function coveredLeftovers(parentTests) {
   }
   return out;
 }
-function insertChainLeftovers(html, groupsHtml) {
-  if (!groupsHtml) return html;
-  const regression = sectionBlocks(html).filter((block) => block.label.startsWith(CHAIN_REGRESSION_LABEL));
-  if (regression.length === 0) return insertChainRegression(html, groupsHtml);
+function insertChainLeftovers(html3, groupsHtml) {
+  if (!groupsHtml) return html3;
+  const regression = sectionBlocks(html3).filter((block) => block.label.startsWith(CHAIN_REGRESSION_LABEL));
+  if (regression.length === 0) return insertChainRegression(html3, groupsHtml);
   const at = regression[regression.length - 1].end;
-  return html.slice(0, at) + groupsHtml + html.slice(at);
+  return html3.slice(0, at) + groupsHtml + html3.slice(at);
 }
-function insertChainRegression(html, groupsHtml) {
-  if (!groupsHtml) return html;
-  const flows = sectionBlocks(html).filter((block) => block.label === SPLIT_FLOWS_LABEL);
-  if (flows.length === 0) return html + groupsHtml;
-  const at = hasOwnChecklist(html) ? flows[0].start : flows[flows.length - 1].end;
-  return html.slice(0, at) + groupsHtml + html.slice(at);
+function insertChainRegression(html3, groupsHtml) {
+  if (!groupsHtml) return html3;
+  const flows = sectionBlocks(html3).filter((block) => block.label === SPLIT_FLOWS_LABEL);
+  if (flows.length === 0) return html3 + groupsHtml;
+  const at = hasOwnChecklist(html3) ? flows[0].start : flows[flows.length - 1].end;
+  return html3.slice(0, at) + groupsHtml + html3.slice(at);
 }
-function hasOwnChecklist(html) {
-  if (!html) return false;
-  return plainTextLabel(withoutSplitFlows(html)) !== "";
+function hasOwnChecklist(html3) {
+  if (!html3) return false;
+  return plainTextLabel(withoutSplitFlows(html3)) !== "";
 }
-function flowsOnlyChecklist(html) {
-  if (!html || hasOwnChecklist(html)) return false;
-  return splitSections(html).some((s) => s.label === SPLIT_FLOWS_LABEL && countChecks(s.body).total > 0);
+function flowsOnlyChecklist(html3) {
+  if (!html3 || hasOwnChecklist(html3)) return false;
+  return splitSections(html3).some((s) => s.label === SPLIT_FLOWS_LABEL && countChecks(s.body).total > 0);
 }
 function finalTestNote(children) {
   const verb = children === 1 ? "child card is" : "child cards are";
   return `<p>All ${children} ${verb} ready; no plan was written.</p>`;
 }
 var FINAL_TEST_NOTE = /^All \d+ child cards? (?:is|are) ready; no plan was written\.$/;
-function isFinalTestNote(html) {
-  return FINAL_TEST_NOTE.test(plainTextLabel(html ?? ""));
+function isFinalTestNote(html3) {
+  return FINAL_TEST_NOTE.test(plainTextLabel(html3 ?? ""));
 }
 function appendFinalTestPlanNote(description, note) {
-  const text4 = note.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\r?\n/g, "<br>");
-  return `${description ?? ""}<p><strong>The final test showed (plan only this):</strong> ${text4}</p>`;
+  const text5 = note.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\r?\n/g, "<br>");
+  return `${description ?? ""}<p><strong>The final test showed (plan only this):</strong> ${text5}</p>`;
 }
-function hasRealPlan(html) {
-  return plainTextLabel(html ?? "") !== "" && !isFinalTestNote(html);
+function hasRealPlan(html3) {
+  return plainTextLabel(html3 ?? "") !== "" && !isFinalTestNote(html3);
 }
 function carrySplitFlows(newHtml, previousHtml) {
   const regression = chainRegressionSectionsHtml(newHtml) ? "" : chainRegressionSectionsHtml(previousHtml);
@@ -23114,13 +23114,13 @@ function carryFlows(newHtml, previousHtml) {
   const flows = sectionBlocks(previousHtml).filter((b2) => b2.label === SPLIT_FLOWS_LABEL).map((b2) => previousHtml.slice(b2.start, b2.end)).join("");
   return flows ? newHtml + flows : newHtml;
 }
-function parseTestProgress(html) {
-  if (!html) return null;
-  const overall = countChecks(html);
+function parseTestProgress(html3) {
+  if (!html3) return null;
+  const overall = countChecks(html3);
   if (overall.total === 0) return null;
-  const sections = splitSections(html);
+  const sections = splitSections(html3);
   const coreIndex = sections.findIndex((s) => CORE_HEADING.test(s.label));
-  const flowsIndex = coreIndex === -1 && flowsOnlyChecklist(html) ? sections.findIndex((s) => s.label === SPLIT_FLOWS_LABEL && countChecks(s.body).total > 0) : -1;
+  const flowsIndex = coreIndex === -1 && flowsOnlyChecklist(html3) ? sections.findIndex((s) => s.label === SPLIT_FLOWS_LABEL && countChecks(s.body).total > 0) : -1;
   const seen = /* @__PURE__ */ new Map();
   const groups = [];
   sections.forEach((section2, index) => {
@@ -23132,7 +23132,7 @@ function parseTestProgress(html) {
     const core2 = index === coreIndex || flows;
     const open = index === coreIndex ? [] : sectionItems(section2.body, false);
     const afterMerge = open.filter(isAfterMergeItem).length;
-    const manual = open.filter((text4) => isManualItem(text4) && !isAfterMergeItem(text4)).length;
+    const manual = open.filter((text5) => isManualItem(text5) && !isAfterMergeItem(text5)).length;
     groups.push({ heading: section2.heading, occurrence, core: core2, ...flows ? { flows } : {}, ...counts, manual, afterMerge });
   });
   const core = groups.find((g) => g.core);
@@ -23146,13 +23146,13 @@ function sectionItems(body, checked) {
   let match;
   while ((match = pattern.exec(body)) !== null) {
     if (match[1] === "true" !== checked) continue;
-    const text4 = headingText(match[2]);
-    if (text4) texts.push(text4);
+    const text5 = headingText(match[2]);
+    if (text5) texts.push(text5);
   }
   return texts;
 }
-function itemTexts(html, groups, checked) {
-  const sections = splitSections(html);
+function itemTexts(html3, groups, checked) {
+  const sections = splitSections(html3);
   const seen = /* @__PURE__ */ new Map();
   const texts = [];
   for (const section2 of sections) {
@@ -23163,37 +23163,37 @@ function itemTexts(html, groups, checked) {
   }
   return texts;
 }
-function untickedItemTexts(html, groups) {
-  return itemTexts(html, groups, false);
+function untickedItemTexts(html3, groups) {
+  return itemTexts(html3, groups, false);
 }
-function tickedCoreItemTexts(html, progress) {
+function tickedCoreItemTexts(html3, progress) {
   const core = progress?.groups.find((g) => g.core);
-  return core && core.checked > 0 ? itemTexts(html, [core], true) : [];
+  return core && core.checked > 0 ? itemTexts(html3, [core], true) : [];
 }
-function recheckCandidateTexts(html, progress, tickedShotless) {
-  const wanted = /* @__PURE__ */ new Set([...tickedCoreItemTexts(html, progress), ...tickedShotless]);
+function recheckCandidateTexts(html3, progress, tickedShotless) {
+  const wanted = /* @__PURE__ */ new Set([...tickedCoreItemTexts(html3, progress), ...tickedShotless]);
   if (wanted.size === 0) return [];
-  const all = progress ? itemTexts(html, progress.groups, true) : [];
+  const all = progress ? itemTexts(html3, progress.groups, true) : [];
   return distinctItems([...all.filter((item) => wanted.has(item)), ...wanted]);
 }
 function distinctItems(items) {
   return Array.from(new Set((items ?? []).map((item) => item.trim()).filter(Boolean)));
 }
-function pickCurrentItems(picked, current) {
+function pickCurrentItems(picked, current2) {
   const asked = distinctItems(picked);
-  const items = asked.filter((item) => current.includes(item));
+  const items = asked.filter((item) => current2.includes(item));
   return { items, dropped: asked.length - items.length };
 }
 function runnableLeft(group) {
   return group.total - group.checked - group.manual - (group.afterMerge ?? 0) - (group.parked ?? 0);
 }
-function withParkedItems(progress, html, parked) {
+function withParkedItems(progress, html3, parked) {
   if (!progress || parked.length === 0) return progress;
   const wanted = new Set(parked.map((item) => item.trim()));
   const groups = progress.groups.map((group) => {
     const manualCounts = !group.core || !!group.flows;
-    const open = itemTexts(html, [group], false).filter((text4) => !(manualCounts && isPersonsItem(text4)));
-    const count = open.filter((text4) => wanted.has(text4.trim())).length;
+    const open = itemTexts(html3, [group], false).filter((text5) => !(manualCounts && isPersonsItem(text5)));
+    const count = open.filter((text5) => wanted.has(text5.trim())).length;
     return count > 0 ? { ...group, parked: count } : group;
   });
   return { ...progress, groups };
@@ -23262,64 +23262,64 @@ var UI_ITEM_TOKEN = "[ui]";
 var MANUAL_ITEM_TOKEN = "[manual]";
 var AFTER_MERGE_ITEM_TOKEN = "[after-merge]";
 var ITEM_TOKEN_PATTERN = /(?:\s*\[(?:ui|manual|after-merge)\])+\s*$/i;
-function itemTokensStart(text4) {
-  return ITEM_TOKEN_PATTERN.exec(text4)?.index ?? text4.length;
+function itemTokensStart(text5) {
+  return ITEM_TOKEN_PATTERN.exec(text5)?.index ?? text5.length;
 }
-function itemTokens(text4) {
-  return ITEM_TOKEN_PATTERN.exec(text4)?.[0].toLowerCase() ?? "";
+function itemTokens(text5) {
+  return ITEM_TOKEN_PATTERN.exec(text5)?.[0].toLowerCase() ?? "";
 }
-function isUiItem(text4) {
-  return itemTokens(text4).includes(UI_ITEM_TOKEN);
+function isUiItem(text5) {
+  return itemTokens(text5).includes(UI_ITEM_TOKEN);
 }
-function isManualItem(text4) {
-  return itemTokens(text4).includes(MANUAL_ITEM_TOKEN);
+function isManualItem(text5) {
+  return itemTokens(text5).includes(MANUAL_ITEM_TOKEN);
 }
-function isAfterMergeItem(text4) {
-  return itemTokens(text4).includes(AFTER_MERGE_ITEM_TOKEN);
+function isAfterMergeItem(text5) {
+  return itemTokens(text5).includes(AFTER_MERGE_ITEM_TOKEN);
 }
-function isPersonsItem(text4) {
-  return isManualItem(text4) || isAfterMergeItem(text4);
+function isPersonsItem(text5) {
+  return isManualItem(text5) || isAfterMergeItem(text5);
 }
-function isCopySetupItem(text4) {
-  return /verify-server`?\s+start\b/i.test(text4);
+function isCopySetupItem(text5) {
+  return /verify-server`?\s+start\b/i.test(text5);
 }
 var NEEDS_PRE_VERIFY_REASON = "This item needs Pre-verify \u2014 run Pre-verify from the card";
-function stripItemTokens(text4) {
-  return text4.replace(ITEM_TOKEN_PATTERN, "").replace(/\s+/g, " ").trim();
+function stripItemTokens(text5) {
+  return text5.replace(ITEM_TOKEN_PATTERN, "").replace(/\s+/g, " ").trim();
 }
-function manualItemTexts(html, groups) {
-  return untickedItemTexts(html, groups.filter((g) => !g.core || g.flows)).filter(isPersonsItem);
+function manualItemTexts(html3, groups) {
+  return untickedItemTexts(html3, groups.filter((g) => !g.core || g.flows)).filter(isPersonsItem);
 }
-function runnableItemTexts(html, groups) {
-  const manual = new Set(manualItemTexts(html, groups));
-  return untickedItemTexts(html, groups).filter((text4) => !manual.has(text4));
+function runnableItemTexts(html3, groups) {
+  const manual = new Set(manualItemTexts(html3, groups));
+  return untickedItemTexts(html3, groups).filter((text5) => !manual.has(text5));
 }
 var MANUAL_ITEM_LIMIT = 2;
 var AFTER_MERGE_ITEM_LIMIT = 2;
-function afterMergeItemsOutsideCore(html) {
-  const sections = splitSections(html);
+function afterMergeItemsOutsideCore(html3) {
+  const sections = splitSections(html3);
   const coreIndex = sections.findIndex((s) => CORE_HEADING.test(s.label));
   return sections.filter((_2, index) => index !== coreIndex).flatMap((s) => [...sectionItems(s.body, false), ...sectionItems(s.body, true)]).filter(isAfterMergeItem);
 }
 function afterMergeOverLimit(previous, next) {
   const before = new Set(afterMergeItemsOutsideCore(previous).map(stripItemTokens));
   const items = afterMergeItemsOutsideCore(next);
-  const added = items.filter((text4) => !before.has(stripItemTokens(text4)));
+  const added = items.filter((text5) => !before.has(stripItemTokens(text5)));
   return added.slice(Math.max(0, AFTER_MERGE_ITEM_LIMIT - (items.length - added.length)));
 }
 function afterMergeLimitMessage(tool, items) {
   const list2 = items.map((item) => `"${item}"`).join(", ");
   return `${tool} refused, nothing written: at most ${AFTER_MERGE_ITEM_LIMIT} [after-merge] items outside the core flow, and this write adds ${items.length} past that \u2014 ${list2}. [after-merge] is only for a check that needs the change truly on main: a release cut from main, another card or session taking it from main, a backfill on the live DB. A merge itself still runs on a verify-server copy. Drop the token from those items and write again.`;
 }
-function manualItemsOutsideCore(html) {
-  const sections = splitSections(html);
+function manualItemsOutsideCore(html3) {
+  const sections = splitSections(html3);
   const coreIndex = sections.findIndex((s) => CORE_HEADING.test(s.label));
-  return sections.filter((_2, index) => index !== coreIndex).flatMap((s) => [...sectionItems(s.body, false), ...sectionItems(s.body, true)]).filter((text4) => isManualItem(text4) && !isAfterMergeItem(text4));
+  return sections.filter((_2, index) => index !== coreIndex).flatMap((s) => [...sectionItems(s.body, false), ...sectionItems(s.body, true)]).filter((text5) => isManualItem(text5) && !isAfterMergeItem(text5));
 }
 function manualOverLimit(previous, next) {
   const before = new Set(manualItemsOutsideCore(previous).map(stripItemTokens));
   const items = manualItemsOutsideCore(next);
-  const added = items.filter((text4) => !before.has(stripItemTokens(text4)));
+  const added = items.filter((text5) => !before.has(stripItemTokens(text5)));
   return added.slice(Math.max(0, MANUAL_ITEM_LIMIT - (items.length - added.length)));
 }
 function manualLimitMessage(tool, items) {
@@ -23330,10 +23330,10 @@ function manualDroppedWarning(items) {
   return `[manual] dropped from ${items.length} item${items.length === 1 ? "" : "s"} past the limit of ${MANUAL_ITEM_LIMIT} \u2014 pre-verify runs ${items.length === 1 ? "it" : "them"}: ${items.map((item) => `"${item}"`).join(", ")}`;
 }
 var TRAILING_MANUAL = /\s*(?:<code>\s*)?\[manual\](?:\s*<\/code>)?(?=(?:\s|<\/?(?:p|div|code|strong|em)>|\[(?:ui|after-merge)\])*$)/i;
-function dropManualTokens(html, items) {
-  if (items.length === 0) return html;
+function dropManualTokens(html3, items) {
+  if (items.length === 0) return html3;
   const left = [...items];
-  return html.replace(new RegExp(ITEM.source, ITEM.flags), (li, _checked, inner) => {
+  return html3.replace(new RegExp(ITEM.source, ITEM.flags), (li, _checked, inner) => {
     const index = left.indexOf(headingText(inner));
     if (index === -1) return li;
     left.splice(index, 1);
@@ -23341,10 +23341,10 @@ function dropManualTokens(html, items) {
   });
 }
 var TRAILING_AFTER_MERGE = /\s*(?:<code>\s*)?\[after-merge\](?:\s*<\/code>)?(?=(?:\s|<\/?(?:p|div|code|strong|em)>|\[(?:ui|manual)\])*$)/i;
-function dropAfterMergeTokens(html, items) {
-  if (items.length === 0) return html;
+function dropAfterMergeTokens(html3, items) {
+  if (items.length === 0) return html3;
   const left = [...items];
-  return html.replace(new RegExp(ITEM.source, ITEM.flags), (li, _checked, inner) => {
+  return html3.replace(new RegExp(ITEM.source, ITEM.flags), (li, _checked, inner) => {
     const index = left.indexOf(headingText(inner));
     if (index === -1) return li;
     left.splice(index, 1);
@@ -23354,21 +23354,21 @@ function dropAfterMergeTokens(html, items) {
 function afterMergeDroppedWarning(items) {
   return `[after-merge] dropped from ${items.length} item${items.length === 1 ? "" : "s"} past the limit of ${AFTER_MERGE_ITEM_LIMIT} \u2014 pre-verify runs ${items.length === 1 ? "it" : "them"}: ${items.map((item) => `"${item}"`).join(", ")}`;
 }
-function markManualItems(html, items) {
-  if (items.length === 0) return html;
+function markManualItems(html3, items) {
+  if (items.length === 0) return html3;
   const left = [...items];
-  return html.replace(new RegExp(ITEM.source, ITEM.flags), (li, _checked, inner) => {
-    const text4 = headingText(inner);
-    const index = left.indexOf(text4);
+  return html3.replace(new RegExp(ITEM.source, ITEM.flags), (li, _checked, inner) => {
+    const text5 = headingText(inner);
+    const index = left.indexOf(text5);
     if (index === -1) return li;
     left.splice(index, 1);
     const closing = inner.lastIndexOf("</p>");
-    const tokened = isManualItem(text4) ? inner : closing === -1 ? `${inner} ${MANUAL_ITEM_TOKEN}` : `${inner.slice(0, closing)} ${MANUAL_ITEM_TOKEN}${inner.slice(closing)}`;
+    const tokened = isManualItem(text5) ? inner : closing === -1 ? `${inner} ${MANUAL_ITEM_TOKEN}` : `${inner.slice(0, closing)} ${MANUAL_ITEM_TOKEN}${inner.slice(closing)}`;
     return li.replace(inner, () => tokened).replace('data-checked="true"', 'data-checked="false"').replace(/\s+checked="checked"/, "");
   });
 }
-function uiItemTexts(html, groups) {
-  return runnableItemTexts(html, groups).filter(isUiItem);
+function uiItemTexts(html3, groups) {
+  return runnableItemTexts(html3, groups).filter(isUiItem);
 }
 function preVerifyVisualItems(input) {
   if (input.requested && input.requested.length > 0) return input.requested;
@@ -23379,28 +23379,28 @@ function defaultVisualItems(candidates) {
   const ui = candidates.filter(isUiItem);
   return ui.length > 0 ? ui : candidates;
 }
-function allUiItemTexts(html) {
-  const progress = parseTestProgress(html);
+function allUiItemTexts(html3) {
+  const progress = parseTestProgress(html3);
   if (!progress) return [];
   const later = progress.groups.filter((g) => !g.core || g.flows);
   const manual = new Set(
-    [...itemTexts(html, later, true), ...itemTexts(html, later, false)].filter(isPersonsItem)
+    [...itemTexts(html3, later, true), ...itemTexts(html3, later, false)].filter(isPersonsItem)
   );
-  return [...itemTexts(html, progress.groups, true), ...itemTexts(html, progress.groups, false)].filter(
-    (text4) => isUiItem(text4) && !manual.has(text4)
+  return [...itemTexts(html3, progress.groups, true), ...itemTexts(html3, progress.groups, false)].filter(
+    (text5) => isUiItem(text5) && !manual.has(text5)
   );
 }
-function checklistItems(html) {
-  if (!html) return [];
-  const sections = splitSections(html);
+function checklistItems(html3) {
+  if (!html3) return [];
+  const sections = splitSections(html3);
   const coreIndex = sections.findIndex((s) => CORE_HEADING.test(s.label));
   const items = [];
   sections.forEach((section2, index) => {
     const pattern = new RegExp(ITEM.source, ITEM.flags);
     let match;
     while ((match = pattern.exec(section2.body)) !== null) {
-      const text4 = headingText(match[2]);
-      if (text4) items.push({ heading: section2.heading, core: index === coreIndex, checked: match[1] === "true", text: text4 });
+      const text5 = headingText(match[2]);
+      if (text5) items.push({ heading: section2.heading, core: index === coreIndex, checked: match[1] === "true", text: text5 });
     }
   });
   return items;
@@ -23732,10 +23732,10 @@ function buildTestStyleContract(opts = {}) {
   return body + languageRule;
 }
 function detectCardLanguage(card) {
-  const text4 = `${card.title ?? ""} ${card.description ?? ""}`.slice(0, 300);
-  if (!text4.trim()) return "en";
-  if (/[çğıöşü]/i.test(text4)) return "tr";
-  const stopwordCount = (text4.toLowerCase().match(/\b(ve|bu|bir|için|ile|daha|ama|veya|ancak|nasıl|neden|olmalı|gerekir|göre)\b/g) || []).length;
+  const text5 = `${card.title ?? ""} ${card.description ?? ""}`.slice(0, 300);
+  if (!text5.trim()) return "en";
+  if (/[çğıöşü]/i.test(text5)) return "tr";
+  const stopwordCount = (text5.toLowerCase().match(/\b(ve|bu|bir|için|ile|daha|ama|veya|ancak|nasıl|neden|olmalı|gerekir|göre)\b/g) || []).length;
   if (stopwordCount >= 2) return "tr";
   return "en";
 }
@@ -24329,6 +24329,7 @@ __export(test_report_state_exports, {
   WATCH_OUT_TITLE: () => WATCH_OUT_TITLE,
   afterMergeText: () => afterMergeText,
   cardTestReportState: () => cardTestReportState,
+  caveatText: () => caveatText,
   isLanded: () => isLanded,
   lastRunLine: () => lastRunLine,
   needsYouTitle: () => needsYouTitle,
@@ -24342,12 +24343,12 @@ __export(test_report_state_exports, {
 });
 
 // ../lib/ready-to-merge.ts
-function normalize2(text4) {
-  return stripItemTokens(text4).replace(/[`*_~]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+function normalize2(text5) {
+  return stripItemTokens(text5).replace(/[`*_~]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 }
 function readyToMerge(input) {
-  const html = input.testScenarios ?? "";
-  const progress = parseTestProgress(html);
+  const html3 = input.testScenarios ?? "";
+  const progress = parseTestProgress(html3);
   if (!progress) return { ok: false, missing: ["no checklist"], manualLeft: 0, unticked: 0, left: 0, afterMerge: 0, failed: 0, noShot: 0 };
   const missing = [];
   const manualLeft = manualLeftIn(progress);
@@ -24358,11 +24359,11 @@ function readyToMerge(input) {
   if (manualLeft > 0) missing.push(manualYoursText(manualLeft));
   const runs = input.testReports ?? [];
   const handed = new Set(
-    checklistItems(html).filter((item) => !item.checked && !item.core && isPersonsItem(item.text)).map((item) => normalize2(item.text))
+    checklistItems(html3).filter((item) => !item.checked && !item.core && isPersonsItem(item.text)).map((item) => normalize2(item.text))
   );
   const failed = runs[0]?.items.filter((item) => item.status === "failed" && !handed.has(normalize2(item.item))).length ?? 0;
   if (failed > 0) missing.push(`${failed} failed in the last report`);
-  const noShot = shotlessUiItems(html, runs).length;
+  const noShot = shotlessUiItems(html3, runs).length;
   if (noShot > 0) missing.push(`${noShot} [ui] item${noShot === 1 ? " has" : "s have"} no screenshot`);
   return { ok: missing.length === 0, missing, manualLeft, unticked, left, afterMerge, failed, noShot };
 }
@@ -24374,20 +24375,20 @@ function shotlessUiItems(testScenarios, testReports) {
   for (const run2 of testReports ?? []) {
     for (const item of run2.items) {
       if (item.artifacts.length === 0) continue;
-      const text4 = normalize2(item.item);
-      if (text4.endsWith(CLIP_MARK) && text4.length >= MIN_CLIPPED_LENGTH) clipped.push(text4.slice(0, -CLIP_MARK.length).trimEnd());
-      else shot.add(text4);
+      const text5 = normalize2(item.item);
+      if (text5.endsWith(CLIP_MARK) && text5.length >= MIN_CLIPPED_LENGTH) clipped.push(text5.slice(0, -CLIP_MARK.length).trimEnd());
+      else shot.add(text5);
     }
   }
   return allUiItemTexts(testScenarios ?? "").filter((raw) => {
-    const text4 = normalize2(raw);
-    return !shot.has(text4) && !clipped.some((start) => text4.startsWith(start));
+    const text5 = normalize2(raw);
+    return !shot.has(text5) && !clipped.some((start) => text5.startsWith(start));
   });
 }
 function tickedShotlessUiItems(testScenarios, testReports) {
-  const html = testScenarios ?? "";
-  const ticked = new Set(checklistItems(html).filter((item) => item.checked).map((item) => normalize2(item.text)));
-  return shotlessUiItems(html, testReports).filter((text4) => ticked.has(normalize2(text4)));
+  const html3 = testScenarios ?? "";
+  const ticked = new Set(checklistItems(html3).filter((item) => item.checked).map((item) => normalize2(item.text)));
+  return shotlessUiItems(html3, testReports).filter((text5) => ticked.has(normalize2(text5)));
 }
 function manualYoursText(n) {
   return `${n} [manual] item${n === 1 ? " is" : "s are"} yours`;
@@ -24436,6 +24437,1034 @@ __export(test_report_exports, {
   testReportMissingItems: () => testReportMissingItems,
   testReportSupersededItems: () => testReportSupersededItems
 });
+
+// ../lib/report-copy/en.ts
+var plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+var tally = {
+  yoursTitle: "Yours",
+  afterMergeWaitNote: "Waits for the merge, then it is yours.",
+  notHoldingNote: "Does not hold the merge.",
+  tickedByYou: "ticked by you",
+  holdsTitle: (merged2, chain) => merged2 ? "Still open" : chain ? "Final test \xB7 holds the merge" : "Before merge",
+  afterMergeNowTitle: "After merge \xB7 now on main",
+  outsideTitle: (byHand) => byHand ? "By hand" : "In the chain's cards",
+  yoursCount: (n) => `${n} yours`,
+  afterMergeCount: (n) => `${n} after merge`,
+  onScreen: "on screen",
+  inTerminal: "in a terminal",
+  allWhere: (where) => `all ${where}`,
+  countWhere: (n, where) => `${n} ${where}`,
+  passedOf: (passed, total) => `${passed} of ${plural(total, "check")} passed`,
+  failing: (n) => `${n} failing`,
+  notesTitle: (noted2) => noted2 > 0 ? `Notes on ${plural(noted2, "check")}` : "Notes",
+  chainScope: (cards) => `Chain of ${plural(cards, "card")} \xB7 newest result of each check`,
+  noChecklist: "no checklist",
+  memberPassed: (passed, total) => `${passed} of ${total} passed`
+};
+var cardState = {
+  /** How the code's "not seen on screen" caveat reads; the state keeps the English one as its marker. */
+  notSeenOnScreen: "not seen on screen",
+  passedWithNotes: "Passed with notes",
+  passedTitle: "Passed",
+  beforeMergeTitle: "Before merge",
+  afterMergeTitle: "After merge",
+  afterMergeText: (n) => `${n} after merge`,
+  noShotText: (n) => `${n} UI check${n === 1 ? " has" : "s have"} no screenshot`,
+  scopeVerb: {
+    run: "ran",
+    reverify: "re-checked after a fix",
+    single: "verified on screen",
+    retest: "re-tested",
+    text: "ran as text"
+  },
+  outcomeNothing: "nothing ran",
+  outcomePassed: "passed",
+  outcomeBoth: "both passed",
+  outcomeAll: "all passed",
+  outcomeFailed: (n) => `${n} failed`,
+  outcomeManual: (n) => `${n} manual`,
+  evidenceVisual: "Visual",
+  evidenceText: "Text only, no recording",
+  scopeLine: (verb, items, outcome2) => `${verb} ${items}, ${outcome2}`,
+  stalePassCaveat: (files, run2) => `Passed before later changes \xB7 ${plural(files, "file")} changed since #${run2}`,
+  /** Keep the ": " before the files: Watch out reads the names after it. */
+  uncommittedCaveat: (shown) => `Passed with uncommitted code: ${shown}`,
+  noCommitStamp: "no commit stamp",
+  stampDirty: (commit, n) => `${commit} + ${n} uncommitted`,
+  failedInLastReport: (n) => `${n} failed in the last report`,
+  noShotDetail: (n) => `${n} [ui] item${n === 1 ? " has" : "s have"} no screenshot`,
+  checklistRefused: (run2, checked, total) => `#${run2}'s checklist was refused, so Tests still shows ${checked}/${total}`,
+  failingTicked: (n) => `${plural(n, "failing item")} ${n === 1 ? "is" : "are"} ticked in Tests`,
+  notSeenTitle: "Not seen on screen",
+  beforeLaterChanges: (stale, passed) => stale >= passed ? `${passed === 1 ? "" : "all "}before later changes` : `${stale} before later changes`,
+  watchOutTitle: "Watch out",
+  watchStale: (n, all) => `${all && n > 1 ? `All ${n} passes were` : n === 1 ? "1 pass was" : `${n} passes were`} taken before later changes.`,
+  watchStaleDetail: (onlyFiles) => `${onlyFiles ? `${plural(onlyFiles, "file")} changed since. ` : "Later commits touched the card's files. "}Pre-verify again to clear it.`,
+  watchUncommitted: (n) => `${n === 1 ? "1 pass" : `${n} passes`} ran on uncommitted code.`,
+  watchUnseen: (n) => `${n === 1 ? "1 UI check was" : `${n} UI checks were`} not seen on screen.`,
+  watchUnseenDetail: "The run had no recording.",
+  watchLastRun: "From the last run.",
+  impactCount: {
+    broken: (n) => `${n} broken`,
+    flaw: (n) => `${n} partly wrong`,
+    cosmetic: (n) => `${n} cosmetic`,
+    test_wrong: (n) => `${n} outdated test${n === 1 ? "" : "s"}`
+  },
+  notLabelled: (n) => `${n} not labelled`,
+  failureLine: (failed, nothingBroken, parts) => `${failed} failed${nothingBroken ? ": nothing is broken" : ""} \xB7 ${parts.join(" \xB7 ")}`,
+  /** The note the parser puts on a failure with no evidence; the stored item keeps the English one. */
+  missingEvidenceNote: "Marked failed without an observed result or an error, so it is shown as needing a manual check."
+};
+var chainState = {
+  stopNext: {
+    blocked: "Read that item below. Check it yourself and tick it, or correct its text, then Continue. Continue with no change stops at the same place.",
+    conflict: "Two cards touched the same lines. Press Merge on the card to solve the conflict; the chain goes on by itself.",
+    decision: "Answer the decision on the card's plan, then Continue.",
+    failure: "A real failure keeps coming back. Solve it in the card's chat, then Continue.",
+    browser: "No visual proof. Check the project's web preview and Chrome, then Continue.",
+    time: "Time ran out. Continue gives a fresh budget.",
+    timeout: "Open the card's Test Report and the run's log, then Continue."
+  },
+  stopCause: {
+    you: "Waited for you",
+    conflict: "Chain conflict",
+    ralph: "Vezir's own failure",
+    environment: "Environment or network"
+  },
+  textOnlyCaveat: "tested as text only, no recording",
+  noRun: "no run",
+  memberPassed: (n) => `${n} passed`,
+  decisionText: (displayId, n) => `${displayId} \xB7 ${plural(n, "decision")} Vezir took`,
+  stepsTitle: "What to do",
+  optionalTitle: "Optional \xB7 does not hold the merge",
+  tryOnMainAndTick: (n) => `Try ${plural(n, "check")} on main and tick ${n === 1 ? "it" : "them"}`,
+  lookAtFailing: (n) => `Look at ${plural(n, "failing check")}`,
+  newestFailed: "Their newest result failed.",
+  tryOnMain: (n) => `Try ${plural(n, "check")} on main`,
+  failingOnMain: (n) => `${plural(n, "check")} failing on main`,
+  nothingLeft: "Nothing left to do",
+  solveStop: (displayId) => `Solve the stop in ${displayId}`,
+  stopped: (reason) => `Stopped: ${reason}.`,
+  pressContinue: "Press Continue",
+  continueDetail: "Vezir goes on from where it stopped.",
+  fixFailing: (n) => `Fix ${plural(n, "failing check")}`,
+  cardsToFinish: (n) => `${plural(n, "card")} ${n === 1 ? "is" : "are"} still to finish`,
+  statusWord: {
+    ideation: "in Ideation",
+    backlog: "in Backlog",
+    bugs: "in Bugs",
+    progress: "in progress",
+    test: "in Human Test",
+    completed: "completed"
+  },
+  tickFinal: (n) => `Tick ${plural(n, "check")} in the final test`,
+  holdsMerge: "It holds the merge.",
+  mergeChain: "Merge the chain",
+  mergeReady: "Every card is ready and the final test is walked.",
+  mergeWaits: "Opens once the steps above are done.",
+  afterTheMerge: "After the merge.",
+  stoppedAt: (displayId) => `Vezir stopped at ${displayId}`,
+  checksFailing: (n) => `${plural(n, "check")} ${n === 1 ? "is" : "are"} failing`,
+  tickThenMerge: (n) => `Tick ${plural(n, "check")}, then merge`,
+  watchStale: (n, all) => `${n === 1 ? "1 pass was" : `${all ? "All " : ""}${n} passes were`} taken before later changes.`,
+  watchStaleDetail: "Later commits touched their cards' files. Pre-verify again to clear it.",
+  watchUncommitted: (n) => `${n === 1 ? "1 pass" : `${n} passes`} ran on uncommitted code.`,
+  watchText: (n) => `${n === 1 ? "1 card was" : `${n} cards were`} tested as text only.`,
+  watchTextDetail: (n) => `${n === 1 ? "Its run has" : "Their runs have"} no recording.`,
+  watchUnseen: (n) => `${n === 1 ? "1 UI check was" : `${n} UI checks were`} not seen on screen.`,
+  watchNotes: (n) => `${n === 1 ? "1 note" : `${n} notes`} from the runs,`,
+  watchNotesDetail: (cards) => `in ${plural(cards, "card")}.`,
+  hintFailing: (n) => `${n} failing`,
+  hintForYou: (n) => `${n} with checks left`,
+  hintAllPassed: (n) => `${n} all passed`
+};
+var listAnd = (items) => items.length <= 1 ? items[0] ?? "" : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+var duration3 = {
+  seconds: (s) => `${s}s`,
+  minutes: (m2, s) => `${m2}m ${s}s`,
+  hours: (h, m2) => `${h}h ${m2}m`
+};
+var exec = {
+  noChecklist: "No checklist to check against",
+  allInTerminal: ", all in a terminal",
+  allOnScreen: ", all on screen",
+  screenAndTerminal: (screen, terminal) => `, ${screen} on screen and ${terminal} in a terminal`,
+  passedOf: (passed, total) => `${passed} of ${plural(total, "check")} passed`,
+  failed: (n) => `${n} failed`,
+  notRunYet: (n) => `${n} not run yet`,
+  leftForYou: (n) => `${n} ${n === 1 ? "is" : "are"} left for you`,
+  restFirst: "; ",
+  restNext: ", ",
+  end: ".",
+  tallyAll: (where) => `, all ${where}`,
+  tallyList: (words) => `, ${listAnd(words)}`,
+  yours: (n) => `${n} yours`,
+  afterMerge: (n) => `${n} after merge`,
+  /** " Vezir took 4 decisions on its own and reworded 2 items."; empty with neither. */
+  vezirTook: (accepted, reworded) => {
+    const took = [];
+    if (accepted > 0) took.push(`took ${plural(accepted, "decision")} on its own`);
+    if (reworded > 0) took.push(`reworded ${plural(reworded, "item")}`);
+    return took.length > 0 ? ` Vezir ${took.join(" and ")}.` : "";
+  },
+  flag: {
+    migration: "a database migration",
+    dependencies: "dependency changes",
+    "build-config": "build or CI config changes",
+    "env-file": "an environment file"
+  },
+  noCommitNames: "No commit names these cards, so what the code touched is not readable here.",
+  /** "Changed 12 files (3 of them tests), +420 −80 over 6 commits." Numbers come formatted. */
+  changed: (files, tests, added, removed, commits) => [
+    ["Changed ", null],
+    [plural(files, "file"), "ai"],
+    [`${tests > 0 ? ` (${tests} of them tests)` : ""}, +${added} \u2212${removed} over ${plural(commits, "commit")}.`, null]
+  ],
+  includes: (phrases) => ` Includes ${listAnd(phrases)}.`,
+  notReadableFor: (cards) => ` Not readable here for ${plural(cards, "card")}.`,
+  /** "Fixed 3 problems its checks found (IDE-1: 2, IDE-2: 1)" */
+  fixed: (n, perCard) => [
+    ["Fixed ", null],
+    [plural(n, "problem"), "ai"],
+    [` its checks found${perCard ? ` (${perCard})` : ""}`, null]
+  ],
+  /** " and solved 1 chain conflict", or "solved 1 chain conflict" when nothing came before. */
+  solved: (n, after) => [
+    [after ? " and solved " : "solved ", null],
+    [plural(n, "chain conflict"), "ai"]
+  ],
+  nothingToFix: "Nothing it had to fix on its own.",
+  fixesUnreadable: (lead, where) => `${lead ? " " : ""}Its own fixes are not readable here${where ? ` for ${where}` : ""}: git could not be read.`,
+  costNotReported: "cost not reported",
+  span: (took) => `; ${took} from first send to last event`,
+  costLine: (runs, aiTime, cost, span) => `${plural(runs, "AI run")}, ${aiTime} of AI time, ${cost}${span}.`,
+  noIntervention: "You did not step in, as far as the app recorded.",
+  intervened: (n, reasons) => `You stepped in at least ${n} ${n === 1 ? "time" : "times"}: ${reasons}.`,
+  interventionsNote: "A lower bound: queue pauses and resumes, and work done outside the app, are not counted.",
+  /** How often the person stepped in, by why (run-report/interventions.ts). */
+  continueAfter: (n, cause) => `${n} Continue ${{
+    you: "after a stop that waited for you",
+    conflict: "after a chain conflict",
+    ralph: "after Vezir's own failure",
+    environment: "after an environment or network stop"
+  }[cause]}`,
+  handCount: (n, kind) => {
+    const [one, many] = {
+      "took-off": ["card taken off Vezir", "cards taken off Vezir"],
+      "hand-merge": ["card merged into the chain by hand", "cards merged into the chain by hand"],
+      "hand-tick": ["item ticked by hand", "items ticked by hand"],
+      "hand-edit": ["hand edit of a plan or checklist", "hand edits of a plan or checklist"]
+    }[kind];
+    return `${n} ${n === 1 ? one : many}`;
+  }
+};
+var collect = {
+  headline: {
+    "Ready to merge": "Ready to merge",
+    "Not ready to merge": "Not ready to merge",
+    Merged: "Merged"
+  },
+  whereWithdrawn: "Withdrawn",
+  whereCompleted: "Completed",
+  whereOn: (branch) => `On ${branch}`,
+  whereIn: (branch) => `In ${branch}`,
+  whereInChain: "In the chain",
+  whereStopped: "Stopped",
+  whereReady: "Ready to merge",
+  whereOnVezir: (stage) => `On Vezir (${stage})`,
+  /** Vezir's stage as the card shows it; English keeps the stage's own name. */
+  stage: { planning: "planning", implementing: "implementing", verifying: "verifying", fixing: "fixing" },
+  whereStatus: { ideation: "Ideation", backlog: "Backlog", bugs: "Bugs", progress: "In Progress", test: "Human Test" },
+  sent: "Sent to Vezir",
+  continued: "Continued on Vezir",
+  stopsAfter: (rounds) => ` \xB7 stops after the same failure ${rounds}\xD7`,
+  runCounts: (passed, failed, manual, evidence) => ` \xB7 ${passed} passed${failed ? `, ${failed} failed` : ""}${manual ? `, ${manual} manual` : ""} \xB7 ${evidence}`,
+  reportGone: " \xB7 its report is no longer on the card",
+  noReason: "no reason given",
+  stopped: "Stopped",
+  ready: "Ready to merge",
+  wentInto: (target2, commit) => `Went into ${target2 ?? "the chain"}${commit ? ` as ${commit}` : " \xB7 no commits in this repository"}`,
+  rolledBack: (target2) => target2 ? `Rolled back: ${target2} was thrown away` : "Rolled back: its branch was thrown away",
+  closedWithoutMerge: "Closed: its branch was already merged or gone",
+  landedOn: (target2, commit) => `Landed on ${target2}${commit ? ` as ${commit}` : ""}`,
+  couldNotVerify: (why) => `could not verify${why ? `: ${why}` : ""}`,
+  parked: (why) => `parked: ${why}`,
+  blocked: (item, why) => `${item} \u2014 blocked: ${why}`,
+  took: (question, answer) => `${question} Took: ${answer}`,
+  solvedConflict: (subjects) => `Solved a chain conflict${subjects.length > 0 ? `: ${subjects.join("; ")}` : ""}`,
+  nextLanded: (where, commit) => `Landed on ${where}${commit ? ` as ${commit}` : ""}.`,
+  nextYourTurnOn: (head, checks, where) => `${head} Your turn: ${plural(checks, "check")} on ${where}.`,
+  nextNothingLeft: (head) => `${head} Nothing left for you.`,
+  nextStopped: (displayId, step) => `Stopped on ${displayId}. Your turn: ${step}`,
+  nextReadThenContinue: (reason) => `${reason}. Read it below, then Continue.`,
+  nextReady: (displayId) => `Ready to merge. Your turn: Merge & Complete on ${displayId ?? "the card"}.`,
+  nextHolds: (checks, displayId) => `Your turn: ${plural(checks, "check")} before the merge, then Merge & Complete on ${displayId ?? "the card"}.`,
+  nextStillOn: (displayId) => `Vezir is still on ${displayId}.`,
+  chainRegression: (t, cost) => `Chain regression: ${t.cards} card${t.cards === 1 ? "" : "s"} re-walked, ${t.walked} item${t.walked === 1 ? "" : "s"}, ${t.passedFirst} passed, ${t.fixed} fixed, ${t.handedOver > 0 ? `${t.handedOver} handed over (${t.environment} environment, ${t.code} code)` : "0 handed over"} \xB7 ${cost === null ? "cost unknown" : `~$${cost.toFixed(2)}`}`,
+  shareable: (overCap) => overCap ? "Shareable version \xB7 over 25 MB even without media, so none is in it \xB7 full recordings stay on the card" : "Shareable version \xB7 full recordings stay on the card"
+};
+var html = {
+  themeLabel: "Theme",
+  themeAuto: "Auto",
+  themeNight: "Night",
+  themeDay: "Day",
+  gapGroup: { yours: "Your turn", "before-merge": "Read before Merge", "after-merge": "After merge", info: "Not in this file" },
+  gapHeading: {
+    "ui-text-only": "On-screen items with only text evidence",
+    "ticked-by-you": "Ticked by a person, not by a run",
+    unticked: "Not ticked: still open or left to you",
+    "core-revision": "Core-flow items Vezir reworded",
+    unverifiable: "Items Vezir could not verify, now yours",
+    "setup-parked": "Items Vezir parked, now yours",
+    "ralph-set-up": "Vezir set up",
+    "accepted-decision": "Decisions Vezir took for you",
+    revision: "Test items Vezir reworded",
+    "video-removed": "Recordings no longer on disk",
+    "video-left-out": "Recordings not in this file (past the size limit), still on the card",
+    "screenshot-missing": "Screenshots whose file is gone"
+  },
+  who: { ideafy: "IDEAFY", you: "YOU" },
+  status: { passed: "Passed", failed: "Failed", manual: "Manual" },
+  evidence: { visual: "visual", text: "text" },
+  impact: { broken: "Broken", flaw: "Partly wrong", cosmetic: "Cosmetic", test_wrong: "Test out of date" },
+  chip: {
+    ui: "Checked on screen: Autopilot takes a screenshot of this item",
+    manual: "Yours to run: pre-verify and Autopilot leave this item to you",
+    "after-merge": "After merge: check once this lands on main; Ready to merge does not wait on it"
+  },
+  footprintFlag: { migration: "Database migration", dependencies: "Dependencies", "build-config": "Build or CI config", "env-file": "Environment file" },
+  why: "why",
+  whatRunSaid: "What the run said",
+  cardState: "Card state",
+  more: (n) => `+${n} more`,
+  inYourTurn: (list2) => `${list2}: in Your turn above.`,
+  aiSummary: "AI SUMMARY",
+  problems: "Problems",
+  notesFromRuns: (total, cards) => `Notes from the runs \xB7 ${total} in ${plural(cards, "card")}`,
+  notes: (n) => plural(n, "note"),
+  cardCol: "Card",
+  checksCol: "Checks",
+  finalTest: "final test",
+  lastRun: (line) => `Last run: ${line}`,
+  byRule: "The lines above come from the runs by rule, not by AI.",
+  byRuleAi: " Lines marked AI summary were written by AI from the state above.",
+  writtenByAi: "WRITTEN BY AI",
+  aiNotYet: "AI summary not written yet.",
+  listedByCard: "Listed by card under Card state, in Before merge.",
+  holdsNothing: "\xB7 holds nothing back",
+  factSure: "How sure we are",
+  factFixed: "What it fixed on its own",
+  factTouched: "What it touched",
+  factCost: "Cost and time",
+  scopeChain: (cards) => `Chain of ${plural(cards, "card")}`,
+  scopeSingle: "Single card",
+  kicker: (title) => `Vezir report \xB7 ${title}`,
+  plainTitle: (title) => `Vezir report: ${title}`,
+  docTitle: (code) => `Vezir report \xB7 ${code}`,
+  manualLeft: "[manual] items left to you",
+  turnMerge: "Merge",
+  whatNext: "What happens next",
+  summaryVideo: (length) => `Summary video \xB7 ${length}`,
+  summaryVideoNote: (mb) => `${mb} MB. Its moments were chosen from the run's data, not by AI.`,
+  summaryNotReady: "Summary video not ready yet: open Ideafy, then download again.",
+  summaryLeftOut: "Summary video: left out of the shareable file, on the card.",
+  watchCardSummary: (displayId) => `Watch ${displayId} summary`,
+  cardSummaryNote: (displayId, mb) => `${displayId} summary video \xB7 ${mb} MB.`,
+  cardSummaryLeftOut: (displayId) => `${displayId} summary video: left out of the shareable file, on the card.`,
+  cardSummaryNotReady: (displayId) => `${displayId} summary video not ready yet: download again from the card.`,
+  generated: (at) => `generated ${at}`,
+  timesIn: (zone) => `times in ${zone}`,
+  shareNote: "Screenshots and videos may contain sensitive data: check before you share this file. This is Ideafy's own evidence from the runs. No check outside the runs looked at it.",
+  summary: "Summary",
+  /** `commit` comes as markup. */
+  landed: (where, commit) => `Landed on ${where} as ${commit}. `,
+  runsStops: (runs, stops, span) => `${plural(runs, "run")}, ${plural(stops, "stop")}${span ? `, ${span} from first send to last event` : ""}.`,
+  none: "none",
+  whereCol: "Where",
+  commitCol: "Commit",
+  testsCol: "Tests",
+  parent: "parent",
+  stoppedReason: (reason) => `Stopped: ${reason}`,
+  notYet: "not yet",
+  nothingFlagged: "Nothing the data flags. That is not the same as nothing to check.",
+  readFromData: "Read from the data, not judged by AI. A passing run proves only what it looked at.",
+  /** `tag` comes as markup. */
+  uiGateNote: (tag) => `A browser item without the ${tag} tag never went through the visual gate, and this version cannot tell which those are.`,
+  changes: "Changes",
+  changesNote: "From the commits that name each card. Lines are counted over those commits, not net. The diff stays in git.",
+  filesCol: "Files",
+  linesCol: "Lines",
+  mostlyInCol: "Mostly in",
+  knowBeforeCol: "Know before Merge",
+  gitUnreadable: "Not readable here: git could not be read.",
+  noCommitNamesCard: "No commit names this card.",
+  tests: (n) => `${n} tests`,
+  commits: (n) => plural(n, "commit"),
+  stops: "Stops",
+  resolved: "resolved",
+  open: "open",
+  next: (text5) => `Next: ${text5}`,
+  timeline: "Timeline",
+  noTimeline: "No timeline: these runs happened before Ideafy kept this record. Test results below still stand.",
+  allEvents: (n) => `All ${plural(n, "event")}`,
+  timeCol: "Time",
+  whatHappenedCol: "What happened",
+  whoCol: "Who",
+  shotLeftOut: (file2) => `Screenshot ${file2}: left out of the shareable file, on the card.`,
+  shotGone: (file2) => `Screenshot ${file2} is no longer on disk.`,
+  decisions: "Decisions",
+  noDecisions: "Vezir took no decision for you, reworded no test item and handed none over.",
+  kindCol: "Kind",
+  questionCol: "Question or item",
+  tookCol: "What it took",
+  kind: {
+    parked: "parked",
+    setUp: "set up",
+    setupRound: "setup round",
+    couldNotVerify: "could not verify",
+    coreRevision: "core-flow revision",
+    acceptance: "acceptance",
+    revision: "revision"
+  },
+  labelWhy: "Why:",
+  labelItem: "Item:",
+  labelSetup: "Setup:",
+  labelDid: "Did",
+  labelWhyNot: "Why not",
+  labelChange: "Change:",
+  plansOption: "the plan's option",
+  labelSaw: "Saw:",
+  labelExpected: "Expected:",
+  planStep: (step) => `Plan step: ${step}`,
+  // IDE-921: the mode bar, the card filter, the diff toggle and the Videos mode.
+  barLabel: "What to show",
+  modeLabel: "Reader mode",
+  modeSummary: "Summary",
+  modeMerge: "Before merge",
+  modeDetail: "Detail",
+  modeVideos: "Videos",
+  cardFilterLabel: "Card",
+  allCards: "All cards",
+  filteredNote: "A card filter is on. The numbers above are the whole chain's.",
+  revLabel: "Reworded item",
+  revDiff: "Diff",
+  revBefore: "Before",
+  revAfter: "After",
+  inThisVideo: "In this video",
+  chapterNoRecording: "No recording",
+  chaptersNote: "Times are approximate and for reading: they do not jump here.",
+  chaptersNoteJump: "Times are approximate. Click one and the video plays from 5 seconds before it.",
+  cardSummaries: "The cards' summary videos",
+  cardSummaryTitle: "summary video",
+  fullRecordings: "Full recordings",
+  fullRecordingsAt: (n) => `${n} run${n === 1 ? "" : "s"} with a full screen recording: in the card's section, inside each run, in Detail mode.`,
+  cards: "Cards",
+  videoAt: (at) => `video ${at}`,
+  videoRemoved: (on) => `Video removed${on ? ` on ${on}` : ""} by the recording rule.`,
+  videoMissing: "Video no longer on disk.",
+  videoLeftOut: "Video not in this file, still on the card.",
+  videoUnreadable: "Video could not be read.",
+  recordingMp4: (size) => `Screen recording of this run \xB7 MP4 \xB7 idle parts cut \xB7 ${size}.`,
+  recordingWebm: (size) => `Screen recording of this run \xB7 WebM \xB7 ${size}. A phone that cannot play WebM still shows the screenshots.`,
+  noChecklist: "No checklist.",
+  itemCol: "Item",
+  tickedByCol: "Ticked by",
+  newestRunCol: "Newest run",
+  notTicked: "not ticked",
+  unknown: "unknown",
+  noRunNamed: "no run named it",
+  fixesUnreadable: "What Vezir fixed on its own is not readable here: no git history for this card.",
+  fixedHeading: (n) => `What Vezir fixed on its own (${n})`,
+  failedNewest: (n) => `Failed on the newest run (${n})`,
+  manualNotTicked: (n) => `[manual], not ticked (${n})`,
+  reworded: (n) => `Reworded (${n})`,
+  noChecklistNoRuns: "No checklist. No Test Report runs on this card.",
+  fullChecklist: (runs) => `Full checklist and ${plural(runs, "run")}`,
+  noRuns: "No Test Report runs on this card.",
+  runCounts: (passed, failed, manual) => [passed ? `${passed} passed` : "", failed ? `${failed} failed` : "", manual ? `${manual} manual` : ""].filter(Boolean).join(", "),
+  run: (n) => `Run #${n}`,
+  ticksNotApplied: "This run's ticks were not applied: its checklist was refused.",
+  timeCost: "Time and cost",
+  noRunOnRecord: "No run on record.",
+  runsCol: "Runs",
+  aiTimeCol: "AI time",
+  costCol: "Cost, as reported",
+  byCard: "By card",
+  byPhase: "By phase",
+  phaseCol: "Phase",
+  all: "All",
+  costNotReported: "not reported",
+  costNote: "The cost is what the AI CLI reported. On a subscription it is not what you are billed. A provider that reports nothing shows only time.",
+  notInFile: "Not in this file",
+  infoVideoLeftOut: (n) => n === 1 ? `${n} run recording is not in this file, to keep it a size you can share. It stays on its card in Ideafy.` : `${n} run recordings are not in this file, to keep it a size you can share. They stay on each card in Ideafy.`,
+  infoVideoRemoved: (n) => n === 1 ? `${n} run recording was removed by the recording rule.` : `${n} run recordings were removed by the recording rule.`,
+  infoShotMissing: (n) => n === 1 ? `${n} screenshot is no longer on disk.` : `${n} screenshots are no longer on disk.`
+};
+var video = {
+  /** A mono label in capitals, by the language's own rule. */
+  upper: (text5) => text5.toUpperCase(),
+  bannerAi: "Ideafy is on it",
+  bannerYou: "Your turn",
+  vezirRun: "Vezir run",
+  testRun: "Test run",
+  noRecordingLeft: "No recording left for this card.",
+  result: "Result",
+  wholeChain: "The whole chain, tested end to end",
+  cardsInChain: "Cards in the chain",
+  moreInReport: (n) => `and ${n} more in the report`,
+  testing: "Testing",
+  ideafySaw: "Ideafy saw",
+  noRecordingRun: (run2) => `#${run2} \xB7 no recording`,
+  noRecording: "No recording",
+  whoYou: "you",
+  whoIdeafy: "Ideafy",
+  status: { passed: "Passed", failed: "Failed", manual: "Manual" },
+  statusIn: (status, run2) => `${{ passed: "Passed", failed: "Failed", manual: "Manual" }[status]} in #${run2}`,
+  passedIn: (run2) => `passed in #${run2}`,
+  checklistItem: "A checklist item",
+  cardsWaitForYou: (n) => `${n} card${n === 1 ? "" : "s"} wait${n === 1 ? "s" : ""} for you`,
+  cardsOnVezir: (n) => `${n} card${n === 1 ? "" : "s"} on Vezir`,
+  checked: (ticked, total) => `${ticked}/${total} checked`,
+  runs: (n) => plural(n, "run"),
+  stops: (n) => plural(n, "stop")
+};
+var en = {
+  /** Dates and times in the report. */
+  locale: "en-GB",
+  /** Thousands in a count of lines. */
+  numberLocale: "en-US",
+  /** A run's date in a last-run line. */
+  runDateLocale: "en-US",
+  /** A list in a sentence: "A, B and C". */
+  listAnd,
+  duration: duration3,
+  tally,
+  cardState,
+  chainState,
+  exec,
+  collect,
+  html,
+  video
+};
+
+// ../lib/report-copy/tr.ts
+var tally2 = {
+  yoursTitle: "Sende",
+  afterMergeWaitNote: "Merge'\xFC bekliyor, sonra sende.",
+  notHoldingNote: "Merge buna ba\u011Fl\u0131 de\u011Fil.",
+  tickedByYou: "senin i\u015Faretledi\u011Fin",
+  holdsTitle: (merged2, chain) => merged2 ? "Hala a\xE7\u0131k" : chain ? "Son test \xB7 merge buna ba\u011Fl\u0131" : "Merge \xF6ncesi",
+  afterMergeNowTitle: "Merge sonras\u0131 \xB7 art\u0131k main'de",
+  outsideTitle: (byHand) => byHand ? "Elle" : "Zincirin kartlar\u0131nda",
+  yoursCount: (n) => `${n} sende`,
+  afterMergeCount: (n) => `${n} merge sonras\u0131`,
+  onScreen: "ekranda",
+  inTerminal: "terminalde",
+  allWhere: (where) => `hepsi ${where}`,
+  countWhere: (n, where) => `${n} ${where}`,
+  passedOf: (passed, total) => `${passed}/${total} kontrol ge\xE7ti`,
+  failing: (n) => `${n} ba\u015Far\u0131s\u0131z`,
+  notesTitle: (noted2) => noted2 > 0 ? `${noted2} kontrolde not` : "Notlar",
+  chainScope: (cards) => `${cards} kartl\u0131k zincir \xB7 her kontrol\xFCn en son sonucu`,
+  noChecklist: "checklist yok",
+  memberPassed: (passed, total) => `${passed}/${total} ge\xE7ti`
+};
+var cardState2 = {
+  notSeenOnScreen: "ekranda g\xF6r\xFClmedi",
+  passedWithNotes: "Notla ge\xE7enler",
+  passedTitle: "Ge\xE7enler",
+  beforeMergeTitle: "Merge \xF6ncesi",
+  afterMergeTitle: "Merge sonras\u0131",
+  afterMergeText: (n) => `${n} merge sonras\u0131`,
+  noShotText: (n) => `${n} UI kontrol\xFCn\xFCn ekran g\xF6r\xFCnt\xFCs\xFC yok`,
+  scopeVerb: {
+    run: "\xE7al\u0131\u015Ft\u0131r\u0131ld\u0131",
+    reverify: "d\xFCzeltmeden sonra yeniden kontrol edildi",
+    single: "ekranda do\u011Fruland\u0131",
+    retest: "yeniden test edildi",
+    text: "metin olarak \xE7al\u0131\u015Ft\u0131r\u0131ld\u0131"
+  },
+  outcomeNothing: "hi\xE7biri \xE7al\u0131\u015Fmad\u0131",
+  outcomePassed: "ge\xE7ti",
+  outcomeBoth: "ikisi de ge\xE7ti",
+  outcomeAll: "hepsi ge\xE7ti",
+  outcomeFailed: (n) => `${n} ba\u015Far\u0131s\u0131z`,
+  outcomeManual: (n) => `${n} elle`,
+  evidenceVisual: "G\xF6rsel",
+  evidenceText: "Yaln\u0131zca metin, kay\u0131t yok",
+  scopeLine: (verb, items, outcome2) => `${items} madde ${verb}, ${outcome2}`,
+  stalePassCaveat: (files, run2) => `Sonraki de\u011Fi\u015Fikliklerden \xF6nce ge\xE7ti \xB7 #${run2} sonras\u0131 ${files} dosya de\u011Fi\u015Fti`,
+  uncommittedCaveat: (shown) => `Commit edilmemi\u015F kodla ge\xE7ti: ${shown}`,
+  noCommitStamp: "commit damgas\u0131 yok",
+  stampDirty: (commit, n) => `${commit} + ${n} commit edilmemi\u015F`,
+  failedInLastReport: (n) => `son raporda ${n} ba\u015Far\u0131s\u0131z`,
+  noShotDetail: (n) => `${n} [ui] maddesinin ekran g\xF6r\xFCnt\xFCs\xFC yok`,
+  checklistRefused: (run2, checked, total) => `#${run2} \xE7al\u0131\u015Ft\u0131rmas\u0131n\u0131n checklist'i reddedildi, bu y\xFCzden Tests hala ${checked}/${total} g\xF6steriyor`,
+  failingTicked: (n) => `${n} ba\u015Far\u0131s\u0131z madde Tests'te i\u015Faretli`,
+  notSeenTitle: "Ekranda g\xF6r\xFClmedi",
+  beforeLaterChanges: (stale, passed) => stale >= passed ? passed === 1 ? "sonraki de\u011Fi\u015Fikliklerden \xF6nce" : "hepsi sonraki de\u011Fi\u015Fikliklerden \xF6nce" : `${stale} tanesi sonraki de\u011Fi\u015Fikliklerden \xF6nce`,
+  watchOutTitle: "Dikkat",
+  watchStale: (n, all) => all && n > 1 ? `${n} kontrol\xFCn hepsi sonraki de\u011Fi\u015Fikliklerden \xF6nce ge\xE7ti.` : `${n} kontrol sonraki de\u011Fi\u015Fikliklerden \xF6nce ge\xE7ti.`,
+  watchStaleDetail: (onlyFiles) => `${onlyFiles ? `O zamandan beri ${onlyFiles} dosya de\u011Fi\u015Fti. ` : "Sonraki commit'ler kart\u0131n dosyalar\u0131na dokundu. "}Temizlemek i\xE7in yeniden Pre-verify \xE7al\u0131\u015Ft\u0131r.`,
+  watchUncommitted: (n) => `${n} kontrol commit edilmemi\u015F kodla ge\xE7ti.`,
+  watchUnseen: (n) => `${n} UI kontrol\xFC ekranda g\xF6r\xFClmedi.`,
+  watchUnseenDetail: "\xC7al\u0131\u015Ft\u0131rman\u0131n kayd\u0131 yoktu.",
+  watchLastRun: "Son \xE7al\u0131\u015Ft\u0131rmadan.",
+  impactCount: {
+    broken: (n) => `${n} bozuk`,
+    flaw: (n) => `${n} k\u0131smen yanl\u0131\u015F`,
+    cosmetic: (n) => `${n} g\xF6rsel kusur`,
+    test_wrong: (n) => `${n} g\xFCncel olmayan test`
+  },
+  notLabelled: (n) => `${n} etiketsiz`,
+  failureLine: (failed, nothingBroken, parts) => `${failed} ba\u015Far\u0131s\u0131z${nothingBroken ? ": hi\xE7bir \u015Fey bozuk de\u011Fil" : ""} \xB7 ${parts.join(" \xB7 ")}`,
+  missingEvidenceNote: "G\xF6zlenen bir sonu\xE7 ya da hata olmadan ba\u015Far\u0131s\u0131z i\u015Faretlendi, bu y\xFCzden elle kontrol gerektiren madde olarak g\xF6steriliyor."
+};
+var chainState2 = {
+  stopNext: {
+    blocked: "A\u015Fa\u011F\u0131daki maddeyi oku. Kendin kontrol edip i\u015Faretle ya da metnini d\xFCzelt, sonra Continue d\xFC\u011Fmesine bas. Hi\xE7bir \u015Fey de\u011Fi\u015Ftirmeden Continue ayn\u0131 yerde durur.",
+    conflict: "\u0130ki kart ayn\u0131 sat\u0131rlara dokundu. \xC7ak\u0131\u015Fmay\u0131 \xE7\xF6zmek i\xE7in kartta Merge d\xFC\u011Fmesine bas; zincir kendili\u011Finden devam eder.",
+    decision: "Kart\u0131n plan\u0131ndaki karar\u0131 cevapla, sonra Continue d\xFC\u011Fmesine bas.",
+    failure: "Ger\xE7ek bir hata tekrar tekrar \xE7\u0131k\u0131yor. Kart\u0131n sohbetinde \xE7\xF6z, sonra Continue d\xFC\u011Fmesine bas.",
+    browser: "G\xF6rsel kan\u0131t yok. Projenin web \xF6nizlemesini ve Chrome'u kontrol et, sonra Continue d\xFC\u011Fmesine bas.",
+    time: "S\xFCre doldu. Continue yeni bir s\xFCre verir.",
+    timeout: "Kart\u0131n Test Report'unu ve \xE7al\u0131\u015Ft\u0131rman\u0131n log'unu a\xE7, sonra Continue d\xFC\u011Fmesine bas."
+  },
+  stopCause: {
+    you: "Seni bekledi",
+    conflict: "Zincir \xE7ak\u0131\u015Fmas\u0131",
+    ralph: "Vezir'in kendi hatas\u0131",
+    environment: "Ortam ya da a\u011F"
+  },
+  textOnlyCaveat: "yaln\u0131zca metin olarak test edildi, kay\u0131t yok",
+  noRun: "\xE7al\u0131\u015Ft\u0131rma yok",
+  memberPassed: (n) => `${n} ge\xE7ti`,
+  decisionText: (displayId, n) => `${displayId} \xB7 Vezir'in ald\u0131\u011F\u0131 ${n} karar`,
+  stepsTitle: "Yap\u0131lacaklar",
+  optionalTitle: "\u0130ste\u011Fe ba\u011Fl\u0131 \xB7 merge buna ba\u011Fl\u0131 de\u011Fil",
+  tryOnMainAndTick: (n) => `${n} kontrol\xFC main'de dene ve i\u015Faretle`,
+  lookAtFailing: (n) => `${n} ba\u015Far\u0131s\u0131z kontrole bak`,
+  newestFailed: "En son sonu\xE7lar\u0131 ba\u015Far\u0131s\u0131z.",
+  tryOnMain: (n) => `${n} kontrol\xFC main'de dene`,
+  failingOnMain: (n) => `main'de ${n} kontrol ba\u015Far\u0131s\u0131z`,
+  nothingLeft: "Yap\u0131lacak bir \u015Fey kalmad\u0131",
+  solveStop: (displayId) => `${displayId} kart\u0131ndaki duru\u015Fu \xE7\xF6z`,
+  stopped: (reason) => `Durdu: ${reason}.`,
+  pressContinue: "Continue d\xFC\u011Fmesine bas",
+  continueDetail: "Vezir durdu\u011Fu yerden devam eder.",
+  fixFailing: (n) => `${n} ba\u015Far\u0131s\u0131z kontrol\xFC d\xFCzelt`,
+  cardsToFinish: (n) => `${n} kart hala bitmedi`,
+  statusWord: {
+    ideation: "Ideation s\xFCtununda",
+    backlog: "Backlog s\xFCtununda",
+    bugs: "Bugs s\xFCtununda",
+    progress: "In Progress s\xFCtununda",
+    test: "Human Test s\xFCtununda",
+    completed: "tamamland\u0131"
+  },
+  tickFinal: (n) => `Son testte ${n} kontrol\xFC i\u015Faretle`,
+  holdsMerge: "Merge buna ba\u011Fl\u0131.",
+  mergeChain: "Zinciri merge et",
+  mergeReady: "Her kart haz\u0131r ve son test tamamland\u0131.",
+  mergeWaits: "Yukar\u0131daki ad\u0131mlar bitince a\xE7\u0131l\u0131r.",
+  afterTheMerge: "Merge'den sonra.",
+  stoppedAt: (displayId) => `Vezir ${displayId} kart\u0131nda durdu`,
+  checksFailing: (n) => `${n} kontrol ba\u015Far\u0131s\u0131z`,
+  tickThenMerge: (n) => `${n} kontrol\xFC i\u015Faretle, sonra merge et`,
+  watchStale: (n, all) => all && n > 1 ? `${n} kontrol\xFCn hepsi sonraki de\u011Fi\u015Fikliklerden \xF6nce ge\xE7ti.` : `${n} kontrol sonraki de\u011Fi\u015Fikliklerden \xF6nce ge\xE7ti.`,
+  watchStaleDetail: "Sonraki commit'ler kartlar\u0131n\u0131n dosyalar\u0131na dokundu. Temizlemek i\xE7in yeniden Pre-verify \xE7al\u0131\u015Ft\u0131r.",
+  watchUncommitted: (n) => `${n} kontrol commit edilmemi\u015F kodla ge\xE7ti.`,
+  watchText: (n) => `${n} kart yaln\u0131zca metin olarak test edildi.`,
+  watchTextDetail: (n) => n === 1 ? "\xC7al\u0131\u015Ft\u0131rmas\u0131n\u0131n kayd\u0131 yok." : "\xC7al\u0131\u015Ft\u0131rmalar\u0131n\u0131n kayd\u0131 yok.",
+  watchUnseen: (n) => `${n} UI kontrol\xFC ekranda g\xF6r\xFClmedi.`,
+  watchNotes: (n) => `\xC7al\u0131\u015Ft\u0131rmalardan ${n} not,`,
+  watchNotesDetail: (cards) => `${cards} kartta.`,
+  hintFailing: (n) => `${n} ba\u015Far\u0131s\u0131z`,
+  hintForYou: (n) => `${n} kontrol\xFC kalan`,
+  hintAllPassed: (n) => `${n} tamam\u0131 ge\xE7en`
+};
+var listAnd2 = (items) => items.length <= 1 ? items[0] ?? "" : `${items.slice(0, -1).join(", ")} ve ${items[items.length - 1]}`;
+var duration4 = {
+  seconds: (sec) => `${sec} sn`,
+  minutes: (m2, sec) => `${m2} dk ${sec} sn`,
+  hours: (h, m2) => `${h} sa ${m2} dk`
+};
+var exec2 = {
+  noChecklist: "Kar\u015F\u0131la\u015Ft\u0131r\u0131lacak checklist yok",
+  allInTerminal: ", hepsi terminalde",
+  allOnScreen: ", hepsi ekranda",
+  screenAndTerminal: (screen, terminal) => `, ${screen} tanesi ekranda ve ${terminal} tanesi terminalde`,
+  passedOf: (passed, total) => `${passed}/${total} kontrol ge\xE7ti`,
+  failed: (n) => `${n} ba\u015Far\u0131s\u0131z`,
+  notRunYet: (n) => `${n} hen\xFCz \xE7al\u0131\u015Fmad\u0131`,
+  leftForYou: (n) => `${n} tanesi sende`,
+  restFirst: "; ",
+  restNext: ", ",
+  end: ".",
+  tallyAll: (where) => `, hepsi ${where}`,
+  tallyList: (words) => `, ${listAnd2(words)}`,
+  yours: (n) => `${n} sende`,
+  afterMerge: (n) => `${n} merge sonras\u0131`,
+  vezirTook: (accepted, reworded) => {
+    const took = [];
+    if (accepted > 0) took.push(`kendi ba\u015F\u0131na ${accepted} karar ald\u0131`);
+    if (reworded > 0) took.push(`${reworded} maddeyi yeniden yazd\u0131`);
+    return took.length > 0 ? ` Vezir ${took.join(" ve ")}.` : "";
+  },
+  flag: {
+    migration: "bir veritaban\u0131 migration'\u0131",
+    dependencies: "ba\u011F\u0131ml\u0131l\u0131k de\u011Fi\u015Fiklikleri",
+    "build-config": "build ya da CI ayar\u0131 de\u011Fi\u015Fiklikleri",
+    "env-file": "bir ortam dosyas\u0131"
+  },
+  noCommitNames: "Hi\xE7bir commit bu kartlar\u0131n ad\u0131n\u0131 ta\u015F\u0131m\u0131yor, bu y\xFCzden kodun neye dokundu\u011Fu burada okunam\u0131yor.",
+  changed: (files, tests, added, removed, commits) => [
+    [`${files} dosya`, "ai"],
+    [` de\u011Fi\u015Fti${tests > 0 ? ` (${tests} tanesi test)` : ""}, ${commits} commit boyunca +${added} \u2212${removed}.`, null]
+  ],
+  includes: (phrases) => ` \u0130\xE7inde ${listAnd2(phrases)} var.`,
+  notReadableFor: (cards) => ` ${cards} kart i\xE7in burada okunam\u0131yor.`,
+  fixed: (n, perCard) => [
+    ["Kontrollerinin buldu\u011Fu ", null],
+    [`${n} sorunu`, "ai"],
+    [` d\xFCzeltti${perCard ? ` (${perCard})` : ""}`, null]
+  ],
+  solved: (n, after) => [
+    [after ? " ve " : "", null],
+    [`${n} zincir \xE7ak\u0131\u015Fmas\u0131n\u0131`, "ai"],
+    [" \xE7\xF6zd\xFC", null]
+  ],
+  nothingToFix: "Kendi ba\u015F\u0131na d\xFCzeltmesi gereken bir \u015Fey olmad\u0131.",
+  fixesUnreadable: (lead, where) => `${lead ? " " : ""}Kendi d\xFCzeltmeleri burada okunam\u0131yor${where ? ` (${where})` : ""}: git okunamad\u0131.`,
+  costNotReported: "maliyet bildirilmedi",
+  span: (took) => `; ilk g\xF6nderimden son olaya ${took}`,
+  costLine: (runs, aiTime, cost, span) => `${runs} AI \xE7al\u0131\u015Ft\u0131rmas\u0131, ${aiTime} AI s\xFCresi, ${cost}${span}.`,
+  noIntervention: "Uygulaman\u0131n kayd\u0131na g\xF6re araya girmedin.",
+  intervened: (n, reasons) => `En az ${n} kez araya girdin: ${reasons}.`,
+  interventionsNote: "Bu bir alt s\u0131n\u0131r: kuyru\u011Fun durdurulup s\xFCrd\xFCr\xFClmesi ve uygulama d\u0131\u015F\u0131nda yap\u0131lan i\u015F say\u0131lm\u0131yor.",
+  continueAfter: (n, cause) => `${{
+    you: "seni bekleyen bir duru\u015Ftan sonra",
+    conflict: "bir zincir \xE7ak\u0131\u015Fmas\u0131ndan sonra",
+    ralph: "Vezir'in kendi hatas\u0131ndan sonra",
+    environment: "bir ortam ya da a\u011F duru\u015Fundan sonra"
+  }[cause]} ${n} Continue`,
+  handCount: (n, kind) => `${n} ${{
+    "took-off": "kart Vezir'den al\u0131nd\u0131",
+    "hand-merge": "kart zincire elle merge edildi",
+    "hand-tick": "madde elle i\u015Faretlendi",
+    "hand-edit": "plan ya da checklist elle d\xFCzenlendi"
+  }[kind]}`
+};
+var collect2 = {
+  headline: {
+    "Ready to merge": "Merge'e haz\u0131r",
+    "Not ready to merge": "Merge'e haz\u0131r de\u011Fil",
+    Merged: "Merge edildi"
+  },
+  whereWithdrawn: "Withdrawn",
+  whereCompleted: "Completed",
+  whereOn: (branch) => `${branch} \xFCzerinde`,
+  whereIn: (branch) => `${branch} i\xE7inde`,
+  whereInChain: "Zincirde",
+  whereStopped: "Durdu",
+  whereReady: "Ready to merge",
+  whereOnVezir: (stage) => `Vezir'de (${stage})`,
+  stage: { planning: "planl\u0131yor", implementing: "geli\u015Ftiriyor", verifying: "do\u011Fruluyor", fixing: "d\xFCzeltiyor" },
+  whereStatus: { ideation: "Ideation", backlog: "Backlog", bugs: "Bugs", progress: "In Progress", test: "Human Test" },
+  sent: "Vezir'e g\xF6nderildi",
+  continued: "Vezir'de s\xFCrd\xFCr\xFCld\xFC",
+  stopsAfter: (rounds) => ` \xB7 ayn\u0131 hata ${rounds} kez tekrarlan\u0131nca durur`,
+  runCounts: (passed, failed, manual, evidence) => ` \xB7 ${passed} ge\xE7ti${failed ? `, ${failed} ba\u015Far\u0131s\u0131z` : ""}${manual ? `, ${manual} elle` : ""} \xB7 ${evidence}`,
+  reportGone: " \xB7 raporu art\u0131k kartta yok",
+  noReason: "sebep verilmedi",
+  stopped: "Durdu",
+  ready: "Merge'e haz\u0131r",
+  wentInto: (target2, commit) => `${target2 ?? "Zincir"} i\xE7ine girdi${commit ? ` \xB7 ${commit}` : " \xB7 bu repoda commit yok"}`,
+  rolledBack: (target2) => target2 ? `Geri al\u0131nd\u0131: ${target2} at\u0131ld\u0131` : "Geri al\u0131nd\u0131: branch'i at\u0131ld\u0131",
+  closedWithoutMerge: "Kapand\u0131: branch'i zaten merge edilmi\u015F ya da silinmi\u015Fti",
+  landedOn: (target2, commit) => `${target2} \xFCzerine indi${commit ? ` \xB7 ${commit}` : ""}`,
+  couldNotVerify: (why) => `do\u011Frulanamad\u0131${why ? `: ${why}` : ""}`,
+  parked: (why) => `bekletildi: ${why}`,
+  blocked: (item, why) => `${item} \u2014 engellendi: ${why}`,
+  took: (question, answer) => `${question} Se\xE7ilen: ${answer}`,
+  solvedConflict: (subjects) => `Bir zincir \xE7ak\u0131\u015Fmas\u0131n\u0131 \xE7\xF6zd\xFC${subjects.length > 0 ? `: ${subjects.join("; ")}` : ""}`,
+  nextLanded: (where, commit) => `${where} \xFCzerine indi${commit ? ` \xB7 ${commit}` : ""}.`,
+  nextYourTurnOn: (head, checks, where) => `${head} S\u0131ra sende: ${where} \xFCzerinde ${checks} kontrol.`,
+  nextNothingLeft: (head) => `${head} Sana kalan bir \u015Fey yok.`,
+  nextStopped: (displayId, step) => `${displayId} kart\u0131nda durdu. S\u0131ra sende: ${step}`,
+  nextReadThenContinue: (reason) => `${reason}. A\u015Fa\u011F\u0131da oku, sonra Continue d\xFC\u011Fmesine bas.`,
+  nextReady: (displayId) => `Merge'e haz\u0131r. S\u0131ra sende: ${displayId ? `${displayId} kart\u0131nda` : "kartta"} Merge & Complete.`,
+  nextHolds: (checks, displayId) => `S\u0131ra sende: merge'den \xF6nce ${checks} kontrol, sonra ${displayId ? `${displayId} kart\u0131nda` : "kartta"} Merge & Complete.`,
+  nextStillOn: (displayId) => `Vezir hala ${displayId} kart\u0131nda.`,
+  chainRegression: (t, cost) => `Zincir regresyonu: ${t.cards} kart yeniden y\xFCr\xFCt\xFCld\xFC, ${t.walked} madde, ${t.passedFirst} ge\xE7ti, ${t.fixed} d\xFCzeltildi, ${t.handedOver > 0 ? `${t.handedOver} devredildi (${t.environment} ortam, ${t.code} kod)` : "0 devredildi"} \xB7 ${cost === null ? "maliyet bilinmiyor" : `~$${cost.toFixed(2)}`}`,
+  shareable: (overCap) => overCap ? "Payla\u015F\u0131labilir s\xFCr\xFCm \xB7 medya olmadan bile 25 MB'\u0131 a\u015F\u0131yor, bu y\xFCzden hi\xE7 medya yok \xB7 tam kay\u0131tlar kartta duruyor" : "Payla\u015F\u0131labilir s\xFCr\xFCm \xB7 tam kay\u0131tlar kartta duruyor"
+};
+var html2 = {
+  themeLabel: "Tema",
+  themeAuto: "Otomatik",
+  themeNight: "Gece",
+  themeDay: "G\xFCnd\xFCz",
+  gapGroup: { yours: "S\u0131ra sende", "before-merge": "Merge'den \xF6nce oku", "after-merge": "Merge sonras\u0131", info: "Bu dosyada olmayanlar" },
+  gapHeading: {
+    "ui-text-only": "Yaln\u0131zca metin kan\u0131t\u0131 olan ekran maddeleri",
+    "ticked-by-you": "Bir \xE7al\u0131\u015Ft\u0131rman\u0131n de\u011Fil, bir ki\u015Finin i\u015Faretledikleri",
+    unticked: "\u0130\u015Faretlenmemi\u015F: hala a\xE7\u0131k ya da sana b\u0131rak\u0131lm\u0131\u015F",
+    "core-revision": "Vezir'in yeniden yazd\u0131\u011F\u0131 temel ak\u0131\u015F maddeleri",
+    unverifiable: "Vezir'in do\u011Frulayamad\u0131\u011F\u0131, art\u0131k sende olan maddeler",
+    "setup-parked": "Vezir'in bekletti\u011Fi, art\u0131k sende olan maddeler",
+    "ralph-set-up": "Vezir'in kurdu\u011Fu",
+    "accepted-decision": "Vezir'in senin yerine ald\u0131\u011F\u0131 kararlar",
+    revision: "Vezir'in yeniden yazd\u0131\u011F\u0131 test maddeleri",
+    "video-removed": "Art\u0131k diskte olmayan kay\u0131tlar",
+    "video-left-out": "Bu dosyada olmayan (boyut s\u0131n\u0131r\u0131n\u0131 a\u015Fan), kartta duran kay\u0131tlar",
+    "screenshot-missing": "Dosyas\u0131 silinmi\u015F ekran g\xF6r\xFCnt\xFCleri"
+  },
+  who: { ideafy: "IDEAFY", you: "SEN" },
+  status: { passed: "Ge\xE7ti", failed: "Ba\u015Far\u0131s\u0131z", manual: "Elle" },
+  evidence: { visual: "g\xF6rsel", text: "metin" },
+  impact: { broken: "Bozuk", flaw: "K\u0131smen yanl\u0131\u015F", cosmetic: "G\xF6rsel kusur", test_wrong: "Test g\xFCncel de\u011Fil" },
+  chip: {
+    ui: "Ekranda kontrol edilir: Autopilot bu maddenin ekran g\xF6r\xFCnt\xFCs\xFCn\xFC al\u0131r",
+    manual: "Senin \xE7al\u0131\u015Ft\u0131raca\u011F\u0131n madde: pre-verify ve Autopilot bunu sana b\u0131rak\u0131r",
+    "after-merge": "Merge sonras\u0131: bu main'e inince kontrol et; Ready to merge bunu beklemez"
+  },
+  footprintFlag: { migration: "Veritaban\u0131 migration'\u0131", dependencies: "Ba\u011F\u0131ml\u0131l\u0131klar", "build-config": "Build ya da CI ayar\u0131", "env-file": "Ortam dosyas\u0131" },
+  why: "neden",
+  whatRunSaid: "\xC7al\u0131\u015Ft\u0131rman\u0131n s\xF6yledikleri",
+  cardState: "Kart durumu",
+  more: (n) => `+${n} tane daha`,
+  inYourTurn: (list2) => `${list2}: yukar\u0131da, S\u0131ra sende kutusunda.`,
+  aiSummary: "AI \xD6ZET\u0130",
+  problems: "Sorunlar",
+  notesFromRuns: (total, cards) => `\xC7al\u0131\u015Ft\u0131rmalardan notlar \xB7 ${cards} kartta ${total} not`,
+  notes: (n) => `${n} not`,
+  cardCol: "Kart",
+  checksCol: "Kontroller",
+  finalTest: "son test",
+  lastRun: (line) => `Son \xE7al\u0131\u015Ft\u0131rma: ${line}`,
+  byRule: "Yukar\u0131daki sat\u0131rlar \xE7al\u0131\u015Ft\u0131rmalardan kurala g\xF6re \xE7\u0131kar\u0131ld\u0131, AI taraf\u0131ndan yaz\u0131lmad\u0131.",
+  byRuleAi: " AI \xF6zeti i\u015Faretli sat\u0131rlar\u0131 yukar\u0131daki duruma bakarak AI yazd\u0131.",
+  writtenByAi: "AI YAZDI",
+  aiNotYet: "AI \xF6zeti hen\xFCz yaz\u0131lmad\u0131.",
+  listedByCard: "Merge \xF6ncesi modunda, Kart durumu alt\u0131nda karta g\xF6re listeleniyor.",
+  holdsNothing: "\xB7 hi\xE7bir \u015Feyi bekletmiyor",
+  factSure: "Ne kadar eminiz",
+  factFixed: "Kendi ba\u015F\u0131na d\xFCzelttikleri",
+  factTouched: "Neye dokundu",
+  factCost: "Maliyet ve s\xFCre",
+  scopeChain: (cards) => `${cards} kartl\u0131k zincir`,
+  scopeSingle: "Tek kart",
+  kicker: (title) => `Vezir raporu \xB7 ${title}`,
+  plainTitle: (title) => `Vezir raporu: ${title}`,
+  docTitle: (code) => `Vezir raporu \xB7 ${code}`,
+  manualLeft: "Sana b\u0131rak\u0131lan [manual] maddeler",
+  turnMerge: "Merge",
+  whatNext: "S\u0131rada ne var",
+  summaryVideo: (length) => `\xD6zet video \xB7 ${length}`,
+  summaryVideoNote: (mb) => `${mb} MB. Anlar\u0131 AI de\u011Fil, \xE7al\u0131\u015Ft\u0131rman\u0131n verisi se\xE7ti.`,
+  summaryNotReady: "\xD6zet video hen\xFCz haz\u0131r de\u011Fil: Ideafy'\u0131 a\xE7, sonra yeniden indir.",
+  summaryLeftOut: "\xD6zet video: payla\u015F\u0131labilir dosyaya al\u0131nmad\u0131, kartta duruyor.",
+  watchCardSummary: (displayId) => `${displayId} \xF6zetini izle`,
+  cardSummaryNote: (displayId, mb) => `${displayId} \xF6zet videosu \xB7 ${mb} MB.`,
+  cardSummaryLeftOut: (displayId) => `${displayId} \xF6zet videosu: payla\u015F\u0131labilir dosyaya al\u0131nmad\u0131, kartta duruyor.`,
+  cardSummaryNotReady: (displayId) => `${displayId} \xF6zet videosu hen\xFCz haz\u0131r de\u011Fil: karttan yeniden indir.`,
+  generated: (at) => `olu\u015Fturuldu: ${at}`,
+  timesIn: (zone) => `saatler ${zone} saat diliminde`,
+  shareNote: "Ekran g\xF6r\xFCnt\xFCleri ve videolar hassas veri i\xE7erebilir: bu dosyay\u0131 payla\u015Fmadan \xF6nce kontrol et. Bunlar Ideafy'\u0131n \xE7al\u0131\u015Ft\u0131rmalardan toplad\u0131\u011F\u0131 kendi kan\u0131tlar\u0131. \xC7al\u0131\u015Ft\u0131rmalar d\u0131\u015F\u0131nda hi\xE7bir kontrol bunlara bakmad\u0131.",
+  summary: "\xD6zet",
+  landed: (where, commit) => `${where} \xFCzerine indi \xB7 ${commit}. `,
+  runsStops: (runs, stops, span) => `${runs} \xE7al\u0131\u015Ft\u0131rma, ${stops} duru\u015F${span ? `, ilk g\xF6nderimden son olaya ${span}` : ""}.`,
+  none: "yok",
+  whereCol: "Nerede",
+  commitCol: "Commit",
+  testsCol: "Testler",
+  parent: "ana kart",
+  stoppedReason: (reason) => `Durdu: ${reason}`,
+  notYet: "hen\xFCz yok",
+  nothingFlagged: "Verinin i\u015Faret etti\u011Fi bir \u015Fey yok. Bu, kontrol edilecek bir \u015Fey yok demek de\u011Fil.",
+  readFromData: "Veriden okundu, AI de\u011Ferlendirmedi. Ge\xE7en bir \xE7al\u0131\u015Ft\u0131rma yaln\u0131zca bakt\u0131\u011F\u0131 \u015Feyi kan\u0131tlar.",
+  uiGateNote: (tag) => `${tag} etiketi olmayan bir taray\u0131c\u0131 maddesi g\xF6rsel kontrolden hi\xE7 ge\xE7medi ve bu s\xFCr\xFCm hangileri oldu\u011Funu ay\u0131rt edemiyor.`,
+  changes: "De\u011Fi\u015Fiklikler",
+  changesNote: "Her kart\u0131n ad\u0131n\u0131 ta\u015F\u0131yan commit'lerden. Sat\u0131rlar net de\u011Fil, bu commit'ler boyunca say\u0131ld\u0131. Diff git'te kal\u0131yor.",
+  filesCol: "Dosyalar",
+  linesCol: "Sat\u0131rlar",
+  mostlyInCol: "\xC7o\u011Funlukla",
+  knowBeforeCol: "Merge'den \xF6nce bil",
+  gitUnreadable: "Burada okunam\u0131yor: git okunamad\u0131.",
+  noCommitNamesCard: "Hi\xE7bir commit bu kart\u0131n ad\u0131n\u0131 ta\u015F\u0131m\u0131yor.",
+  tests: (n) => `${n} test`,
+  commits: (n) => `${n} commit`,
+  stops: "Duru\u015Flar",
+  resolved: "\xE7\xF6z\xFCld\xFC",
+  open: "a\xE7\u0131k",
+  next: (text5) => `Sonraki ad\u0131m: ${text5}`,
+  timeline: "Zaman \xE7izelgesi",
+  noTimeline: "Zaman \xE7izelgesi yok: bu \xE7al\u0131\u015Ft\u0131rmalar Ideafy bu kayd\u0131 tutmaya ba\u015Flamadan \xF6nce oldu. A\u015Fa\u011F\u0131daki test sonu\xE7lar\u0131 yine ge\xE7erli.",
+  allEvents: (n) => `${n} olay\u0131n hepsi`,
+  timeCol: "Saat",
+  whatHappenedCol: "Ne oldu",
+  whoCol: "Kim",
+  shotLeftOut: (file2) => `Ekran g\xF6r\xFCnt\xFCs\xFC ${file2}: payla\u015F\u0131labilir dosyaya al\u0131nmad\u0131, kartta duruyor.`,
+  shotGone: (file2) => `Ekran g\xF6r\xFCnt\xFCs\xFC ${file2} art\u0131k diskte yok.`,
+  decisions: "Kararlar",
+  noDecisions: "Vezir senin yerine karar almad\u0131, hi\xE7bir test maddesini yeniden yazmad\u0131 ve hi\xE7birini sana devretmedi.",
+  kindCol: "T\xFCr",
+  questionCol: "Soru ya da madde",
+  tookCol: "Ne se\xE7ti",
+  kind: {
+    parked: "bekletildi",
+    setUp: "kuruldu",
+    setupRound: "kurulum turu",
+    couldNotVerify: "do\u011Frulanamad\u0131",
+    coreRevision: "temel ak\u0131\u015F d\xFCzeltmesi",
+    acceptance: "kabul",
+    revision: "d\xFCzeltme"
+  },
+  labelWhy: "Neden:",
+  labelItem: "Madde:",
+  labelSetup: "Kurulum:",
+  labelDid: "Yapt\u0131\u011F\u0131",
+  labelWhyNot: "Neden yap\u0131lmad\u0131",
+  labelChange: "De\u011Fi\u015Fiklik:",
+  plansOption: "plan\u0131n se\xE7ene\u011Fi",
+  labelSaw: "G\xF6rd\xFC\u011F\xFC:",
+  labelExpected: "Beklenen:",
+  planStep: (step) => `Plan ad\u0131m\u0131: ${step}`,
+  // IDE-921: mod çubuğu, kart filtresi, fark seçimi ve Videolar modu.
+  barLabel: "Ne g\xF6sterilsin",
+  modeLabel: "Okuyucu modu",
+  modeSummary: "\xD6zet",
+  modeMerge: "Merge \xF6ncesi",
+  modeDetail: "Ayr\u0131nt\u0131",
+  modeVideos: "Videolar",
+  cardFilterLabel: "Kart",
+  allCards: "T\xFCm kartlar",
+  filteredNote: "Kart filtresi a\xE7\u0131k. \xDCstteki say\u0131lar zincirin tamam\u0131na ait.",
+  revLabel: "Yeniden yaz\u0131lan madde",
+  revDiff: "Fark",
+  revBefore: "\xD6nce",
+  revAfter: "Sonra",
+  inThisVideo: "Bu videoda",
+  chapterNoRecording: "Kay\u0131t yok",
+  chaptersNote: "S\xFCreler yakla\u015F\u0131kt\u0131r ve okumak i\xE7indir: burada t\u0131klan\u0131nca atlamaz.",
+  chaptersNoteJump: "S\xFCreler yakla\u015F\u0131kt\u0131r. Bir s\xFCreye t\u0131klay\u0131nca video 5 saniye \xF6ncesinden oynar.",
+  cardSummaries: "Kartlar\u0131n \xF6zet videolar\u0131",
+  cardSummaryTitle: "\xF6zet videosu",
+  fullRecordings: "Tam kay\u0131tlar",
+  fullRecordingsAt: (n) => `${n} \xE7al\u0131\u015Ft\u0131rman\u0131n tam ekran kayd\u0131 var: kart\u0131n b\xF6l\xFCm\xFCnde, her \xE7al\u0131\u015Ft\u0131rman\u0131n i\xE7inde, Ayr\u0131nt\u0131 modunda.`,
+  cards: "Kartlar",
+  videoAt: (at) => `video ${at}`,
+  videoRemoved: (on) => `Video kay\u0131t kural\u0131yla silindi${on ? ` (${on})` : ""}.`,
+  videoMissing: "Video art\u0131k diskte yok.",
+  videoLeftOut: "Video bu dosyada yok, kartta duruyor.",
+  videoUnreadable: "Video okunamad\u0131.",
+  recordingMp4: (size) => `Bu \xE7al\u0131\u015Ft\u0131rman\u0131n ekran kayd\u0131 \xB7 MP4 \xB7 bo\u015F k\u0131s\u0131mlar kesildi \xB7 ${size}.`,
+  recordingWebm: (size) => `Bu \xE7al\u0131\u015Ft\u0131rman\u0131n ekran kayd\u0131 \xB7 WebM \xB7 ${size}. WebM oynatamayan bir telefon yine de ekran g\xF6r\xFCnt\xFClerini g\xF6sterir.`,
+  noChecklist: "Checklist yok.",
+  itemCol: "Madde",
+  tickedByCol: "\u0130\u015Faretleyen",
+  newestRunCol: "En son \xE7al\u0131\u015Ft\u0131rma",
+  notTicked: "i\u015Faretlenmedi",
+  unknown: "bilinmiyor",
+  noRunNamed: "hi\xE7bir \xE7al\u0131\u015Ft\u0131rma bunu anmad\u0131",
+  fixesUnreadable: "Vezir'in kendi ba\u015F\u0131na d\xFCzelttikleri burada okunam\u0131yor: bu kart\u0131n git ge\xE7mi\u015Fi yok.",
+  fixedHeading: (n) => `Vezir'in kendi ba\u015F\u0131na d\xFCzelttikleri (${n})`,
+  failedNewest: (n) => `En son \xE7al\u0131\u015Ft\u0131rmada ba\u015Far\u0131s\u0131z olanlar (${n})`,
+  manualNotTicked: (n) => `[manual], i\u015Faretlenmemi\u015F (${n})`,
+  reworded: (n) => `Yeniden yaz\u0131lanlar (${n})`,
+  noChecklistNoRuns: "Checklist yok. Bu kartta Test Report \xE7al\u0131\u015Ft\u0131rmas\u0131 yok.",
+  fullChecklist: (runs) => `Tam checklist ve ${runs} \xE7al\u0131\u015Ft\u0131rma`,
+  noRuns: "Bu kartta Test Report \xE7al\u0131\u015Ft\u0131rmas\u0131 yok.",
+  runCounts: (passed, failed, manual) => [passed ? `${passed} ge\xE7ti` : "", failed ? `${failed} ba\u015Far\u0131s\u0131z` : "", manual ? `${manual} elle` : ""].filter(Boolean).join(", "),
+  run: (n) => `\xC7al\u0131\u015Ft\u0131rma #${n}`,
+  ticksNotApplied: "Bu \xE7al\u0131\u015Ft\u0131rman\u0131n i\u015Faretleri uygulanmad\u0131: checklist'i reddedildi.",
+  timeCost: "S\xFCre ve maliyet",
+  noRunOnRecord: "Kay\u0131tl\u0131 \xE7al\u0131\u015Ft\u0131rma yok.",
+  runsCol: "\xC7al\u0131\u015Ft\u0131rma",
+  aiTimeCol: "AI s\xFCresi",
+  costCol: "Bildirilen maliyet",
+  byCard: "Karta g\xF6re",
+  byPhase: "A\u015Famaya g\xF6re",
+  phaseCol: "A\u015Fama",
+  all: "Toplam",
+  costNotReported: "bildirilmedi",
+  costNote: "Maliyet, AI CLI'\u0131n bildirdi\u011Fi tutar. Abonelikte faturana yans\u0131yan bu de\u011Fil. Hi\xE7bir \u015Fey bildirmeyen bir sa\u011Flay\u0131c\u0131 yaln\u0131zca s\xFCreyi g\xF6sterir.",
+  notInFile: "Bu dosyada olmayanlar",
+  infoVideoLeftOut: (n) => `${n} \xE7al\u0131\u015Ft\u0131rma kayd\u0131, dosya payla\u015F\u0131labilir bir boyutta kals\u0131n diye bu dosyada yok. Ideafy'da ${n === 1 ? "kendi kart\u0131nda" : "her biri kendi kart\u0131nda"} duruyor.`,
+  infoVideoRemoved: (n) => `${n} \xE7al\u0131\u015Ft\u0131rma kayd\u0131 kay\u0131t kural\u0131yla silindi.`,
+  infoShotMissing: (n) => `${n} ekran g\xF6r\xFCnt\xFCs\xFC art\u0131k diskte yok.`
+};
+var video2 = {
+  // "Vezir" is "VEZİR", "ılık" is "ILIK": the Turkish rule, not the default one.
+  upper: (text5) => text5.toLocaleUpperCase("tr"),
+  bannerAi: "Ideafy \xFCzerinde \xE7al\u0131\u015F\u0131yor",
+  bannerYou: "S\u0131ra sende",
+  vezirRun: "Vezir \xE7al\u0131\u015Ft\u0131rmas\u0131",
+  testRun: "Test \xE7al\u0131\u015Ft\u0131rmas\u0131",
+  noRecordingLeft: "Bu kart i\xE7in kay\u0131t kalmad\u0131.",
+  result: "Sonu\xE7",
+  wholeChain: "Zincirin tamam\u0131 u\xE7tan uca test edildi",
+  cardsInChain: "Zincirdeki kartlar",
+  moreInReport: (n) => `ve raporda ${n} kart daha`,
+  testing: "Test ediliyor",
+  ideafySaw: "Ideafy'\u0131n g\xF6rd\xFC\u011F\xFC",
+  noRecordingRun: (run2) => `#${run2} \xB7 kay\u0131t yok`,
+  noRecording: "Kay\u0131t yok",
+  whoYou: "sen",
+  whoIdeafy: "Ideafy",
+  status: { passed: "Ge\xE7ti", failed: "Ba\u015Far\u0131s\u0131z", manual: "Elle" },
+  statusIn: (status, run2) => `#${run2} \xE7al\u0131\u015Ft\u0131rmas\u0131nda ${{ passed: "ge\xE7ti", failed: "ba\u015Far\u0131s\u0131z", manual: "elle" }[status]}`,
+  passedIn: (run2) => `#${run2} \xE7al\u0131\u015Ft\u0131rmas\u0131nda ge\xE7ti`,
+  checklistItem: "Bir checklist maddesi",
+  cardsWaitForYou: (n) => `${n} kart seni bekliyor`,
+  cardsOnVezir: (n) => `${n} kart Vezir'de`,
+  checked: (ticked, total) => `${ticked}/${total} i\u015Faretli`,
+  runs: (n) => `${n} \xE7al\u0131\u015Ft\u0131rma`,
+  stops: (n) => `${n} duru\u015F`
+};
+var tr = {
+  locale: "tr-TR",
+  numberLocale: "tr-TR",
+  runDateLocale: "tr-TR",
+  listAnd: listAnd2,
+  duration: duration4,
+  tally: tally2,
+  cardState: cardState2,
+  chainState: chainState2,
+  exec: exec2,
+  collect: collect2,
+  html: html2,
+  video: video2
+};
+
+// ../lib/report-copy/index.ts
+var TABLES = { en, tr };
+var DEFAULT_REPORT_LANG = "en";
+function isReportLang(value) {
+  return typeof value === "string" && Object.prototype.hasOwnProperty.call(TABLES, value);
+}
+function reportCopy(lang) {
+  return isReportLang(lang) ? TABLES[lang] : TABLES[DEFAULT_REPORT_LANG];
+}
+var current = TABLES[DEFAULT_REPORT_LANG];
+function rc() {
+  return current;
+}
+function withReportLang(lang, fn) {
+  const previous = current;
+  current = reportCopy(lang);
+  try {
+    const out = fn();
+    if (out && typeof out.then === "function") {
+      throw new Error("withReportLang takes synchronous work only");
+    }
+    return out;
+  } finally {
+    current = previous;
+  }
+}
+
+// ../lib/test-report.ts
 var TEST_REPORT_IMPACTS = ["broken", "flaw", "cosmetic", "test_wrong"];
 var TEST_REPORT_IMPACT_LABEL = {
   broken: "Broken",
@@ -24477,13 +25506,13 @@ function testReportItemVideoAt(item) {
   const seconds = item.artifacts.map((artifact) => artifact.videoAt).filter((sec) => typeof sec === "number");
   return seconds.length > 0 ? Math.min(...seconds) : null;
 }
-function nextPlayableTime(time3, intervals, duration3) {
+function nextPlayableTime(time3, intervals, duration5) {
   if (intervals.length === 0) return time3;
   for (const [start, end] of intervals) {
     if (time3 < start) return start;
     if (time3 < end) return time3;
   }
-  return duration3;
+  return duration5;
 }
 var ITEM_CLIP_LEAD_SEC = 30;
 var ITEM_CLIP_TAIL_SEC = 2;
@@ -24605,13 +25634,13 @@ function isTestReportImageName(value) {
   return IMAGE_FILE.test(value) && !value.includes("..");
 }
 var FENCE = new RegExp("^[ \\t]*```+[ \\t]*" + TEST_REPORT_FENCE + "[^\\n]*\\n([\\s\\S]*?)^[ \\t]*```+[ \\t]*$", "gm");
-function extractTestReportFence(text4) {
+function extractTestReportFence(text5) {
   let raw = null;
-  const stripped = text4.replace(FENCE, (_match, body) => {
+  const stripped = text5.replace(FENCE, (_match, body) => {
     raw = body;
     return "";
   });
-  if (raw === null) return { text: text4, raw: null };
+  if (raw === null) return { text: text5, raw: null };
   return { text: stripped.replace(/\n{3,}/g, "\n\n").trimEnd(), raw };
 }
 function str(value, max = MAX_TEXT) {
@@ -24622,9 +25651,9 @@ function str(value, max = MAX_TEXT) {
   return trimmed.length > max ? `${trimmed.slice(0, max)}\u2026` : trimmed;
 }
 function normalizeStatus(value) {
-  const text4 = typeof value === "string" ? value.trim().toLowerCase() : "";
-  if (["passed", "pass", "ok", "success", "ge\xE7ti"].includes(text4)) return "passed";
-  if (["failed", "fail", "error", "kald\u0131"].includes(text4)) return "failed";
+  const text5 = typeof value === "string" ? value.trim().toLowerCase() : "";
+  if (["passed", "pass", "ok", "success", "ge\xE7ti"].includes(text5)) return "passed";
+  if (["failed", "fail", "error", "kald\u0131"].includes(text5)) return "failed";
   return "manual";
 }
 function normalizeImpact(value) {
@@ -24727,7 +25756,7 @@ function normalizeRun(value) {
   const id = str(record2.id, 100);
   const runAt = str(record2.runAt, 40);
   if (!id || !runAt || !Array.isArray(record2.items)) return null;
-  const video = normalizeVideo(record2.video);
+  const video3 = normalizeVideo(record2.video);
   const brief = normalizeBrief(record2.brief);
   const code = normalizeCodeStamp(record2.code);
   const items = record2.items.map((item) => {
@@ -24754,7 +25783,7 @@ function normalizeRun(value) {
     checklistApplied: record2.checklistApplied !== false,
     items,
     warnings: normalizeTestReportWarnings(record2.warnings),
-    ...video ? { video } : {},
+    ...video3 ? { video: video3 } : {},
     ...record2.evidence === "visual" && str(record2.browser, 40) ? { browser: str(record2.browser, 40) } : {},
     ...Array.isArray(record2.decisions) && record2.decisions.length > 0 ? { decisions: normalizeTestReportDecisions(record2.decisions) } : {},
     ...brief ? { brief } : {},
@@ -24764,11 +25793,11 @@ function normalizeRun(value) {
 function normalizeBrief(value) {
   if (!value || typeof value !== "object") return null;
   const record2 = value;
-  const text4 = str(record2.text, 1e3);
+  const text5 = str(record2.text, 1e3);
   const basis = str(record2.basis, 40);
   const at = str(record2.at, 40);
-  if (!text4 || !basis || !at) return null;
-  return { text: text4, basis, platform: str(record2.platform, 40), at };
+  if (!text5 || !basis || !at) return null;
+  return { text: text5, basis, platform: str(record2.platform, 40), at };
 }
 function parseTestReports(value) {
   if (!value) return null;
@@ -24811,9 +25840,9 @@ function latestItemResults(runs, checklistHtml) {
   });
   return results;
 }
-function latestResultFor(results, text4) {
+function latestResultFor(results, text5) {
   const keys = [...results.keys()];
-  const index = closestTaskText(text4, keys);
+  const index = closestTaskText(text5, keys);
   return index >= 0 ? results.get(keys[index]) : void 0;
 }
 function testReportSupersededItems(runs, run2, checklistHtml) {
@@ -24831,39 +25860,29 @@ function countByStatus(run2) {
   for (const item of run2.items) counts[item.status]++;
   return counts;
 }
-var IMPACT_COUNT_LABEL = {
-  broken: (count) => `${count} broken`,
-  flaw: (count) => `${count} partly wrong`,
-  cosmetic: (count) => `${count} cosmetic`,
-  test_wrong: (count) => `${count} outdated test${count === 1 ? "" : "s"}`
-};
 function testReportFailureLine(items) {
   const failed = items.filter((item) => item.status === "failed");
   const labelled = failed.filter((item) => item.impact);
   if (labelled.length === 0) return null;
   const count = (impact) => labelled.filter((item) => item.impact === impact).length;
-  const parts = TEST_REPORT_IMPACTS.filter((impact) => count(impact) > 0).map(
-    (impact) => IMPACT_COUNT_LABEL[impact](count(impact))
-  );
+  const words = rc().cardState;
+  const parts = TEST_REPORT_IMPACTS.filter((impact) => count(impact) > 0).map((impact) => words.impactCount[impact](count(impact)));
   const unlabelled = failed.length - labelled.length;
-  if (unlabelled > 0) parts.push(`${unlabelled} not labelled`);
+  if (unlabelled > 0) parts.push(words.notLabelled(unlabelled));
   const nothingBroken = unlabelled === 0 && count("broken") === 0 && count("flaw") === 0;
-  return `${failed.length} failed${nothingBroken ? ": nothing is broken" : ""} \xB7 ${parts.join(" \xB7 ")}`;
+  return words.failureLine(failed.length, nothingBroken, parts);
 }
 
 // ../lib/check-tally.ts
-var YOURS_TITLE = "Yours";
-var AFTER_MERGE_WAIT_NOTE = "Waits for the merge, then it is yours.";
-var NOT_HOLDING_NOTE = "Does not hold the merge.";
-var TICKED_BY_YOU = "ticked by you";
-function plural(n, word) {
-  return `${n} ${word}${n === 1 ? "" : "s"}`;
-}
+var YOURS_TITLE = reportCopy("en").tally.yoursTitle;
+var AFTER_MERGE_WAIT_NOTE = reportCopy("en").tally.afterMergeWaitNote;
+var NOT_HOLDING_NOTE = reportCopy("en").tally.notHoldingNote;
+var TICKED_BY_YOU = reportCopy("en").tally.tickedByYou;
 function noted(item) {
   return item.status === "passed" && Boolean(item.caveat || item.codeCaveat);
 }
 function checkTally(members, merged2, opts = {}) {
-  const tally = {
+  const tally3 = {
     total: 0,
     passed: 0,
     onScreen: 0,
@@ -24884,204 +25903,206 @@ function checkTally(members, merged2, opts = {}) {
   for (const member of members) {
     const { state } = member;
     const line = (item) => ({ displayId: member.displayId, cardId: member.cardId, item });
-    tally.failed += state.problems.length;
+    tally3.failed += state.problems.length;
     for (const item of state.needsYou) (member.holdsMerge ? holds : outside).push(line(item));
-    for (const item of state.afterMerge) (merged2 ? afterMergeNow : tally.afterMergeLines).push(line(item));
+    for (const item of state.afterMerge) (merged2 ? afterMergeNow : tally3.afterMergeLines).push(line(item));
     for (const item of [...state.worked, ...state.passedBut]) {
-      tally.passed += 1;
+      tally3.passed += 1;
       if (item.status === "passed") {
-        if (item.textOnly) tally.inTerminal += 1;
-        else tally.onScreen += 1;
-      } else tally.byYou += 1;
+        if (item.textOnly) tally3.inTerminal += 1;
+        else tally3.onScreen += 1;
+      } else tally3.byYou += 1;
     }
     for (const item of [...state.needsYou, ...state.afterMerge, ...state.worked, ...state.passedBut]) {
-      if (noted(item)) tally.notedChecks += 1;
-      if (item.status === "passed") tally.proven += 1;
+      if (noted(item)) tally3.notedChecks += 1;
+      if (item.status === "passed") tally3.proven += 1;
     }
   }
-  tally.yours = holds.length + afterMergeNow.length + outside.length;
-  tally.afterMerge = tally.afterMergeLines.length;
-  tally.total = tally.passed + tally.failed + tally.yours + tally.afterMerge;
+  tally3.yours = holds.length + afterMergeNow.length + outside.length;
+  tally3.afterMerge = tally3.afterMergeLines.length;
+  tally3.total = tally3.passed + tally3.failed + tally3.yours + tally3.afterMerge;
+  const words = rc().tally;
   if (holds.length > 0) {
-    tally.yoursGroups.push({
+    tally3.yoursGroups.push({
       key: "holds",
-      title: merged2 ? "Still open" : opts.chain ? "Final test \xB7 holds the merge" : "Before merge",
+      title: words.holdsTitle(merged2, Boolean(opts.chain)),
       note: null,
       lines: holds
     });
   }
   if (afterMergeNow.length > 0) {
-    tally.yoursGroups.push({ key: "afterMergeNow", title: "After merge \xB7 now on main", note: null, lines: afterMergeNow });
+    tally3.yoursGroups.push({ key: "afterMergeNow", title: words.afterMergeNowTitle, note: null, lines: afterMergeNow });
   }
   if (outside.length > 0) {
     const byHand = outside.every((entry) => entry.item.status === "manual" || /\[manual\]/i.test(entry.item.checklistText));
-    tally.yoursGroups.push({
+    tally3.yoursGroups.push({
       key: "outside",
-      title: byHand ? "By hand" : "In the chain's cards",
-      note: merged2 ? null : NOT_HOLDING_NOTE,
+      title: words.outsideTitle(byHand),
+      note: merged2 ? null : words.notHoldingNote,
       lines: outside
     });
   }
-  return tally;
+  return tally3;
 }
 function cardTally(state) {
   return checkTally([{ state, displayId: null, cardId: null, holdsMerge: true }], state.merged);
 }
-function showYoursGroupTitles(tally) {
-  return tally.yoursGroups.length > 1 || tally.yoursGroups.some((group) => group.key !== "holds");
+function showYoursGroupTitles(tally3) {
+  return tally3.yoursGroups.length > 1 || tally3.yoursGroups.some((group) => group.key !== "holds");
 }
-function tallyDetailParts(tally) {
+function tallyDetailParts(tally3) {
+  const words = rc().tally;
   const parts = [];
-  if (tally.yours > 0) parts.push(`${tally.yours} yours`);
-  if (tally.afterMerge > 0) parts.push(`${tally.afterMerge} after merge`);
+  if (tally3.yours > 0) parts.push(words.yoursCount(tally3.yours));
+  if (tally3.afterMerge > 0) parts.push(words.afterMergeCount(tally3.afterMerge));
   return parts;
 }
-function tallyEvidence(tally) {
-  if (tally.passed === 0) return null;
+function tallyEvidence(tally3) {
+  if (tally3.passed === 0) return null;
+  const words = rc().tally;
   const kinds = [
-    [tally.onScreen, "on screen"],
-    [tally.inTerminal, "in a terminal"],
-    [tally.byYou, TICKED_BY_YOU]
+    [tally3.onScreen, words.onScreen],
+    [tally3.inTerminal, words.inTerminal],
+    [tally3.byYou, words.tickedByYou]
   ];
   const present5 = kinds.filter(([n]) => n > 0);
-  if (present5.length === 1) return `all ${present5[0][1]}`;
-  return present5.map(([n, where]) => `${n} ${where}`).join(", ");
+  if (present5.length === 1) return words.allWhere(present5[0][1]);
+  return present5.map(([n, where]) => words.countWhere(n, where)).join(", ");
 }
-function tallyCountParts(tally) {
+function tallyCountParts(tally3) {
+  const words = rc().tally;
   return {
-    passed: `${tally.passed} of ${plural(tally.total, "check")} passed`,
-    evidence: tallyEvidence(tally),
-    failed: tally.failed > 0 ? `${tally.failed} failing` : null
+    passed: words.passedOf(tally3.passed, tally3.total),
+    evidence: tallyEvidence(tally3),
+    failed: tally3.failed > 0 ? words.failing(tally3.failed) : null
   };
 }
-function tallyCountLine(tally) {
-  const parts = tallyCountParts(tally);
+function tallyCountLine(tally3) {
+  const parts = tallyCountParts(tally3);
   return [parts.passed, parts.evidence, parts.failed].filter(Boolean).join(" \xB7 ");
 }
 function notesTitle(notedChecks) {
-  return notedChecks > 0 ? `Notes on ${plural(notedChecks, "check")}` : "Notes";
+  return rc().tally.notesTitle(notedChecks);
 }
 function chainScopeLine(cards) {
-  return `Chain of ${plural(cards, "card")} \xB7 newest result of each check`;
+  return rc().tally.chainScope(cards);
 }
-function memberCountLine(tally) {
-  if (tally.total === 0) return "no checklist";
-  const parts = [`${tally.passed} of ${tally.total} passed`];
-  if (tally.failed > 0) parts.push(`${tally.failed} failing`);
-  parts.push(...tallyDetailParts(tally));
+function memberCountLine(tally3) {
+  const words = rc().tally;
+  if (tally3.total === 0) return words.noChecklist;
+  const parts = [words.memberPassed(tally3.passed, tally3.total)];
+  if (tally3.failed > 0) parts.push(words.failing(tally3.failed));
+  parts.push(...tallyDetailParts(tally3));
   return parts.join(" \xB7 ");
 }
 
 // ../lib/test-report-state.ts
 var NOT_SEEN_ON_SCREEN = "not seen on screen";
-var PASSED_WITH_NOTES = "Passed with notes";
-var PASSED_TITLE = "Passed";
-var BEFORE_MERGE_TITLE = "Before merge";
-var AFTER_MERGE_TITLE = "After merge";
+function caveatText(caveat) {
+  return caveat === NOT_SEEN_ON_SCREEN ? rc().cardState.notSeenOnScreen : caveat;
+}
+var PASSED_WITH_NOTES = reportCopy("en").cardState.passedWithNotes;
+var PASSED_TITLE = reportCopy("en").cardState.passedTitle;
+var BEFORE_MERGE_TITLE = reportCopy("en").cardState.beforeMergeTitle;
+var AFTER_MERGE_TITLE = reportCopy("en").cardState.afterMergeTitle;
 function isLanded(card) {
   if (!card) return false;
   if (card.gitBranchStatus === "merged") return true;
   return card.status === "completed" && !card.gitBranchName;
 }
 function afterMergeText(n) {
-  return `${n} after merge`;
+  return rc().cardState.afterMergeText(n);
 }
 function needsYouTitle(_state) {
-  return YOURS_TITLE;
+  return rc().tally.yoursTitle;
 }
 function noShotText(n) {
-  return `${n} UI check${n === 1 ? " has" : "s have"} no screenshot`;
-}
-function plural2(n, word) {
-  return `${n} ${word}${n === 1 ? "" : "s"}`;
+  return rc().cardState.noShotText(n);
 }
 function formatRunAt(iso) {
   const date4 = new Date(iso);
   if (Number.isNaN(date4.getTime())) return iso;
-  return date4.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  return date4.toLocaleString(rc().runDateLocale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }
-var SCOPE_VERB = {
-  run: "ran",
-  reverify: "re-checked after a fix",
-  single: "verified on screen",
-  retest: "re-tested",
-  text: "ran as text"
-};
 function outcome(items) {
+  const words = rc().cardState;
   const failed = items.filter((item) => item.status === "failed").length;
   const manual = items.filter((item) => item.status === "manual").length;
-  if (items.length === 0) return "nothing ran";
+  if (items.length === 0) return words.outcomeNothing;
   if (failed === 0 && manual === 0) {
-    if (items.length === 1) return "passed";
-    return items.length === 2 ? "both passed" : "all passed";
+    if (items.length === 1) return words.outcomePassed;
+    return items.length === 2 ? words.outcomeBoth : words.outcomeAll;
   }
   const parts = [];
-  if (failed > 0) parts.push(`${failed} failed`);
-  if (manual > 0) parts.push(`${manual} manual`);
+  if (failed > 0) parts.push(words.outcomeFailed(failed));
+  if (manual > 0) parts.push(words.outcomeManual(manual));
   return parts.join(", ");
 }
 function lastRunLine(run2, number3) {
+  const words = rc().cardState;
   const parts = [`#${number3}`, formatRunAt(run2.runAt)];
   if (run2.platform) parts.push(run2.platform);
-  parts.push(run2.evidence === "visual" ? "Visual" : "Text only, no recording");
-  parts.push(`${SCOPE_VERB[run2.scope]} ${run2.items.length}, ${outcome(run2.items)}`);
+  parts.push(run2.evidence === "visual" ? words.evidenceVisual : words.evidenceText);
+  parts.push(words.scopeLine(words.scopeVerb[run2.scope], run2.items.length, outcome(run2.items)));
   return parts.join(" \xB7 ");
 }
 function runCodeCaveat(change, runNumber) {
   if (!change || change.state === "unknown") return null;
+  const words = rc().cardState;
   if (change.state === "changed") {
-    return `Passed before later changes \xB7 ${plural2(change.files.length, "file")} changed since #${runNumber}`;
+    return words.stalePassCaveat(change.files.length, runNumber);
   }
   if (change.uncommitted.length > 0) {
     const names = change.uncommitted.map((path17) => path17.split("/").pop() ?? path17);
     const shown = names.slice(0, 3).join(", ");
-    return `Passed with uncommitted code: ${shown}${names.length > 3 ? ` +${names.length - 3}` : ""}`;
+    return words.uncommittedCaveat(`${shown}${names.length > 3 ? ` +${names.length - 3}` : ""}`);
   }
   return null;
 }
 function runCodeStampLine(run2) {
+  const words = rc().cardState;
   const commit = run2.code?.commit;
-  if (!commit) return "no commit stamp";
+  if (!commit) return words.noCommitStamp;
   const dirty = run2.code?.dirtyTotal ?? 0;
-  return dirty > 0 ? `${commit.slice(0, 7)} + ${dirty} uncommitted` : commit.slice(0, 7);
+  return dirty > 0 ? words.stampDirty(commit.slice(0, 7), dirty) : commit.slice(0, 7);
 }
 function cardTestReportState(allRuns, checklistHtml, asOf = 0, codeChanges, opts) {
   const merged2 = !!opts?.merged;
-  const html = checklistHtml ?? "";
+  const html3 = checklistHtml ?? "";
   const runsAll = allRuns ?? [];
   const offset = Math.max(0, Math.min(asOf, runsAll.length));
   const runs = runsAll.slice(offset);
   const numberOf = (index) => runsAll.length - (index + offset);
-  const ready = readyToMerge({ testScenarios: html, testReports: runs });
-  const latest = latestItemResults(runs, html);
-  const progress = parseTestProgress(html);
+  const ready = readyToMerge({ testScenarios: html3, testReports: runs });
+  const latest = latestItemResults(runs, html3);
+  const progress = parseTestProgress(html3);
   const textOnly = runs.length > 0 && runs.every((run2) => run2.evidence !== "visual");
   const problems = [];
   const needsYou = [];
   const afterMerge = [];
   const passedBut = [];
-  const afterMergeKey = (text4) => stripItemTokens(text4).toLowerCase();
+  const afterMergeKey = (text5) => stripItemTokens(text5).toLowerCase();
   const afterMergeTexts = new Set(
-    checklistItems(html).filter((item) => !item.checked && !item.core && isAfterMergeItem(item.text)).map((item) => afterMergeKey(item.text))
+    checklistItems(html3).filter((item) => !item.checked && !item.core && isAfterMergeItem(item.text)).map((item) => afterMergeKey(item.text))
   );
-  const isAfterMerge = (text4) => afterMergeTexts.has(afterMergeKey(text4));
+  const isAfterMerge = (text5) => afterMergeTexts.has(afterMergeKey(text5));
   const worked = [];
   const runKeys = runs.map(
-    (run2) => run2.items.map((item) => latestItemResults([{ ...run2, items: [item] }], html).keys().next().value ?? null)
+    (run2) => run2.items.map((item) => latestItemResults([{ ...run2, items: [item] }], html3).keys().next().value ?? null)
   );
-  const tasks = extractTaskItems(html);
+  const tasks = extractTaskItems(html3);
   const seen = /* @__PURE__ */ new Set();
   for (const task of tasks) {
     if (seen.has(task.normalized)) continue;
     seen.add(task.normalized);
-    const text4 = plainTaskText(task.rawText);
+    const text5 = plainTaskText(task.rawText);
     const newest = latest.get(task.normalized);
     if (!newest) {
-      const waits2 = !task.checked && isAfterMerge(text4);
+      const waits2 = !task.checked && isAfterMerge(text5);
       const state2 = {
         kind: task.checked ? "worked" : waits2 ? "afterMerge" : "needsYou",
-        checklistText: text4,
-        sentence: stripItemTokens(text4),
+        checklistText: text5,
+        sentence: stripItemTokens(text5),
         observed: null,
         status: null,
         caveat: null,
@@ -25104,7 +26125,7 @@ function cardTestReportState(allRuns, checklistHtml, asOf = 0, codeChanges, opts
       if (hit) history.push({ run: numberOf(index), status: hit.status });
     });
     history.reverse();
-    const unseen = item.status === "passed" && run2.evidence !== "visual" && isUiItem(text4);
+    const unseen = item.status === "passed" && run2.evidence !== "visual" && isUiItem(text5);
     const caveat = item.status === "passed" ? item.caveat ?? (unseen ? NOT_SEEN_ON_SCREEN : null) : null;
     const change = item.status === "passed" && !merged2 ? codeChanges?.[run2.id] : void 0;
     const codeCaveat = change ? runCodeCaveat(change, numberOf(runIndex)) : null;
@@ -25112,12 +26133,12 @@ function cardTestReportState(allRuns, checklistHtml, asOf = 0, codeChanges, opts
     const codeFiles = !codeChange || !change || change.state === "unknown" ? null : change.state === "changed" ? change.files.length : change.uncommitted.length;
     let kind;
     if (item.status === "failed") kind = "problem";
-    else if (!task.checked) kind = isAfterMerge(text4) ? "afterMerge" : "needsYou";
+    else if (!task.checked) kind = isAfterMerge(text5) ? "afterMerge" : "needsYou";
     else if (caveat || codeCaveat) kind = "passedBut";
     else kind = "worked";
     const state = {
       kind,
-      checklistText: text4,
+      checklistText: text5,
       sentence: item.plainItem ?? stripItemTokens(item.item),
       observed: item.plainObserved ?? item.observed,
       status: item.status,
@@ -25139,30 +26160,29 @@ function cardTestReportState(allRuns, checklistHtml, asOf = 0, codeChanges, opts
   const passed = passedStates.length;
   const unseenCount = passedStates.filter((s) => s.caveat === NOT_SEEN_ON_SCREEN).length;
   const left = itemsLeft(progress, { merged: merged2 });
-  const tally = cardTally({ problems, needsYou, afterMerge, passedBut, worked, merged: merged2 });
-  const counts = tallyCountLine(tally);
-  const detail = tallyDetailParts(tally);
-  if (!merged2 && ready.failed > 0) detail.push(`${ready.failed} failed in the last report`);
-  if (!merged2 && ready.noShot > 0) detail.push(`${ready.noShot} [ui] item${ready.noShot === 1 ? " has" : "s have"} no screenshot`);
-  if (!progress) detail.push("no checklist");
+  const tally3 = cardTally({ problems, needsYou, afterMerge, passedBut, worked, merged: merged2 });
+  const counts = tallyCountLine(tally3);
+  const detail = tallyDetailParts(tally3);
+  const words = rc().cardState;
+  if (!merged2 && ready.failed > 0) detail.push(words.failedInLastReport(ready.failed));
+  if (!merged2 && ready.noShot > 0) detail.push(words.noShotDetail(ready.noShot));
+  if (!progress) detail.push(rc().tally.noChecklist);
   const runNotes = [];
   const newestRun = runs[0];
   if (newestRun) {
     for (const warning of newestRun.warnings ?? []) runNotes.push(warning);
     if (!newestRun.checklistApplied && progress) {
-      runNotes.push(
-        `#${numberOf(0)}'s checklist was refused, so Tests still shows ${progress.checked}/${progress.total}`
-      );
+      runNotes.push(words.checklistRefused(numberOf(0), progress.checked, progress.total));
     }
   }
-  const headlineNote = ready.ok && problems.length > 0 ? `${plural2(problems.length, "failing item")} ${problems.length === 1 ? "is" : "are"} ticked in Tests` : null;
+  const headlineNote = ready.ok && problems.length > 0 ? words.failingTicked(problems.length) : null;
   return {
     headline: merged2 ? "Merged" : ready.ok ? "Ready to merge" : "Not ready to merge",
     merged: merged2,
     ready,
     left,
     headlineDetail: detail.join(" \xB7 "),
-    tally,
+    tally: tally3,
     passed,
     unseen: unseenCount,
     counts,
@@ -25176,23 +26196,23 @@ function cardTestReportState(allRuns, checklistHtml, asOf = 0, codeChanges, opts
     passedBut,
     worked,
     runNotes,
-    passedButTitle: textOnly && runNotes.length === 0 && passedBut.length > 0 && passedBut.every((p) => p.caveat === NOT_SEEN_ON_SCREEN && !p.codeCaveat) ? "Not seen on screen" : notesTitle(passedBut.length),
+    passedButTitle: textOnly && runNotes.length === 0 && passedBut.length > 0 && passedBut.every((p) => p.caveat === NOT_SEEN_ON_SCREEN && !p.codeCaveat) ? words.notSeenTitle : notesTitle(passedBut.length),
     headlineNote
   };
 }
 function whyParts(state) {
   const parts = [];
-  for (const text4 of tallyDetailParts(state.tally)) {
-    parts.push({ text: text4, tone: / yours\b/.test(text4) ? "you" : /fail/.test(text4) ? "fail" : "muted" });
-  }
-  if (!state.merged && state.ready.failed > 0) parts.push({ text: `${state.ready.failed} failed in the last report`, tone: "fail" });
+  const words = rc().tally;
+  if (state.tally.yours > 0) parts.push({ text: words.yoursCount(state.tally.yours), tone: "you" });
+  if (state.tally.afterMerge > 0) parts.push({ text: words.afterMergeCount(state.tally.afterMerge), tone: "muted" });
+  if (!state.merged && state.ready.failed > 0) parts.push({ text: rc().cardState.failedInLastReport(state.ready.failed), tone: "fail" });
   if (!state.merged && state.ready.noShot > 0) parts.push({ text: noShotText(state.ready.noShot), tone: "fail" });
   if (state.tally.total > 0) {
     parts.push({ text: state.counts.split(" \xB7 ")[0], tone: "ai" });
     const stale = stalePasses(state);
     if (stale > 0) {
       const last = parts[parts.length - 1];
-      parts.push({ text: stale >= state.passed ? `${state.passed === 1 ? "" : "all "}before later changes` : `${stale} before later changes`, tone: "muted" });
+      parts.push({ text: rc().cardState.beforeLaterChanges(stale, state.passed), tone: "muted" });
       last.text = `${last.text},`;
     }
   }
@@ -25203,9 +26223,10 @@ function stalePasses(state) {
     (s) => s.codeChange === "changed"
   ).length;
 }
-var WATCH_OUT_TITLE = "Watch out";
-var sentenceEnd = (text4) => /[.!?…]$/.test(text4.trim()) ? text4.trim() : `${text4.trim()}.`;
+var WATCH_OUT_TITLE = reportCopy("en").cardState.watchOutTitle;
+var sentenceEnd = (text5) => /[.!?…]$/.test(text5.trim()) ? text5.trim() : `${text5.trim()}.`;
 function watchOutGroups(state) {
+  const words = rc().cardState;
   const groups = [];
   const notes = state.passedBut;
   const line = (item, note) => ({ sentence: item.sentence, note, item });
@@ -25213,13 +26234,12 @@ function watchOutGroups(state) {
   if (stale.length > 0) {
     const files = new Set(stale.map((s) => s.codeFiles));
     const all = stale.length >= state.passed;
-    const count = all && stale.length > 1 ? `All ${stale.length} passes were` : stale.length === 1 ? "1 pass was" : `${stale.length} passes were`;
     const only = files.size === 1 ? [...files][0] : null;
     groups.push({
       key: "stale",
       kind: "stale",
-      title: `${count} taken before later changes.`,
-      detail: `${only ? `${plural2(only, "file")} changed since. ` : "Later commits touched the card's files. "}Pre-verify again to clear it.`,
+      title: words.watchStale(stale.length, all),
+      detail: words.watchStaleDetail(only),
       // Which run each pass is from is the line's own run mark.
       lines: stale.map((s) => line(s, null))
     });
@@ -25229,7 +26249,7 @@ function watchOutGroups(state) {
     groups.push({
       key: "uncommitted",
       kind: "uncommitted",
-      title: `${dirty.length === 1 ? "1 pass" : `${dirty.length} passes`} ran on uncommitted code.`,
+      title: words.watchUncommitted(dirty.length),
       detail: null,
       lines: dirty.map((s) => line(s, s.codeCaveat?.split(": ").slice(1).join(": ") || null))
     });
@@ -25254,13 +26274,13 @@ function watchOutGroups(state) {
     groups.push({
       key: "unseen",
       kind: "unseen",
-      title: `${unseen.length === 1 ? "1 UI check was" : `${unseen.length} UI checks were`} not seen on screen.`,
-      detail: "The run had no recording.",
+      title: words.watchUnseen(unseen.length),
+      detail: words.watchUnseenDetail,
       lines: unseen.map((s) => line(s, null))
     });
   }
   state.runNotes.forEach((note, index) => {
-    groups.push({ key: `run:${index}`, kind: "run", title: "From the last run.", detail: note, lines: [] });
+    groups.push({ key: `run:${index}`, kind: "run", title: words.watchLastRun, detail: note, lines: [] });
   });
   return groups;
 }
@@ -25996,11 +27016,11 @@ function phaseProposalCounts(proposal) {
     waitDepth: depths ? Math.max(0, ...depths.values()) : 0
   };
 }
-var plural3 = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+var plural2 = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 function phaseProposalSummary(proposal) {
   const counts = phaseProposalCounts(proposal);
-  const parts = [plural3(counts.cards, "card")];
-  if (counts.chains) parts.push(plural3(counts.chains, "chain"));
+  const parts = [plural2(counts.cards, "card")];
+  if (counts.chains) parts.push(plural2(counts.chains, "chain"));
   if (counts.singles) parts.push(`${counts.singles} single ${counts.singles === 1 ? "card" : "cards"}`);
   parts.push(`${counts.startNow} ${counts.startNow === 1 ? "starts" : "start"} now`);
   if (counts.waits) parts.push(`${counts.waits} ${counts.waits === 1 ? "waits" : "wait"}`);
@@ -26067,11 +27087,11 @@ function narrativeDecisionSections(markdown) {
 `] : [], ...kept].join("\n").trim();
 }
 function narrativeForChat(markdown, filePath) {
-  const text4 = markdown.trim();
-  if (text4.length <= CHAT_FALLBACK_CHARS) return text4;
-  const sections = narrativeDecisionSections(text4);
+  const text5 = markdown.trim();
+  if (text5.length <= CHAT_FALLBACK_CHARS) return text5;
+  const sections = narrativeDecisionSections(text5);
   const part = sections ? sections.length > MAX_CHAT_CHARS ? `${sections.slice(0, MAX_CHAT_CHARS).trimEnd()}
-[...]` : sections : text4.slice(0, CHAT_FALLBACK_CHARS);
+[...]` : sections : text5.slice(0, CHAT_FALLBACK_CHARS);
   return `${part}
 
 [This is ${sections ? "the part of the product narrative an idea is judged against" : "the start of the product narrative"}. The whole document is at ${filePath}: read it when the question depends on how the product works today.]`;
@@ -26115,8 +27135,8 @@ var ENTITIES = {
   nbsp: " ",
   hellip: "\u2026"
 };
-function decodeEntities(text4) {
-  return text4.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, ref) => {
+function decodeEntities(text5) {
+  return text5.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, ref) => {
     if (ref[0] === "#") {
       const code = ref[1] === "x" || ref[1] === "X" ? parseInt(ref.slice(2), 16) : parseInt(ref.slice(1), 10);
       return Number.isFinite(code) ? String.fromCodePoint(code) : whole;
@@ -26144,25 +27164,25 @@ function findDecidedDecisions(planHtmlOrMarkdown) {
 var DECISION_TAIL_RE = /\s*[—–]\s*(options|recommended|chosen):\s*|\s+-{1,2}\s*(options|recommended|chosen):\s*/gi;
 var sameOption = (a, b2) => a.trim().toLocaleLowerCase() === b2.trim().toLocaleLowerCase();
 function parseDecision(markerText) {
-  const text4 = markerText.replace(/\s+/g, " ").trim();
+  const text5 = markerText.replace(/\s+/g, " ").trim();
   const tails = [];
-  for (const m2 of text4.matchAll(new RegExp(DECISION_TAIL_RE.source, "gi"))) {
+  for (const m2 of text5.matchAll(new RegExp(DECISION_TAIL_RE.source, "gi"))) {
     tails.push({ key: (m2[1] ?? m2[2]).toLowerCase(), at: m2.index ?? 0, from: (m2.index ?? 0) + m2[0].length });
   }
   const value = (key2) => {
     const i = tails.findIndex((tail) => tail.key === key2);
     if (i < 0) return null;
-    const out = text4.slice(tails[i].from, tails[i + 1]?.at ?? text4.length).trim();
+    const out = text5.slice(tails[i].from, tails[i + 1]?.at ?? text5.length).trim();
     return out || null;
   };
-  const question = (tails.length > 0 ? text4.slice(0, tails[0].at).trim() : text4) || text4;
+  const question = (tails.length > 0 ? text5.slice(0, tails[0].at).trim() : text5) || text5;
   const recommended = value("recommended");
   let options = (value("options") ?? "").split("|").map((option) => option.trim()).filter(Boolean).filter((option, index, all) => all.findIndex((other) => sameOption(other, option)) === index);
   if (recommended && options.length > 0) {
     const listed = options.find((option) => sameOption(option, recommended));
     options = [listed ?? recommended, ...options.filter((option) => !sameOption(option, recommended))];
   }
-  return { text: text4, question, options, recommended, chosen: value("chosen") };
+  return { text: text5, question, options, recommended, chosen: value("chosen") };
 }
 function isRecommendedChoice(choice, detail) {
   const flat2 = choice.replace(/\s+/g, " ").trim();
@@ -26170,12 +27190,12 @@ function isRecommendedChoice(choice, detail) {
   return !!detail.recommended && sameOption(flat2, detail.recommended);
 }
 function planText(planHtmlOrMarkdown, opts = {}) {
-  const text4 = planHtmlOrMarkdown.replace(/<pre[\s>][\s\S]*?<\/pre>/gi, " ").replace(/<code(?:\s[^>]*)?>([\s\S]*?)<\/code>/gi, (_whole, inner) => opts.keepInlineCode ? inner : " ").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(?:p|li|h[1-6]|div|blockquote)>/gi, "\n").replace(/<[^>]*>/g, "");
-  return decodeEntities(text4).replace(/```[\s\S]*?```/g, " ").replace(/`([^`\n]*)`/g, (_whole, inner) => opts.keepInlineCode ? inner : " ");
+  const text5 = planHtmlOrMarkdown.replace(/<pre[\s>][\s\S]*?<\/pre>/gi, " ").replace(/<code(?:\s[^>]*)?>([\s\S]*?)<\/code>/gi, (_whole, inner) => opts.keepInlineCode ? inner : " ").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(?:p|li|h[1-6]|div|blockquote)>/gi, "\n").replace(/<[^>]*>/g, "");
+  return decodeEntities(text5).replace(/```[\s\S]*?```/g, " ").replace(/`([^`\n]*)`/g, (_whole, inner) => opts.keepInlineCode ? inner : " ");
 }
-function markerQuestions(text4, re2) {
+function markerQuestions(text5, re2) {
   const questions = [];
-  for (const m2 of text4.matchAll(re2)) {
+  for (const m2 of text5.matchAll(re2)) {
     const question = m2[1].replace(/\s+/g, " ").trim();
     if (!isDecisionPlaceholder(question)) questions.push(question);
   }
@@ -26213,16 +27233,16 @@ function cardMentionHtml(card) {
   const label2 = title ? `${card.displayId} \xB7 ${title}` : card.displayId;
   return `<span data-type="cardMention" data-id="${escapeAttr(card.id)}" data-display-id="${escapeAttr(card.displayId)}" data-title="${escapeAttr(title)}" class="mention card-mention">[[${escapeText(label2)}]]</span>`;
 }
-function linkCardReferences(html, resolve6) {
-  if (!html || !/[A-Z]-\d/.test(html)) return html;
-  return html.split(/(?=<h[1-6][\s>])/i).map((section2) => linkSection(section2, resolve6)).join("");
+function linkCardReferences(html3, resolve6) {
+  if (!html3 || !/[A-Z]-\d/.test(html3)) return html3;
+  return html3.split(/(?=<h[1-6][\s>])/i).map((section2) => linkSection(section2, resolve6)).join("");
 }
-function linkSection(html, resolve6) {
-  const parts = html.split(/(<[^>]*>)/);
+function linkSection(html3, resolve6) {
+  const parts = html3.split(/(<[^>]*>)/);
   const open = [];
   let skipDepth = 0;
   const linked = /* @__PURE__ */ new Set();
-  for (const m2 of html.matchAll(/data-type="cardMention"[^>]*data-display-id="([^"]+)"/g)) linked.add(m2[1]);
+  for (const m2 of html3.matchAll(/data-type="cardMention"[^>]*data-display-id="([^"]+)"/g)) linked.add(m2[1]);
   for (let i = 0; i < parts.length; i++) {
     const part = parts[i];
     if (!part) continue;
@@ -26262,9 +27282,12 @@ function linkSection(html, resolve6) {
 var chain_order_exports = {};
 __export(chain_order_exports, {
   buildChainContext: () => buildChainContext,
+  chainKeepInTest: () => chainKeepInTest,
+  chainKeepNote: () => chainKeepNote,
   chainMergeBlocker: () => chainMergeBlocker,
   chainOrderWarning: () => chainOrderWarning,
   chainParentIsNext: () => chainParentIsNext,
+  childUnwalked: () => childUnwalked,
   classifyChainMember: () => classifyChainMember,
   compareByChainOrder: () => compareByChainOrder,
   finalTestPlanOpen: () => finalTestPlanOpen,
@@ -26350,6 +27373,37 @@ function unwalkedItems(children) {
 function unwalkedItemsOf(child) {
   if (child.status !== "test") return [];
   return checklistItems(child.testScenarios ?? "").filter((item) => !item.checked).map((item) => ({ text: item.text, heading: item.heading }));
+}
+function childUnwalked(child, name, covered) {
+  const taken = covered.get(name);
+  const items = unwalkedItemsOf(child);
+  return taken ? items.filter((item) => !taken.has(stripItemTokens(item.text))) : items;
+}
+function chainKeepInTest(input) {
+  const { parent } = input;
+  const covered = coveredLeftovers(parent?.testScenarios);
+  const keep = [];
+  let hasOpen = !!parent && afterMergeLeftIn(parseTestProgress(parent.testScenarios ?? "")) > 0;
+  if (parent) keep.push({ id: parent.id, displayId: parent.displayId, open: 0, manual: 0, afterMerge: 0 });
+  for (const child of input.children) {
+    if (child.status === "completed" || child.status === "withdrawn") continue;
+    if (parent && child.id === parent.id) continue;
+    const unwalked = childUnwalked(child, child.displayId, covered).filter((item) => isPersonsItem(item.text));
+    if (unwalked.length === 0) continue;
+    hasOpen = true;
+    keep.push({
+      id: child.id,
+      displayId: child.displayId,
+      open: unwalked.length,
+      manual: unwalked.filter((item) => isManualItem(item.text)).length,
+      afterMerge: unwalked.filter((item) => isAfterMergeItem(item.text)).length
+    });
+  }
+  return { keep, hasOpen };
+}
+function chainKeepNote(entry) {
+  const kind = entry.afterMerge === entry.open ? "after-merge check" : entry.manual === entry.open ? "manual check" : "check";
+  return `${entry.displayId} stays too: ${entry.open} ${kind}${entry.open === 1 ? "" : "s"} left`;
 }
 function chainMergeBlocker(testScenarios) {
   const progress = parseTestProgress(testScenarios ?? "");
@@ -26469,17 +27523,17 @@ __export(plan_files_exports, {
   sharedPlanFiles: () => sharedPlanFiles
 });
 var BASE64_IMG = /<img[^>]*src=["']data:[^"']*["'][^>]*>/gi;
-function htmlToText(html) {
-  if (!html) return "";
+function htmlToText(html3) {
+  if (!html3) return "";
   return decodeHtmlEntities(
-    html.replace(BASE64_IMG, " ").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|li|h[1-6]|div|tr|pre|blockquote)>/gi, "\n").replace(/<[^>]*>/g, "")
+    html3.replace(BASE64_IMG, " ").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|li|h[1-6]|div|tr|pre|blockquote)>/gi, "\n").replace(/<[^>]*>/g, "")
   ).replace(/[ \t]+/g, " ").replace(/\n\s*/g, "\n").trim();
 }
 var PATH_TOKEN = /^[\w@.\-[\]/*]+$/;
 var PATH_TAIL = /(\.[a-z0-9]{1,6}|\/\*+)$/i;
-function pathTokens(text4) {
+function pathTokens(text5) {
   const found = [];
-  for (const raw of text4.replace(/\([^)]*\)/g, " ").split(/[\s,;|]+/)) {
+  for (const raw of text5.replace(/\([^)]*\)/g, " ").split(/[\s,;|]+/)) {
     const token = raw.replace(/^[`'"“”:.]+|[`'"“”:.]+$/g, "");
     if (token && PATH_TOKEN.test(token) && PATH_TAIL.test(token)) found.push(token);
   }
@@ -26487,14 +27541,14 @@ function pathTokens(text4) {
 }
 var BOLD_DUNDER = /(^|[/\s>])<(strong|b)>([\w.@-]+)<\/\2>(?=\/)/gim;
 function extractPlanFiles(solutionHtml) {
-  const text4 = htmlToText(solutionHtml?.replace(BOLD_DUNDER, "$1__$3__"));
-  if (!text4) return [];
-  const filesLines = text4.match(/^\s*(?:Files|Dosyalar)\s*:(.*)$/gim);
+  const text5 = htmlToText(solutionHtml?.replace(BOLD_DUNDER, "$1__$3__"));
+  if (!text5) return [];
+  const filesLines = text5.match(/^\s*(?:Files|Dosyalar)\s*:(.*)$/gim);
   if (filesLines?.length) {
     const last = filesLines[filesLines.length - 1];
     return pathTokens(last.slice(last.indexOf(":") + 1));
   }
-  const section2 = text4.match(/Files to Modify\s*\n([\s\S]*?)(?:\n(?:Implementation Steps|Edge Cases|Dependencies)\b|$)/i);
+  const section2 = text5.match(/Files to Modify\s*\n([\s\S]*?)(?:\n(?:Implementation Steps|Edge Cases|Dependencies)\b|$)/i);
   return section2 ? pathTokens(section2[1]) : [];
 }
 function normalizePath(path17) {
@@ -26536,8 +27590,8 @@ function countPlanSteps(solutionHtml) {
   }
   const h3 = body.match(/<h3\b/gi)?.length ?? 0;
   if (h3 > 0) return h3;
-  const paragraphs = [...body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map((m2) => htmlToText(m2[1])).filter((text4) => text4 && !/^(files|dosyalar)\s*:/i.test(text4));
-  const numbered = paragraphs.filter((text4) => /^\d+[.)]\s/.test(text4)).length;
+  const paragraphs = [...body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map((m2) => htmlToText(m2[1])).filter((text5) => text5 && !/^(files|dosyalar)\s*:/i.test(text5));
+  const numbered = paragraphs.filter((text5) => /^\d+[.)]\s/.test(text5)).length;
   return numbered > 0 ? numbered : paragraphs.length || null;
 }
 var GENERATED = [/^drizzle\/meta\//, /(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb)$/];
@@ -27246,12 +28300,12 @@ __export(utils_exports, {
   escapeShellArg: () => escapeShellArg,
   stripHtml: () => stripHtml
 });
-function stripHtml(html) {
-  if (!html) return "";
-  return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+function stripHtml(html3) {
+  if (!html3) return "";
+  return html3.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
-function convertToTipTapTaskList(html) {
-  let result = html.replace(/<li><input[^>]*checked[^>]*>\s*/gi, '<li data-type="taskItem" data-checked="true">').replace(/<li><input[^>]*type="checkbox"[^>]*>\s*/gi, '<li data-type="taskItem" data-checked="false">');
+function convertToTipTapTaskList(html3) {
+  let result = html3.replace(/<li><input[^>]*checked[^>]*>\s*/gi, '<li data-type="taskItem" data-checked="true">').replace(/<li><input[^>]*type="checkbox"[^>]*>\s*/gi, '<li data-type="taskItem" data-checked="false">');
   result = result.replace(/<ul>(\s*<li data-type="taskItem")/g, '<ul data-type="taskList">$1');
   return result;
 }
@@ -27274,27 +28328,27 @@ function resolveRalphMaxRounds(cardValue, projectValue) {
 function ralphRoundsText(maxRounds) {
   return maxRounds === 0 ? "\u221E" : String(maxRounds);
 }
-function norm(text4) {
-  return stripItemTokens(stripHtml(text4 ?? "")).replace(/[*_`]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+function norm(text5) {
+  return stripItemTokens(stripHtml(text5 ?? "")).replace(/[*_`]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 }
 function originalItemText(itemText2, revisions) {
-  let current = itemText2;
-  const seen = /* @__PURE__ */ new Set([norm(current)]);
+  let current2 = itemText2;
+  const seen = /* @__PURE__ */ new Set([norm(current2)]);
   for (; ; ) {
-    const key2 = norm(current);
+    const key2 = norm(current2);
     const row = [...revisions].reverse().find((r) => r.newText && r.originalText && norm(r.newText) === key2);
-    if (!row?.originalText) return current;
+    if (!row?.originalText) return current2;
     const back = norm(row.originalText);
     if (seen.has(back)) return row.originalText;
     seen.add(back);
-    current = row.originalText;
+    current2 = row.originalText;
   }
 }
 function failureSignature(failures, revisions = []) {
   const keys = /* @__PURE__ */ new Set();
   for (const failure of failures) {
-    const text4 = norm(originalItemText(failure.text, revisions));
-    if (text4) keys.add(`${norm(failure.heading)} :: ${text4}`);
+    const text5 = norm(originalItemText(failure.text, revisions));
+    if (text5) keys.add(`${norm(failure.heading)} :: ${text5}`);
   }
   return [...keys].sort().join(" | ");
 }
@@ -27330,8 +28384,8 @@ function autopilotModeOf(value) {
 function autopilotModeName(mode) {
   return mode === "ralph" ? "Vezir" : "Autopilot";
 }
-function withCurrentModeName(text4) {
-  return text4.replace(/\bRalph\b/g, "Vezir");
+function withCurrentModeName(text5) {
+  return text5.replace(/\bRalph\b/g, "Vezir");
 }
 var RALPH_BROWSER_PREFIX = "Vezir needs the browser: ";
 var RALPH_BROWSER_UNUSED = "the browser was not used on [ui] items \u2014 Vezir does not accept a text report";
@@ -27355,7 +28409,7 @@ function autopilotResume(card) {
   if ((card.autopilotStopReason ?? "").startsWith(DECISION_STOP_PREFIX)) return "decision-answered";
   return "stopped";
 }
-function plural4(n, word) {
+function plural3(n, word) {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
 var CHECKLIST_STOP = /^(\d+ items? (blocked|still unticked|left unticked)\b|not ready to merge:|(?:Vezir|Ralph) finished · \d+ (core )?items? needs? you\b)/;
@@ -27408,7 +28462,7 @@ function autopilotIneligibleReason(card) {
 }
 var nameList2 = (members) => {
   const names = members.map((m2) => m2.displayId || "a card");
-  return names.length <= 2 ? names.join(" and ") : plural4(names.length, "card");
+  return names.length <= 2 ? names.join(" and ") : plural3(names.length, "card");
 };
 function chainAutopilotStatus(members, opts = {}) {
   const status = opts.integrationBranch === false ? cardOnlyStatusOf(members) : chainAutopilotStatusOf(members);
@@ -27651,8 +28705,8 @@ __export(branch_name_exports, {
   generateBranchName: () => generateBranchName,
   slugify: () => slugify2
 });
-function slugify2(text4) {
-  return text4.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").substring(0, 50);
+function slugify2(text5) {
+  return text5.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").substring(0, 50);
 }
 function generateBranchName(idPrefix, taskNumber, title) {
   const slug = slugify2(title);
@@ -27792,8 +28846,8 @@ function parseBlockedBy(value) {
   return entries;
 }
 function cleanNote(note) {
-  const text4 = (note ?? "").replace(/\s+/g, " ").trim();
-  return text4 ? text4.slice(0, NOTE_MAX) : null;
+  const text5 = (note ?? "").replace(/\s+/g, " ").trim();
+  return text5 ? text5.slice(0, NOTE_MAX) : null;
 }
 function cardRow(db2, id) {
   return getRow(
@@ -27818,19 +28872,19 @@ function waitPath(db2, from, to) {
   const previous = /* @__PURE__ */ new Map([[from, null]]);
   const queue = [from];
   while (queue.length > 0) {
-    const current = queue.shift();
-    if (current === to) {
+    const current2 = queue.shift();
+    if (current2 === to) {
       const path17 = [];
-      for (let step = current; step !== null; step = previous.get(step) ?? null) path17.unshift(step);
+      for (let step = current2; step !== null; step = previous.get(step) ?? null) path17.unshift(step);
       return path17;
     }
     for (const { next } of allRows(
       db2,
       "SELECT blocked_by_card_id AS next FROM card_dependencies WHERE card_id = ?",
-      current
+      current2
     )) {
       if (!previous.has(next)) {
-        previous.set(next, current);
+        previous.set(next, current2);
         queue.push(next);
       }
     }
@@ -28541,15 +29595,15 @@ function moveCardInChain(db2, cardId, afterCardId, expectedGroupId) {
     if (afterCardId !== null && !members.some((member) => member.id === afterCardId)) {
       throw new CardGroupError("afterCardId is not in this card's chain. Call list_groups to see the chain.");
     }
-    const current = [...members].sort(compareByChainOrder);
+    const current2 = [...members].sort(compareByChainOrder);
     const ids = placeAfter(members, cardId, afterCardId);
     const position = ids.indexOf(cardId) + 1;
-    if (ids.every((id, index) => id === current[index].id)) {
+    if (ids.every((id, index) => id === current2[index].id)) {
       return {
         groupId: card.groupId,
         position,
         total: ids.length,
-        order: current.map((member) => ({ id: member.id, groupOrder: member.groupOrder })),
+        order: current2.map((member) => ({ id: member.id, groupOrder: member.groupOrder })),
         changed: false
       };
     }
@@ -28843,23 +29897,23 @@ var STATUSES = COLUMNS.map((column) => column.id);
 function isStatus(value) {
   return typeof value === "string" && STATUSES.includes(value);
 }
-function completedAtFor(oldStatus, newStatus, current, now) {
+function completedAtFor(oldStatus, newStatus, current2, now) {
   if (newStatus === "completed" && oldStatus !== "completed") return now;
   if (newStatus !== "completed" && oldStatus === "completed") return null;
-  return current;
+  return current2;
 }
 function completedAtOnCreate(status, now) {
   return completedAtFor("", status, null, now);
 }
-function statusAfterPlan(current) {
-  return current === "ideation" || current === "backlog" || current === "bugs" ? "progress" : null;
+function statusAfterPlan(current2) {
+  return current2 === "ideation" || current2 === "backlog" || current2 === "bugs" ? "progress" : null;
 }
-function statusAfterTests(current) {
-  return current === "test" || current === "completed" || current === "withdrawn" ? null : "test";
+function statusAfterTests(current2) {
+  return current2 === "test" || current2 === "completed" || current2 === "withdrawn" ? null : "test";
 }
-function statusAfterRunStart(phase, current) {
+function statusAfterRunStart(phase, current2) {
   if (phase !== "implementation" && phase !== "retest") return null;
-  return current === "backlog" || current === "bugs" ? "progress" : null;
+  return current2 === "backlog" || current2 === "bugs" ? "progress" : null;
 }
 function moveCard(db2, id, status, now) {
   if (!isStatus(status)) return { ok: false, reason: "invalid-status" };
@@ -28983,15 +30037,15 @@ function sanitizeArtifactFilename(raw, lang = "") {
   stem = stem.replace(/\.+$/, "").slice(0, MAX_NAME_LENGTH - ext.length - 1) || "mockup";
   return `${stem}.${ext}`;
 }
-function extractArtifactFences(text4) {
+function extractArtifactFences(text5) {
   const fences = [];
-  if (!text4 || !text4.includes("artifact")) return fences;
+  if (!text5 || !text5.includes("artifact")) return fences;
   let open = null;
   let offset = 0;
-  while (offset <= text4.length) {
-    const newline = text4.indexOf("\n", offset);
-    const lineEnd = newline === -1 ? text4.length : newline;
-    const line = text4.slice(offset, lineEnd);
+  while (offset <= text5.length) {
+    const newline = text5.indexOf("\n", offset);
+    const lineEnd = newline === -1 ? text5.length : newline;
+    const line = text5.slice(offset, lineEnd);
     if (!open) {
       const match = line.match(FENCE_OPEN_RE);
       if (match && !(match[1][0] === "`" && match[2].includes("`"))) {
@@ -29001,7 +30055,7 @@ function extractArtifactFences(text4) {
         open = {
           marker: match[1],
           start: offset,
-          bodyStart: newline === -1 ? text4.length : newline + 1,
+          bodyStart: newline === -1 ? text5.length : newline + 1,
           filename: attr ? sanitizeArtifactFilename(attr[1] ?? attr[2] ?? "", lang) : null,
           artifact: !!attr
         };
@@ -29014,7 +30068,7 @@ function extractArtifactFences(text4) {
             start: open.start,
             end: lineEnd,
             filename: open.filename,
-            body: text4.slice(open.bodyStart, Math.max(open.bodyStart, offset - 1)),
+            body: text5.slice(open.bodyStart, Math.max(open.bodyStart, offset - 1)),
             closed: true
           });
         }
@@ -29027,9 +30081,9 @@ function extractArtifactFences(text4) {
   if (open?.artifact) {
     fences.push({
       start: open.start,
-      end: text4.length,
+      end: text5.length,
       filename: open.filename,
-      body: text4.slice(open.bodyStart),
+      body: text5.slice(open.bodyStart),
       closed: false
     });
   }
@@ -29066,10 +30120,10 @@ var SENSITIVE_DIRS = [
 ];
 var SENSITIVE_NAME_RE = /^\.env$|^\.env\.|\.env$|credentials|secret|token|^id_(rsa|dsa|ecdsa|ed25519)|\.(pem|key|p12|pfx)$|^\.netrc$|^\.npmrc$/i;
 function isSensitivePath(filePath) {
-  const segments = filePath.split("/").filter(Boolean);
-  if (SENSITIVE_NAME_RE.test(segments[segments.length - 1] ?? "")) return true;
+  const segments2 = filePath.split("/").filter(Boolean);
+  if (SENSITIVE_NAME_RE.test(segments2[segments2.length - 1] ?? "")) return true;
   return SENSITIVE_DIRS.some(
-    (dir) => segments.some((_2, i) => dir.every((part, j2) => segments[i + j2] === part))
+    (dir) => segments2.some((_2, i) => dir.every((part, j2) => segments2[i + j2] === part))
   );
 }
 function artifactBasename(absolutePath) {
@@ -29083,26 +30137,26 @@ function artifactKind(absolutePath) {
   if (DOC_EXT.has(ext)) return "doc";
   return "file";
 }
-function decodeEntities2(text4) {
-  return text4.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+function decodeEntities2(text5) {
+  return text5.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 }
-function escapeHtml(text4) {
-  return text4.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function escapeHtml(text5) {
+  return text5.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 function artifactChipHtml(absolutePath, name) {
   const label2 = name?.trim() || artifactBasename(absolutePath);
   const pathAttr = escapeHtml(absolutePath);
   return `<span data-type="artifactMention" data-path="${pathAttr}" data-name="${escapeHtml(label2)}" data-kind="${artifactKind(absolutePath)}" title="${pathAttr}" class="mention artifact-mention">${escapeHtml(label2)}</span>`;
 }
-function fileLinksToArtifactChips(html) {
-  if (!html || !html.includes("file://")) return html;
-  return html.replace(
+function fileLinksToArtifactChips(html3) {
+  if (!html3 || !html3.includes("file://")) return html3;
+  return html3.replace(
     /<a\b[^>]*href="(file:\/\/[^"]*)"[^>]*>([\s\S]*?)<\/a>/gi,
     (tag, href, inner) => {
       const absolute = fileUrlToPath(decodeEntities2(href));
       if (!absolute) return tag;
-      const text4 = decodeEntities2(inner.replace(/<[^>]*>/g, "").trim());
-      const name = !text4 || text4.startsWith("/") || text4.startsWith("file://") ? void 0 : text4;
+      const text5 = decodeEntities2(inner.replace(/<[^>]*>/g, "").trim());
+      const name = !text5 || text5.startsWith("/") || text5.startsWith("file://") ? void 0 : text5;
       return artifactChipHtml(absolute, name);
     }
   );
@@ -29198,20 +30252,20 @@ function destinationFor(base, dir, isSame) {
 function sameBytes(candidate, contents) {
   return statSync(candidate).size === contents.length && readFileSync2(candidate).equals(contents);
 }
-function materializeArtifactFences(text4, cardDir) {
-  return saveArtifactFences(text4, cardDir).text;
+function materializeArtifactFences(text5, cardDir) {
+  return saveArtifactFences(text5, cardDir).text;
 }
-function saveArtifactFences(text4, cardDir) {
+function saveArtifactFences(text5, cardDir) {
   const links = [];
-  const fences = extractArtifactFences(text4).filter((fence) => fence.closed);
-  if (fences.length === 0) return { text: text4, links };
+  const fences = extractArtifactFences(text5).filter((fence) => fence.closed);
+  if (fences.length === 0) return { text: text5, links };
   const scratchDir = path.join(cardDir, SCRATCH_DIR);
   let out = "";
   let cursor = 0;
   for (const fence of fences) {
-    out += text4.slice(cursor, fence.start);
+    out += text5.slice(cursor, fence.start);
     cursor = fence.end;
-    const original = text4.slice(fence.start, fence.end);
+    const original = text5.slice(fence.start, fence.end);
     const contents = Buffer.from(fence.body.endsWith("\n") ? fence.body : `${fence.body}
 `, "utf8");
     if (!fence.filename || contents.length > ARTIFACT_FENCE_MAX_BYTES) {
@@ -29231,24 +30285,24 @@ function saveArtifactFences(text4, cardDir) {
       out += original;
     }
   }
-  return { text: out + text4.slice(cursor), links };
+  return { text: out + text5.slice(cursor), links };
 }
 var APPLY_OPEN_RE = /<!--\s*ideafy:apply\s*-->/gi;
 var APPLY_CLOSE_RE = /<!--\s*\/ideafy:apply\s*-->/i;
-function applyBlockSpan(text4) {
+function applyBlockSpan(text5) {
   let openEnd = -1;
-  for (const m2 of Array.from(text4.matchAll(APPLY_OPEN_RE))) openEnd = m2.index + m2[0].length;
+  for (const m2 of Array.from(text5.matchAll(APPLY_OPEN_RE))) openEnd = m2.index + m2[0].length;
   if (openEnd === -1) return null;
-  const close = text4.slice(openEnd).match(APPLY_CLOSE_RE);
-  return { openEnd, closeStart: close ? openEnd + close.index : text4.length };
+  const close = text5.slice(openEnd).match(APPLY_CLOSE_RE);
+  return { openEnd, closeStart: close ? openEnd + close.index : text5.length };
 }
-function moveLinksIntoApplyBlock(text4, links) {
-  const block = applyBlockSpan(text4);
-  if (!block) return text4;
+function moveLinksIntoApplyBlock(text5, links) {
+  const block = applyBlockSpan(text5);
+  if (!block) return text5;
   const outside = links.filter((l) => l.end <= block.openEnd || l.start >= block.closeStart);
-  if (outside.length === 0) return text4;
-  const moved = outside.map((l) => text4.slice(l.start, l.end));
-  let out = text4;
+  if (outside.length === 0) return text5;
+  const moved = outside.map((l) => text5.slice(l.start, l.end));
+  let out = text5;
   for (const { start, end } of [...outside].sort((a, b2) => b2.start - a.start)) {
     const lineStart = out.lastIndexOf("\n", start - 1) + 1;
     const newline = out.indexOf("\n", end);
@@ -29266,8 +30320,8 @@ function moveLinksIntoApplyBlock(text4, links) {
 ${moved.join("\n\n")}
 ${out.slice(openEnd)}`;
 }
-function materializeReplyArtifacts(text4, cardDir) {
-  const saved = saveArtifactFences(text4, cardDir);
+function materializeReplyArtifacts(text5, cardDir) {
+  const saved = saveArtifactFences(text5, cardDir);
   return moveLinksIntoApplyBlock(saved.text, saved.links);
 }
 function escapeAttr2(value) {
@@ -29288,27 +30342,27 @@ function realRoots(paths) {
   }
   return roots;
 }
-function persistArtifacts(html, cardDir, sources = {}) {
-  return fileLinksToArtifactChips(persistArtifactLinks(html, cardDir, sources));
+function persistArtifacts(html3, cardDir, sources = {}) {
+  return fileLinksToArtifactChips(persistArtifactLinks(html3, cardDir, sources));
 }
-function persistCardArtifacts(html, cardId, sources = {}) {
-  if (!html || !html.includes("file://")) return html;
+function persistCardArtifacts(html3, cardId, sources = {}) {
+  if (!html3 || !html3.includes("file://")) return html3;
   const cardDir = cardArtifactDir(cardId, sources.homeDir);
   try {
     mkdirSync(cardDir, { recursive: true });
   } catch (error2) {
     console.error("Failed to create the card folder:", cardDir, error2);
   }
-  return persistArtifacts(html, cardDir, sources);
+  return persistArtifacts(html3, cardDir, sources);
 }
 var FILE_ANCHOR_RE = /<a\b[^>]*href=(["'])(file:\/\/[^"']*)\1[^>]*>[\s\S]*?<\/a>/gi;
-function persistArtifactLinks(html, cardDir, sources = {}) {
-  if (!html || !html.includes("file://")) return html;
+function persistArtifactLinks(html3, cardDir, sources = {}) {
+  if (!html3 || !html3.includes("file://")) return html3;
   let realCardDir;
   try {
     realCardDir = realpathSync(cardDir);
   } catch {
-    return html;
+    return html3;
   }
   const roots = [
     realCardDir,
@@ -29322,7 +30376,7 @@ function persistArtifactLinks(html, cardDir, sources = {}) {
       return null;
     }
   };
-  const withoutSecrets = html.replace(FILE_ANCHOR_RE, (anchor, _quote, rawHref) => {
+  const withoutSecrets = html3.replace(FILE_ANCHOR_RE, (anchor, _quote, rawHref) => {
     const source = fileUrlToPath(rawHref.replace(/&amp;/g, "&"));
     if (!source) return anchor;
     const real = realOf(source);
@@ -29421,13 +30475,13 @@ function storeAttachment(cardId, bytes, homeDir) {
   const stored = storeImageIn(attachmentDir(cardId, homeDir), bytes);
   return stored ? { ...stored, url: attachmentUrl(cardId, stored.file) } : null;
 }
-function externalizeInlineImagesWith(html, store) {
-  if (!html || !html.includes("data:image/")) return html;
+function externalizeInlineImagesWith(html3, store) {
+  if (!html3 || !html3.includes("data:image/")) return html3;
   const storeBase64 = (data) => {
     const bytes = Buffer.from(data.replace(/\s+/g, ""), "base64");
     return bytes.length === 0 ? null : store(bytes);
   };
-  return html.replace(INLINE_HTML, (whole, prefix, quote, data) => {
+  return html3.replace(INLINE_HTML, (whole, prefix, quote, data) => {
     const url2 = storeBase64(data);
     return url2 ? `${prefix}${quote}${url2}${quote}` : whole;
   }).replace(INLINE_MARKDOWN, (whole, prefix, data) => {
@@ -29451,9 +30505,9 @@ function adoptForeign(cardId, url2, ownerId, file2, homeDir) {
     return url2;
   }
 }
-function externalizeInlineImages(cardId, html, homeDir) {
-  if (!html) return html;
-  let out = externalizeInlineImagesWith(html, (bytes) => storeAttachment(cardId, bytes, homeDir)?.url ?? null);
+function externalizeInlineImages(cardId, html3, homeDir) {
+  if (!html3) return html3;
+  let out = externalizeInlineImagesWith(html3, (bytes) => storeAttachment(cardId, bytes, homeDir)?.url ?? null);
   if (out.includes("/attachments/")) {
     out = out.replace(
       ATTACHMENT_URL,
@@ -29476,11 +30530,11 @@ function externalizeFields(cardId, fields2, names, homeDir) {
   }
   return out;
 }
-function attachmentRefs(html, homeDir) {
-  if (!html || !html.includes("/attachments/")) return [];
+function attachmentRefs(html3, homeDir) {
+  if (!html3 || !html3.includes("/attachments/")) return [];
   const refs2 = [];
   const seen = /* @__PURE__ */ new Set();
-  for (const match of html.matchAll(ATTACHMENT_URL)) {
+  for (const match of html3.matchAll(ATTACHMENT_URL)) {
     const [, cardId, file2] = match;
     const key2 = `${cardId}/${file2}`;
     if (seen.has(key2)) continue;
@@ -29490,9 +30544,9 @@ function attachmentRefs(html, homeDir) {
   }
   return refs2;
 }
-function inlineAttachments(html, homeDir) {
-  if (!html || !html.includes("/attachments/")) return html ?? "";
-  return html.replace(ATTACHMENT_URL, (url2, cardId, file2) => {
+function inlineAttachments(html3, homeDir) {
+  if (!html3 || !html3.includes("/attachments/")) return html3 ?? "";
+  return html3.replace(ATTACHMENT_URL, (url2, cardId, file2) => {
     const p = attachmentPath(cardId, file2, homeDir);
     if (!p) return url2;
     try {
@@ -30784,17 +31838,17 @@ function confirmPlanCurrent(db2, cardId) {
 // ../lib/prompts/plan-refresh.ts
 var PLAN_REFRESH_HEADING = { tr: "Koda g\xF6re g\xFCncellemeler", en: "Updates against code" };
 var HEADINGS = Object.values(PLAN_REFRESH_HEADING).map((h) => h.toLowerCase());
-var escapeRegExp = (text4) => text4.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+var escapeRegExp = (text5) => text5.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 var HEADING_RE = new RegExp(
   `(?:^[ \\t]*#{1,6}[ \\t]+|<h[1-6]\\b[^>]*>\\s*)(${HEADINGS.map(escapeRegExp).join("|")})\\s*(?:#*[ \\t]*$|</h[1-6]>)`,
   "imu"
 );
 var SUBHEADING_SHA_RE = /(?:^[ \t]*#{2,6}[ \t]+[^\n]*?|<h[2-6]\b[^>]*>[^<]*?)(?:<code>)?`?\b([0-9a-f]{7,40})\b/imu;
-function planRefreshSection(text4) {
-  const heading = HEADING_RE.exec(text4 ?? "");
+function planRefreshSection(text5) {
+  const heading = HEADING_RE.exec(text5 ?? "");
   if (!heading) return { found: false };
   const start = heading.index + (heading[0].length - heading[0].trimStart().length);
-  const after = text4.slice(heading.index + heading[0].length);
+  const after = text5.slice(heading.index + heading[0].length);
   const sha2 = SUBHEADING_SHA_RE.exec(after)?.[1] ?? null;
   return { found: true, start, sha: sha2 };
 }
@@ -30873,13 +31927,13 @@ function hasAuthorshipTable(db2) {
   if (found) present4.add(db2);
   return found;
 }
-function textOf(html) {
-  return plainTextLabel(html ?? "");
+function textOf(html3) {
+  return plainTextLabel(html3 ?? "");
 }
-function keyedItems(html) {
+function keyedItems(html3) {
   const seen = /* @__PURE__ */ new Map();
   const keyed = /* @__PURE__ */ new Map();
-  for (const item of extractTaskItems(html)) {
+  for (const item of extractTaskItems(html3)) {
     const n = seen.get(item.normalized) ?? 0;
     seen.set(item.normalized, n + 1);
     keyed.set(`${item.normalized}#${n}`, { checked: item.checked, rawText: item.rawText });
@@ -31197,10 +32251,10 @@ function readWriteAck(db2, sessionId) {
 }
 function acknowledgeWrite(db2, input) {
   return transaction(db2, () => {
-    const current = readWriteAck(db2, input.sessionId);
+    const current2 = readWriteAck(db2, input.sessionId);
     const next = {
-      conflicts: Array.from(/* @__PURE__ */ new Set([...current.conflicts, ...input.conflicts])),
-      files: Array.from(/* @__PURE__ */ new Set([...current.files, ...input.files]))
+      conflicts: Array.from(/* @__PURE__ */ new Set([...current2.conflicts, ...input.conflicts])),
+      files: Array.from(/* @__PURE__ */ new Set([...current2.files, ...input.files]))
     };
     const json2 = JSON.stringify(next);
     const updated = runChanges(
@@ -31303,9 +32357,9 @@ function parseLine(line) {
   if (note.w <= 0 || note.h <= 0) return null;
   return { at: note.at, tab: note.tab ?? 0, x: note.x, y: note.y, rect: note.rect ?? null, w: note.w, h: note.h };
 }
-function clickCountsByTab(text4) {
+function clickCountsByTab(text5) {
   const counts = /* @__PURE__ */ new Map();
-  for (const line of text4.split("\n")) {
+  for (const line of text5.split("\n")) {
     if (!line.trim()) continue;
     const note = parseLine(line);
     if (!note || !Number.isInteger(note.tab) || note.tab < 0) continue;
@@ -31313,10 +32367,10 @@ function clickCountsByTab(text4) {
   }
   return counts;
 }
-function parseClickLog(text4, startedAtMs, tab = 0) {
+function parseClickLog(text5, startedAtMs, tab = 0) {
   if (!Number.isFinite(startedAtMs)) return [];
   const clicks = [];
-  for (const line of text4.split("\n")) {
+  for (const line of text5.split("\n")) {
     if (!line.trim()) continue;
     const note = parseLine(line);
     if (!note || note.tab !== tab) continue;
@@ -31491,9 +32545,9 @@ var RALPH_UNVERIFIABLE_SOURCE = "ralph-unverifiable";
 var RALPH_SETUP_SOURCE = "ralph-setup";
 var YOUR_PLAN_DECISION_SOURCE = "you-plan-decision";
 function setupStateOf(newText) {
-  const text4 = newText ?? "granted";
-  if (text4.startsWith("parked: ")) return { state: "parked", detail: text4.slice("parked: ".length) };
-  if (text4.startsWith("done: ")) return { state: "done", detail: text4.slice("done: ".length) };
+  const text5 = newText ?? "granted";
+  if (text5.startsWith("parked: ")) return { state: "parked", detail: text5.slice("parked: ".length) };
+  if (text5.startsWith("done: ")) return { state: "done", detail: text5.slice("done: ".length) };
   return { state: "granted", detail: "" };
 }
 function setupEntries(entries) {
@@ -31537,12 +32591,12 @@ var OPEN_MARKER_RE = /\[NEEDS_DECISION:([^\]\n]*)\]/gi;
 var CODE_RE = /(<pre[\s>][\s\S]*?<\/pre>|<code[\s>][\s\S]*?<\/code>|```[\s\S]*?```|`[^`\n]*`)/gi;
 var EXCERPT_MAX = 240;
 var INLINE_RECOMMENDED_MAX = 120;
-function splitRecommended(text4) {
-  const { question, recommended } = parseDecision(text4);
+function splitRecommended(text5) {
+  const { question, recommended } = parseDecision(text5);
   return { question, recommended };
 }
-function shorten(text4, max) {
-  const flat2 = text4.replace(/\s+/g, " ").trim();
+function shorten(text5, max) {
+  const flat2 = text5.replace(/\s+/g, " ").trim();
   return flat2.length > max ? `${flat2.slice(0, max - 1).trimEnd()}\u2026` : flat2;
 }
 function stepExcerptBefore(planBefore) {
@@ -31555,8 +32609,8 @@ function stepExcerptBefore(planBefore) {
   }
   return null;
 }
-function escapeHtml3(text4) {
-  return text4.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function escapeHtml3(text5) {
+  return text5.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 function rewriteOpenMarkers(planHtml, rewrite) {
   if (!/NEEDS_DECISION:/i.test(planHtml)) return planHtml;
@@ -31567,24 +32621,24 @@ function rewriteOpenMarkers(planHtml, rewrite) {
     offset += part.length;
     if (index % 2 === 1) return part;
     return part.replace(OPEN_MARKER_RE, (whole, raw, at) => {
-      const text4 = decodeEntities(raw.replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
-      if (isDecisionPlaceholder(text4)) return whole;
-      return rewrite({ whole, raw, text: text4, stepExcerpt: stepExcerptBefore(planHtml.slice(0, start + at)) });
+      const text5 = decodeEntities(raw.replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
+      if (isDecisionPlaceholder(text5)) return whole;
+      return rewrite({ whole, raw, text: text5, stepExcerpt: stepExcerptBefore(planHtml.slice(0, start + at)) });
     });
   }).join("");
 }
 function acceptPlanMarkers(planHtml) {
   const accepted = [];
-  const html = rewriteOpenMarkers(planHtml, ({ raw, text: text4, stepExcerpt }) => {
-    const { question, recommended } = splitRecommended(text4);
+  const html3 = rewriteOpenMarkers(planHtml, ({ raw, text: text5, stepExcerpt }) => {
+    const { question, recommended } = splitRecommended(text5);
     accepted.push({ question, recommended: recommended ?? stepExcerpt, stepExcerpt });
     if (recommended) return `[NEEDS_DECISION accepted:${raw}]`;
     const tail = stepExcerpt ? shorten(stepExcerpt.replace(/[[\]]/g, ""), INLINE_RECOMMENDED_MAX) : "the option the step above is written with";
     return `[NEEDS_DECISION accepted:${raw.replace(/\s+$/, "")} \u2014 recommended: ${escapeHtml3(tail)}]`;
   });
-  return { html, accepted };
+  return { html: html3, accepted };
 }
-var flat = (text4) => text4.replace(/\s+/g, " ").trim();
+var flat = (text5) => text5.replace(/\s+/g, " ").trim();
 var CHOSEN_MAX = 200;
 function answerFor(markerText, answers) {
   const detail = parseDecision(markerText);
@@ -31595,10 +32649,10 @@ function answerFor(markerText, answers) {
 }
 function decidePlanMarkers(planHtml, answers) {
   const decided = [];
-  const html = rewriteOpenMarkers(planHtml, ({ whole, raw, text: text4, stepExcerpt }) => {
-    const answer = answerFor(text4, answers);
+  const html3 = rewriteOpenMarkers(planHtml, ({ whole, raw, text: text5, stepExcerpt }) => {
+    const answer = answerFor(text5, answers);
     if (!answer) return whole;
-    const detail = parseDecision(text4);
+    const detail = parseDecision(text5);
     const tookRecommended = isRecommendedChoice(answer.choice, detail);
     const chosen = shorten(
       (tookRecommended ? detail.recommended ?? "the recommended option" : flat(answer.choice)).replace(/[[\]]/g, ""),
@@ -31613,7 +32667,7 @@ function decidePlanMarkers(planHtml, answers) {
     });
     return `[NEEDS_DECISION decided:${raw.replace(/\s+$/, "")} \u2014 chosen: ${escapeHtml3(chosen)}]`;
   });
-  return { html, decided };
+  return { html: html3, decided };
 }
 
 // ../lib/card-ops/branch-files.ts
@@ -31642,7 +32696,7 @@ function listChangedFiles(repoPath, opts) {
 }
 var TTL_MS = 3e4;
 var touchedCache = /* @__PURE__ */ new Map();
-var escapeRegExp2 = (text4) => text4.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+var escapeRegExp2 = (text5) => text5.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function cached4(key2, read) {
   const hit = touchedCache.get(key2);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.value;
@@ -31767,7 +32821,7 @@ function recordDecision(db2, entry) {
   ).lastInsertRowid;
 }
 function acceptPlanDecisions(db2, args) {
-  const { html, accepted } = acceptPlanMarkers(args.planHtml);
+  const { html: html3, accepted } = acceptPlanMarkers(args.planHtml);
   if (accepted.length === 0) return { html: args.planHtml, accepted: 0, written: 0 };
   return transaction(db2, () => {
     let written = 0;
@@ -31790,7 +32844,7 @@ function acceptPlanDecisions(db2, args) {
       });
       written++;
     }
-    return { html, accepted: accepted.length, written };
+    return { html: html3, accepted: accepted.length, written };
   });
 }
 function listCardDecisions(db2, cardId) {
@@ -31847,7 +32901,7 @@ function acceptedDecisionCounts(db2) {
 // ../lib/card-ops/drift.ts
 var MAX_LISTED = 20;
 var MAX_FILES = 200;
-var escapeRegExp3 = (text4) => text4.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+var escapeRegExp3 = (text5) => text5.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function watchedFiles(repo, plan, displayId) {
   const files = new Set(extractPlanFiles(plan ?? ""));
   if (displayId) {
@@ -32144,15 +33198,15 @@ function fileList(files) {
   const shown = files.slice(0, LISTED_FILES).join(", ");
   return files.length > LISTED_FILES ? `${shown} +${files.length - LISTED_FILES}` : shown;
 }
-var plural5 = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+var plural4 = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 function chainCheckWarnings(check2) {
   return check2.map((child) => {
     const parts = [];
     if (child.untouched.length) parts.push(`plan named but not touched: ${fileList(child.untouched)}`);
     if (child.offPlan.length) parts.push(`changed outside its plan: ${fileList(child.offPlan)}`);
-    if (child.driftCommits) parts.push(`${plural5(child.driftCommits, "commit")} on its files since its checklist`);
-    if (child.unticked) parts.push(`${plural5(child.unticked, "item")} not walked`);
-    if (child.decisions.length) parts.push(`${plural5(child.decisions.length, "decision")} taken by Vezir`);
+    if (child.driftCommits) parts.push(`${plural4(child.driftCommits, "commit")} on its files since its checklist`);
+    if (child.unticked) parts.push(`${plural4(child.unticked, "item")} not walked`);
+    if (child.decisions.length) parts.push(`${plural4(child.decisions.length, "decision")} taken by Vezir`);
     return `Chain check \xB7 ${child.name}: ${parts.join("; ")}`;
   });
 }
@@ -32170,10 +33224,8 @@ function finalTestFixFiles(db2, cardId) {
   return [...files];
 }
 var parentTestsOf = (db2, cardId) => getRow(db2, `SELECT test_scenarios AS tests FROM cards WHERE id = ?`, cardId)?.tests ?? null;
-function childUnwalked(child, covered) {
-  const taken = covered.get(formatDisplayId(child.idPrefix, child.taskNumber) ?? child.title);
-  const items = unwalkedItemsOf(child);
-  return taken ? items.filter((item) => !taken.has(stripItemTokens(item.text))) : items;
+function childUnwalked2(child, covered) {
+  return childUnwalked(child, formatDisplayId(child.idPrefix, child.taskNumber) ?? child.title, covered);
 }
 function openLeftovers(parentTests) {
   return checklistItems(parentTests).filter((item) => !item.checked && isChainLeftoversHeading(item.heading)).map((item) => ({ text: item.text, heading: item.heading }));
@@ -32181,7 +33233,7 @@ function openLeftovers(parentTests) {
 function unwalkedCount(children, parentTests) {
   const covered = coveredLeftovers(parentTests);
   if (covered.size === 0) return unwalkedItems(children);
-  return children.reduce((sum, child) => sum + childUnwalked(child, covered).length, 0) + openLeftovers(parentTests).length;
+  return children.reduce((sum, child) => sum + childUnwalked2(child, covered).length, 0) + openLeftovers(parentTests).length;
 }
 function unwalkedChildItems(db2, cardId) {
   if (!hasSplitColumn2(db2)) return 0;
@@ -32214,7 +33266,7 @@ function mergeReviewFor(db2, cardId) {
     add(
       formatDisplayId(child.idPrefix, child.taskNumber) ?? child.title,
       child.id,
-      childUnwalked(child, covered).map((item) => ({ text: stripItemTokens(item.text), heading: item.heading, manual: isManualItem(item.text) }))
+      childUnwalked2(child, covered).map((item) => ({ text: stripItemTokens(item.text), heading: item.heading, manual: isManualItem(item.text) }))
     );
   }
   if (children.length === 0) return review;
@@ -32357,19 +33409,19 @@ function readyOnContinue(row) {
   });
 }
 function ineligibleReason(row) {
-  const html = row.testScenarios ?? "";
+  const html3 = row.testScenarios ?? "";
   return autopilotIneligibleReason({
     readyOnContinue: readyOnContinue(row),
     dirtyWorktree: worktreeIsDirty(row),
     status: row.status,
     hasPlan: hasRealPlan(row.solutionSummary),
-    hasChecklist: hasOwnChecklist(html),
-    hasCoreFlow: !!parseTestProgress(html)?.core,
-    nothingToVerify: nothingToVerifyReason(parseTestProgress(html)),
+    hasChecklist: hasOwnChecklist(html3),
+    hasCoreFlow: !!parseTestProgress(html3)?.core,
+    nothingToVerify: nothingToVerifyReason(parseTestProgress(html3)),
     projectMode: row.projectMode,
     useWorktree: row.useWorktree === null ? null : !!row.useWorktree,
     activeWorktree: !!row.gitWorktreePath && row.gitWorktreeStatus === "active",
-    opensWorktree: flowsOnlyChecklist(html) && !row.gitBranchStatus,
+    opensWorktree: flowsOnlyChecklist(html3) && !row.gitBranchStatus,
     stage: row.stage,
     processingType: row.processingType,
     openDecision: findPlanDecisions(row.solutionSummary).length > 0,
@@ -32620,8 +33672,8 @@ function recordRalphRound(db2, cardId, failures, revisions) {
 }
 
 // ../lib/card-ops/save-content.ts
-function target(moveTo, current, rule) {
-  if (moveTo === void 0) return rule(current);
+function target(moveTo, current2, rule) {
+  if (moveTo === void 0) return rule(current2);
   return moveTo;
 }
 function savePlan(db2, args) {
@@ -32731,9 +33783,9 @@ function saveTests(db2, args) {
     );
     if (!row) return { ok: false, reason: "not-found" };
     const previous = row.test_scenarios ?? "";
-    let html = incoming;
+    let html3 = incoming;
     if (args.guard === "append-only" || args.guard === "rewrite") {
-      const assessment = args.guard === "append-only" ? assessAppendOnlyRewrite(previous, html) : assessTestRewrite(args.baseline ?? previous, html);
+      const assessment = args.guard === "append-only" ? assessAppendOnlyRewrite(previous, html3) : assessTestRewrite(args.baseline ?? previous, html3);
       if (!assessment.safe) {
         return {
           ok: false,
@@ -32745,26 +33797,26 @@ function saveTests(db2, args) {
         };
       }
     }
-    if (args.guard === "rewrite" && previous) html = mergeTestCheckState(html, previous);
-    else if (args.guard !== "replace" && previous) html = mergeTestCheckState(previous, html);
+    if (args.guard === "rewrite" && previous) html3 = mergeTestCheckState(html3, previous);
+    else if (args.guard !== "replace" && previous) html3 = mergeTestCheckState(previous, html3);
     let extra;
     if (args.finalize) {
-      const finalized = args.finalize(html, previous);
-      if (typeof finalized === "string") html = finalized;
-      else ({ html, runtime: extra } = finalized);
+      const finalized = args.finalize(html3, previous);
+      if (typeof finalized === "string") html3 = finalized;
+      else ({ html: html3, runtime: extra } = finalized);
     }
-    html = coreFlowFirst(html);
-    const overLimit = args.manualLimit ? manualOverLimit(previous, html) : [];
+    html3 = coreFlowFirst(html3);
+    const overLimit = args.manualLimit ? manualOverLimit(previous, html3) : [];
     if (overLimit.length > 0 && args.manualLimit === "refuse") return { ok: false, reason: "manual-limit", items: overLimit };
-    html = dropManualTokens(html, overLimit);
-    const afterMergeOver = args.manualLimit ? afterMergeOverLimit(previous, html) : [];
+    html3 = dropManualTokens(html3, overLimit);
+    const afterMergeOver = args.manualLimit ? afterMergeOverLimit(previous, html3) : [];
     if (afterMergeOver.length > 0 && args.manualLimit === "refuse") return { ok: false, reason: "after-merge-limit", items: afterMergeOver };
-    html = dropAfterMergeTokens(html, afterMergeOver);
+    html3 = dropAfterMergeTokens(html3, afterMergeOver);
     const runtime = runtimeAssignments({ ...args.runtime, ...extra });
     runChanges(
       db2,
       `UPDATE cards SET test_scenarios = ?, ${[...runtime.sql, "updated_at = ?"].join(", ")} WHERE id = ?`,
-      html,
+      html3,
       ...runtime.values,
       args.now,
       args.id
@@ -32775,7 +33827,7 @@ function saveTests(db2, args) {
       author: args.author,
       now: args.now,
       before: { testScenarios: previous },
-      after: { testScenarios: html },
+      after: { testScenarios: html3 },
       replaces: args.guard === "replace" || args.guard === "append-only",
       ticksOnly: args.guard === "rewrite"
     });
@@ -32783,7 +33835,7 @@ function saveTests(db2, args) {
     if (to) moveCard(db2, args.id, to, args.now);
     return {
       ok: true,
-      html,
+      html: html3,
       previous,
       from: row.status,
       status: to ?? row.status,
@@ -32816,8 +33868,8 @@ function savePlanAndTests(db2, args) {
 }
 
 // ../lib/card-ops/revise-tests.ts
-function ralphRevisionTargets(html, revisions) {
-  const items = checklistItems(html);
+function ralphRevisionTargets(html3, revisions) {
+  const items = checklistItems(html3);
   const texts = items.map((item) => item.text);
   return revisions.map((revision) => {
     const index = closestTaskText(revision.from, texts);
@@ -32866,8 +33918,8 @@ function reviseTests(db2, args) {
     if (args.revisions.length === 0) {
       if (!args.confirmCurrent) return { ok: false, reason: "missing", missing: [] };
       stampBaseCommit(db2, args.id, "tests", head);
-      const html2 = row.test_scenarios ?? "";
-      return { ok: true, html: html2, previous: html2, revised: 0 };
+      const html4 = row.test_scenarios ?? "";
+      return { ok: true, html: html4, previous: html4, revised: 0 };
     }
     const previous = row.test_scenarios ?? "";
     const ralph = args.author.actor === "ideafy" && !args.author.via && onAutopilotLoop(db2, args.id);
@@ -32876,20 +33928,20 @@ function reviseTests(db2, args) {
       const refused = targets.filter((t) => !ralphMayReviseItem(db2, args.id, t.item) || !ralphRewordKeepsTokens(t.item, t.revision.to)).map((t) => t.item?.text ?? t.revision.from);
       if (refused.length > 0) return { ok: false, reason: "refused", message: RALPH_REVISE_REFUSAL, items: refused };
     }
-    const { html, missing } = reviseTaskItems(previous, args.revisions);
+    const { html: html3, missing } = reviseTaskItems(previous, args.revisions);
     if (missing.length > 0) return { ok: false, reason: "missing", missing };
-    const overLimit = args.refuseManualOverLimit ? manualOverLimit(previous, html) : [];
+    const overLimit = args.refuseManualOverLimit ? manualOverLimit(previous, html3) : [];
     if (overLimit.length > 0) return { ok: false, reason: "manual-limit", items: overLimit };
-    const afterMergeOver = args.refuseManualOverLimit ? afterMergeOverLimit(previous, html) : [];
+    const afterMergeOver = args.refuseManualOverLimit ? afterMergeOverLimit(previous, html3) : [];
     if (afterMergeOver.length > 0) return { ok: false, reason: "after-merge-limit", items: afterMergeOver };
-    runChanges(db2, `UPDATE cards SET test_scenarios = ?, updated_at = ? WHERE id = ?`, html, args.now, args.id);
+    runChanges(db2, `UPDATE cards SET test_scenarios = ?, updated_at = ? WHERE id = ?`, html3, args.now, args.id);
     stampBaseCommit(db2, args.id, "tests", head);
     recordAuthorship(db2, {
       cardId: args.id,
       author: args.author,
       now: args.now,
       before: { testScenarios: previous },
-      after: { testScenarios: html },
+      after: { testScenarios: html3 },
       revisedItems: args.revisions.map((revision) => revision.to)
     });
     if (ralph && hasDecisionLedger(db2)) {
@@ -32906,7 +33958,7 @@ function reviseTests(db2, args) {
         });
       }
     }
-    return { ok: true, html, previous, revised: args.revisions.length };
+    return { ok: true, html: html3, previous, revised: args.revisions.length };
   });
 }
 
@@ -32936,14 +33988,14 @@ function buildMockupRequest(focus) {
 Focus only on: ${trimmed}` : request;
 }
 var HTML_FILE = /\.html?(?:[?#].*)?$/i;
-function listMockupArtifacts(html) {
-  if (!html) return [];
+function listMockupArtifacts(html3) {
+  if (!html3) return [];
   const found = [];
-  for (const match of html.matchAll(/<span\b[^>]*data-type="artifactMention"[^>]*>/gi)) {
+  for (const match of html3.matchAll(/<span\b[^>]*data-type="artifactMention"[^>]*>/gi)) {
     const path17 = match[0].match(/data-path="([^"]*)"/i)?.[1];
     if (path17 && HTML_FILE.test(path17)) found.push({ at: match.index ?? 0, path: decodeEntities3(path17) });
   }
-  for (const match of html.matchAll(/file:\/\/[^"'\s)<]+/gi)) {
+  for (const match of html3.matchAll(/file:\/\/[^"'\s)<]+/gi)) {
     if (!HTML_FILE.test(match[0])) continue;
     const path17 = fileUrlToPath(decodeEntities3(match[0]));
     if (path17) found.push({ at: match.index ?? 0, path: path17 });
@@ -32957,11 +34009,11 @@ function listMockupArtifacts(html) {
   }
   return paths;
 }
-function decodeEntities3(text4) {
-  return text4.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+function decodeEntities3(text5) {
+  return text5.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 }
-function hasMockupArtifact(html) {
-  return listMockupArtifacts(html).length > 0;
+function hasMockupArtifact(html3) {
+  return listMockupArtifacts(html3).length > 0;
 }
 function cardMockups(card) {
   const all = [card.aiOpinion, card.solutionSummary, card.description].flatMap(listMockupArtifacts);
@@ -32969,12 +34021,12 @@ function cardMockups(card) {
 }
 function cardMockupsWithSource(card) {
   const sourceOf = /* @__PURE__ */ new Map();
-  for (const [source, html] of [
+  for (const [source, html3] of [
     ["solution", card.solutionSummary],
     ["opinion", card.aiOpinion],
     ["description", card.description]
   ]) {
-    for (const path17 of listMockupArtifacts(html)) {
+    for (const path17 of listMockupArtifacts(html3)) {
       if (!sourceOf.has(path17)) sourceOf.set(path17, source);
     }
   }
@@ -33212,12 +34264,12 @@ function toRef2(row) {
     status: row.status
   };
 }
-function planSummary(html) {
-  const text4 = plainTextLabel((html ?? "").replace(/^\s*<h1[^>]*>[\s\S]*?<\/h1>/i, ""), PLAN_SUMMARY_MAX);
-  return text4 || null;
+function planSummary(html3) {
+  const text5 = plainTextLabel((html3 ?? "").replace(/^\s*<h1[^>]*>[\s\S]*?<\/h1>/i, ""), PLAN_SUMMARY_MAX);
+  return text5 || null;
 }
-function cappedFiles(html) {
-  const files = extractPlanFiles(html ?? "");
+function cappedFiles(html3) {
+  const files = extractPlanFiles(html3 ?? "");
   return files.length > FILES_MAX ? [...files.slice(0, FILES_MAX), `+${files.length - FILES_MAX}`] : files;
 }
 function toChild(row) {
@@ -33436,14 +34488,14 @@ function parseUndoSnapshot(raw) {
   const value = raw;
   if (typeof value.html !== "string") return null;
   const snapshot = { html: value.html };
-  const text4 = (v2) => v2 === null || typeof v2 === "string";
+  const text5 = (v2) => v2 === null || typeof v2 === "string";
   if (value.status !== void 0) {
     if (!isStatus(value.status)) return null;
     snapshot.status = value.status;
   }
   for (const key2 of ["baseCommit", "verdict", "priority", "complexity"]) {
     if (value[key2] === void 0) continue;
-    if (!text4(value[key2])) return null;
+    if (!text5(value[key2])) return null;
     snapshot[key2] = value[key2];
   }
   if (value.score !== void 0) {
@@ -33509,8 +34561,8 @@ function chainLeftoversFor(db2, parentId) {
     return null;
   }
 }
-var escapeHtml4 = (text4) => text4.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-var withoutManual = (text4) => text4.replace(/\s*\[manual\](?=(?:\s|\[(?:ui|manual|after-merge)\])*$)/gi, "").trim();
+var escapeHtml4 = (text5) => text5.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+var withoutManual = (text5) => text5.replace(/\s*\[manual\](?=(?:\s|\[(?:ui|manual|after-merge)\])*$)/gi, "").trim();
 function chainLeftoversHtml(children) {
   const packs = [];
   for (const child of children) {
@@ -33528,7 +34580,7 @@ function chainLeftoversHtml(children) {
   return packs.map((pack) => {
     const heading = [CHAIN_LEFTOVERS_HEADING, ...pack.names].join(" \xB7 ");
     const items = pack.items.map(
-      (text4) => `<li data-type="taskItem" data-checked="false"><label><input type="checkbox"><span></span></label><div><p>${escapeHtml4(withoutManual(text4))}</p></div></li>`
+      (text5) => `<li data-type="taskItem" data-checked="false"><label><input type="checkbox"><span></span></label><div><p>${escapeHtml4(withoutManual(text5))}</p></div></li>`
     ).join("");
     return `<h2>${escapeHtml4(heading)}</h2><ul data-type="taskList">${items}</ul>`;
   }).join("");
@@ -33694,8 +34746,8 @@ function chainRegressionFor(db2, parentId, tip) {
     return null;
   }
 }
-var escapeHtml5 = (text4) => text4.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-var withoutPersonsTokens = (text4) => text4.replace(/\s*\[(?:manual|after-merge)\](?=(?:\s|\[(?:ui|manual|after-merge)\])*$)/gi, "").trim();
+var escapeHtml5 = (text5) => text5.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+var withoutPersonsTokens = (text5) => text5.replace(/\s*\[(?:manual|after-merge)\](?=(?:\s|\[(?:ui|manual|after-merge)\])*$)/gi, "").trim();
 function chainRegressionHtml(children) {
   const packs = [];
   for (const child of children.filter((entry) => entry.selected && entry.items.length > 0)) {
@@ -33707,7 +34759,7 @@ function chainRegressionHtml(children) {
   return packs.map((pack) => {
     const heading = [CHAIN_REGRESSION_HEADING, ...pack.map((entry) => entry.displayId)].join(" \xB7 ");
     const items = pack.flatMap((entry) => entry.items).map(
-      (text4) => `<li data-type="taskItem" data-checked="false"><label><input type="checkbox"><span></span></label><div><p>${escapeHtml5(withoutPersonsTokens(text4))}</p></div></li>`
+      (text5) => `<li data-type="taskItem" data-checked="false"><label><input type="checkbox"><span></span></label><div><p>${escapeHtml5(withoutPersonsTokens(text5))}</p></div></li>`
     ).join("");
     return `<h2>${escapeHtml5(heading)}</h2><ul data-type="taskList">${items}</ul>`;
   }).join("");
@@ -33844,12 +34896,12 @@ function chainRegressionMeasure(db2, parentId) {
     );
     const items = groupItems.map((item) => {
       const group = isChainRegressionHeading(item.heading) ? "regression" : "leftovers";
-      const text4 = stripItemTokens(item.text);
+      const text5 = stripItemTokens(item.text);
       const names = headingNames(item.heading);
       const source = group === "regression" ? coreOf : leftoversOf;
       const same = (a, b2) => a.toLowerCase() === b2.toLowerCase();
-      const owner = names.length > 1 ? names.find((name) => (source.get(name) ?? []).some((entry) => same(entry, text4))) ?? names.find((name) => closestTaskText(text4, source.get(name) ?? []) >= 0) : void 0;
-      return { displayId: owner ?? names[0] ?? "?", group, text: text4, statuses: [] };
+      const owner = names.length > 1 ? names.find((name) => (source.get(name) ?? []).some((entry) => same(entry, text5))) ?? names.find((name) => closestTaskText(text5, source.get(name) ?? []) >= 0) : void 0;
+      return { displayId: owner ?? names[0] ?? "?", group, text: text5, statuses: [] };
     });
     const texts = allItems.map((item) => stripItemTokens(item.text));
     const measureIndex = new Map(groupItems.map((item, index) => [allItems.indexOf(item), index]));
@@ -34178,6 +35230,7 @@ var STEP_DESC = {
   "chain-ralph": "Vezir on every open card of the chain, in order",
   "stop-autopilot": "Leave the card where it is; a run going finishes",
   "leave-autopilot": "Stops for good; you take it from here",
+  decide: "Answer the plan's question on the Solution tab",
   "plan-after-test": "Too big to patch? Back to In Progress",
   discuss: "Open a session about the idea",
   argue: "Push back on the opinion in the card chat",
@@ -34220,6 +35273,7 @@ function chainMergeReason(card, ctx) {
 function phasePrimary(card, flags, ctx, rows) {
   const has = (id) => rows.has(id);
   if (flags.canGenerate) return "generate";
+  if (card.autopilotStage === "stopped" && has("decide")) return "decide";
   if (card.autopilotStage === "stopped" && has("ralph") && card.autopilotMode === "ralph" && !rows.get("ralph")?.disabledReason) return "ralph";
   if (card.autopilotStage === "stopped" && has("autopilot") && !rows.get("autopilot")?.disabledReason) return "autopilot";
   if (card.finalTestReady && has("autopilot")) return "autopilot";
@@ -34340,11 +35394,11 @@ function nextStepFor(card, flags, ctx) {
   if (isActiveAutopilotStage(card.autopilotStage ?? null)) {
     row(ideafy, { id: "stop-autopilot", title: card.autopilotMode === "ralph" ? "Stop Vezir" : "Stop Autopilot", kind: "ai" });
   } else if (flags.canStart && ctx.mode !== "work") {
-    const html = card.testScenarios ?? "";
+    const html3 = card.testScenarios ?? "";
     const refusal = autopilotIneligibleReason({
       status: card.status,
       hasPlan: hasRealPlan(card.solutionSummary),
-      hasChecklist: hasOwnChecklist(html),
+      hasChecklist: hasOwnChecklist(html3),
       hasCoreFlow: !!ctx.testProgress?.core,
       nothingToVerify: nothingToVerifyReason(ctx.testProgress),
       // A stop the checklist answered since: Continue takes it to Ready (IDE-801).
@@ -34352,7 +35406,7 @@ function nextStepFor(card, flags, ctx) {
       projectMode: ctx.mode,
       useWorktree: card.useWorktree,
       activeWorktree: !!card.gitWorktreePath && card.gitWorktreeStatus === "active",
-      opensWorktree: flowsOnlyChecklist(html) && !card.gitBranchStatus,
+      opensWorktree: flowsOnlyChecklist(html3) && !card.gitBranchStatus,
       stage: card.autopilotStage ?? null,
       processingType: card.processingType,
       openDecision: findPlanDecisions(card.solutionSummary).length > 0,
@@ -34387,6 +35441,8 @@ function nextStepFor(card, flags, ctx) {
       disabledReason
     });
   }
+  const stoppedOnDecision = card.autopilotStage === "stopped" && findPlanDecisions(card.solutionSummary).length > 0;
+  if (stoppedOnDecision) row(together, { id: "decide", title: "Decide", kind: "you" });
   if (card.autopilotStage === "stopped" && !autopilotNothingToDo(card)) {
     const name = card.autopilotMode === "ralph" ? "Vezir" : "Autopilot";
     row(ideafy, {
@@ -34666,8 +35722,8 @@ function nextTurnFor(card, ctx = {}) {
 
 // ../lib/card-story.ts
 var EMPTY_STORY_INPUTS = { opinionUserMessages: null, git: null };
-var plural6 = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-var hasText = (html) => !!stripHtml((html || "").replace(/&nbsp;/g, " ")).trim();
+var plural5 = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+var hasText = (html3) => !!stripHtml((html3 || "").replace(/&nbsp;/g, " ")).trim();
 function shortDate(iso) {
   const date4 = new Date(iso);
   if (Number.isNaN(date4.getTime())) return "";
@@ -34681,7 +35737,7 @@ function verdictStep(card) {
     id: "verdict",
     who: "ai",
     label: "Verdict",
-    sub: happened ? concerns != null ? `${score} \xB7 ${plural6(concerns, "concern")}` : score : "",
+    sub: happened ? concerns != null ? `${score} \xB7 ${plural5(concerns, "concern")}` : score : "",
     happened,
     tab: "opinion"
   };
@@ -34692,7 +35748,7 @@ function arguedStep(inputs) {
     id: "argued",
     who: "you",
     label: "Argued",
-    sub: n == null ? "\u2026" : n > 0 ? plural6(n, "message") : "",
+    sub: n == null ? "\u2026" : n > 0 ? plural5(n, "message") : "",
     // Unknown until the fetch lands: shown as done with "…", not as skipped.
     happened: n == null || n > 0,
     tab: "opinion"
@@ -34705,7 +35761,7 @@ function planStep(card) {
     id: "plan",
     who: "ai",
     label: "Plan",
-    sub: happened ? steps != null ? plural6(steps, "step") : "plan written" : "",
+    sub: happened ? steps != null ? plural5(steps, "step") : "plan written" : "",
     happened,
     tab: "solution"
   };
@@ -34717,7 +35773,7 @@ function builtStep(card, inputs) {
   const git3 = inputs.git;
   const viaFinalTest = !!card.finalTestReady || isFinalTestNote(card.solutionSummary);
   let sub = "";
-  if (git3?.exists) sub = `${plural6(git3.ahead, "commit")} \xB7 ${plural6(git3.files, "file")}`;
+  if (git3?.exists) sub = `${plural5(git3.ahead, "commit")} \xB7 ${plural5(git3.files, "file")}`;
   else if (merged2) sub = "merged";
   else if (onMain) sub = "on main";
   else if (rolledBack) sub = "rolled back";
@@ -34739,30 +35795,30 @@ function storyTally(card, chainTally) {
   const state = cardTestReportState(card.testReports, card.testScenarios, 0, null, { merged: isLanded(card) });
   return cardTally(state);
 }
-function proofStep(card, tally) {
+function proofStep(card, tally3) {
   const run2 = card.testReports?.[0];
-  const ran = !!run2 || !!tally && tally.passed + tally.failed > 0;
+  const ran = !!run2 || !!tally3 && tally3.passed + tally3.failed > 0;
   let sub = "";
-  if (ran && tally && tally.total > 0) sub = `${tally.proven}/${tally.total} passed`;
+  if (ran && tally3 && tally3.total > 0) sub = `${tally3.proven}/${tally3.total} passed`;
   else if (run2) sub = `${run2.items.filter((item) => item.status === "passed").length}/${run2.items.length} passed`;
   return { id: "proof", who: "ai", label: "Proof", sub, happened: ran, tab: "report" };
 }
-function yourTestStep(card, id, label2, tally) {
+function yourTestStep(card, id, label2, tally3) {
   const progress = parseTestProgress(card.testScenarios);
   const merged2 = isLanded(card);
-  const left = tally ? tally.yours : itemsLeft(progress, { merged: merged2 });
-  const waiting = tally ? tally.afterMerge : merged2 ? 0 : afterMergeLeftIn(progress);
+  const left = tally3 ? tally3.yours : itemsLeft(progress, { merged: merged2 });
+  const waiting = tally3 ? tally3.afterMerge : merged2 ? 0 : afterMergeLeftIn(progress);
   return {
     id,
     who: "you",
     label: label2,
-    sub: progress || tally ? left > 0 ? `${left} ${tally ? "yours" : "left"}` : waiting > 0 ? `${waiting} after merge` : "all ticked" : "",
+    sub: progress || tally3 ? left > 0 ? `${left} ${tally3 ? "yours" : "left"}` : waiting > 0 ? `${waiting} after merge` : "all ticked" : "",
     happened: !!progress && progress.checked > 0 || card.status === "completed",
     tab: "tests"
   };
 }
 function developmentSteps(card, inputs, chainTally) {
-  const tally = storyTally(card, chainTally);
+  const tally3 = storyTally(card, chainTally);
   const merged2 = card.gitBranchStatus === "merged";
   const inChain = card.gitBranchStatus === "in_chain";
   return [
@@ -34771,8 +35827,8 @@ function developmentSteps(card, inputs, chainTally) {
     arguedStep(inputs),
     planStep(card),
     builtStep(card, inputs),
-    proofStep(card, tally),
-    yourTestStep(card, "your-test", "Your test", tally),
+    proofStep(card, tally3),
+    yourTestStep(card, "your-test", "Your test", tally3),
     {
       id: "merge",
       who: "you",
@@ -34794,7 +35850,7 @@ function workSteps(card, inputs) {
       id: "draft",
       who: "ai",
       label: "Draft",
-      sub: outputs > 0 ? plural6(outputs, "file") : "",
+      sub: outputs > 0 ? plural5(outputs, "file") : "",
       happened: outputs > 0,
       tab: "detail"
     },
@@ -34827,9 +35883,9 @@ function nowStepId(card, work, running, chainMerge) {
       return null;
   }
 }
-function chainTurnLine(tally) {
-  if (tally.yours > 0) return `${tally.yours} yours${tally.merged ? " on main" : ""}`;
-  if (tally.afterMerge > 0) return `${tally.afterMerge} after merge`;
+function chainTurnLine(tally3) {
+  if (tally3.yours > 0) return `${tally3.yours} yours${tally3.merged ? " on main" : ""}`;
+  if (tally3.afterMerge > 0) return `${tally3.afterMerge} after merge`;
   return null;
 }
 function bannerFor(card, ctx, now) {
@@ -34906,33 +35962,29 @@ __export(chain_test_report_state_exports, {
   chainTestReportState: () => chainTestReportState,
   chainWatchOutGroups: () => chainWatchOutGroups,
   stopCause: () => stopCause,
-  stopNextStep: () => stopNextStep
+  stopCauseLabel: () => stopCauseLabel,
+  stopNextStep: () => stopNextStep,
+  stopNextStepKey: () => stopNextStepKey
 });
-function stopNextStep(stored) {
+function stopNextStepKey(stored) {
   const reason = withCurrentModeName(stored);
-  if (/items? blocked/.test(reason)) {
-    return "Read that item below. Check it yourself and tick it, or correct its text, then Continue. Continue with no change stops at the same place.";
-  }
-  if (/could not go into|conflict/.test(reason)) {
-    return "Two cards touched the same lines. Press Merge on the card to solve the conflict; the chain goes on by itself.";
-  }
-  if (reason.startsWith(DECISION_STOP_PREFIX)) {
-    return "Answer the decision on the card's plan, then Continue.";
-  }
-  if (/same failure/.test(reason)) return "A real failure keeps coming back. Solve it in the card's chat, then Continue.";
-  if (reason.startsWith(RALPH_BROWSER_PREFIX) || reason === RALPH_BROWSER_UNUSED || reason.includes(RALPH_BROWSER_UNUSED)) {
-    return "No visual proof. Check the project's web preview and Chrome, then Continue.";
-  }
-  if (/time cap/.test(reason)) return "Time ran out. Continue gives a fresh budget.";
-  if (/timed out|idle timeout|run failed/.test(reason)) return "Open the card's Test Report and the run's log, then Continue.";
+  if (/items? blocked/.test(reason)) return "blocked";
+  if (/could not go into|conflict/.test(reason)) return "conflict";
+  if (reason.startsWith(DECISION_STOP_PREFIX)) return "decision";
+  if (/same failure/.test(reason)) return "failure";
+  if (reason.startsWith(RALPH_BROWSER_PREFIX) || reason === RALPH_BROWSER_UNUSED || reason.includes(RALPH_BROWSER_UNUSED)) return "browser";
+  if (/time cap/.test(reason)) return "time";
+  if (/timed out|idle timeout|run failed/.test(reason)) return "timeout";
   return null;
 }
-var STOP_CAUSE_LABEL = {
-  you: "Waited for you",
-  conflict: "Chain conflict",
-  ralph: "Vezir's own failure",
-  environment: "Environment or network"
-};
+function stopNextStep(stored) {
+  const key2 = stopNextStepKey(stored);
+  return key2 ? rc().chainState.stopNext[key2] : null;
+}
+var STOP_CAUSE_LABEL = reportCopy("en").chainState.stopCause;
+function stopCauseLabel(cause) {
+  return rc().chainState.stopCause[cause];
+}
 function stopCause(stored, byPerson = false) {
   const reason = withCurrentModeName(stored);
   if (byPerson || /items? blocked/.test(reason) || reason.startsWith(DECISION_STOP_PREFIX)) return "you";
@@ -34943,10 +35995,7 @@ function stopCause(stored, byPerson = false) {
   }
   return "ralph";
 }
-var TEXT_ONLY_CAVEAT = "tested as text only, no recording";
-function plural7(n, word) {
-  return `${n} ${word}${n === 1 ? "" : "s"}`;
-}
+var TEXT_ONLY_CAVEAT = reportCopy("en").chainState.textOnlyCaveat;
 function chainTestReportState(members, opts = {}) {
   const live = members.filter((member) => member.status !== "withdrawn");
   const parent = live.find((member) => member.isParent) ?? null;
@@ -34955,11 +36004,11 @@ function chainTestReportState(members, opts = {}) {
   const tallyMembers = [];
   const caveats = /* @__PURE__ */ new Map();
   const codeCaveats = /* @__PURE__ */ new Set();
-  const addCaveat = (text4, displayId, code = false) => {
-    if (code) codeCaveats.add(text4);
-    const list2 = caveats.get(text4) ?? [];
+  const addCaveat = (text5, displayId, code = false) => {
+    if (code) codeCaveats.add(text5);
+    const list2 = caveats.get(text5) ?? [];
     if (!list2.includes(displayId)) list2.push(displayId);
-    caveats.set(text4, list2);
+    caveats.set(text5, list2);
   };
   let waiting = 0;
   const ran = [];
@@ -34985,6 +36034,7 @@ function chainTestReportState(members, opts = {}) {
         ready: false,
         statusLine: "loading",
         counts: "loading",
+        allPassed: false,
         state: null
       };
     }
@@ -35001,17 +36051,18 @@ function chainTestReportState(members, opts = {}) {
       textRuns.push(state.textOnly);
     }
     for (const item of state.problems) problems.push({ displayId: member.displayId, cardId: member.id, sentence: item.sentence, item });
-    if (state.textOnly) addCaveat(TEXT_ONLY_CAVEAT, member.displayId);
+    if (state.textOnly) addCaveat(rc().chainState.textOnlyCaveat, member.displayId);
     for (const note of state.runNotes) addCaveat(note, member.displayId);
     for (const item of [...state.needsYou, ...state.passedBut].filter((s) => s.status === "passed")) {
       if (item.codeCaveat) addCaveat(item.codeCaveat, member.displayId, true);
       if (!item.caveat || state.textOnly && item.caveat === NOT_SEEN_ON_SCREEN) continue;
-      addCaveat(item.caveat, member.displayId);
+      addCaveat(caveatText(item.caveat), member.displayId);
     }
     const ready2 = isParent ? state.ready.ok && total > 0 && parentLeft === 0 : isReadyForParent(member);
-    const parts = [evidence ?? "no run", `${memberPassed} passed`];
-    if (state.problems.length > 0) parts.push(`${state.problems.length} failing`);
-    parts.push(total > 0 ? `${ticked}/${total}` : "no checklist");
+    const memberTally = checkTally([{ state, displayId: member.displayId, cardId: member.id, holdsMerge: isParent }], merged2, { chain: true });
+    const parts = [evidence ?? rc().chainState.noRun, rc().chainState.memberPassed(memberPassed)];
+    if (state.problems.length > 0) parts.push(rc().tally.failing(state.problems.length));
+    parts.push(total > 0 ? `${ticked}/${total}` : rc().tally.noChecklist);
     return {
       id: member.id,
       displayId: member.displayId,
@@ -35025,13 +36076,14 @@ function chainTestReportState(members, opts = {}) {
       total,
       ready: ready2,
       statusLine: parts.join(" \xB7 "),
-      counts: memberCountLine(checkTally([{ state, displayId: member.displayId, cardId: member.id, holdsMerge: isParent }], merged2, { chain: true })),
+      counts: memberCountLine(memberTally),
+      allPassed: memberTally.total > 0 && memberTally.passed === memberTally.total,
       state
     };
   });
   const textOnly = ran.length > 0 && textRuns.every(Boolean);
-  const tally = checkTally(tallyMembers, merged2, { chain: true });
-  const counts = tallyCountLine(tally);
+  const tally3 = checkTally(tallyMembers, merged2, { chain: true });
+  const counts = tallyCountLine(tally3);
   const childrenReady = children.length > 0 && cards.filter((row) => !row.isParent).every((row) => row.ready);
   const parentRow = cards.find((row) => row.isParent);
   const ready = waiting === 0 && childrenReady && (parentRow ? parentRow.ready : true);
@@ -35048,21 +36100,21 @@ function chainTestReportState(members, opts = {}) {
   return {
     headline: merged2 ? "Merged" : ready ? "Ready to merge" : "Not ready to merge",
     merged: merged2,
-    left: tally.yours,
-    headlineDetail: tallyDetailParts(tally).join(" \xB7 "),
-    needsYouTitle: YOURS_TITLE,
+    left: tally3.yours,
+    headlineDetail: tallyDetailParts(tally3).join(" \xB7 "),
+    needsYouTitle: rc().tally.yoursTitle,
     counts,
     textOnly,
     problems,
-    tally,
-    afterMerge: tally.afterMergeLines.map((line) => ({
+    tally: tally3,
+    afterMerge: tally3.afterMergeLines.map((line) => ({
       displayId: line.displayId ?? "",
       cardId: line.cardId ?? "",
       sentence: line.item.sentence,
       item: line.item
     })),
-    notesTitle: notesTitle(tally.notedChecks),
-    passedBut: [...caveats.entries()].map(([text4, list2]) => ({ text: text4, cards: list2, ...codeCaveats.has(text4) ? { code: true } : {} })),
+    notesTitle: notesTitle(tally3.notedChecks),
+    passedBut: [...caveats.entries()].map(([text5, list2]) => ({ text: text5, cards: list2, ...codeCaveats.has(text5) ? { code: true } : {} })),
     cards,
     waiting,
     ralph
@@ -35072,11 +36124,12 @@ function chainCaveatText(line) {
   return `${line.cards.join(", ")}: ${line.text}`;
 }
 function chainDecisionText(entry) {
-  return `${entry.displayId} \xB7 ${plural7(entry.count, "decision")} Vezir took`;
+  return rc().chainState.decisionText(entry.displayId, entry.count);
 }
-var CHAIN_STEPS_TITLE = "What to do";
-var CHAIN_OPTIONAL_TITLE = "Optional \xB7 does not hold the merge";
+var CHAIN_STEPS_TITLE = reportCopy("en").chainState.stepsTitle;
+var CHAIN_OPTIONAL_TITLE = reportCopy("en").chainState.optionalTitle;
 function chainNextSteps(state) {
+  const words = rc().chainState;
   const steps = [];
   const group = (key2) => state.tally.yoursGroups.find((entry) => entry.key === key2)?.lines ?? [];
   const holds = group("holds");
@@ -35087,12 +36140,12 @@ function chainNextSteps(state) {
   if (state.merged) {
     const lines2 = [...onMain, ...holds, ...outside];
     if (lines2.length > 0) {
-      add({ key: "on-main", title: `Try ${plural7(lines2.length, "check")} on main and tick ${lines2.length === 1 ? "it" : "them"}`, detail: null, lines: lines2 });
+      add({ key: "on-main", title: words.tryOnMainAndTick(lines2.length), detail: null, lines: lines2 });
     }
     if (state.problems.length > 0) {
-      add({ key: "failing", title: `Look at ${plural7(state.problems.length, "failing check")}`, detail: "Their newest result failed.", lines: problemLines(state) });
+      add({ key: "failing", title: words.lookAtFailing(state.problems.length), detail: words.newestFailed, lines: problemLines(state) });
     }
-    title = lines2.length > 0 ? `Try ${plural7(lines2.length, "check")} on main` : state.problems.length > 0 ? `${plural7(state.problems.length, "check")} failing on main` : "Nothing left to do";
+    title = lines2.length > 0 ? words.tryOnMain(lines2.length) : state.problems.length > 0 ? words.failingOnMain(state.problems.length) : words.nothingLeft;
     return { title, steps, optional: null };
   }
   const stopped = state.ralph?.stopped ?? null;
@@ -35100,54 +36153,46 @@ function chainNextSteps(state) {
     const card = state.cards.find((row) => row.displayId === stopped.displayId);
     add({
       key: "stop",
-      title: `Solve the stop in ${stopped.displayId}`,
-      detail: [`Stopped: ${stopped.reason.replace(/[.\s]+$/, "")}.`, stopped.next].filter(Boolean).join(" "),
+      title: words.solveStop(stopped.displayId),
+      detail: [words.stopped(stopped.reason.replace(/[.\s]+$/, "")), stopped.next].filter(Boolean).join(" "),
       lines: [],
       card: { displayId: stopped.displayId, cardId: card?.id ?? null }
     });
-    if (!stopped.next || /Continue/.test(stopped.next)) add({ key: "continue", title: "Press Continue", detail: "Vezir goes on from where it stopped.", lines: [] });
+    if (stopNextStepKey(stopped.reason) !== "conflict") add({ key: "continue", title: words.pressContinue, detail: words.continueDetail, lines: [] });
   }
   if (state.problems.length > 0) {
-    add({ key: "failing", title: `Fix ${plural7(state.problems.length, "failing check")}`, detail: "Their newest result failed.", lines: problemLines(state) });
+    add({ key: "failing", title: words.fixFailing(state.problems.length), detail: words.newestFailed, lines: problemLines(state) });
   }
   const notReady = state.cards.filter((row) => !row.isParent && !row.ready);
   if (notReady.length > 0) {
     add({
       key: "cards",
-      title: `${plural7(notReady.length, "card")} ${notReady.length === 1 ? "is" : "are"} still to finish`,
-      detail: notReady.map((row) => `${row.displayId} ${STATUS_WORDS[row.status] ?? row.status}`).join(", "),
+      title: words.cardsToFinish(notReady.length),
+      detail: notReady.map((row) => `${row.displayId} ${words.statusWord[row.status] ?? row.status}`).join(", "),
       lines: []
     });
   }
   if (holds.length > 0) {
-    add({ key: "final-test", title: `Tick ${plural7(holds.length, "check")} in the final test`, detail: "It holds the merge.", lines: holds });
+    add({ key: "final-test", title: words.tickFinal(holds.length), detail: words.holdsMerge, lines: holds });
   }
   add({
     key: "merge",
-    title: "Merge the chain",
-    detail: steps.length === 0 ? "Every card is ready and the final test is walked." : "Opens once the steps above are done.",
+    title: words.mergeChain,
+    detail: steps.length === 0 ? words.mergeReady : words.mergeWaits,
     lines: []
   });
   if (state.afterMerge.length > 0) {
     add({
       key: "after-merge",
-      title: `Try ${plural7(state.afterMerge.length, "check")} on main`,
-      detail: "After the merge.",
+      title: words.tryOnMain(state.afterMerge.length),
+      detail: words.afterTheMerge,
       lines: state.tally.afterMergeLines
     });
   }
   const first = steps[0];
-  title = first.key === "stop" ? `Vezir stopped at ${stopped.displayId}` : first.key === "failing" ? `${plural7(state.problems.length, "check")} ${state.problems.length === 1 ? "is" : "are"} failing` : first.key === "cards" ? first.title : first.key === "final-test" ? `Tick ${plural7(holds.length, "check")}, then merge` : "Merge the chain";
-  return { title, steps, optional: outside.length > 0 ? { title: CHAIN_OPTIONAL_TITLE, lines: outside } : null };
+  title = first.key === "stop" ? words.stoppedAt(stopped.displayId) : first.key === "failing" ? words.checksFailing(state.problems.length) : first.key === "cards" ? first.title : first.key === "final-test" ? words.tickThenMerge(holds.length) : words.mergeChain;
+  return { title, steps, optional: outside.length > 0 ? { title: words.optionalTitle, lines: outside } : null };
 }
-var STATUS_WORDS = {
-  ideation: "in Ideation",
-  backlog: "in Backlog",
-  bugs: "in Bugs",
-  progress: "in progress",
-  test: "in Human Test",
-  completed: "completed"
-};
 function problemLines(state) {
   return state.problems.filter((line) => line.item).map((line) => ({ displayId: line.displayId, cardId: line.cardId, item: line.item }));
 }
@@ -35168,35 +36213,36 @@ function chainWatchOutGroups(state) {
     }
     if (notes.length > 0) byCard.push({ ...ref, notes });
   }
+  const words = rc().chainState;
   const sum = (list2) => list2.reduce((total, card) => total + card.count, 0);
   const groups = [];
   const stale = sum(cards.stale);
   if (stale > 0) {
     groups.push({
       key: "stale",
-      title: `${stale === 1 ? "1 pass was" : `${stale >= state.tally.passed ? "All " : ""}${stale} passes were`} taken before later changes.`,
-      detail: "Later commits touched their cards' files. Pre-verify again to clear it.",
+      title: words.watchStale(stale, stale >= state.tally.passed),
+      detail: words.watchStaleDetail,
       cards: cards.stale
     });
   }
   const dirty = sum(cards.uncommitted);
-  if (dirty > 0) groups.push({ key: "uncommitted", title: `${dirty === 1 ? "1 pass" : `${dirty} passes`} ran on uncommitted code.`, detail: null, cards: cards.uncommitted });
+  if (dirty > 0) groups.push({ key: "uncommitted", title: words.watchUncommitted(dirty), detail: null, cards: cards.uncommitted });
   if (cards.text.length > 0) {
     groups.push({
       key: "text",
-      title: `${cards.text.length === 1 ? "1 card was" : `${cards.text.length} cards were`} tested as text only.`,
-      detail: `${cards.text.length === 1 ? "Its run has" : "Their runs have"} no recording.`,
+      title: words.watchText(cards.text.length),
+      detail: words.watchTextDetail(cards.text.length),
       cards: cards.text
     });
   }
   const unseen = sum(cards.unseen);
-  if (unseen > 0) groups.push({ key: "unseen", title: `${unseen === 1 ? "1 UI check was" : `${unseen} UI checks were`} not seen on screen.`, detail: null, cards: cards.unseen });
+  if (unseen > 0) groups.push({ key: "unseen", title: words.watchUnseen(unseen), detail: null, cards: cards.unseen });
   const noted2 = byCard.reduce((total, card) => total + card.notes.length, 0);
   if (noted2 > 0) {
     groups.push({
       key: "notes",
-      title: `${noted2 === 1 ? "1 note" : `${noted2} notes`} from the runs,`,
-      detail: `in ${plural7(byCard.length, "card")}.`,
+      title: words.watchNotes(noted2),
+      detail: words.watchNotesDetail(byCard.length),
       cards: byCard.map((card) => ({ displayId: card.displayId, cardId: card.cardId, count: card.notes.length })),
       byCard
     });
@@ -35205,13 +36251,14 @@ function chainWatchOutGroups(state) {
 }
 function chainCardsHint(state) {
   const rows = state.cards.filter((row) => row.state);
-  const allPassed = rows.filter((row) => /^(\d+) of \1 passed$/.test(row.counts)).length;
+  const allPassed = rows.filter((row) => row.allPassed).length;
   const failing = rows.filter((row) => row.failing > 0).length;
   const forYou = rows.length - allPassed - failing;
+  const words = rc().chainState;
   const parts = [];
-  if (failing > 0) parts.push(`${failing} failing`);
-  if (forYou > 0) parts.push(`${forYou} with checks left`);
-  if (allPassed > 0) parts.push(`${allPassed} all passed`);
+  if (failing > 0) parts.push(words.hintFailing(failing));
+  if (forYou > 0) parts.push(words.hintForYou(forYou));
+  if (allPassed > 0) parts.push(words.hintAllPassed(allPassed));
   return parts.join(" \xB7 ");
 }
 
@@ -35635,7 +36682,7 @@ function brokenOutParent(db2, cardId) {
 }
 var ATTACHED_NOTE = "child of this split";
 var LOCKED_PARENT_STATUSES = /* @__PURE__ */ new Set(["test", "completed", "withdrawn"]);
-var STATUS_WORDS2 = {
+var STATUS_WORDS = {
   test: "in Human Test",
   completed: "completed",
   withdrawn: "withdrawn"
@@ -35661,7 +36708,7 @@ var nameOf = (row) => formatDisplayId(row.idPrefix, row.taskNumber) ?? `"${row.t
 function lockedReason(parent) {
   if (!LOCKED_PARENT_STATUSES.has(parent.status)) return null;
   const tail = parent.status === "test" ? "; move it back to In Progress first" : "";
-  return `${nameOf(parent)} is ${STATUS_WORDS2[parent.status]}${tail}.`;
+  return `${nameOf(parent)} is ${STATUS_WORDS[parent.status]}${tail}.`;
 }
 function hasChildren(db2, cardId) {
   return !!getRow(db2, "SELECT 1 AS found FROM cards WHERE split_from_card_id = ? LIMIT 1", cardId);
@@ -35861,17 +36908,17 @@ function createCard(db2, given, now, author) {
 // ../lib/split-fence.ts
 var SPLIT_FENCE_LANG = "ideafy-split";
 var FENCE_RE = /^ {0,3}(`{3,}|~{3,})[ \t]*ideafy-split[ \t]*\n([\s\S]*?)\n {0,3}\1[ \t]*(?:\n|$)/m;
-function extractSplitFence(text4) {
-  if (!text4 || !text4.includes(SPLIT_FENCE_LANG)) return { found: false, text: text4 };
+function extractSplitFence(text5) {
+  if (!text5 || !text5.includes(SPLIT_FENCE_LANG)) return { found: false, text: text5 };
   let body = null;
-  let rest = text4;
+  let rest = text5;
   for (; ; ) {
     const match = FENCE_RE.exec(rest);
     if (!match) break;
     body = match[2];
     rest = rest.slice(0, match.index) + rest.slice(match.index + match[0].length);
   }
-  if (body === null) return { found: false, text: text4 };
+  if (body === null) return { found: false, text: text5 };
   const cleaned = rest.replace(/\n{3,}/g, "\n\n").trim();
   let json2;
   try {
@@ -36456,9 +37503,9 @@ function placeCardFromMarker(db2, cardId, marker, now) {
   const roadmap = getRoadmap(db2, card.projectId);
   const approved = roadmap?.status === "approved" ? roadmap : null;
   if (kind === "product_idea" === !!approved) return null;
-  const current = storedPlacementOf(db2, cardId);
-  if (current?.holds === true && approved) return { kind: current.kind, target: current.target ?? "", matched: true };
-  const dismissed = current?.dismissed === true;
+  const current2 = storedPlacementOf(db2, cardId);
+  if (current2?.holds === true && approved) return { kind: current2.kind, target: current2.target ?? "", matched: true };
+  const dismissed = current2?.dismissed === true;
   const base = { kind, target: marker.target, note: marker.note, dismissed, now };
   if (!approved) {
     setCardPlacement(db2, cardId, base);
@@ -36719,9 +37766,9 @@ function saveOpinion(db2, args) {
   const markers = parseOpinionMarkers(source);
   const verdict = markers.verdict ?? args.fallbackVerdict ?? null;
   const keep = args.mode === "append";
-  const html = externalizeInlineImages(args.id, fence.found ? args.html.replace(SPLIT_FENCE_HTML_RE, "") : args.html);
+  const html3 = externalizeInlineImages(args.id, fence.found ? args.html.replace(SPLIT_FENCE_HTML_RE, "") : args.html);
   return transaction(db2, () => {
-    const written = writeOpinion(db2, args, html, verdict, markers, keep);
+    const written = writeOpinion(db2, args, html3, verdict, markers, keep);
     if (!written.ok) return written;
     const placed = markers.roadmap && args.placeOnRoadmap !== false ? placeCardFromMarker(db2, args.id, markers.roadmap, args.now) : null;
     const result = placed ? { ...written, roadmap: placed } : written;
@@ -36736,7 +37783,7 @@ function saveOpinion(db2, args) {
     return result;
   });
 }
-function writeOpinion(db2, args, html, verdict, markers, keep) {
+function writeOpinion(db2, args, html3, verdict, markers, keep) {
   const before = getRow(db2, `SELECT ai_opinion FROM cards WHERE id = ?`, args.id);
   if (!before) return { ok: false, reason: "not-found" };
   const { changes } = runChanges(
@@ -36749,7 +37796,7 @@ function writeOpinion(db2, args, html, verdict, markers, keep) {
        complexity = COALESCE(?, complexity),
        updated_at = ?
      WHERE id = ?`,
-    html,
+    html3,
     verdict,
     markers.score,
     markers.priority,
@@ -36763,7 +37810,7 @@ function writeOpinion(db2, args, html, verdict, markers, keep) {
     author: args.author,
     now: args.now,
     before: { aiOpinion: before.ai_opinion },
-    after: { aiOpinion: html },
+    after: { aiOpinion: html3 },
     replaces: !keep
   });
   const row = getRow(
@@ -36968,7 +38015,7 @@ function updateCard(db2, args) {
 
 // ../lib/card-ops/plan-decision.ts
 import { createHash as createHash2 } from "node:crypto";
-var sha = (text4) => createHash2("sha256").update(text4).digest("hex");
+var sha = (text5) => createHash2("sha256").update(text5).digest("hex");
 var waits = (status) => status === "backlog" || status === "bugs";
 function answerPlanDecisions(db2, args) {
   return transaction(db2, () => {
@@ -36979,18 +38026,18 @@ function answerPlanDecisions(db2, args) {
     );
     if (!row) return { ok: false, reason: "not-found" };
     if (!waits(row.status)) return { ok: false, reason: "not-waiting" };
-    const current = row.plan ?? "";
-    if (args.expectedPlan !== void 0 && args.expectedPlan !== current) return { ok: false, reason: "plan-changed" };
-    const open = findPlanDecisions(current);
+    const current2 = row.plan ?? "";
+    if (args.expectedPlan !== void 0 && args.expectedPlan !== current2) return { ok: false, reason: "plan-changed" };
+    const open = findPlanDecisions(current2);
     if (open.length === 0) return { ok: false, reason: "no-open-decision" };
-    const stray = args.answers.find((answer) => !open.some((text4) => answerFor(text4, [answer])));
+    const stray = args.answers.find((answer) => !open.some((text5) => answerFor(text5, [answer])));
     if (stray) return { ok: false, reason: "unknown-question", question: stray.question };
-    const asked = decidePlanMarkers(current, args.answers);
+    const asked = decidePlanMarkers(current2, args.answers);
     if (asked.decided.length === 0) return { ok: false, reason: "no-open-decision" };
     const rewritten = !!args.newPlanHtml;
     if (!rewritten && asked.decided.some((marker) => !marker.tookRecommended)) return { ok: false, reason: "needs-plan" };
-    const html = rewritten ? decidePlanMarkers(args.newPlanHtml, args.answers).html : asked.html;
-    const saved = savePlan(db2, { id: args.cardId, html, now: args.now, author: args.author, moveTo: null, base: false });
+    const html3 = rewritten ? decidePlanMarkers(args.newPlanHtml, args.answers).html : asked.html;
+    const saved = savePlan(db2, { id: args.cardId, html: html3, now: args.now, author: args.author, moveTo: null, base: false });
     if (!saved.ok) return { ok: false, reason: "not-found" };
     let undoable = false;
     if (hasDecisionLedger(db2)) {
@@ -37013,7 +38060,7 @@ function answerPlanDecisions(db2, args) {
           newText: marker.chosen,
           source: YOUR_PLAN_DECISION_SOURCE,
           now: args.now,
-          ...index === 0 ? { planBefore: current, planAfterHash: sha(saved.html) } : {}
+          ...index === 0 ? { planBefore: current2, planAfterHash: sha(saved.html) } : {}
         });
       });
     }
@@ -37204,15 +38251,15 @@ function toRef4(row) {
 function resolveProjectByFolder(db2, dir) {
   if (!dir || typeof dir !== "string") return null;
   const statement = db2.prepare("SELECT * FROM projects WHERE folder_path = ?");
-  let current = path11.resolve(dir);
-  const root = path11.parse(current).root;
+  let current2 = path11.resolve(dir);
+  const root = path11.parse(current2).root;
   for (let i = 0; i < 64; i++) {
-    const row = statement.get(current);
+    const row = statement.get(current2);
     if (row) return toRef4({ ...row });
-    if (current === root) return null;
-    const parent = path11.dirname(current);
-    if (parent === current) return null;
-    current = parent;
+    if (current2 === root) return null;
+    const parent = path11.dirname(current2);
+    if (parent === current2) return null;
+    current2 = parent;
   }
   return null;
 }
@@ -37311,8 +38358,8 @@ function createCardResolver(db2, projectId2) {
     return found;
   };
 }
-function linkCardsInHtml(db2, html, projectId2) {
-  return linkCardReferences(html, createCardResolver(db2, projectId2));
+function linkCardsInHtml(db2, html3, projectId2) {
+  return linkCardReferences(html3, createCardResolver(db2, projectId2));
 }
 function projectIdOfCard(db2, cardId) {
   return getRow(db2, `SELECT project_id FROM cards WHERE id = ?`, cardId)?.project_id ?? null;
@@ -37365,8 +38412,8 @@ function realLinkedFolders(raw, homeDir) {
 }
 
 // ../lib/card-ops/artifacts.ts
-function persistCardFieldArtifacts(db2, cardId, html, sources = {}) {
-  if (!html || !html.includes("file://")) return html;
+function persistCardFieldArtifacts(db2, cardId, html3, sources = {}) {
+  if (!html3 || !html3.includes("file://")) return html3;
   const { sourceCardId = cardId, extraRoots = [], ...rest } = sources;
   const row = getRow(
     db2,
@@ -37374,7 +38421,7 @@ function persistCardFieldArtifacts(db2, cardId, html, sources = {}) {
      FROM cards c LEFT JOIN projects p ON p.id = c.project_id WHERE c.id = ?`,
     sourceCardId
   );
-  return persistCardArtifacts(html, cardId, {
+  return persistCardArtifacts(html3, cardId, {
     ...rest,
     projectFolders: [row?.projectFolder, row?.cardFolder, ...linkedFoldersOf(db2, sourceCardId, rest.homeDir), ...extraRoots]
   });
@@ -37427,14 +38474,14 @@ import { rmSync } from "fs";
 
 // ../lib/mockup-section.ts
 var MOCKUP_HEADING_RE = /^mockups?\b/;
-function findMockupSection(html) {
-  if (!html.trim()) return null;
-  const blocks = tokenizeHtmlSections(html);
+function findMockupSection(html3) {
+  if (!html3.trim()) return null;
+  const blocks = tokenizeHtmlSections(html3);
   if (!blocks || blocks.length === 0) return null;
   const spans = [];
   let cursor = 0;
   for (const block of blocks) {
-    const at = html.indexOf(block.raw, cursor);
+    const at = html3.indexOf(block.raw, cursor);
     if (at === -1) return null;
     spans.push({ start: at, end: at + block.raw.length });
     cursor = at + block.raw.length;
@@ -37454,8 +38501,8 @@ function findMockupSection(html) {
     first--;
   }
   const section2 = { start: spans[first].start, end: spans[last - 1].end };
-  if (listMockupArtifacts(html.slice(section2.start, section2.end)).length === 0) return null;
-  if (hasMockupArtifact(html.slice(0, section2.start) + html.slice(section2.end))) return null;
+  if (listMockupArtifacts(html3.slice(section2.start, section2.end)).length === 0) return null;
+  if (hasMockupArtifact(html3.slice(0, section2.start) + html3.slice(section2.end))) return null;
   return section2;
 }
 
@@ -37468,9 +38515,9 @@ function fields(card) {
 function unlinkedMockup(card, exists) {
   const linked = cardMockups(card);
   if (linked.some(exists)) return null;
-  const html = fields(card);
-  const heading = html.some((h) => MOCKUP_HEADING_RE2.test(h));
-  const remoteLinks = [...new Set(html.flatMap((h) => h.match(REMOTE_ARTIFACT_RE) ?? []))];
+  const html3 = fields(card);
+  const heading = html3.some((h) => MOCKUP_HEADING_RE2.test(h));
+  const remoteLinks = [...new Set(html3.flatMap((h) => h.match(REMOTE_ARTIFACT_RE) ?? []))];
   const missingFiles = linked;
   if (!heading && remoteLinks.length === 0 && missingFiles.length === 0) return null;
   return { heading, remoteLinks, missingFiles };
@@ -37497,8 +38544,8 @@ var SplitCardError = class extends Error {
   }
   kind;
 };
-function escapeHtml7(text4) {
-  return text4.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function escapeHtml7(text5) {
+  return text5.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 function childDescription(card, parentLabel) {
   const parts = [];
@@ -37518,10 +38565,10 @@ function parentMockupHtml(parent, parentLabel) {
   const paths = cardMockups(parent).filter(isFile2);
   if (paths.length === 0) return "";
   let prose = "";
-  for (const html of [parent.solutionSummary, parent.aiOpinion]) {
-    const section2 = html ? findMockupSection(html) : null;
-    if (!html || !section2) continue;
-    prose = html.slice(section2.start, section2.end).replace(/<h([1-6])\b[^>]*>[\s\S]*?<\/h\1>/i, "").replace(CHIP_RE, (chip) => {
+  for (const html3 of [parent.solutionSummary, parent.aiOpinion]) {
+    const section2 = html3 ? findMockupSection(html3) : null;
+    if (!html3 || !section2) continue;
+    prose = html3.slice(section2.start, section2.end).replace(/<h([1-6])\b[^>]*>[\s\S]*?<\/h\1>/i, "").replace(CHIP_RE, (chip) => {
       const raw = chip.match(/data-path="([^"]*)"/i)?.[1];
       const absPath = raw ? decodeHtmlEntities(raw) : null;
       if (!absPath || !isFile2(absPath)) return "";
@@ -37687,8 +38734,8 @@ function splitInTransaction(db2, cardId, choices, now, author, madeFolders) {
       "add"
     );
     if (proposal.flows.length > 0) {
-      const html = `${parent.testScenarios ?? ""}${flowsHtml(proposal.flows)}`;
-      const saved = saveTests(db2, { id: parent.id, html, now, author, guard: "merge", moveTo: null, manualLimit: "drop" });
+      const html3 = `${parent.testScenarios ?? ""}${flowsHtml(proposal.flows)}`;
+      const saved = saveTests(db2, { id: parent.id, html: html3, now, author, guard: "merge", moveTo: null, manualLimit: "drop" });
       if (!saved.ok) throw new SplitCardError("Could not write the end-to-end flows to the parent's Tests.", "invalid");
     }
     runChanges(
@@ -37748,6 +38795,12 @@ function describeStash(label2, sha2) {
 }
 
 // ../lib/card-ops/merge-chain.ts
+function chainKeepFor(members) {
+  const withIds = members.map((m2) => ({ ...m2, displayId: formatDisplayId(m2.idPrefix, m2.taskNumber) ?? m2.id }));
+  const parentIds = new Set(withIds.map((m2) => m2.splitFromCardId).filter(Boolean));
+  const parent = withIds.find((m2) => parentIds.has(m2.id) && m2.status !== "completed") ?? null;
+  return chainKeepInTest({ parent, children: withIds.filter((m2) => m2 !== parent) });
+}
 function chainMergeMessage(code, name, branch) {
   return `feat(${code}): ${name}
 
@@ -37764,7 +38817,8 @@ async function mergeChain(db2, groupId, opts = {}) {
   const members = allRows(
     db2,
     `SELECT c.id, c.title, c.status, c.task_number AS taskNumber, p.id_prefix AS idPrefix,
-            c.git_branch_name AS gitBranchName, c.git_branch_status AS gitBranchStatus
+            c.git_branch_name AS gitBranchName, c.git_branch_status AS gitBranchStatus,
+            ${hasSplitColumn(db2) ? "c.split_from_card_id" : "NULL"} AS splitFromCardId, c.test_scenarios AS testScenarios
      FROM cards c LEFT JOIN projects p ON p.id = c.project_id
      WHERE c.group_id = ? AND c.status != 'withdrawn'`,
     groupId
@@ -37776,6 +38830,9 @@ async function mergeChain(db2, groupId, opts = {}) {
     status: m2.status
   }));
   if (notReady.length > 0) return { kind: "notReady", cards: notReady };
+  const keepPlan = chainKeepFor(members);
+  const complete = opts.complete ?? !keepPlan.hasOpen;
+  const keepIds = new Set(complete ? [] : keepPlan.keep.map((entry) => entry.id));
   const workingDir = group.folderPath;
   if (!workingDir || !await isGitRepo(workingDir)) return { kind: "notRepo", workingDir: workingDir ?? "" };
   const refusal = await copyMergeRefusal(workingDir, await getDefaultBranch(workingDir));
@@ -37826,9 +38883,25 @@ async function mergeChain(db2, groupId, opts = {}) {
   }
   const at = now();
   const completed = [];
+  const keptIds = /* @__PURE__ */ new Set();
   transaction(db2, () => {
     for (const member of members) {
       if (member.status === "completed") continue;
+      if (keepIds.has(member.id)) {
+        setCardRuntime(
+          db2,
+          member.id,
+          { gitBranchStatus: "merged", gitBranchName: null, gitWorktreePath: null, gitWorktreeStatus: null },
+          at
+        );
+        if (member.status !== "test") moveCard(db2, member.id, "test", at);
+        if (cardHasRalphEvents(db2, member.id)) {
+          recordRalphEvent(db2, { cardId: member.id, kind: "merged", at, detail: { commit: mergedCommit, target: targetBranch } });
+        }
+        clearAutopilot(db2, member.id);
+        keptIds.add(member.id);
+        continue;
+      }
       if (member.gitBranchStatus === "in_chain") {
         setCardRuntime(db2, member.id, { gitBranchStatus: "merged", gitWorktreePath: null, gitWorktreeStatus: "removed" }, at);
       }
@@ -37840,6 +38913,7 @@ async function mergeChain(db2, groupId, opts = {}) {
     }
     runChanges(db2, `UPDATE card_groups SET merged_commit = ? WHERE id = ?`, mergedCommit, groupId);
   });
+  const keptInTest = keepPlan.keep.filter((entry) => keptIds.has(entry.id)).map((entry) => entry.displayId);
   const removed = await removeWorktree(workingDir, synced.worktreePath || integrationWorktreePath(workingDir, branch), log);
   if (!removed.success) log(`[Merge chain] Failed to remove the chain worktree: ${removed.error}`);
   await git(workingDir, "branch", "-D", "--", branch).catch(() => void 0);
@@ -37850,7 +38924,7 @@ async function mergeChain(db2, groupId, opts = {}) {
   }
   await pruneWorktrees(workingDir, log);
   const stashRestoreWarning = await restoreStash();
-  return { kind: "ok", groupId, branch, targetBranch, mergedCommit, completed, stashRestoreWarning };
+  return { kind: "ok", groupId, branch, targetBranch, mergedCommit, completed, keptInTest, stashRestoreWarning };
 }
 
 // ../lib/card-ops/merge-card.ts
@@ -38259,10 +39333,10 @@ var Refused2 = class extends Error {
   refusals;
 };
 var IntegrationBlocked = class extends Error {
-  constructor(blockers, text4) {
+  constructor(blockers, text5) {
     super("integration-blocked");
     this.blockers = blockers;
-    this.text = text4;
+    this.text = text5;
   }
   blockers;
   text;
@@ -38638,7 +39712,7 @@ function recordCodexTurn(db2, input) {
     );
     return "offered";
   }
-  const cardId = input.cardHint ? resolveCardInProject(db2, input.cardHint, input.projectId) : null;
+  const cardId = input.cardHint ? cardInProject(db2, input.cardHint, input.projectId) : null;
   runChanges(
     db2,
     `INSERT INTO ideafy_sessions (session_id, project_id, state, card_id, provider, cwd, created_at, updated_at)
@@ -38655,7 +39729,7 @@ function recordCodexTurn(db2, input) {
   return cardId ? "bound" : "offered";
 }
 function codexOfferPending(row) {
-  return (row.provider === "codex" || row.provider === "antigravity" || row.provider === "opencode") && row.state === "offered" && row.createdAt === row.updatedAt;
+  return (row.provider === "codex" || row.provider === "antigravity") && row.state === "offered" && row.createdAt === row.updatedAt;
 }
 function markCodexOfferShown(db2, sessionId, now) {
   const row = getRow(
@@ -38731,7 +39805,7 @@ function findFreshUnboundCodexSession(db2, now, opts = {}) {
   const since = new Date(now - (opts.windowMs ?? CODEX_BIND_FALLBACK_MS)).toISOString();
   const all = db2.prepare(
     `SELECT session_id, cwd FROM ideafy_sessions
-       WHERE provider IN ('codex', 'antigravity', 'opencode') AND state = 'offered' AND updated_at >= ?
+       WHERE provider IN ('codex', 'antigravity') AND state = 'offered' AND updated_at >= ?
        ORDER BY updated_at DESC`
   ).all(since);
   const near = opts.cwd ? all.filter((row) => row.cwd && sameTree(row.cwd, opts.cwd)) : [];
@@ -38959,8 +40033,8 @@ function applyInTransaction(db2, args, madeCards) {
     const lower = (value) => value.trim().toLowerCase();
     for (const feature of proposal.features) {
       if (feature.featureId) {
-        const current = phase.features.find((item) => item.id === feature.featureId);
-        if (current && current.name !== feature.name) renameFeature(db2, projectId2, feature.featureId, { name: feature.name });
+        const current2 = phase.features.find((item) => item.id === feature.featureId);
+        if (current2 && current2.name !== feature.name) renameFeature(db2, projectId2, feature.featureId, { name: feature.name });
         featureIdByName.set(lower(feature.name), feature.featureId);
         continue;
       }
@@ -39283,9 +40357,9 @@ var HEADING_PATTERNS = [
   [new RegExp(`^(open\\s+questions|a\xE7[\u0131i]k\\s+sorular)${NOT_LETTER}`, "iu"), "questions"]
 ];
 function planHeadingKind(headingText2) {
-  const text4 = headingText2.replace(/İ/g, "i").replace(/\s+/g, " ").trim().replace(/:$/, "");
+  const text5 = headingText2.replace(/İ/g, "i").replace(/\s+/g, " ").trim().replace(/:$/, "");
   for (const [pattern, kind] of HEADING_PATTERNS) {
-    if (pattern.test(text4)) return kind;
+    if (pattern.test(text5)) return kind;
   }
   return null;
 }
@@ -39294,10 +40368,10 @@ var MODE_KINDS = {
   work: ["output", "steps", "sources", "questions"]
 };
 function headingTexts(plan) {
-  const html = [...plan.matchAll(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/gi)].map((m2) => htmlToText(m2[1]));
+  const html3 = [...plan.matchAll(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/gi)].map((m2) => htmlToText(m2[1]));
   const markdown = [...plan.matchAll(/^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$/gm)].map((m2) => m2[1]);
   const bold = [...plan.matchAll(/^\s*(?:<p>)?\s*(?:\*\*|<strong>)([^*<]+?)(?:\*\*|<\/strong>)\s*:?\s*(?:<\/p>)?\s*$/gim)].map((m2) => m2[1]);
-  return [...html, ...markdown, ...bold].map((text4) => text4.replace(/[*_`]/g, "").trim());
+  return [...html3, ...markdown, ...bold].map((text5) => text5.replace(/[*_`]/g, "").trim());
 }
 function planFormatGaps(plan, mode) {
   const kinds = new Set(headingTexts(plan).map(planHeadingKind).filter((kind) => kind !== null));
@@ -39305,9 +40379,9 @@ function planFormatGaps(plan, mode) {
   MODE_KINDS[mode].forEach((kind, i) => {
     if (!kinds.has(kind)) gaps.push(PLAN_HEADINGS[mode][i].replace(/ \(.*\)$/, ""));
   });
-  const text4 = htmlToText(plan);
+  const text5 = htmlToText(plan);
   PLAN_MARKER_PATTERNS.forEach((pattern, i) => {
-    if (!pattern.test(text4)) gaps.push(MARKER_LABELS[i]);
+    if (!pattern.test(text5)) gaps.push(MARKER_LABELS[i]);
   });
   if (mode === "development" && extractPlanFiles(plan).length === 0) gaps.push("a Files: line");
   return gaps;
@@ -39349,16 +40423,16 @@ function mockupState(cardId, absPath, cardDir = cardArtifactDir(cardId)) {
   if (!root || !isInside3(real, root) || real === root) return { state: "outside" };
   return { state: "preview", relPath: path13.relative(root, real).split(path13.sep).join("/") };
 }
-function resolveCardMockupFile(cardId, segments, cardDir = cardArtifactDir(cardId)) {
-  if (segments.length === 0) return null;
-  for (const segment of segments) {
+function resolveCardMockupFile(cardId, segments2, cardDir = cardArtifactDir(cardId)) {
+  if (segments2.length === 0) return null;
+  for (const segment of segments2) {
     if (!segment || segment === "." || segment === ".." || segment.includes("\0") || /[\\/]/.test(segment)) {
       return null;
     }
   }
   const root = realDir(cardDir);
   if (!root) return null;
-  const candidate = path13.join(root, ...segments);
+  const candidate = path13.join(root, ...segments2);
   if (!existsSync14(candidate)) return null;
   const real = realpathSync4(candidate);
   if (!isInside3(real, root) || real === root || !statSync7(real).isFile()) return null;
@@ -39465,8 +40539,8 @@ function pickRunVideo(runDir, videos) {
   }
   if (busiest >= 0 && busiest < videos.length) return { video: videos[busiest], tab: busiest };
   let biggest = 0;
-  videos.forEach((video, index) => {
-    if (video.size > videos[biggest].size) biggest = index;
+  videos.forEach((video3, index) => {
+    if (video3.size > videos[biggest].size) biggest = index;
   });
   return { video: videos[biggest], tab: biggest };
 }
@@ -39474,7 +40548,7 @@ async function waitForRunVideos(runDir, maxMs = 5e3, pollMs = 500) {
   const deadline = Date.now() + maxMs;
   let last = "";
   while (Date.now() < deadline) {
-    const now = findRunVideos(runDir).map((video) => `${video.file}:${video.size}`).join(",");
+    const now = findRunVideos(runDir).map((video3) => `${video3.file}:${video3.size}`).join(",");
     if (now === "") return;
     if (now === last) return;
     last = now;
@@ -39482,7 +40556,7 @@ async function waitForRunVideos(runDir, maxMs = 5e3, pollMs = 500) {
   }
 }
 function removeRunVideoFiles(runDir, files) {
-  for (const file2 of files ?? findRunVideos(runDir).map((video) => video.file)) {
+  for (const file2 of files ?? findRunVideos(runDir).map((video3) => video3.file)) {
     if (!isTestReportVideoName(file2)) continue;
     try {
       rmSync3(path14.join(runDir, file2), { force: true });
@@ -39530,8 +40604,8 @@ var FENCE2 = new RegExp(
 var PLAN_DRIFT_IMPLEMENTATION_RULE = `Plan drift: when get_card returns a \`planDrift\` field, the plan was written before those commits. The code wins \u2014 read them with \`git show <sha> -- <file>\` before you follow the plan, and do not edit the plan. After the checklist, add one fenced \`\`\`${PLAN_DEVIATIONS_FENCE} block with one line per place you deviated from the plan (what the plan said, what you did instead, why). With no \`planDrift\` field, or no deviation, leave the block out.`;
 
 // ../lib/test-report-brief.ts
-function withoutNumbers(text4) {
-  return text4.replace(/\b[A-Z][A-Z0-9]*-\d+\b/g, "[card]").replace(/#\d+'s\b/g, "the newest run's").replace(/#?\d+(?:[.,:/]\d+)*%?/g, "").replace(/\(\s*\)/g, "").replace(/\s+([,.;:])/g, "$1").replace(/\s+/g, " ").trim();
+function withoutNumbers(text5) {
+  return text5.replace(/\b[A-Z][A-Z0-9]*-\d+\b/g, "[card]").replace(/#\d+'s\b/g, "the newest run's").replace(/#?\d+(?:[.,:/]\d+)*%?/g, "").replace(/\(\s*\)/g, "").replace(/\s+([,.;:])/g, "$1").replace(/\s+/g, " ").trim();
 }
 var SECTION_TITLES = [
   ["problems", "Problems (failed)"],
@@ -39540,9 +40614,9 @@ var SECTION_TITLES = [
   ["worked", "Passed"]
 ];
 var BRIEF_RULES_VERSION = "lang-v4";
-function djb2(text4) {
+function djb2(text5) {
   let hash2 = 5381;
-  for (let i = 0; i < text4.length; i++) hash2 = (hash2 << 5) + hash2 + text4.charCodeAt(i) | 0;
+  for (let i = 0; i < text5.length; i++) hash2 = (hash2 << 5) + hash2 + text5.charCodeAt(i) | 0;
   return (hash2 >>> 0).toString(36);
 }
 function briefBasis(state) {
@@ -39607,12 +40681,12 @@ function codeText(run2) {
   const dirty = run2.code?.dirtyTotal ?? 0;
   return `code: ${commit.slice(0, 7)}${dirty > 0 ? ` (+${dirty} uncommitted)` : ""}`;
 }
-function indent(text4, prefix) {
-  return text4.split("\n").map((line) => `${prefix}${line}`).join("\n");
+function indent(text5, prefix) {
+  return text5.split("\n").map((line) => `${prefix}${line}`).join("\n");
 }
 function itemText(item, number3, full, clip) {
-  const video = clip ? ` \xB7 video ${formatVideoTime(clip.start)}\u2013${formatVideoTime(clip.at)} (${clip.start}s\u2013${clip.at}s)` : "";
-  const head = `${number3}. [${item.status}] ${item.item}${video}`;
+  const video3 = clip ? ` \xB7 video ${formatVideoTime(clip.start)}\u2013${formatVideoTime(clip.at)} (${clip.start}s\u2013${clip.at}s)` : "";
+  const head = `${number3}. [${item.status}] ${item.item}${video3}`;
   if (!full) return head;
   const lines2 = [head];
   const field = (label2, value) => {
@@ -39640,16 +40714,16 @@ function itemText(item, number3, full, clip) {
   }
   return lines2.join("\n");
 }
-function videoLines(video, videoPath) {
-  if (video.removedAt) return [`Video: removed by the retention rule on ${video.removedAt.slice(0, 10)}.`];
-  const lines2 = [`Video: ${videoPath ?? video.file}`];
+function videoLines(video3, videoPath) {
+  if (video3.removedAt) return [`Video: removed by the retention rule on ${video3.removedAt.slice(0, 10)}.`];
+  const lines2 = [`Video: ${videoPath ?? video3.file}`];
   lines2.push(
-    video.intervals.length ? `   Browser busy (seconds): ${video.intervals.map(([start, end]) => `${start}\u2013${end}`).join(", ")}` : "   No browser activity was timed; watch it straight through."
+    video3.intervals.length ? `   Browser busy (seconds): ${video3.intervals.map(([start, end]) => `${start}\u2013${end}`).join(", ")}` : "   No browser activity was timed; watch it straight through."
   );
-  if (video.truncated) lines2.push("   The run was cut off; the recording ends where it stopped.");
-  if (video.extraTabs) {
-    const kept = video.tab ? ` (tab #${video.tab + 1})` : "";
-    lines2.push(`   ${video.extraTabs} more tab(s) were recorded and dropped; only the tab the run worked in is kept${kept}.`);
+  if (video3.truncated) lines2.push("   The run was cut off; the recording ends where it stopped.");
+  if (video3.extraTabs) {
+    const kept = video3.tab ? ` (tab #${video3.tab + 1})` : "";
+    lines2.push(`   ${video3.extraTabs} more tab(s) were recorded and dropped; only the tab the run worked in is kept${kept}.`);
   }
   lines2.push("   Items below show their second in it as `video mm:ss`.");
   return lines2;
@@ -39680,9 +40754,9 @@ function formatTestReport(input) {
     out.push("", "Warnings from the run:");
     for (const warning of warnings) out.push(`- ${warning}`);
   }
-  const video = run2.video;
-  if (video) {
-    out.push("", ...videoLines(video, videoPath ?? null));
+  const video3 = run2.video;
+  if (video3) {
+    out.push("", ...videoLines(video3, videoPath ?? null));
     if (summaryLine) out.push(summaryLine);
   } else if (run2.source === "terminal") {
     out.push("", "Video: none \u2014 runs a terminal session saves carry no recording; only the app's visual runs record the screen.");
@@ -39724,19 +40798,19 @@ function stateItemLine(state) {
   );
   return `- ${state.sentence}${at}${extra ? ` \u2014 ${extra}` : ""}`;
 }
-function yoursAndAfterMerge(tally, line) {
+function yoursAndAfterMerge(tally3, line) {
   const out = [];
-  if (tally.yours > 0) {
-    out.push("", `${YOURS_TITLE} \xB7 ${tally.yours}`);
-    const titled = showYoursGroupTitles(tally);
-    for (const group of tally.yoursGroups) {
+  if (tally3.yours > 0) {
+    out.push("", `${YOURS_TITLE} \xB7 ${tally3.yours}`);
+    const titled = showYoursGroupTitles(tally3);
+    for (const group of tally3.yoursGroups) {
       if (titled) out.push(`${group.title} \xB7 ${group.lines.length}${group.note ? ` \u2014 ${group.note}` : ""}`);
       for (const entry of group.lines) out.push(line(entry));
     }
   }
-  if (tally.afterMergeLines.length > 0) {
-    out.push("", `${AFTER_MERGE_TITLE} \xB7 ${tally.afterMergeLines.length} \u2014 ${AFTER_MERGE_WAIT_NOTE}`);
-    for (const entry of tally.afterMergeLines) out.push(line(entry));
+  if (tally3.afterMergeLines.length > 0) {
+    out.push("", `${AFTER_MERGE_TITLE} \xB7 ${tally3.afterMergeLines.length} \u2014 ${AFTER_MERGE_WAIT_NOTE}`);
+    for (const entry of tally3.afterMergeLines) out.push(line(entry));
   }
   return out;
 }
@@ -39909,27 +40983,36 @@ var ITEM_TEXT_MAX = 320;
 var OBSERVED_TEXT_MAX = 180;
 var TECHNICAL = /\b[a-z]+_[a-z_]+\b|\blucide-|\b\w+=\S|\b(?:DB|DOM|SQL|API|HTTP|JSON|PID|SSIM|localhost)\b|\b(?:curl|ffprobe|sqlite3?|npm|npx|verify-server|querySelector|currentTime)\b|\/api\/|127\.0\.0\.1|:\d{4}\b|\w+\.(?:tsx?|json|sql|mjs)\b|=>|[{}]|\b\w+\(\)/i;
 var CAMEL_CASE = /\b[a-z]+[A-Z][a-zA-Z]+\b/;
-function isTechnical(text4) {
-  return TECHNICAL.test(text4) || CAMEL_CASE.test(text4);
+function isTechnical(text5) {
+  return TECHNICAL.test(text5) || CAMEL_CASE.test(text5);
 }
 var SETUP_PREFIX = /^(?:[A-Z]+-\d+:\s*)?(?:(?:ayn\u0131\s+)?kopyada\s+|(?:in|on)\s+the\s+copy,?\s+)?/i;
-function merged(segments) {
+function momentStatusParts(moment, words = rc().video) {
+  if (moment.run === void 0) return [{ text: words.status[moment.status], status: moment.status }];
+  const head = { text: words.statusIn(moment.status, moment.run), status: moment.status };
+  if (moment.status === "failed" && moment.passedIn != null) return [head, { text: words.passedIn(moment.passedIn), status: "passed" }];
+  return [head];
+}
+function momentStatusLine(moment, words = rc().video) {
+  return momentStatusParts(moment, words).map((part) => part.text).join(" \xB7 ");
+}
+function merged(segments2) {
   const out = [];
-  for (const [from, to] of [...segments].sort((a, b2) => a[0] - b2[0])) {
+  for (const [from, to] of [...segments2].sort((a, b2) => a[0] - b2[0])) {
     const last = out[out.length - 1];
     if (last && from <= last[1]) last[1] = Math.max(last[1], to);
     else out.push([from, to]);
   }
   return out;
 }
-var lengthOf = (segments) => segments.reduce((sum, [from, to]) => sum + (to - from), 0);
+var lengthOf = (segments2) => segments2.reduce((sum, [from, to]) => sum + (to - from), 0);
 function playable(run2) {
   return run2.video?.state === "embedded" || run2.video?.state === "left-out";
 }
 function windowOf(at, run2) {
-  const duration3 = run2.video?.durationSec ?? Infinity;
+  const duration5 = run2.video?.durationSec ?? Infinity;
   const from = Math.max(0, at - MOMENT_LEAD);
-  const to = Math.min(duration3, at + MOMENT_TAIL);
+  const to = Math.min(duration5, at + MOMENT_TAIL);
   if (to <= from) return [];
   const intervals = run2.video?.intervals ?? [];
   const busy = intervals.map(([start, end]) => [Math.max(start, from), Math.min(end, to)]).filter(([start, end]) => end - start >= MIN_PIECE || start <= at && at <= end);
@@ -39972,45 +41055,45 @@ function endsOf(run2) {
 function failedMoments(run2) {
   return timedItems(run2).filter((item) => item.status === "failed").sort((a, b2) => b2.resultAt - a.resultAt).map((item) => ({ run: run2, item, segments: windowOf(item.resultAt, run2) }));
 }
-function nearestFirst(segments, at) {
-  if (at === void 0) return segments;
+function nearestFirst(segments2, at) {
+  if (at === void 0) return segments2;
   const distance = ([from, to]) => Math.max(0, from - at, at - to);
-  return [...segments].sort((a, b2) => distance(a) - distance(b2));
+  return [...segments2].sort((a, b2) => distance(a) - distance(b2));
 }
 function otherMoments(run2, taken) {
   const items = new Set(taken.map((wanted) => wanted.item));
   return timedItems(run2).filter((item) => !items.has(item)).sort((a, b2) => a.resultAt - b2.resultAt).map((item) => ({ run: run2, item, segments: windowOf(item.resultAt, run2) }));
 }
-function sentencesOf(text4) {
+function sentencesOf(text5) {
   const sentences = [];
-  let current = "";
+  let current2 = "";
   let quoted = false;
   let single = false;
   let depth2 = 0;
   const isLetter = (char) => !!char && /[\p{L}\p{N}]/u.test(char);
-  for (let index = 0; index < text4.length; index++) {
-    const char = text4[index];
-    current += char;
+  for (let index = 0; index < text5.length; index++) {
+    const char = text5[index];
+    current2 += char;
     if (char === '"') quoted = !quoted;
     else if (char === "(") depth2 += 1;
     else if (char === ")") depth2 = Math.max(0, depth2 - 1);
     else if (char === "'") {
-      if (!single && !isLetter(text4[index - 1]) && isLetter(text4[index + 1])) single = true;
-      else if (single && !isLetter(text4[index + 1])) single = false;
+      if (!single && !isLetter(text5[index - 1]) && isLetter(text5[index + 1])) single = true;
+      else if (single && !isLetter(text5[index + 1])) single = false;
     }
     const closes = char === "." || char === "!" || char === "?" || char === "\u2026";
-    const next = text4[index + 1];
-    const after = text4[index + 2];
+    const next = text5[index + 1];
+    const after = text5[index + 2];
     if (closes && !quoted && !single && depth2 === 0 && next === " " && after !== void 0 && !/[a-z\u00e7\u011f\u0131\u00f6\u015f\u00fc]/.test(after)) {
-      sentences.push(current.trim());
-      current = "";
+      sentences.push(current2.trim());
+      current2 = "";
     }
   }
-  if (current.trim()) sentences.push(current.trim());
+  if (current2.trim()) sentences.push(current2.trim());
   return sentences;
 }
-function upperFirst(text4, locale) {
-  return text4.charAt(0).toLocaleUpperCase(locale) + text4.slice(1);
+function upperFirst(text5, locale) {
+  return text5.charAt(0).toLocaleUpperCase(locale) + text5.slice(1);
 }
 function fitSentence(sentence, max) {
   if (sentence.length <= max) return sentence;
@@ -40019,8 +41102,8 @@ function fitSentence(sentence, max) {
   const kept = pause > max * 0.4 ? head.slice(0, pause) : head.slice(0, head.lastIndexOf(" ")).trimEnd();
   return /[.!?…]$/.test(kept) ? kept : `${kept}\u2026`;
 }
-function readableText(text4, max, redact, sentences = Infinity) {
-  let clean = text4.replace(/\s*\[(?:ui|manual)\]/gi, "").replace(/\*\*|`/g, "").replace(/\s*\([^()]{30,}\)/g, "").replace(/\s*\(([^()]*)\)/g, (aside, inner) => isTechnical(inner) ? "" : aside).replace(/\s+/g, " ").trim();
+function readableText(text5, max, redact, sentences = Infinity) {
+  let clean = text5.replace(/\s*\[(?:ui|manual)\]/gi, "").replace(/\*\*|`/g, "").replace(/\s*\([^()]{30,}\)/g, "").replace(/\s*\(([^()]*)\)/g, (aside, inner) => isTechnical(inner) ? "" : aside).replace(/\s+/g, " ").trim();
   for (const [folder, stand] of redact) clean = clean.split(folder).join(stand);
   const locale = /[\u00e7\u011f\u0131\u00f6\u015f\u00fc]/i.test(clean) ? "tr" : "en";
   const kept = sentencesOf(clean).filter((sentence) => !isTechnical(sentence)).map((sentence) => upperFirst(sentence.replace(SETUP_PREFIX, ""), locale));
@@ -40085,12 +41168,12 @@ function pickCardClips(card, budget, redact = [], videoRoom = Infinity) {
       stills = [...stills, want];
       return "in";
     }
-    const { run: run2, segments, item } = want;
+    const { run: run2, segments: segments2, item } = want;
     const isNew = !!item && !shown.get(run2)?.includes(item);
     const extra = isNew ? MOMENT_EXTRA : 0;
     if (Math.min(left, room - extra) < MIN_PIECE) return "full";
     let added = false;
-    for (const segment of nearestFirst(segments, item?.resultAt)) {
+    for (const segment of nearestFirst(segments2, item?.resultAt)) {
       const allowed = Math.min(left, room - extra);
       if (allowed < MIN_PIECE) break;
       const had = picked.get(run2) ?? [];
@@ -40137,14 +41220,14 @@ function pickCardClips(card, budget, redact = [], videoRoom = Infinity) {
     // The run's plain sentence first (IDE-759). An agent can ignore the
     // rule, so it gets the same check, and a technical one falls back.
     // A step with nothing readable left still says it was a checklist item.
-    item: (item.plainItem ? readableText(item.plainItem, ITEM_TEXT_MAX, redact, 1) : null) ?? readableText(item.item, ITEM_TEXT_MAX, redact, 1) ?? "A checklist item",
+    item: (item.plainItem ? readableText(item.plainItem, ITEM_TEXT_MAX, redact, 1) : null) ?? readableText(item.item, ITEM_TEXT_MAX, redact, 1) ?? rc().video.checklistItem,
     status: item.status,
     observed: (item.plainObserved ? readableText(item.plainObserved, OBSERVED_TEXT_MAX, redact) : null) ?? (item.observed ? readableText(item.observed, OBSERVED_TEXT_MAX, redact) : null),
     ...labelFields(labels.get(item))
   });
   const pieces = [
     ...[...picked.entries()].flatMap(
-      ([run2, segments]) => segments.map(([from, to]) => {
+      ([run2, segments2]) => segments2.map(([from, to]) => {
         const start = Math.round(from * 10) / 10;
         const end = Math.round(to * 10) / 10;
         const clip = {
@@ -40187,12 +41270,17 @@ function bannerOf(story) {
 function coverBanner(cards, banners) {
   if (cards.length === 1) return banners[0];
   const yours = banners.filter((banner) => banner?.kind === "you").length;
-  if (yours > 0) return { kind: "you", detail: `${yours} card${yours === 1 ? "" : "s"} wait${yours === 1 ? "s" : ""} for you`, failed: null };
+  if (yours > 0) return { kind: "you", detail: rc().video.cardsWaitForYou(yours), failed: null };
   const running = banners.filter((banner) => banner?.kind === "ai").length;
-  if (running > 0) return { kind: "ai", detail: `${running} card${running === 1 ? "" : "s"} on Vezir`, failed: null };
+  if (running > 0) return { kind: "ai", detail: rc().video.cardsOnVezir(running), failed: null };
   return null;
 }
 function buildSummarySpec(data, stories = /* @__PURE__ */ new Map()) {
+  const lang = data.lang && data.lang !== "en" ? data.lang : null;
+  const spec = withReportLang(lang, () => buildSummarySpecIn(data, stories));
+  return lang ? { ...spec, lang } : spec;
+}
+function buildSummarySpecIn(data, stories) {
   const shown = data.cards.filter((card) => !card.isParent || card.runs.some(playable));
   const withVideo = shown.filter((card) => card.runs.some(playable));
   const titled = shown.length > 1;
@@ -40200,10 +41288,9 @@ function buildSummarySpec(data, stories = /* @__PURE__ */ new Map()) {
   const room = SUMMARY_MAX_SECONDS - SUMMARY_COVER_SECONDS - SUMMARY_RESULT_SECONDS - titleTime;
   const cardRoom = withVideo.length > 0 ? (room - 2) / withVideo.length : 0;
   const date4 = data.lastAt ?? data.firstAt;
-  const day = date4 ? new Intl.DateTimeFormat("en-GB", { timeZone: data.timeZone, day: "numeric", month: "short", year: "numeric" }).format(new Date(date4)) : null;
+  const day = date4 ? new Intl.DateTimeFormat(rc().locale, { timeZone: data.timeZone, day: "numeric", month: "short", year: "numeric" }).format(new Date(date4)) : null;
   const ticked = data.cards.reduce((sum, card) => sum + card.ticked, 0);
   const total = data.cards.reduce((sum, card) => sum + card.total, 0);
-  const plural9 = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
   const storyOf = (card) => stories.get(card.id) ?? void 0;
   const banners = data.cards.map((card) => bannerOf(storyOf(card)));
   return {
@@ -40214,9 +41301,9 @@ function buildSummarySpec(data, stories = /* @__PURE__ */ new Map()) {
     meta: [data.projectName, day].filter(Boolean).join(" \xB7 "),
     // Runs and stops count Vezir's events: a zero there says nothing about the card.
     outcome: [
-      `${ticked}/${total} checked`,
-      ...data.totals.runs > 0 ? [plural9(data.totals.runs, "run")] : [],
-      ...data.totals.stops > 0 ? [plural9(data.totals.stops, "stop")] : []
+      rc().video.checked(ticked, total),
+      ...data.totals.runs > 0 ? [rc().video.runs(data.totals.runs)] : [],
+      ...data.totals.stops > 0 ? [rc().video.stops(data.totals.stops)] : []
     ].join(" \xB7 "),
     titled,
     cards: shown.map((card) => ({
@@ -40239,18 +41326,39 @@ function buildSummarySpec(data, stories = /* @__PURE__ */ new Map()) {
 function summaryHasClips(spec) {
   return spec.cards.some((card) => card.clips.length > 0);
 }
-function summaryDuration(spec) {
-  const clips = spec.cards.flatMap((card) => card.clips).reduce((sum, clip) => {
-    let extra = 0;
-    let reached = clip.from;
-    for (const moment of clip.moments) {
-      extra += Math.max(0, moment.at - Math.max(reached, moment.at - SUMMARY_SLOW_SECONDS)) + summaryHoldSeconds(moment);
-      reached = moment.at;
+function summaryWalk(spec) {
+  const chapters = [];
+  const words = reportCopy(spec.lang).video;
+  let titles = 0;
+  let clips = 0;
+  for (const card of spec.cards) {
+    if (spec.titled) titles += SUMMARY_TITLE_SECONDS;
+    for (const clip of card.clips) {
+      let extra = 0;
+      let reached = clip.from;
+      for (const moment of clip.moments) {
+        extra += Math.max(0, moment.at - Math.max(reached, moment.at - SUMMARY_SLOW_SECONDS));
+        chapters.push({
+          at: SUMMARY_COVER_SECONDS + titles + clips + Math.max(0, moment.at - clip.from) + extra,
+          displayId: card.displayId,
+          item: moment.item,
+          status: moment.status,
+          result: momentStatusLine(moment, words),
+          still: clip.still === true
+        });
+        extra += summaryHoldSeconds(moment);
+        reached = moment.at;
+      }
+      clips += clip.to - clip.from + extra;
     }
-    return sum + (clip.to - clip.from) + extra;
-  }, 0);
-  const titles = spec.titled ? spec.cards.length * SUMMARY_TITLE_SECONDS : 0;
-  return SUMMARY_COVER_SECONDS + titles + clips + SUMMARY_RESULT_SECONDS;
+  }
+  return { duration: SUMMARY_COVER_SECONDS + titles + clips + SUMMARY_RESULT_SECONDS, chapters };
+}
+function summaryDuration(spec) {
+  return summaryWalk(spec).duration;
+}
+function summaryChapters(spec) {
+  return summaryWalk(spec).chapters;
 }
 
 // ../lib/run-report/footprint.ts
@@ -40350,18 +41458,6 @@ function renamedTo(path17) {
 }
 
 // ../lib/run-report/interventions.ts
-var PLAIN = {
-  "took-off": ["card taken off Vezir", "cards taken off Vezir"],
-  "hand-merge": ["card merged into the chain by hand", "cards merged into the chain by hand"],
-  "hand-tick": ["item ticked by hand", "items ticked by hand"],
-  "hand-edit": ["hand edit of a plan or checklist", "hand edits of a plan or checklist"]
-};
-var CONTINUE_AFTER = {
-  you: "after a stop that waited for you",
-  conflict: "after a chain conflict",
-  ralph: "after Vezir's own failure",
-  environment: "after an environment or network stop"
-};
 function interventionsOf(events, authorship, window) {
   const out = [];
   const openStop = /* @__PURE__ */ new Map();
@@ -40413,10 +41509,9 @@ function summarizeInterventions(list2) {
   const reasons = [...counts.entries()].map(([key2, count]) => {
     if (key2.startsWith("continue\0")) {
       const cause = key2.slice(9);
-      return { text: `${count} Continue ${CONTINUE_AFTER[cause]}`, count };
+      return { text: rc().exec.continueAfter(count, cause), count };
     }
-    const [one, many] = PLAIN[key2];
-    return { text: `${count} ${count === 1 ? one : many}`, count };
+    return { text: rc().exec.handCount(count, key2), count };
   }).sort((a, b2) => b2.count - a.count);
   return { count: list2.length, reasons };
 }
@@ -40425,25 +41520,26 @@ function summarizeInterventions(list2) {
 var SUMMARY_FILE_NAME = "exec-summary.json";
 var SUMMARY_PARAGRAPH_MIN = 20;
 var SUMMARY_PARAGRAPH_MAX = 1200;
-function joinSegments(segments) {
-  return segments.map((segment) => segment.text).join("");
+function joinSegments(segments2) {
+  return segments2.map((segment) => segment.text).join("");
 }
 var SUMMARY_RULES_VERSION = "exec-5";
-function plural8(count, one, many = `${one}s`) {
-  return `${count} ${count === 1 ? one : many}`;
-}
 function formatMs(ms) {
+  const words = rc().duration;
   const seconds = Math.round(ms / 1e3);
-  if (seconds < 60) return `${seconds}s`;
+  if (seconds < 60) return words.seconds(seconds);
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ${seconds % 60}s`;
-  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+  if (minutes < 60) return words.minutes(minutes, seconds % 60);
+  return words.hours(Math.floor(minutes / 60), minutes % 60);
 }
-function sureLine(cards, decisions, tally) {
-  return joinSegments(sureSegments(cards, decisions, tally));
+function segments(parts) {
+  return parts.map(([text5, tone]) => ({ text: text5, tone }));
 }
-function sureSegments(cards, decisions, tally) {
-  if (tally) return [...tallySureSegments(tally), ...decisionSegments(decisions)];
+function sureLine(cards, decisions, tally3) {
+  return joinSegments(sureSegments(cards, decisions, tally3));
+}
+function sureSegments(cards, decisions, tally3) {
+  if (tally3) return [...tallySureSegments(tally3), ...decisionSegments(decisions)];
   const items = cards.flatMap((card) => card.checklist);
   const passed = items.filter((item) => item.lastStatus === "passed");
   const onScreen = passed.filter((item) => item.lastEvidence === "visual").length;
@@ -40451,95 +41547,79 @@ function sureSegments(cards, decisions, tally) {
   const failed = items.filter((item) => item.lastStatus === "failed").length;
   const yours = items.filter((item) => item.manual && !item.afterMerge && !item.checked).length;
   const untested = items.filter((item) => item.lastStatus === null && !item.manual).length;
+  const words = rc().exec;
   const out = [];
-  const add = (text4, tone = null) => out.push({ text: text4, tone });
-  if (items.length === 0) add("No checklist to check against");
+  const add = (text5, tone = null) => out.push({ text: text5, tone });
+  if (items.length === 0) add(words.noChecklist);
   else {
-    const how = passed.length === 0 ? "" : onScreen === 0 ? ", all in a terminal" : inTerminal === 0 ? ", all on screen" : `, ${onScreen} on screen and ${inTerminal} in a terminal`;
-    add(`${passed.length} of ${plural8(items.length, "check")} passed`, passed.length > 0 ? "ai" : null);
+    const how = passed.length === 0 ? "" : onScreen === 0 ? words.allInTerminal : inTerminal === 0 ? words.allOnScreen : words.screenAndTerminal(onScreen, inTerminal);
+    add(words.passedOf(passed.length, items.length), passed.length > 0 ? "ai" : null);
     add(how);
   }
   const rest = [];
-  if (failed > 0) rest.push({ text: `${failed} failed`, tone: "bad" });
-  if (untested > 0) rest.push({ text: `${untested} not run yet`, tone: null });
-  if (yours > 0) rest.push({ text: `${yours} ${yours === 1 ? "is" : "are"} left for you`, tone: "you" });
+  if (failed > 0) rest.push({ text: words.failed(failed), tone: "bad" });
+  if (untested > 0) rest.push({ text: words.notRunYet(untested), tone: null });
+  if (yours > 0) rest.push({ text: words.leftForYou(yours), tone: "you" });
   rest.forEach((segment, index) => {
-    add(index === 0 ? "; " : ", ");
+    add(index === 0 ? words.restFirst : words.restNext);
     out.push(segment);
   });
-  add(".");
+  add(words.end);
   out.push(...decisionSegments(decisions));
   return out;
 }
-function tallySureSegments(tally) {
+function tallySureSegments(tally3) {
+  const words = rc().exec;
+  const where = rc().tally;
   const out = [];
-  const add = (text4, tone = null) => out.push({ text: text4, tone });
-  if (tally.total === 0) add("No checklist to check against");
+  const add = (text5, tone = null) => out.push({ text: text5, tone });
+  if (tally3.total === 0) add(words.noChecklist);
   else {
-    add(`${tally.passed} of ${plural8(tally.total, "check")} passed`, tally.passed > 0 ? "ai" : null);
+    add(words.passedOf(tally3.passed, tally3.total), tally3.passed > 0 ? "ai" : null);
     const kinds = [
-      [tally.onScreen, "on screen"],
-      [tally.inTerminal, "in a terminal"],
-      [tally.byYou, TICKED_BY_YOU]
+      [tally3.onScreen, where.onScreen],
+      [tally3.inTerminal, where.inTerminal],
+      [tally3.byYou, where.tickedByYou]
     ];
     const present5 = kinds.filter(([n]) => n > 0);
-    if (present5.length === 1) add(`, all ${present5[0][1]}`);
-    else if (present5.length > 1) {
-      const words = present5.map(([n, where]) => `${n} ${where}`);
-      add(`, ${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`);
-    }
+    if (present5.length === 1) add(words.tallyAll(present5[0][1]));
+    else if (present5.length > 1) add(words.tallyList(present5.map(([n, place]) => where.countWhere(n, place))));
   }
   const rest = [];
-  if (tally.failed > 0) rest.push({ text: `${tally.failed} failed`, tone: "bad" });
-  if (tally.yours > 0) rest.push({ text: `${tally.yours} yours`, tone: "you" });
-  if (tally.afterMerge > 0) rest.push({ text: `${tally.afterMerge} after merge`, tone: null });
+  if (tally3.failed > 0) rest.push({ text: words.failed(tally3.failed), tone: "bad" });
+  if (tally3.yours > 0) rest.push({ text: words.yours(tally3.yours), tone: "you" });
+  if (tally3.afterMerge > 0) rest.push({ text: words.afterMerge(tally3.afterMerge), tone: null });
   rest.forEach((segment, index) => {
-    add(index === 0 ? "; " : ", ");
+    add(index === 0 ? words.restFirst : words.restNext);
     out.push(segment);
   });
-  add(".");
+  add(words.end);
   return out;
 }
 function decisionSegments(decisions) {
-  const out = [];
-  const add = (text4) => out.push({ text: text4, tone: null });
   const accepted = decisions.filter((decision) => decision.kind === "acceptance").length;
   const reworded = decisions.filter((decision) => decision.kind === "revision").length;
-  const took = [];
-  if (accepted > 0) took.push(`took ${plural8(accepted, "decision")} on its own`);
-  if (reworded > 0) took.push(`reworded ${plural8(reworded, "item")}`);
-  if (took.length > 0) add(` Vezir ${took.join(" and ")}.`);
-  return out;
+  const text5 = rc().exec.vezirTook(accepted, reworded);
+  return text5 ? [{ text: text5, tone: null }] : [];
 }
-var FLAG_PHRASE = {
-  migration: "a database migration",
-  dependencies: "dependency changes",
-  "build-config": "build or CI config changes",
-  "env-file": "an environment file"
-};
+var FLAG_ORDER = ["migration", "dependencies", "build-config", "env-file"];
 function touchedSegments(cards) {
   const read = cards.filter((card) => card.footprint);
   if (read.length === 0) return [];
   const prints = read.map((card) => card.footprint);
   const commits = prints.reduce((sum, print) => sum + print.commits, 0);
-  if (commits === 0) return [{ text: "No commit names these cards, so what the code touched is not readable here.", tone: null }];
+  const words = rc().exec;
+  if (commits === 0) return [{ text: words.noCommitNames, tone: null }];
   const paths = new Set(prints.flatMap((print) => print.paths));
   const tests = [...paths].filter(isTestPath).length;
   const added = prints.reduce((sum, print) => sum + print.added, 0);
   const removed = prints.reduce((sum, print) => sum + print.removed, 0);
-  const out = [
-    { text: "Changed ", tone: null },
-    { text: plural8(paths.size, "file"), tone: "ai" },
-    { text: `${tests > 0 ? ` (${tests} of them tests)` : ""}, +${added.toLocaleString("en-US")} \u2212${removed.toLocaleString("en-US")} over ${plural8(commits, "commit")}.`, tone: null }
-  ];
-  const flags = Object.keys(FLAG_PHRASE).filter((flag) => prints.some((print) => print.flags.includes(flag)));
-  if (flags.length > 0) {
-    const phrases = flags.map((flag) => FLAG_PHRASE[flag]);
-    const list2 = phrases.length === 1 ? phrases[0] : `${phrases.slice(0, -1).join(", ")} and ${phrases[phrases.length - 1]}`;
-    out.push({ text: ` Includes ${list2}.`, tone: null });
-  }
+  const number3 = rc().numberLocale;
+  const out = segments(words.changed(paths.size, tests, added.toLocaleString(number3), removed.toLocaleString(number3), commits));
+  const flags = FLAG_ORDER.filter((flag) => prints.some((print) => print.flags.includes(flag)));
+  if (flags.length > 0) out.push({ text: words.includes(flags.map((flag) => words.flag[flag])), tone: null });
   const unread = cards.length - read.length;
-  if (unread > 0) out.push({ text: ` Not readable here for ${plural8(unread, "card")}.`, tone: null });
+  if (unread > 0) out.push({ text: words.notReadableFor(unread), tone: null });
   return out;
 }
 function selfFixLine(cards) {
@@ -40553,36 +41633,33 @@ function selfFixSegments(cards) {
   const perCard = [...new Set(commits.map((fix) => fix.displayId))].map(
     (id) => `${id}: ${commits.filter((fix) => fix.displayId === id).length}`
   );
+  const words = rc().exec;
   const out = [];
-  const add = (text4, tone = null) => out.push({ text: text4, tone });
-  if (commits.length > 0) {
-    add("Fixed ");
-    add(plural8(commits.length, "problem"), "ai");
-    add(` its checks found${cards.length > 1 ? ` (${perCard.join(", ")})` : ""}`);
-  }
-  if (conflicts > 0) {
-    add(commits.length > 0 ? " and solved " : "solved ");
-    add(plural8(conflicts, "chain conflict"), "ai");
-  }
-  if (out.length > 0) add(".");
-  else if (unreadable.length !== cards.length) add("Nothing it had to fix on its own.");
+  const add = (text5, tone = null) => out.push({ text: text5, tone });
+  if (commits.length > 0) out.push(...segments(words.fixed(commits.length, cards.length > 1 ? perCard.join(", ") : null)));
+  if (conflicts > 0) out.push(...segments(words.solved(conflicts, commits.length > 0)));
+  if (out.length > 0) add(words.end);
+  else if (unreadable.length !== cards.length) add(words.nothingToFix);
   if (unreadable.length > 0) {
-    const where = unreadable.length === cards.length ? "" : ` for ${unreadable.join(", ")}`;
-    add(`${out.length > 0 ? " " : ""}Its own fixes are not readable here${where}: git could not be read.`);
+    add(words.fixesUnreadable(out.length > 0, unreadable.length === cards.length ? null : unreadable.join(", ")));
   }
   return out;
 }
 function costLine(data) {
-  const cost = data.totals.cost === null ? "cost not reported" : `$${data.totals.cost.toFixed(2)}`;
-  const span = data.firstAt && data.lastAt ? `; ${formatMs(Date.parse(data.lastAt) - Date.parse(data.firstAt))} from first send to last event` : "";
-  return `${plural8(data.totals.runs, "AI run")}, ${formatMs(data.totals.ms)} of AI time, ${cost}${span}.`;
+  const words = rc().exec;
+  const cost = data.totals.cost === null ? words.costNotReported : `$${data.totals.cost.toFixed(2)}`;
+  const span = data.firstAt && data.lastAt ? words.span(formatMs(Date.parse(data.lastAt) - Date.parse(data.firstAt))) : "";
+  return words.costLine(data.totals.runs, formatMs(data.totals.ms), cost, span);
 }
 function interventionLine(list2) {
   const summary = summarizeInterventions(list2);
-  if (summary.count === 0) return "You did not step in, as far as the app recorded.";
-  return `You stepped in at least ${summary.count} ${summary.count === 1 ? "time" : "times"}: ${summary.reasons.map((reason) => reason.text).join(", ")}.`;
+  const words = rc().exec;
+  if (summary.count === 0) return words.noIntervention;
+  return words.intervened(summary.count, summary.reasons.map((reason) => reason.text).join(", "));
 }
-var INTERVENTIONS_NOTE = "A lower bound: queue pauses and resumes, and work done outside the app, are not counted.";
+function interventionsNote() {
+  return rc().exec.interventionsNote;
+}
 function stateOf2(data, cardId) {
   if (data.state.kind === "card") return data.state.card;
   return data.state.chain.cards.find((entry) => entry.id === cardId)?.state ?? null;
@@ -40593,7 +41670,7 @@ function summaryInput(data) {
   lines2.push(
     anyVisual ? "Evidence: visual \u2014 at least one run recorded the screen." : "Evidence: text only \u2014 no run recorded the screen. Nothing on screen was seen; whether it works on screen is unknown."
   );
-  const clean = (text4) => withoutNumbers(text4);
+  const clean = (text5) => withoutNumbers(text5);
   for (const card of data.cards) {
     lines2.push("", `Card: ${clean(card.title)}${card.isParent ? " (joins the others; its test is end to end)" : ""}`);
     if (card.about) lines2.push(`About: ${clean(card.about)}`);
@@ -40634,14 +41711,14 @@ function summaryInput(data) {
 function summaryBasis(input) {
   return djb2(`${SUMMARY_RULES_VERSION}${input}`);
 }
-function normalizeParagraph(text4) {
-  const out = text4.replace(/\s+/g, " ").trim();
+function normalizeParagraph(text5) {
+  const out = text5.replace(/\s+/g, " ").trim();
   const quotes = /^["'“”«»„](.*)["'“”«»]$/s.exec(out);
   return quotes ? quotes[1].trim() : out;
 }
-function paragraphProblem(text4) {
-  if (!text4 || !text4.trim()) return "it is empty";
-  const out = normalizeParagraph(text4);
+function paragraphProblem(text5) {
+  if (!text5 || !text5.trim()) return "it is empty";
+  const out = normalizeParagraph(text5);
   if (/\d/.test(out)) return "it has a digit";
   if (/\[card\]/i.test(out)) return "it writes [card]";
   if (/[*`#>|]|\]\(|^\s*[-•]\s|(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}])/u.test(out)) return "it has markdown";
@@ -40649,8 +41726,8 @@ function paragraphProblem(text4) {
   if (out.length > SUMMARY_PARAGRAPH_MAX) return "it is too long";
   return null;
 }
-function cleanParagraph(text4) {
-  return paragraphProblem(text4) ? null : normalizeParagraph(text4);
+function cleanParagraph(text5) {
+  return paragraphProblem(text5) ? null : normalizeParagraph(text5);
 }
 function currentSummary(stored, basis) {
   if (!stored || stored.basis !== basis) return null;
@@ -40690,7 +41767,7 @@ function shotsOf(cardId, runId, artifacts, fileSize) {
   }));
 }
 function runOf(cardId, run2, index, total, fileSize, readyClipBytes2, readClicks2) {
-  const video = run2.video ? (() => {
+  const video3 = run2.video ? (() => {
     const ref = { cardId, runId: run2.id, file: run2.video.file };
     const bytes = run2.video.removedAt ? null : fileSize(ref);
     const clipBytes = bytes !== null ? readyClipBytes2?.(ref, run2.video) ?? null : null;
@@ -40718,7 +41795,7 @@ function runOf(cardId, run2, index, total, fileSize, readyClipBytes2, readClicks
     counts: countByStatus(run2),
     failureLine: testReportFailureLine(run2.items),
     warnings: run2.warnings ?? [],
-    video,
+    video: video3,
     items: run2.items.map((item) => ({
       item: item.item,
       status: item.status,
@@ -40745,15 +41822,15 @@ function resultsOf(runs, checklistHtml) {
     runs.filter((run2) => run2.evidence === "visual"),
     checklistHtml
   );
-  const keyOf = (text4) => matchTaskItem(text4, checklistHtml)?.normalized ?? null;
+  const keyOf = (text5) => matchTaskItem(text5, checklistHtml)?.normalized ?? null;
   return {
-    last(text4) {
-      const key2 = keyOf(text4);
+    last(text5) {
+      const key2 = keyOf(text5);
       const hit = key2 !== null ? latest.get(key2) : void 0;
       return hit ? { status: hit.item.status, evidence: hit.run.evidence } : null;
     },
-    seenOnScreen(text4) {
-      const key2 = keyOf(text4);
+    seenOnScreen(text5) {
+      const key2 = keyOf(text5);
       return key2 !== null && visual.has(key2);
     }
   };
@@ -40761,29 +41838,16 @@ function resultsOf(runs, checklistHtml) {
 function landedRow(row) {
   return isLanded({ status: row.status, gitBranchStatus: row.git_branch_status, gitBranchName: row.git_branch_name ?? null });
 }
+var VEZIR_STAGES = /* @__PURE__ */ new Set(["planning", "implementing", "verifying", "fixing"]);
 function whereOf(row, landedOn, chainBranch) {
-  if (row.status === "withdrawn") return "Withdrawn";
-  if (row.status === "completed") return landedOn ? `On ${landedOn}` : "Completed";
-  if (row.git_branch_status === "in_chain") return chainBranch ? `In ${chainBranch}` : "In the chain";
-  switch (row.autopilot_stage) {
-    case "stopped":
-      return "Stopped";
-    case "ready":
-      return "Ready to merge";
-    case "planning":
-    case "implementing":
-    case "verifying":
-    case "fixing":
-      return `On Vezir (${row.autopilot_stage})`;
-  }
-  return { ideation: "Ideation", backlog: "Backlog", bugs: "Bugs", progress: "In Progress", test: "Human Test" }[row.status] ?? row.status;
-}
-function formatMs2(ms) {
-  const seconds = Math.round(ms / 1e3);
-  if (seconds < 60) return `${seconds}s`;
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ${seconds % 60}s`;
-  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+  const words = rc().collect;
+  if (row.status === "withdrawn") return words.whereWithdrawn;
+  if (row.status === "completed") return landedOn ? words.whereOn(landedOn) : words.whereCompleted;
+  if (row.git_branch_status === "in_chain") return chainBranch ? words.whereIn(chainBranch) : words.whereInChain;
+  if (row.autopilot_stage === "stopped") return words.whereStopped;
+  if (row.autopilot_stage === "ready") return words.whereReady;
+  if (row.autopilot_stage && VEZIR_STAGES.has(row.autopilot_stage)) return words.whereOnVezir(words.stage[row.autopilot_stage] ?? row.autopilot_stage);
+  return words.whereStatus[row.status] ?? row.status;
 }
 function short(commit) {
   return commit ? commit.slice(0, 7) : null;
@@ -40793,13 +41857,13 @@ function capVideos(cards, capBytes) {
   let embedded = 0;
   let leftOut = 0;
   let embeddedBytes = 0;
-  for (const { video } of videos) {
-    if (embeddedBytes + video.bytes > capBytes) {
-      video.state = "left-out";
+  for (const { video: video3 } of videos) {
+    if (embeddedBytes + video3.bytes > capBytes) {
+      video3.state = "left-out";
       leftOut++;
       continue;
     }
-    embeddedBytes += video.bytes;
+    embeddedBytes += video3.bytes;
     embedded++;
   }
   return { embedded, leftOut, embeddedBytes };
@@ -40818,13 +41882,13 @@ function timelineOf(events, nameOf4, reportRuns) {
           last.cards.push(name);
           break;
         }
-        const limit = detail.maxRounds ? ` \xB7 stops after the same failure ${detail.maxRounds}\xD7` : "";
+        const limit = detail.maxRounds ? rc().collect.stopsAfter(detail.maxRounds) : "";
         rows.push({
           at: event.at,
           kind: event.kind,
           cards: [name],
           who: "you",
-          text: `${event.kind === "sent" ? "Sent to Vezir" : "Continued on Vezir"}${limit}`,
+          text: `${event.kind === "sent" ? rc().collect.sent : rc().collect.continued}${limit}`,
           reason: null,
           next: null,
           failed: false
@@ -40834,8 +41898,8 @@ function timelineOf(events, nameOf4, reportRuns) {
       case "run": {
         const report = detail.reportRunId ? reportRuns.get(`${event.cardId}\0${detail.reportRunId}`) : void 0;
         const phase = detail.phase ?? "run";
-        const counts = report ? ` \xB7 ${report.counts.passed} passed${report.counts.failed ? `, ${report.counts.failed} failed` : ""}${report.counts.manual ? `, ${report.counts.manual} manual` : ""} \xB7 ${report.evidence}` : detail.reportRunId && detail.outcome === "completed" ? " \xB7 its report is no longer on the card" : "";
-        const took = detail.durationMs !== void 0 ? ` \xB7 ${formatMs2(detail.durationMs)}` : "";
+        const counts = report ? rc().collect.runCounts(report.counts.passed, report.counts.failed, report.counts.manual, rc().html.evidence[report.evidence] ?? report.evidence) : detail.reportRunId && detail.outcome === "completed" ? rc().collect.reportGone : "";
+        const took = detail.durationMs !== void 0 ? ` \xB7 ${formatMs(detail.durationMs)}` : "";
         const ended = detail.outcome && detail.outcome !== "completed" ? ` \xB7 ${detail.outcome}` : "";
         rows.push({
           at: event.at,
@@ -40850,14 +41914,14 @@ function timelineOf(events, nameOf4, reportRuns) {
         break;
       }
       case "stopped": {
-        const reason = detail.reason ?? "no reason given";
+        const reason = detail.reason ?? rc().collect.noReason;
         const resolved = events.slice(index + 1).some((later) => later.cardId === event.cardId && MOVED_ON.has(later.kind));
         rows.push({
           at: event.at,
           kind: "stopped",
           cards: [name],
           who: detail.byPerson ? "you" : "ideafy",
-          text: "Stopped",
+          text: rc().collect.stopped,
           reason,
           next: detail.byPerson || resolved ? null : stopNextStep(reason),
           failed: false,
@@ -40867,7 +41931,7 @@ function timelineOf(events, nameOf4, reportRuns) {
         break;
       }
       case "ready":
-        rows.push({ at: event.at, kind: "ready", cards: [name], who: "ideafy", text: "Ready to merge", reason: null, next: null, failed: false });
+        rows.push({ at: event.at, kind: "ready", cards: [name], who: "ideafy", text: rc().collect.ready, reason: null, next: null, failed: false });
         break;
       case "in_chain":
         rows.push({
@@ -40876,7 +41940,7 @@ function timelineOf(events, nameOf4, reportRuns) {
           cards: [name],
           who: detail.by ?? "ideafy",
           // IDE-910: a member with no commit here still takes its place.
-          text: `Went into ${detail.target ?? "the chain"}${short(detail.commit) ? ` as ${short(detail.commit)}` : " \xB7 no commits in this repository"}`,
+          text: rc().collect.wentInto(detail.target ?? null, short(detail.commit) || null),
           reason: null,
           next: null,
           failed: false
@@ -40887,8 +41951,8 @@ function timelineOf(events, nameOf4, reportRuns) {
           last.cards.push(name);
           break;
         }
-        const text4 = detail.target ? `Rolled back: ${detail.target} was thrown away` : "Rolled back: its branch was thrown away";
-        rows.push({ at: event.at, kind: "rolled_back", cards: [name], who: "you", text: text4, reason: null, next: null, failed: false });
+        const text5 = rc().collect.rolledBack(detail.target ?? null);
+        rows.push({ at: event.at, kind: "rolled_back", cards: [name], who: "you", text: text5, reason: null, next: null, failed: false });
         break;
       }
       case "merged": {
@@ -40896,8 +41960,8 @@ function timelineOf(events, nameOf4, reportRuns) {
           last.cards.push(name);
           break;
         }
-        const text4 = detail.withoutMerge ? "Closed: its branch was already merged or gone" : `Landed on ${detail.target ?? "main"}${short(detail.commit) ? ` as ${short(detail.commit)}` : ""}`;
-        rows.push({ at: event.at, kind: "merged", cards: [name], who: "you", text: text4, reason: null, next: null, failed: false });
+        const text5 = detail.withoutMerge ? rc().collect.closedWithoutMerge : rc().collect.landedOn(detail.target ?? "main", short(detail.commit) || null);
+        rows.push({ at: event.at, kind: "merged", cards: [name], who: "you", text: text5, reason: null, next: null, failed: false });
         break;
       }
     }
@@ -40905,6 +41969,25 @@ function timelineOf(events, nameOf4, reportRuns) {
   return rows;
 }
 function collectRunReport(db2, cardId, opts) {
+  const lang = isReportLang(opts.lang) ? opts.lang : reportLangFor(db2, cardId, opts);
+  return withReportLang(lang, () => {
+    const data = collectRunReportIn(db2, cardId, opts);
+    return data ? { ...data, lang } : null;
+  });
+}
+function reportLangFor(db2, cardId, opts) {
+  const own = getRow(db2, `SELECT * FROM cards WHERE id = ?`, cardId);
+  if (!own) return DEFAULT_REPORT_LANG;
+  const groupId = opts.cardOnly ? null : own.group_id;
+  let anchor = own;
+  if (groupId) {
+    const rows = allRows(db2, `SELECT * FROM cards WHERE group_id = ? AND status <> 'withdrawn'`, groupId).map((row) => ({ ...row, groupOrder: row.group_order, taskNumber: row.task_number })).sort(compareByChainOrder);
+    anchor = rows.find((row) => isChainParent(db2, row.id, groupId)) ?? rows[0] ?? own;
+  }
+  const lang = detectCardLanguage({ title: anchor.title, description: anchor.description });
+  return isReportLang(lang) ? lang : DEFAULT_REPORT_LANG;
+}
+function collectRunReportIn(db2, cardId, opts) {
   const ralph = cardHasRunReport(db2, cardId);
   if (!ralph && !opts.cardOnly) return null;
   const select = `SELECT c.*, p.id_prefix AS idPrefix, p.name AS projectName, p.folder_path AS projectFolder
@@ -40922,7 +42005,7 @@ function collectRunReport(db2, cardId, opts) {
   const chainRegressionLineOf = (cardId2) => {
     if (opts.cardOnly || !parentIds.has(cardId2)) return null;
     const measure = chainRegressionMeasure(db2, cardId2);
-    return measure ? chainRegressionMeasureLine(measure) : null;
+    return measure ? rc().collect.chainRegression(measure.totals, measure.cost) : null;
   };
   const events = ralphEventsFor(db2, ordered.map((row) => row.id));
   const nameOf4 = new Map(ordered.map((row) => [row.id, displayIdOf2(row)]));
@@ -40934,8 +42017,8 @@ function collectRunReport(db2, cardId, opts) {
     const runs = stored.map((run2, index) => runOf(row.id, run2, index, stored.length, opts.fileSize, opts.readyClipBytes, opts.readClicks));
     for (const run2 of runs) reportRuns.set(`${row.id}\0${run2.id}`, run2);
     const ticks = cardAuthorship(db2, row.id)?.ticks ?? [];
-    const tickerOf = (text4) => {
-      const index = closestTaskText(text4, ticks.map((tick) => tick.item));
+    const tickerOf = (text5) => {
+      const index = closestTaskText(text5, ticks.map((tick) => tick.item));
       const by = index >= 0 ? ticks[index].by : null;
       return by === "you" || by === "ideafy" ? by : null;
     };
@@ -40983,6 +42066,7 @@ function collectRunReport(db2, cardId, opts) {
       status: row.status,
       about: aboutOf(row.description),
       where: whereOf(row, group?.mergedCommit || mergedEvent?.detail.commit ? mergedEvent?.detail.target ?? "main" : null, chainBranch),
+      onVezir: row.status !== "withdrawn" && row.status !== "completed" && row.git_branch_status !== "in_chain" && Boolean(row.autopilot_stage && VEZIR_STAGES.has(row.autopilot_stage)),
       commit,
       isParent: parentIds.has(row.id),
       stopReason: row.autopilot_stage === "stopped" ? row.autopilot_stop_reason : null,
@@ -41006,11 +42090,11 @@ function collectRunReport(db2, cardId, opts) {
       }
     }
   }
-  const handOver = (kind, displayId, item, why, text4) => {
+  const handOver = (kind, displayId, item, why, text5) => {
     const mine = gaps.filter((gap) => gap.group === "yours" && gap.displayId === displayId);
     const index = closestTaskText(stripItemTokens(item), mine.map((gap) => stripItemTokens(gap.text)));
     if (index >= 0) mine[index].why = mine[index].why ? `${mine[index].why}; ${why}` : why;
-    else gaps.push({ kind, group: "before-merge", displayId, text: text4 });
+    else gaps.push({ kind, group: "before-merge", displayId, text: text5 });
   };
   const decisions = ordered.flatMap((row) => {
     const stored = parseTestReports(row.test_reports) ?? [];
@@ -41036,14 +42120,14 @@ function collectRunReport(db2, cardId, opts) {
         const item = entry.originalText ?? entry.question;
         const state2 = entry.newText ?? "granted";
         if (state2.startsWith("done: ")) gaps.push({ kind: "ralph-set-up", group: "before-merge", displayId: decision.displayId, text: `${item}: ${state2.slice(6)}` });
-        else if (state2.startsWith("parked: ")) handOver("setup-parked", decision.displayId, item, `parked: ${state2.slice(8)}`, `${item} \u2014 blocked: ${state2.slice(8)}`);
+        else if (state2.startsWith("parked: ")) handOver("setup-parked", decision.displayId, item, rc().collect.parked(state2.slice(8)), rc().collect.blocked(item, state2.slice(8)));
       } else if (entry.source === RALPH_UNVERIFIABLE_SOURCE) {
         const item = entry.originalText ?? entry.question;
-        handOver("unverifiable", decision.displayId, item, `could not verify${entry.recommended ? `: ${entry.recommended}` : ""}`, `${item}${entry.recommended ? ` ${entry.recommended}` : ""}`);
+        handOver("unverifiable", decision.displayId, item, rc().collect.couldNotVerify(entry.recommended ?? null), `${item}${entry.recommended ? ` ${entry.recommended}` : ""}`);
       } else if (entry.source === RALPH_CORE_REVISION_SOURCE) {
         gaps.push({ kind: "core-revision", group: "before-merge", displayId: decision.displayId, text: `${entry.originalText ?? entry.question} \u2192 ${entry.newText ?? ""}`.trim() });
       } else if (entry.kind === "acceptance") {
-        gaps.push({ kind: "accepted-decision", group: "before-merge", displayId: decision.displayId, text: entry.recommended ? `${entry.question} Took: ${entry.recommended}` : entry.question });
+        gaps.push({ kind: "accepted-decision", group: "before-merge", displayId: decision.displayId, text: entry.recommended ? rc().collect.took(entry.question, entry.recommended) : entry.question });
       } else if (entry.kind === "revision") {
         gaps.push({ kind: "revision", group: "before-merge", displayId: decision.displayId, text: `${entry.originalText ?? entry.question} \u2192 ${entry.newText ?? ""}`.trim() });
       }
@@ -41073,7 +42157,7 @@ function collectRunReport(db2, cardId, opts) {
   const codeChangesOf = (row) => opts.cardOnly || opts.noGit ? null : runCodeChangesFor(db2, row.id, parsedRuns.get(row.id) ?? []);
   const briefOf = (row) => {
     const runs = parsedRuns.get(row.id) ?? [];
-    return currentBrief(runs[0]?.brief, cardTestReportState(runs, row.test_scenarios, 0, null, { merged: landedRow(row) }));
+    return currentBrief(runs[0]?.brief, withReportLang("en", () => cardTestReportState(runs, row.test_scenarios, 0, null, { merged: landedRow(row) })));
   };
   let state;
   if (groupId) {
@@ -41098,8 +42182,8 @@ function collectRunReport(db2, cardId, opts) {
     const aiSummary = {};
     for (const row of ordered) {
       const read = chain.cards.some((entry) => entry.id === row.id && entry.state);
-      const text4 = read ? briefOf(row) : null;
-      if (text4) aiSummary[row.id] = text4;
+      const text5 = read ? briefOf(row) : null;
+      if (text5) aiSummary[row.id] = text5;
     }
     state = { kind: "chain", chain, aiSummary };
   } else {
@@ -41152,12 +42236,12 @@ function collectRunReport(db2, cardId, opts) {
   );
   return { ...data, next, executive };
 }
-function aboutOf(html) {
-  if (!html) return null;
-  const withoutImages = html.replace(/<img[^>]*>/gi, " ");
+function aboutOf(html3) {
+  if (!html3) return null;
+  const withoutImages = html3.replace(/<img[^>]*>/gi, " ");
   const first = /<p[^>]*>([\s\S]*?)<\/p>/i.exec(withoutImages)?.[1] ?? withoutImages;
-  const text4 = plainTextLabel(first, 400);
-  return text4 || null;
+  const text5 = plainTextLabel(first, 400);
+  return text5 || null;
 }
 function authorshipOf(db2, cardIds) {
   if (cardIds.length === 0 || !hasAuthorshipTable(db2)) return [];
@@ -41169,31 +42253,31 @@ function authorshipOf(db2, cardIds) {
 }
 function reportNextStep(data) {
   const cards = data.cards;
-  const tally = data.state.kind === "chain" ? data.state.chain.tally : data.state.card.tally;
-  const holds = tally.yoursGroups.find((group) => group.key === "holds")?.lines.length ?? 0;
-  const checks = (n) => `${n} check${n === 1 ? "" : "s"}`;
+  const tally3 = data.state.kind === "chain" ? data.state.chain.tally : data.state.card.tally;
+  const holds = tally3.yoursGroups.find((group) => group.key === "holds")?.lines.length ?? 0;
+  const words = rc().collect;
   const landed = data.chain?.mergedCommit ?? (!data.chain && cards[0]?.status === "completed" ? cards[0].commit : null);
   if (landed || cards.length > 0 && cards.every((card) => card.status === "completed")) {
     const where = data.chain?.landedOn ?? "main";
-    const head = `Landed on ${where}${landed ? ` as ${landed.slice(0, 7)}` : ""}.`;
-    if (tally.yours > 0) return { text: `${head} Your turn: ${checks(tally.yours)} on ${where}.`, yourTurn: true };
-    return { text: `${head} Nothing left for you.`, yourTurn: false };
+    const head = words.nextLanded(where, landed ? landed.slice(0, 7) : null);
+    if (tally3.yours > 0) return { text: words.nextYourTurnOn(head, tally3.yours, where), yourTurn: true };
+    return { text: words.nextNothingLeft(head), yourTurn: false };
   }
   const stopped = cards.find((card) => card.stopReason);
   if (stopped?.stopReason) {
     const step = stopNextStep(stopped.stopReason);
-    return { text: `Stopped on ${stopped.displayId}. Your turn: ${step ?? `${stopped.stopReason}. Read it below, then Continue.`}`, yourTurn: true };
+    return { text: words.nextStopped(stopped.displayId, step ?? words.nextReadThenContinue(stopped.stopReason)), yourTurn: true };
   }
   const mergeCard3 = cards.find((card) => card.isParent) ?? cards[cards.length - 1];
   const headline = data.state.kind === "chain" ? data.state.chain.headline : data.state.card.headline;
   if (headline === "Ready to merge") {
-    return { text: `Ready to merge. Your turn: Merge & Complete on ${mergeCard3?.displayId ?? "the card"}.`, yourTurn: true };
+    return { text: words.nextReady(mergeCard3?.displayId ?? null), yourTurn: true };
   }
   if (holds > 0) {
-    return { text: `Your turn: ${checks(holds)} before the merge, then Merge & Complete on ${mergeCard3?.displayId ?? "the card"}.`, yourTurn: true };
+    return { text: words.nextHolds(holds, mergeCard3?.displayId ?? null), yourTurn: true };
   }
-  const onRalph = cards.find((card) => card.where.startsWith("On Vezir")) ?? cards.find((card) => card.status !== "completed" && !card.isParent);
-  return { text: onRalph ? `Vezir is still on ${onRalph.displayId}.` : headline, yourTurn: false };
+  const onRalph = cards.find((card) => card.onVezir ?? card.where.startsWith("On Vezir")) ?? cards.find((card) => card.status !== "completed" && !card.isParent);
+  return { text: onRalph ? words.nextStillOn(onRalph.displayId) : words.headline[headline], yourTurn: false };
 }
 var SELF_FIX_PHASES = /* @__PURE__ */ new Set(["verify-fix", "chain-resolve"]);
 function selfFixesOf(row, displayId, events) {
@@ -41219,7 +42303,7 @@ function selfFixesOf(row, displayId, events) {
     if (round.detail.phase === "chain-resolve") {
       out.push({
         kind: "chain-conflict",
-        text: `Solved a chain conflict${inside.length > 0 ? `: ${inside.map((commit) => commit.subject).join("; ")}` : ""}`,
+        text: rc().collect.solvedConflict(inside.map((commit) => commit.subject)),
         commit: inside[0]?.hash ?? null,
         at: round.at
       });
@@ -41282,6 +42366,8 @@ var REPORT_FONT_CSS = REPORT_FONT_FACES.map(
 ).join("");
 
 // ../lib/run-report/render.ts
+var CHAPTER_JUMP_JS = 'document.documentElement.classList.add("js");for(const b of document.querySelectorAll("button.at"))b.disabled=false;document.addEventListener("click",(e)=>{const b=e.target.closest("button.at");const v=b&&b.closest("section").querySelector("video");if(!v)return;v.currentTime=Math.max(0,Number(b.dataset.t)-5);v.play();v.scrollIntoView({block:"nearest"})});';
+var CHAPTER_JUMP_HASH = "sha256-pagaQCxBugNo5Gt+qbk1HOO+qhBj0aUwBkl9pTugR7M=";
 var CSS = `
 :root{color-scheme:dark;--bg:#16140F;--sidebar:#12100C;--card:#1F1C18;--fg:#F6F4EE;--muted:#9A9286;--line:#322E2A;--ink:246,244,238;--ai:#47A3BD;--ai-soft:rgba(71,163,189,.13);--you:#E8B67A;--you-soft:rgba(232,182,122,.12);--you-line:rgba(232,182,122,.42);--bugs:#D8775C;--done:#8FBF9F}
 @media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#F7F6F3;--sidebar:#EFECE5;--card:#FCFAF4;--fg:#221F1C;--muted:#6B645A;--line:#E5DFD3;--ink:10,10,10;--ai:#24627B;--ai-soft:rgba(36,98,123,.10);--you:#9A5B1E;--you-soft:rgba(154,91,30,.10);--you-line:rgba(154,91,30,.40);--bugs:#B5492F;--done:#3E7A57}}
@@ -41331,12 +42417,55 @@ p>.who:first-child{margin-right:8px}
 .meta{font-size:12px;color:var(--muted);margin:0 0 20px}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 6px}
 .top h1{margin:0;flex:1 1 320px}
-.theme{display:inline-flex;gap:2px;flex:none;background:rgba(var(--ink),.04);border:1px solid rgba(var(--ink),.15);border-radius:6px;padding:2px;margin-top:2px}
-.theme input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
-.theme label{font-size:12px;line-height:1;color:var(--muted);padding:5px 10px;border-radius:4px;cursor:pointer;transition:background-color .1s,color .1s}
-.theme label:hover{color:var(--fg)}
-.theme input:checked+label{background:var(--bg);color:var(--fg);box-shadow:0 0 0 1px rgba(var(--ink),.15),0 1px 2px rgba(0,0,0,.05)}
-.theme input:focus-visible+label{outline:2px solid var(--ai);outline-offset:1px}
+.seg{display:inline-flex;gap:2px;flex:none;background:rgba(var(--ink),.04);border:1px solid rgba(var(--ink),.15);border-radius:6px;padding:2px;margin-top:2px}
+.seg input,.pick input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.seg label{font-size:12px;line-height:1;color:var(--muted);padding:5px 10px;border-radius:4px;cursor:pointer;transition:background-color .1s,color .1s}
+.seg label:hover{color:var(--fg)}
+.seg input:checked+label{background:var(--bg);color:var(--fg);box-shadow:0 0 0 1px rgba(var(--ink),.15),0 1px 2px rgba(0,0,0,.05)}
+.seg input:focus-visible+label,.pick input:focus-visible+label{outline:2px solid var(--ai);outline-offset:1px}
+.seg.tiny{margin:0 0 4px}
+.seg.tiny label{font-size:11px;padding:4px 8px}
+.bar{background:var(--bg);border-bottom:1px solid var(--line);margin:10px 0 0;padding:8px 0;display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center}
+.bar .seg{margin-top:0;flex-wrap:wrap}
+.pick{display:inline-flex;gap:4px;flex-wrap:wrap}
+.pick label{font:10px/18px "Geist Mono",ui-monospace,Menlo,monospace;padding:0 7px;border-radius:5px;background:var(--sidebar);color:var(--muted);cursor:pointer;border:1px solid transparent}
+.pick label:hover{color:var(--fg)}
+.pick input:checked+label{color:var(--fg);border-color:rgba(var(--ink),.3)}
+a.id{text-decoration:none}
+a.id:hover{color:var(--fg)}
+.filtered-note{display:none}
+.d-before,.d-after{display:none}
+.rev:has(.t-before:checked) .d-diff,.rev:has(.t-after:checked) .d-diff{display:none}
+.rev:has(.t-before:checked) .d-before,.rev:has(.t-after:checked) .d-after{display:block}
+.rev>p{margin:2px 0 0}
+ol.ch{list-style:none;margin:6px 0 0;padding:0;font-size:13px}
+ol.ch>li{display:flex;gap:10px;margin:0;padding:6px 0;border-top:1px solid var(--line)}
+ol.ch>li:first-child{border-top:0}
+ol.ch .at{flex:none;width:38px;font:12px "Geist Mono",ui-monospace,Menlo,monospace;color:var(--muted)}
+ol.ch .body{min-width:0;flex:1}
+ol.ch button.at{appearance:none;background:none;border:0;padding:0;text-align:left;align-self:flex-start;line-height:inherit}
+.js ol.ch button.at{cursor:pointer;color:var(--ai);text-decoration:underline;text-underline-offset:3px}
+.js ol.ch button.at:hover{color:var(--fg)}
+ol.ch button.at:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.with-js,.js .no-js{display:none}
+.js .with-js{display:inline}
+section.card{scroll-margin-top:64px;border-radius:8px}
+section.card:target{animation:hit 1.6s ease-out}
+@keyframes hit{from{background:var(--ai-soft)}to{background:transparent}}
+@media(prefers-reduced-motion:reduce){section.card:target{animation:none;outline:1px solid var(--ai);outline-offset:4px}}
+@media(min-width:601px){.bar{position:sticky;top:0;z-index:2}}
+/* Reader mode and card filter (IDE-921): radios read with :has(), no script. Every
+   rule hides, none shows: without :has() the whole page stays open. Screen only,
+   so print gets all of it. What holds the merge carries no class. */
+@media screen{
+:root:has(#mode-ozet:checked) :is(.r-merge,.r-ayrinti,.r-video):not(.r-ozet){display:none}
+:root:has(#mode-merge:checked) :is(.r-ozet,.r-ayrinti,.r-video):not(.r-merge){display:none}
+:root:has(#mode-ayrinti:checked) :is(.r-ozet,.r-merge,.r-video):not(.r-ayrinti){display:none}
+:root:has(#mode-video:checked) :is(.r-ozet,.r-merge,.r-ayrinti):not(.r-video){display:none}
+:root:has(.pick input:not(#c-all):checked) .filtered-note{display:block}
+section.card:target{display:block!important}
+}
+@media print{.bar{display:none}}
 .mark{display:inline-block;font:500 10.5px/18px "Geist Mono",ui-monospace,Menlo,monospace;padding:0 6px;border:1px solid var(--line);border-radius:6px;color:var(--fg);white-space:nowrap;margin:0 4px 2px 0}
 section.summary-video{margin:16px 0 12px}
 .cost table{table-layout:fixed}
@@ -41381,8 +42510,6 @@ details[open]>summary::before{transform:rotate(90deg)}
 :root{--chevron:url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E")}
 details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0}
 details>summary{font-size:13px}
-details.evidence{border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0 0;margin:28px 0 0}
-.evidence>summary{font-size:15px;font-weight:600;line-height:1.35}
 .item{border-top:1px solid var(--line);padding:8px 0}.item:first-of-type{border-top:0}
 del{color:var(--muted);text-decoration:line-through}ins{text-decoration:none;font-weight:600}
 @media(max-width:600px){
@@ -41398,11 +42525,11 @@ dl.facts dd{border-top:0;padding-top:0}
 .rows tr{border-bottom:1px solid var(--line);padding:6px 0}
 .rows td{border:0;padding:2px 0;overflow-wrap:anywhere}
 .rows td[data-label]::before{content:attr(data-label);display:block;font:500 10.5px "Geist Mono",ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.evidence details{padding:6px 10px}
+main details{padding:6px 10px}
 }
 `;
-function plainRefs(text4) {
-  return text4.replace(/\[\[([A-Z][A-Z0-9]*-\d+)([^\]\n]*)\]\]/g, "$1$2").replace(/\[\[(?=[A-Z][A-Z0-9]*-\d+)/g, "");
+function plainRefs(text5) {
+  return text5.replace(/\[\[([A-Z][A-Z0-9]*-\d+)([^\]\n]*)\]\]/g, "$1$2").replace(/\[\[(?=[A-Z][A-Z0-9]*-\d+)/g, "");
 }
 function wordDiffHtml(before, after) {
   const a = before.split(/(\s+)/).filter((token) => token !== "");
@@ -41436,79 +42563,83 @@ function wordDiffHtml(before, after) {
   while (j2 < b2.length) push("ins", b2[j2++]);
   return out.join("");
 }
-var GAP_GROUP_TITLE = {
-  yours: "Your turn",
-  "before-merge": "Read before Merge",
-  "after-merge": "After merge",
-  info: "Not in this file"
-};
 var STOP_CAUSE_ORDER = ["you", "conflict", "ralph", "environment"];
-var GAP_HEADINGS = {
-  "ui-text-only": "On-screen items with only text evidence",
-  "ticked-by-you": "Ticked by a person, not by a run",
-  unticked: "Not ticked: still open or left to you",
-  "core-revision": "Core-flow items Vezir reworded",
-  unverifiable: "Items Vezir could not verify, now yours",
-  "setup-parked": "Items Vezir parked, now yours",
-  "ralph-set-up": "Vezir set up",
-  "accepted-decision": "Decisions Vezir took for you",
-  revision: "Test items Vezir reworded",
-  "video-removed": "Recordings no longer on disk",
-  "video-left-out": "Recordings not in this file (past the size limit), still on the card",
-  "screenshot-missing": "Screenshots whose file is gone"
-};
-var GAP_ORDER = Object.keys(GAP_HEADINGS);
-var WHO_LABEL = { ideafy: "IDEAFY", you: "YOU" };
-var STATUS_LABEL = { passed: "Passed", failed: "Failed", manual: "Manual" };
-var THEME_PICKER = `<div class="theme" role="radiogroup" aria-label="Theme">` + [
-  ["auto", "Auto"],
-  ["night", "Night"],
-  ["day", "Day"]
-].map(([value, label2]) => `<input type="radio" name="theme" id="theme-${value}"${value === "auto" ? " checked" : ""}><label for="theme-${value}">${label2}</label>`).join("") + `</div>`;
+var GAP_ORDER = Object.keys(reportCopy("en").html.gapHeading);
+function text3(value) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function themePicker() {
+  const words = rc().html;
+  return `<div class="seg theme" role="radiogroup" aria-label="${words.themeLabel}">` + [
+    ["auto", words.themeAuto],
+    ["night", words.themeNight],
+    ["day", words.themeDay]
+  ].map(([value, label2]) => `<input type="radio" name="theme" id="theme-${value}"${value === "auto" ? " checked" : ""}><label for="theme-${value}">${label2}</label>`).join("") + `</div>`;
+}
 function idPill(esc2, displayId) {
-  return `<span class="id">${esc2(displayId)}</span>`;
+  const anchor = cardAnchors?.get(displayId);
+  return anchor ? `<a class="id" href="#${anchor}">${esc2(displayId)}</a>` : `<span class="id">${esc2(displayId)}</span>`;
+}
+var cardAnchors = null;
+function cardAttr(displayId) {
+  const anchor = displayId && cardFilterOn ? cardAnchors?.get(displayId) : null;
+  return anchor ? ` data-card="${anchor}"` : "";
+}
+var cardFilterOn = false;
+var revCount = 0;
+function revHtml(esc2, before, after, why) {
+  const words = rc().html;
+  const name = `rev-${revCount++}`;
+  const pick3 = (kind, label2) => `<input type="radio" name="${name}" id="${name}-${kind}" class="t-${kind}"${kind === "diff" ? " checked" : ""}><label for="${name}-${kind}">${label2}</label>`;
+  return `<div class="rev"><div class="seg tiny" role="radiogroup" aria-label="${words.revLabel}">${pick3("diff", words.revDiff)}${pick3("before", words.revBefore)}${pick3("after", words.revAfter)}</div><div class="d-diff">${wordDiffHtml(before, after)}</div><div class="d-before">${before}</div><div class="d-after">${after}</div>${why ? `<p class="small muted">${words.labelWhy} ${esc2(why)}</p>` : ""}</div>`;
+}
+function clock(seconds) {
+  const whole = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 function idPills(esc2, ids) {
   return ids.map((id) => idPill(esc2, id)).join(" ");
 }
-function pillRow(esc2, displayId, body) {
-  return `<li class="r">${idPill(esc2, displayId)}<span class="body">${body}</span></li>`;
+function pillRow(esc2, displayId, body, filtered = true) {
+  return `<li class="r"${filtered ? cardAttr(displayId) : ""}>${idPill(esc2, displayId)}<span class="body">${body}</span></li>`;
 }
-function withChips(esc2, text4) {
-  const at = itemTokensStart(text4);
-  if (at >= text4.length) return esc2(text4);
-  const tokens = text4.slice(at).match(/\[(ui|manual|after-merge)\]/gi) ?? [];
+function withChips(esc2, text5) {
+  const at = itemTokensStart(text5);
+  if (at >= text5.length) return esc2(text5);
+  const tokens = text5.slice(at).match(/\[(ui|manual|after-merge)\]/gi) ?? [];
   const chips = tokens.map((token) => {
     const kind = token.slice(1, -1).toLowerCase();
-    const { title, svg } = ITEM_CHIPS[kind];
+    const { svg } = ITEM_CHIPS[kind];
+    const title = rc().html.chip[kind];
     const inline = svg.replace(/ xmlns="[^"]*"/, "");
     return `<span class="chip ${kind}" title="${esc2(title)}" aria-hidden="true">${inline}</span><span class="tok">${esc2(token)}</span>`;
   });
-  return `${esc2(text4.slice(0, at))} ${chips.join("")}`;
+  return `${esc2(text5.slice(0, at))} ${chips.join("")}`;
 }
-function pillCodes(html) {
-  return html.replace(/\b[A-Z][A-Z0-9]*-\d+\b/g, (code) => `<span class="id">${code}</span>`);
+function pillCodes(html3) {
+  return html3.replace(/\b[A-Z][A-Z0-9]*-\d+\b/g, (code) => `<span class="id">${code}</span>`);
 }
-function segmentsHtml(esc2, segments) {
-  return segments.map((segment) => segment.tone ? `<span class="${segment.tone}">${pillCodes(esc2(segment.text))}</span>` : pillCodes(esc2(segment.text))).join("");
+function segmentsHtml(esc2, segments2) {
+  return segments2.map((segment) => segment.tone ? `<span class="${segment.tone}">${pillCodes(esc2(segment.text))}</span>` : pillCodes(esc2(segment.text))).join("");
 }
 function tallyOf(data) {
   return data.state.kind === "chain" ? data.state.chain.tally : data.state.card.tally;
 }
 var WHY_SHOWN = 140;
 function whyHtml(esc2, reason) {
-  if (reason.length <= WHY_SHOWN) return ` <span class="small muted">\u2014 why: ${esc2(reason)}</span>`;
+  const words = rc().html;
+  if (reason.length <= WHY_SHOWN) return ` <span class="small muted">\u2014 ${words.why}: ${esc2(reason)}</span>`;
   const head = reason.slice(0, WHY_SHOWN);
   const cut = Math.max(head.lastIndexOf(": "), head.lastIndexOf(". "));
   const at = cut > 20 ? cut : head.lastIndexOf(" ");
-  return ` <span class="small muted">\u2014 why: ${esc2(reason.slice(0, at).replace(/[:.]$/, ""))}.</span> <details class="why"><summary>What the run said</summary><p class="small muted">${esc2(reason.slice(at + 1).trim())}</p></details>`;
+  return ` <span class="small muted">\u2014 ${words.why}: ${esc2(reason.slice(0, at).replace(/[:.]$/, ""))}.</span> <details class="why"><summary>${words.whatRunSaid}</summary><p class="small muted">${esc2(reason.slice(at + 1).trim())}</p></details>`;
 }
 function checkRowHtml(esc2, line, single, why, note) {
   const reason = why(line);
   const raw = line.item.checklistText;
   const tokens = raw ? raw.slice(itemTokensStart(raw)).trim() : "";
   const body = `${withChips(esc2, tokens ? `${line.item.sentence} ${tokens}` : line.item.sentence)}${reason ? whyHtml(esc2, reason) : ""}${note ? `<br><span class="small muted">${esc2(note)}</span>` : ""}`;
-  return pillRow(esc2, line.displayId ?? single ?? "", body);
+  return pillRow(esc2, line.displayId ?? single ?? "", body, false);
 }
 function stepsHtml(next, esc2, why) {
   const out = [`<ol class="steps">`];
@@ -41524,36 +42655,37 @@ function stepsHtml(next, esc2, why) {
   }
   return out;
 }
-function yoursSectionHtml(tally, esc2, single, why) {
+function yoursSectionHtml(tally3, esc2, single, why) {
   const out = [];
   const row = (line, note) => checkRowHtml(esc2, line, single, why, note);
-  const titled = showYoursGroupTitles(tally);
-  for (const group of tally.yoursGroups) {
+  const titled = showYoursGroupTitles(tally3);
+  for (const group of tally3.yoursGroups) {
     if (titled) out.push(`<p class="grp">${esc2(group.title)} \xB7 ${group.lines.length}</p>`);
     out.push(`<ul>`, ...group.lines.map((line) => row(line, group.note)), `</ul>`);
   }
-  if (tally.afterMergeLines.length > 0) {
+  if (tally3.afterMergeLines.length > 0) {
     out.push(
-      `<p class="grp">${esc2(AFTER_MERGE_TITLE)} \xB7 ${tally.afterMergeLines.length}</p>`,
-      `<p class="small muted">${esc2(AFTER_MERGE_WAIT_NOTE)}</p>`,
+      `<p class="grp">${esc2(rc().cardState.afterMergeTitle)} \xB7 ${tally3.afterMergeLines.length}</p>`,
+      `<p class="small muted">${esc2(rc().tally.afterMergeWaitNote)}</p>`,
       `<ul>`,
-      ...tally.afterMergeLines.map((line) => row(line, null)),
+      ...tally3.afterMergeLines.map((line) => row(line, null)),
       `</ul>`
     );
   }
   return out;
 }
 function cardStateHtml(data, esc2) {
-  const out = [`<h2>Card state</h2>`];
+  const words = rc().html;
+  const out = [`<h2>${esc2(words.cardState)}</h2>`];
   const card = data.state?.kind === "card" ? data.state.card : null;
-  const tally = tallyOf(data);
+  const tally3 = tallyOf(data);
   const list2 = (title, lines2, cls = "") => {
     if (lines2.length === 0) return;
     out.push(`<h4>${esc2(title)} \xB7 ${lines2.length}</h4><ul${cls ? ` class="${cls}"` : ""}>`);
     for (const line of lines2.slice(0, 8)) out.push(line.startsWith("<li") ? line : `<li>${line}</li>`);
     out.push(`</ul>`);
     if (lines2.length > 8) {
-      out.push(`<details><summary>+${lines2.length - 8} more</summary><ul>`);
+      out.push(`<details><summary>${esc2(words.more(lines2.length - 8))}</summary><ul>`);
       for (const line of lines2.slice(8)) out.push(line.startsWith("<li") ? line : `<li>${line}</li>`);
       out.push(`</ul></details>`);
     }
@@ -41566,15 +42698,15 @@ function cardStateHtml(data, esc2) {
   };
   const pointer = () => {
     const parts = [];
-    if (tally.yours > 0) parts.push(`${YOURS_TITLE} \xB7 ${tally.yours}`);
-    if (tally.afterMerge > 0) parts.push(`${AFTER_MERGE_TITLE} \xB7 ${tally.afterMerge}`);
-    if (parts.length > 0) out.push(`<p class="small muted">${esc2(parts.join(", "))}: in Your turn above.</p>`);
+    if (tally3.yours > 0) parts.push(`${rc().tally.yoursTitle} \xB7 ${tally3.yours}`);
+    if (tally3.afterMerge > 0) parts.push(`${rc().cardState.afterMergeTitle} \xB7 ${tally3.afterMerge}`);
+    if (parts.length > 0) out.push(`<p class="small muted">${esc2(words.inYourTurn(parts.join(", ")))}</p>`);
   };
-  const headline = (text4, detail) => (
+  const headline = (text5, detail) => (
     // Rust is for a real failure: "Merged" and "Not ready to merge" are states, not failures.
-    `<p><strong${text4 === "Ready to merge" ? ' class="ok"' : ""}>${esc2(text4)}</strong>${detail ? ` \xB7 ${esc2(detail)}` : ""}</p>`
+    `<p><strong${text5 === "Ready to merge" ? ' class="ok"' : ""}>${esc2(rc().collect.headline[text5])}</strong>${detail ? ` \xB7 ${esc2(detail)}` : ""}</p>`
   );
-  const aiLine = (text4) => `<p class="small muted"><span class="who ai">AI SUMMARY</span> ${esc2(text4)}</p>`;
+  const aiLine = (text5) => `<p class="small muted"><span class="who ai">${words.aiSummary}</span> ${esc2(text5)}</p>`;
   let hasAi = false;
   if (data.state.kind === "chain") {
     const chain = data.state.chain;
@@ -41582,17 +42714,17 @@ function cardStateHtml(data, esc2) {
     out.push(`<p class="num">${esc2(chain.counts)}</p>`);
     out.push(`<p class="small muted">${esc2(chainScopeLine(chain.cards.length))}</p>`);
     const itemLine = (line) => line.item ? pillRow(esc2, line.displayId, esc2(line.sentence)) : esc2(line.sentence);
-    list2("Problems", chain.problems.map(itemLine), "bad");
+    list2(words.problems, chain.problems.map(itemLine), "bad");
     pointer();
     const byCard = chainWatchOutGroups(chain).find((group) => group.key === "notes")?.byCard ?? [];
     if (byCard.length > 0) {
       const total = byCard.reduce((sum, entry) => sum + entry.notes.length, 0);
       out.push(
-        `<details class="caveats"><summary>Notes from the runs \xB7 ${total} in ${byCard.length} card${byCard.length === 1 ? "" : "s"}</summary>`
+        `<details class="caveats"><summary>${esc2(words.notesFromRuns(total, byCard.length))}</summary>`
       );
       for (const entry of byCard) {
         out.push(
-          `<details><summary>${idPill(esc2, entry.displayId)} ${entry.notes.length} note${entry.notes.length === 1 ? "" : "s"}</summary><ul>`,
+          `<details><summary>${idPill(esc2, entry.displayId)} ${esc2(words.notes(entry.notes.length))}</summary><ul>`,
           ...entry.notes.map(
             (note) => `<li>${note.sentence ? `${esc2(note.sentence)}<br>` : ""}<span class="muted">${esc2(note.note)}</span></li>`
           ),
@@ -41601,12 +42733,12 @@ function cardStateHtml(data, esc2) {
       }
       out.push(`</details>`);
     }
-    out.push(`<div class="t"><table><thead><tr><th>Card</th><th>Checks</th></tr></thead><tbody>`);
+    out.push(`<div class="t"><table><thead><tr><th>${words.cardCol}</th><th>${words.checksCol}</th></tr></thead><tbody>`);
     for (const row of chain.cards) {
       const ai = data.state.aiSummary[row.id];
       if (ai) hasAi = true;
       out.push(
-        `<tr><td>${idPill(esc2, row.displayId)}${row.isParent ? ' <span class="muted small">final test</span>' : ""} ${esc2(row.title)}${ai ? aiLine(ai) : ""}</td><td class="num mono">${esc2(row.counts)}</td></tr>`
+        `<tr><td>${idPill(esc2, row.displayId)}${row.isParent ? ` <span class="muted small">${words.finalTest}</span>` : ""} ${esc2(row.title)}${ai ? aiLine(ai) : ""}</td><td class="num mono">${esc2(row.counts)}</td></tr>`
       );
     }
     out.push(`</tbody></table></div>`);
@@ -41614,38 +42746,39 @@ function cardStateHtml(data, esc2) {
     out.push(headline(card.headline, card.headlineDetail));
     if (card.headlineNote) out.push(`<p class="small muted">${esc2(card.headlineNote)}</p>`);
     out.push(`<p class="num">${esc2(card.counts)}</p>`);
-    if (card.lastRun) out.push(`<p class="small muted">Last run: ${esc2(card.lastRun)}</p>`);
+    if (card.lastRun) out.push(`<p class="small muted">${esc2(words.lastRun(card.lastRun))}</p>`);
     if (data.state.aiSummary) {
       hasAi = true;
       out.push(aiLine(data.state.aiSummary));
     }
-    list2("Problems", card.problems.map((item) => esc2(item.sentence)), "bad");
+    list2(words.problems, card.problems.map((item) => esc2(item.sentence)), "bad");
     pointer();
     notes(card.passedButTitle, [
       // The code check (IDE-788) beside the agent's own caveat, as get_test_report joins them (IDE-771).
       ...card.passedBut.map((item) => {
-        const note = [item.caveat, item.codeCaveat].filter(Boolean).join(". ");
+        const note = [item.caveat ? caveatText(item.caveat) : null, item.codeCaveat].filter(Boolean).join(". ");
         return `${esc2(item.sentence)}${note ? ` <span class="muted">\u2014 ${esc2(note)}</span>` : ""}`;
       }),
       ...card.runNotes.map((note) => esc2(note))
     ]);
   }
   out.push(
-    `<p class="small muted">The lines above come from the runs by rule, not by AI.${hasAi ? " Lines marked AI summary were written by AI from the state above." : ""}</p>`
+    `<p class="small muted">${esc2(words.byRule)}${hasAi ? esc2(words.byRuleAi) : ""}</p>`
   );
   return out;
 }
 function executiveHtml(data, esc2) {
-  const exec = data.executive;
-  if (!exec) return { lead: [], watch: [], facts: [] };
-  const by = `<p class="by"><span class="who ai">WRITTEN BY AI</span></p>`;
-  const lead = exec.ai?.delivered ? [`<p class="lead">${esc2(exec.ai.delivered)}</p>`, by] : [`<p class="small muted">AI summary not written yet.</p>`];
+  const exec3 = data.executive;
+  if (!exec3) return { lead: [], watch: [], facts: [] };
+  const words = rc().html;
+  const by = `<p class="by"><span class="who ai">${words.writtenByAi}</span></p>`;
+  const lead = exec3.ai?.delivered ? [`<p class="lead">${esc2(exec3.ai.delivered)}</p>`, by] : [`<p class="small muted">${esc2(words.aiNotYet)}</p>`];
   const lines2 = [];
   if (data.state?.kind === "chain") {
     for (const group of chainWatchOutGroups(data.state.chain)) {
       const pills = group.cards.map((card) => `<span class="id">${esc2(card.displayId)}${card.count > 1 ? ` \xB7 ${card.count}` : ""}</span>`).join(" ");
       lines2.push(
-        group.byCard ? `<li><strong>${esc2(group.title)}</strong> <span class="muted">${esc2(group.detail ?? "")} Listed by card under Card state, in Evidence.</span></li>` : `<li><strong>${esc2(group.title)}</strong>${group.detail ? ` <span class="muted">${esc2(group.detail)}</span>` : ""} ${pills}</li>`
+        group.byCard ? `<li><strong>${esc2(group.title)}</strong> <span class="muted">${esc2(group.detail ?? "")} ${esc2(words.listedByCard)}</span></li>` : `<li><strong>${esc2(group.title)}</strong>${group.detail ? ` <span class="muted">${esc2(group.detail)}</span>` : ""} ${pills}</li>`
       );
     }
   } else if (data.state?.kind === "card") {
@@ -41654,33 +42787,46 @@ function executiveHtml(data, esc2) {
     }
   }
   const watch = [];
-  if (exec.ai?.watch || lines2.length > 0) {
-    watch.push(`<section class="watch"><h2>${esc2(WATCH_OUT_TITLE)}${lines2.length > 0 ? ` \xB7 ${lines2.length}` : ""} <span class="muted small">\xB7 holds nothing back</span></h2>`);
-    if (exec.ai?.watch) watch.push(`<p>${esc2(exec.ai.watch)}</p>`, by);
+  if (exec3.ai?.watch || lines2.length > 0) {
+    watch.push(`<section class="watch"><h2>${esc2(rc().cardState.watchOutTitle)}${lines2.length > 0 ? ` \xB7 ${lines2.length}` : ""} <span class="muted small">${esc2(words.holdsNothing)}</span></h2>`);
+    if (exec3.ai?.watch) watch.push(`<p>${esc2(exec3.ai.watch)}</p>`, by);
     if (lines2.length > 0) watch.push(`<ul>`, ...lines2, `</ul>`);
     watch.push(`</section>`);
   }
   const fact = (title, body) => `<dt>${title}</dt><dd>${body}</dd>`;
   const facts = [
     `<dl class="facts">`,
-    fact("How sure we are", `<p>${exec.sureParts ? segmentsHtml(esc2, exec.sureParts) : esc2(exec.sure)}</p>`),
-    fact("What it fixed on its own", `<p>${exec.selfFixParts ? segmentsHtml(esc2, exec.selfFixParts) : esc2(exec.selfFixes)}</p>`),
+    fact(words.factSure, `<p>${exec3.sureParts ? segmentsHtml(esc2, exec3.sureParts) : esc2(exec3.sure)}</p>`),
+    fact(words.factFixed, `<p>${exec3.selfFixParts ? segmentsHtml(esc2, exec3.selfFixParts) : esc2(exec3.selfFixes)}</p>`),
     // IDE-805: the code's size and the kinds of change to know of; no diff.
-    exec.touchedParts && exec.touchedParts.length > 0 ? fact("What it touched", `<p>${segmentsHtml(esc2, exec.touchedParts)}</p>`) : "",
-    fact("Cost and time", `<p>${esc2(exec.cost)}</p><p>${esc2(exec.interventions)}</p><p class="small muted">${esc2(INTERVENTIONS_NOTE)}</p>`),
+    exec3.touchedParts && exec3.touchedParts.length > 0 ? fact(words.factTouched, `<p>${segmentsHtml(esc2, exec3.touchedParts)}</p>`) : "",
+    fact(words.factCost, `<p>${esc2(exec3.cost)}</p><p>${esc2(exec3.interventions)}</p><p class="small muted">${esc2(interventionsNote())}</p>`),
     `</dl>`
   ];
   return { lead, watch, facts };
 }
 function renderRunReport(data, embed, summary = { state: "none" }, extras = {}) {
+  cardAnchors = new Map(data.cards.map((card, index) => [card.displayId, `card-${index}`]));
+  cardFilterOn = !!data.executive && data.cards.length > 1;
+  revCount = 0;
+  try {
+    return withReportLang(data.lang ?? "en", () => renderRunReportIn(data, embed, summary, extras));
+  } finally {
+    cardAnchors = null;
+    cardFilterOn = false;
+  }
+}
+function renderRunReportIn(data, embed, summary, extras) {
+  const words = rc().html;
   const esc2 = (value) => {
-    let text4 = plainRefs(String(value ?? ""));
-    for (const [folder, stand] of data.redact) text4 = text4.split(folder).join(stand);
-    return text4.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    let text5 = plainRefs(String(value ?? ""));
+    for (const [folder, stand] of data.redact) text5 = text5.split(folder).join(stand);
+    return text5.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   };
-  const time3 = new Intl.DateTimeFormat("en-GB", { timeZone: data.timeZone, hour: "2-digit", minute: "2-digit" });
-  const day = new Intl.DateTimeFormat("en-GB", { timeZone: data.timeZone, day: "numeric", month: "short", year: "numeric" });
-  const dayShort = new Intl.DateTimeFormat("en-GB", { timeZone: data.timeZone, day: "numeric", month: "short" });
+  const locale = rc().locale;
+  const time3 = new Intl.DateTimeFormat(locale, { timeZone: data.timeZone, hour: "2-digit", minute: "2-digit" });
+  const day = new Intl.DateTimeFormat(locale, { timeZone: data.timeZone, day: "numeric", month: "short", year: "numeric" });
+  const dayShort = new Intl.DateTimeFormat(locale, { timeZone: data.timeZone, day: "numeric", month: "short" });
   const validDate = (iso) => {
     if (!iso) return null;
     const date4 = new Date(iso);
@@ -41690,27 +42836,34 @@ function renderRunReport(data, embed, summary = { state: "none" }, extras = {}) 
     const date4 = validDate(iso);
     return date4 ? `${day.format(date4)}, ${time3.format(date4)}` : esc2(iso);
   };
-  const cost = (value) => value === null ? "not reported" : `$${value.toFixed(2)}`;
-  const who = (value) => `<span class="who ${value === "ideafy" ? "ai" : "you"}">${WHO_LABEL[value]}</span>`;
+  const cost = (value) => value === null ? words.costNotReported : `$${value.toFixed(2)}`;
+  const who = (value) => `<span class="who ${value === "ideafy" ? "ai" : "you"}">${words.who[value]}</span>`;
+  const evidenceWord = (value) => value ? words.evidence[value] ?? value : "";
+  const filterCss = cardFilterOn ? `@media screen{${data.cards.map((_2, index) => `:root:has(#c-${index}:checked) [data-card]:not([data-card="card-${index}"])`).join(",")}{display:none}}` : "";
   const parts = [];
+  const hasChapters = [summary, ...extras.cardSummaries ?? []].some((video3) => "chapters" in video3 && (video3.chapters?.length ?? 0) > 0);
   parts.push(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; media-src data:; font-src data:; style-src 'unsafe-inline'"><meta name="referrer" content="no-referrer"><title>Vezir report \xB7 ${esc2(data.code)}</title><style>${REPORT_FONT_CSS}${CSS}</style></head><body><main>`
+    `<!doctype html><html lang="${data.lang ?? "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; media-src data:; font-src data:; style-src 'unsafe-inline'${hasChapters ? `; script-src '${CHAPTER_JUMP_HASH}'` : ""}"><meta name="referrer" content="no-referrer"><title>${esc2(words.docTitle(data.code))}</title><style>${REPORT_FONT_CSS}${CSS}${filterCss}</style></head><body><main>`
   );
-  const scope = data.chain ? `Chain of ${data.cards.length} card${data.cards.length === 1 ? "" : "s"}` : "Single card";
+  const scope = data.chain ? words.scopeChain(data.cards.length) : words.scopeSingle;
   const chainNext = data.state?.kind === "chain" ? chainNextSteps(data.state.chain) : null;
-  const verdict = chainNext ? chainNext.title : data.state?.kind === "card" ? data.state.card.headline : null;
+  const verdict = chainNext ? chainNext.title : data.state?.kind === "card" ? rc().collect.headline[data.state.card.headline] : null;
   if (data.executive && verdict) {
     parts.push(
-      `<header class="top"><p class="kicker">Vezir report \xB7 ${esc2(data.title)}</p>${THEME_PICKER}</header>`,
+      `<header class="top"><p class="kicker">${esc2(words.kicker(data.title))}</p>${themePicker()}</header>`,
       `<h1>${pillCodes(esc2(verdict))}</h1>`
     );
   } else {
-    parts.push(`<header class="top"><h1>Vezir report: ${esc2(data.title)}</h1>${THEME_PICKER}</header>`);
+    parts.push(`<header class="top"><h1>${esc2(words.plainTitle(data.title))}</h1>${themePicker()}</header>`);
   }
   const nextLine = data.next ? `<p class="next${data.next.yourTurn ? " you" : ""}">${pillCodes(esc2(data.next.text))}</p>` : "";
-  const diffOf = (text4) => {
-    const at = text4.indexOf(" \u2192 ");
-    return at < 0 ? esc2(text4) : wordDiffHtml(esc2(text4.slice(0, at)), esc2(text4.slice(at + 3)));
+  const diffOf = (gap) => {
+    const decision = data.decisions.find(
+      (entry) => entry.displayId === gap.displayId && entry.newText != null && `${entry.originalText ?? entry.question} \u2192 ${entry.newText}`.trim() === gap.text
+    );
+    if (decision) return revHtml(esc2, esc2(decision.originalText ?? decision.question), esc2(decision.newText), gap.why ?? decision.recommended);
+    const at = gap.text.indexOf(" \u2192 ");
+    return at < 0 ? esc2(gap.text) : revHtml(esc2, esc2(gap.text.slice(0, at)), esc2(gap.text.slice(at + 3)), gap.why);
   };
   const gapList = (group) => {
     const out = [];
@@ -41718,18 +42871,19 @@ function renderRunReport(data, embed, summary = { state: "none" }, extras = {}) 
       if (kind === "unticked") continue;
       const list2 = data.gaps.filter((gap) => gap.kind === kind && (gap.group ?? "before-merge") === group);
       if (list2.length === 0) continue;
-      const heading = group === "yours" ? "[manual] items left to you" : GAP_HEADINGS[kind];
+      const heading = group === "yours" ? words.manualLeft : words.gapHeading[kind];
       out.push(`<h4>${esc2(heading)} (${list2.length})</h4><ul>`);
       for (const gap of list2) {
-        const text4 = kind === "revision" || kind === "core-revision" ? diffOf(gap.text) : withChips(esc2, gap.text);
-        const why = gap.why ? ` <span class="small muted">\u2014 why: ${esc2(gap.why)}</span>` : "";
-        out.push(pillRow(esc2, gap.displayId, `${text4}${why}`));
+        const reworded = (kind === "revision" || kind === "core-revision") && gap.text.includes(" \u2192 ");
+        const text5 = reworded ? diffOf(gap) : withChips(esc2, gap.text);
+        const why = gap.why && !reworded ? ` <span class="small muted">\u2014 ${words.why}: ${esc2(gap.why)}</span>` : "";
+        out.push(pillRow(esc2, gap.displayId, `${text5}${why}`));
       }
       out.push(`</ul>`);
     }
     return out;
   };
-  const tally = tallyOf(data);
+  const tally3 = tallyOf(data);
   const reasonOf = (line) => {
     const key2 = stripItemTokens(line.item.checklistText).toLowerCase();
     const gap = data.gaps.find(
@@ -41739,314 +42893,357 @@ function renderRunReport(data, embed, summary = { state: "none" }, extras = {}) 
   };
   const single = data.cards.length === 1 ? data.cards[0].displayId : null;
   const stepped = data.executive && chainNext && chainNext.steps.length > 0 ? chainNext : null;
-  const turnBody = stepped ? stepsHtml(stepped, esc2, reasonOf) : yoursSectionHtml(tally, esc2, single, reasonOf);
-  const readyNoChecks = tally.yours === 0 && data.next?.yourTurn && !data.chain?.mergedCommit;
+  const turnBody = stepped ? stepsHtml(stepped, esc2, reasonOf) : yoursSectionHtml(tally3, esc2, single, reasonOf);
+  const readyNoChecks = tally3.yours === 0 && data.next?.yourTurn && !data.chain?.mergedCommit;
   const yourMove = stepped ? stepped.steps[0].yours : false;
-  const turnTitle = tally.yours > 0 ? `${GAP_GROUP_TITLE.yours} \xB7 ${tally.yours}` : readyNoChecks ? `${GAP_GROUP_TITLE.yours} \xB7 Merge` : stepped ? yourMove ? GAP_GROUP_TITLE.yours : "What happens next" : AFTER_MERGE_TITLE;
-  const yoursHtml = turnBody.length > 0 ? [`<div class="${tally.yours > 0 || readyNoChecks || yourMove ? "turn" : "exec"}"><h2>${esc2(turnTitle)}</h2>`, ...turnBody, `</div>`] : [];
+  const turnTitle = tally3.yours > 0 ? `${words.gapGroup.yours} \xB7 ${tally3.yours}` : readyNoChecks ? `${words.gapGroup.yours} \xB7 ${words.turnMerge}` : stepped ? yourMove ? words.gapGroup.yours : words.whatNext : rc().cardState.afterMergeTitle;
+  const yoursHtml = turnBody.length > 0 ? [`<div class="${tally3.yours > 0 || readyNoChecks || yourMove ? "turn" : "exec"}"><h2>${esc2(turnTitle)}</h2>`, ...turnBody, `</div>`] : [];
+  const chaptersHtml = (chapters) => {
+    if (!chapters || chapters.length === 0) return "";
+    const rows = chapters.map((chapter) => {
+      const tone = chapter.status === "passed" ? "ok" : chapter.status === "failed" ? "bad" : "muted";
+      return `<li${cardAttr(chapter.displayId)}><button class="at" type="button" disabled data-t="${Math.max(0, Math.floor(chapter.at))}">${clock(chapter.at)}</button>${idPill(esc2, chapter.displayId)}<span class="body">${esc2(stripItemTokens(chapter.item))} \xB7 <span class="${tone}">${esc2(chapter.result)}</span>${chapter.still ? ` <span class="muted">\xB7 ${esc2(words.chapterNoRecording)}</span>` : ""}</span></li>`;
+    });
+    return `<div class="r-video"><p class="grp">${esc2(words.inThisVideo)}</p><ol class="ch">${rows.join("")}</ol><p class="small muted"><span class="no-js">${esc2(words.chaptersNote)}</span><span class="with-js">${esc2(words.chaptersNoteJump)}</span></p></div>`;
+  };
   const summaryVideoHtml = [];
   if (summary.state === "in-file") {
-    const seconds = Math.round(summary.durationSec);
-    const length = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
     summaryVideoHtml.push(
-      `<section class="summary-video"><h4>Summary video \xB7 ${length}</h4><video controls playsinline preload="metadata" src="${summary.src}"></video><p class="small muted">${(summary.bytes / (1024 * 1024)).toFixed(1)} MB. Its moments were chosen from the run's data, not by AI.</p></section>`
+      `<section class="summary-video"><h4>${esc2(words.summaryVideo(clock(Math.round(summary.durationSec))))}</h4><video controls playsinline preload="metadata" src="${summary.src}"></video><p class="small muted">${text3(words.summaryVideoNote((summary.bytes / (1024 * 1024)).toFixed(1)))}</p>${chaptersHtml(summary.chapters)}</section>`
     );
   } else if (summary.state === "not-ready") {
-    summaryVideoHtml.push(`<p class="small muted">Summary video not ready yet: open Ideafy, then download again.</p>`);
+    summaryVideoHtml.push(`<p class="small muted">${esc2(words.summaryNotReady)}</p>`);
   } else if (summary.state === "left-out") {
-    summaryVideoHtml.push(`<p class="small muted">Summary video: left out of the shareable file, on the card.</p>`);
+    summaryVideoHtml.push(`<p class="small muted">${esc2(words.summaryLeftOut)}</p>`);
   }
   const cardVideosHtml = [];
   for (const card of extras.cardSummaries ?? []) {
     if (card.state === "in-file" && card.src) {
+      const body = `<video controls playsinline preload="metadata" src="${card.src}"></video><p class="small muted">${esc2(words.cardSummaryNote(card.displayId, ((card.bytes ?? 0) / (1024 * 1024)).toFixed(1)))}</p>`;
       cardVideosHtml.push(
-        `<details class="summary-video"><summary>Watch ${esc2(card.displayId)} summary</summary><video controls playsinline preload="metadata" src="${card.src}"></video><p class="small muted">${esc2(card.displayId)} summary video \xB7 ${((card.bytes ?? 0) / (1024 * 1024)).toFixed(1)} MB.</p></details>`
+        data.executive ? `<section class="summary-video"${cardAttr(card.displayId)}><h4>${idPill(esc2, card.displayId)} ${esc2(words.cardSummaryTitle)}</h4>${body}${chaptersHtml(card.chapters)}</section>` : `<details class="summary-video"><summary>${esc2(words.watchCardSummary(card.displayId))}</summary>${body}</details>`
       );
     } else if (card.state === "left-out") {
-      cardVideosHtml.push(`<p class="small muted">${esc2(card.displayId)} summary video: left out of the shareable file, on the card.</p>`);
+      cardVideosHtml.push(`<p class="small muted"${cardAttr(card.displayId)}>${esc2(words.cardSummaryLeftOut(card.displayId))}</p>`);
     } else {
-      cardVideosHtml.push(`<p class="small muted">${esc2(card.displayId)} summary video not ready yet: download again from the card.</p>`);
+      cardVideosHtml.push(`<p class="small muted"${cardAttr(card.displayId)}>${esc2(words.cardSummaryNotReady(card.displayId))}</p>`);
     }
+  }
+  const recordingsHtml = [];
+  for (const card of data.cards) {
+    const count = card.runs.filter((run2) => run2.video?.state === "embedded").length;
+    if (count > 0) recordingsHtml.push(pillRow(esc2, card.displayId, esc2(words.fullRecordingsAt(count))));
   }
   const metaHtml = `<p class="meta">${[
     extras.versionNote ? `<strong>${esc2(extras.versionNote)}</strong>` : null,
     data.projectName ? esc2(data.projectName) : null,
     scope,
     data.chain?.branch ? `<code>${esc2(data.chain.branch)}</code>` : null,
-    `generated ${atFull(data.generatedAt)}`,
-    `times in ${esc2(data.timeZone)}`
+    words.generated(atFull(data.generatedAt)),
+    words.timesIn(esc2(data.timeZone))
   ].filter(Boolean).join(" \xB7 ")}</p>`;
-  const noteHtml2 = `<p class="note">Screenshots and videos may contain sensitive data: check before you share this file. This is Ideafy's own evidence from the runs. No check outside the runs looked at it.</p>`;
-  const summaryHtml = [`<h2>Summary</h2>`];
-  const landed = data.chain?.mergedCommit ? `Landed on ${esc2(data.chain.landedOn ?? "main")} as <code>${esc2(data.chain.mergedCommit.slice(0, 7))}</code>. ` : "";
-  const span = data.firstAt && data.lastAt ? formatMs2(Date.parse(data.lastAt) - Date.parse(data.firstAt)) : null;
+  const noteHtml2 = `<p class="note">${text3(words.shareNote)}</p>`;
+  const summaryHtml = [`<h2>${esc2(words.summary)}</h2>`];
+  const landed = data.chain?.mergedCommit ? words.landed(esc2(data.chain.landedOn ?? "main"), `<code>${esc2(data.chain.mergedCommit.slice(0, 7))}</code>`) : "";
+  const span = data.firstAt && data.lastAt ? formatMs(Date.parse(data.lastAt) - Date.parse(data.firstAt)) : null;
   summaryHtml.push(
-    `<p>${landed}${data.totals.runs} run${data.totals.runs === 1 ? "" : "s"}, ${data.totals.stops} stop${data.totals.stops === 1 ? "" : "s"}${span ? `, ${span} from first send to last event` : ""}.</p>`
+    `<p>${landed}${esc2(words.runsStops(data.totals.runs, data.totals.stops, span))}</p>`
   );
   const rowOf = (id) => data.state?.kind === "chain" ? data.state.chain.cards.find((row) => row.id === id) : null;
   const testsCell = (card) => {
     const row = rowOf(card.id);
     if (row) return esc2(row.counts);
-    return card.total > 0 ? `${card.ticked}/${card.total}` : '<span class="muted">none</span>';
+    return card.total > 0 ? `${card.ticked}/${card.total}` : `<span class="muted">${words.none}</span>`;
   };
-  summaryHtml.push(`<div class="t"><table><thead><tr><th>Card</th><th>Where</th><th>Commit</th><th>Tests</th></tr></thead><tbody>`);
+  summaryHtml.push(`<div class="t"><table><thead><tr><th>${words.cardCol}</th><th>${words.whereCol}</th><th>${words.commitCol}</th><th>${words.testsCol}</th></tr></thead><tbody>`);
   for (const card of data.cards) {
     summaryHtml.push(
-      `<tr><td>${idPill(esc2, card.displayId)}${card.isParent ? ' <span class="muted small">parent</span>' : ""}<br>${esc2(card.title)}${card.stopReason ? `<br><span class="small muted">Stopped: ${esc2(card.stopReason)}</span>` : ""}</td><td>${esc2(card.where)}</td><td>${card.commit ? `<code>${esc2(card.commit.slice(0, 7))}</code>` : '<span class="muted">not yet</span>'}</td><td class="num">${testsCell(card)}</td></tr>`
+      `<tr><td>${idPill(esc2, card.displayId)}${card.isParent ? ` <span class="muted small">${words.parent}</span>` : ""}<br>${esc2(card.title)}${card.stopReason ? `<br><span class="small muted">${esc2(words.stoppedReason(card.stopReason))}</span>` : ""}</td><td>${esc2(card.where)}</td><td>${card.commit ? `<code>${esc2(card.commit.slice(0, 7))}</code>` : `<span class="muted">${words.notYet}</span>`}</td><td class="num">${testsCell(card)}</td></tr>`
     );
   }
   summaryHtml.push(`</tbody></table></div>`);
-  const beforeMergeHtml = [`<h2>${GAP_GROUP_TITLE["before-merge"]}</h2>`];
+  const beforeMergeHtml = [`<h2>${esc2(words.gapGroup["before-merge"])}</h2>`];
   const beforeMerge = gapList("before-merge");
   if (beforeMerge.length === 0) {
-    beforeMergeHtml.push(`<p>Nothing the data flags. That is not the same as nothing to check.</p>`);
+    beforeMergeHtml.push(`<p>${esc2(words.nothingFlagged)}</p>`);
   } else {
-    beforeMergeHtml.push(`<p class="small muted">Read from the data, not judged by AI. A passing run proves only what it looked at.</p>`, ...beforeMerge);
+    beforeMergeHtml.push(`<p class="small muted">${esc2(words.readFromData)}</p>`, ...beforeMerge);
   }
   beforeMergeHtml.push(
-    `<p class="small muted">A browser item without the <code>[ui]</code> tag never went through the visual gate, and this version cannot tell which those are.</p>`
+    `<p class="small muted">${words.uiGateNote("<code>[ui]</code>")}</p>`
   );
   const changesHtml = [];
   if (data.cards.some((card) => card.footprint)) {
     changesHtml.push(
-      `<h2>Changes</h2><p class="small muted">From the commits that name each card. Lines are counted over those commits, not net. The diff stays in git.</p>`,
-      `<div class="t rows"><table><thead><tr><th>Card</th><th>Files</th><th>Lines</th><th>Mostly in</th><th>Know before Merge</th></tr></thead><tbody>`
+      `<h2>${esc2(words.changes)}</h2><p class="small muted">${esc2(words.changesNote)}</p>`,
+      `<div class="t rows"><table><thead><tr><th>${words.cardCol}</th><th>${words.filesCol}</th><th>${words.linesCol}</th><th>${words.mostlyInCol}</th><th>${words.knowBeforeCol}</th></tr></thead><tbody>`
     );
     for (const card of data.cards) {
       const print = card.footprint;
-      const cells = !print ? `<td data-label="Files" colspan="4" class="muted">Not readable here: git could not be read.</td>` : print.commits === 0 ? `<td data-label="Files" colspan="4" class="muted">No commit names this card.</td>` : `<td class="num" data-label="Files">${print.files}${print.tests > 0 ? ` <span class="muted">\xB7 ${print.tests} tests</span>` : ""}</td><td class="num" data-label="Lines">+${print.added.toLocaleString("en-US")} \u2212${print.removed.toLocaleString("en-US")} <span class="muted">\xB7 ${print.commits} commit${print.commits === 1 ? "" : "s"}</span></td><td data-label="Mostly in">${print.areas.map((area) => `<code>${esc2(area)}</code>`).join(" ")}</td><td data-label="Know before Merge">${print.flags.length > 0 ? print.flags.map((flag) => `<span class="mark">${esc2(FOOTPRINT_FLAG_LABEL[flag])}</span>`).join(" ") : '<span class="muted">\u2014</span>'}</td>`;
-      changesHtml.push(`<tr><td data-label="Card">${idPill(esc2, card.displayId)}</td>${cells}</tr>`);
+      const cells = !print ? `<td data-label="${words.filesCol}" colspan="4" class="muted">${esc2(words.gitUnreadable)}</td>` : print.commits === 0 ? `<td data-label="${words.filesCol}" colspan="4" class="muted">${esc2(words.noCommitNamesCard)}</td>` : `<td class="num" data-label="${words.filesCol}">${print.files}${print.tests > 0 ? ` <span class="muted">\xB7 ${esc2(words.tests(print.tests))}</span>` : ""}</td><td class="num" data-label="${words.linesCol}">+${print.added.toLocaleString(rc().numberLocale)} \u2212${print.removed.toLocaleString(rc().numberLocale)} <span class="muted">\xB7 ${esc2(words.commits(print.commits))}</span></td><td data-label="${words.mostlyInCol}">${print.areas.map((area) => `<code>${esc2(area)}</code>`).join(" ")}</td><td data-label="${words.knowBeforeCol}">${print.flags.length > 0 ? print.flags.map((flag) => `<span class="mark">${esc2(words.footprintFlag[flag])}</span>`).join(" ") : '<span class="muted">\u2014</span>'}</td>`;
+      changesHtml.push(`<tr><td data-label="${words.cardCol}">${idPill(esc2, card.displayId)}</td>${cells}</tr>`);
     }
     changesHtml.push(`</tbody></table></div>`);
   }
   const stopsHtml = [];
   const stops = data.timeline.filter((row) => row.kind === "stopped");
   if (stops.length > 0) {
-    stopsHtml.push(`<h2>Stops</h2>`);
+    stopsHtml.push(`<h2>${esc2(words.stops)}</h2>`);
     for (const cause of STOP_CAUSE_ORDER) {
       const list2 = stops.filter((row) => (row.cause ?? "ralph") === cause);
       if (list2.length === 0) continue;
-      stopsHtml.push(`<h4>${esc2(STOP_CAUSE_LABEL[cause])} (${list2.length})</h4><ul>`);
+      stopsHtml.push(`<h4>${esc2(stopCauseLabel(cause))} (${list2.length})</h4><ul>`);
       for (const row of list2) {
-        const state = row.resolved ? `<span class="state ok">resolved</span>` : `<span class="state you">open</span>`;
+        const state = row.resolved ? `<span class="state ok">${words.resolved}</span>` : `<span class="state you">${words.open}</span>`;
         stopsHtml.push(
-          `<li class="r">${state}<span>${idPills(esc2, row.cards)}</span><span class="body"><span class="muted num">${atFull(row.at)}</span> \xB7 ${esc2(row.reason)}${row.next ? `<br><span class="small">Next: ${esc2(row.next)}</span>` : ""}</span></li>`
+          `<li class="r">${state}<span>${idPills(esc2, row.cards)}</span><span class="body"><span class="muted num">${atFull(row.at)}</span> \xB7 ${esc2(row.reason)}${row.next ? `<br><span class="small">${esc2(words.next(row.next))}</span>` : ""}</span></li>`
         );
       }
       stopsHtml.push(`</ul>`);
     }
   }
-  const timelineHtml = [`<h2>Timeline</h2>`];
+  const timelineHtml = [`<h2>${esc2(words.timeline)}</h2>`];
   if (data.timeline.length === 0) {
-    timelineHtml.push(`<p class="muted">No timeline: these runs happened before Ideafy kept this record. Test results below still stand.</p>`);
+    timelineHtml.push(`<p class="muted">${esc2(words.noTimeline)}</p>`);
   } else {
     timelineHtml.push(
-      `<details class="timeline"><summary>All ${data.timeline.length} event${data.timeline.length === 1 ? "" : "s"}</summary>`,
-      `<div class="t rows"><table><thead><tr><th>Time</th><th>Card</th><th>What happened</th><th>Who</th></tr></thead><tbody>`
+      `<details class="timeline"><summary>${esc2(words.allEvents(data.timeline.length))}</summary>`,
+      `<div class="t rows"><table><thead><tr><th>${words.timeCol}</th><th>${words.cardCol}</th><th>${words.whatHappenedCol}</th><th>${words.whoCol}</th></tr></thead><tbody>`
     );
     let lastDay = "";
     for (const row of data.timeline) {
       const date4 = validDate(row.at);
       const dayLabel = date4 ? dayShort.format(date4) : "";
-      const clock = date4 ? time3.format(date4) : esc2(row.at);
-      const shown = dayLabel !== lastDay ? `${dayLabel} ${clock}` : clock;
+      const clock2 = date4 ? time3.format(date4) : esc2(row.at);
+      const shown = dayLabel !== lastDay ? `${dayLabel} ${clock2}` : clock2;
       lastDay = dayLabel;
-      const detail = row.reason ? `<br><span class="small">${esc2(row.reason)}</span>${row.resolved ? ' <span class="small ok">resolved</span>' : ""}` : "";
+      const detail = row.reason ? `<br><span class="small">${esc2(row.reason)}</span>${row.resolved ? ` <span class="small ok">${words.resolved}</span>` : ""}` : "";
       const strong = row.kind === "stopped" || row.kind === "merged" || row.kind === "ready" || row.kind === "rolled_back";
       timelineHtml.push(
-        `<tr><td class="num muted" data-label="Time">${shown}</td><td data-label="Card">${idPills(esc2, row.cards)}</td><td data-label="What happened"${row.failed ? ' class="bad"' : ""}>${strong ? `<strong>${esc2(row.text)}</strong>` : esc2(row.text)}${detail}</td><td data-label="Who">${who(row.who)}</td></tr>`
+        `<tr${row.cards.length === 1 ? cardAttr(row.cards[0]) : ""}><td class="num muted" data-label="${words.timeCol}">${shown}</td><td data-label="${words.cardCol}">${idPills(esc2, row.cards)}</td><td data-label="${words.whatHappenedCol}"${row.failed ? ' class="bad"' : ""}>${strong ? `<strong>${esc2(row.text)}</strong>` : esc2(row.text)}${detail}</td><td data-label="${words.whoCol}">${who(row.who)}</td></tr>`
       );
     }
     timelineHtml.push(`</tbody></table></div></details>`);
   }
   const shotsHtml = (shots, alt) => shots.map((shot) => {
-    if (shot.leftOut) return `<p class="small muted">Screenshot ${esc2(shot.file)}: left out of the shareable file, on the card.</p>`;
+    if (shot.leftOut) return `<p class="small muted">${esc2(words.shotLeftOut(shot.file))}</p>`;
     const src = shot.present ? embed(shot) : null;
-    if (!src) return `<p class="small muted">Screenshot ${esc2(shot.file)} is no longer on disk.</p>`;
+    if (!src) return `<p class="small muted">${esc2(words.shotGone(shot.file))}</p>`;
     return `<figure><img loading="lazy" src="${src}" alt="${esc2(shot.caption ?? alt)}">${shot.caption ? `<figcaption>${esc2(shot.caption)}</figcaption>` : ""}</figure>`;
   }).join("");
-  const decisionsHtml = [`<h2>Decisions</h2>`];
+  const decisionsHtml = [`<h2>${esc2(words.decisions)}</h2>`];
   if (data.decisions.length === 0) {
-    decisionsHtml.push(`<p class="muted">Vezir took no decision for you, reworded no test item and handed none over.</p>`);
+    decisionsHtml.push(`<p class="muted">${esc2(words.noDecisions)}</p>`);
   } else {
-    decisionsHtml.push(`<div class="t rows"><table><thead><tr><th>Card</th><th>Kind</th><th>Question or item</th><th>What it took</th></tr></thead><tbody>`);
+    decisionsHtml.push(
+      `<div class="t rows"><table><thead><tr><th>${words.cardCol}</th><th>${words.kindCol}</th><th>${words.questionCol}</th><th>${words.tookCol}</th></tr></thead><tbody>`
+    );
     for (const decision of data.decisions) {
       const couldNotVerify = decision.source === RALPH_UNVERIFIABLE_SOURCE;
       const setupRow = decision.source === RALPH_SETUP_SOURCE;
       const setupState = setupRow ? decision.newText ?? "granted" : "";
-      const kindLabel = setupRow ? setupState.startsWith("parked: ") ? "parked" : setupState.startsWith("done: ") ? "set up" : "setup round" : couldNotVerify ? "could not verify" : decision.source === RALPH_CORE_REVISION_SOURCE ? "core-flow revision" : decision.kind;
-      const why = decision.kind === "revision" && decision.recommended ? `<br><span class="muted">Why:</span> ${esc2(decision.recommended)}` : "";
-      const taken = setupRow ? `<span class="muted">Item:</span> ${withChips(esc2, decision.originalText ?? "")}<br><span class="muted">Setup:</span> ${esc2(decision.recommended)}` + (setupState === "granted" ? "" : `<br><span class="muted">${setupState.startsWith("done: ") ? "Did" : "Why not"}:</span> ${esc2(setupState.replace(/^(done|parked): /, ""))}`) : couldNotVerify ? `<span class="muted">Item:</span> ${withChips(esc2, decision.originalText ?? "")}<br><span class="muted">Why:</span> ${esc2(decision.recommended)}` : decision.kind === "revision" ? `<span class="muted">Change:</span> ${wordDiffHtml(esc2(decision.originalText), esc2(decision.newText))}${why}` : esc2(decision.recommended ?? "the plan's option");
-      const seen = decision.seen ? `<br><span class="small"><span class="muted">Saw:</span> ${esc2(decision.seen)}</span>` : "";
+      const kindLabel = setupRow ? setupState.startsWith("parked: ") ? words.kind.parked : setupState.startsWith("done: ") ? words.kind.setUp : words.kind.setupRound : couldNotVerify ? words.kind.couldNotVerify : decision.source === RALPH_CORE_REVISION_SOURCE ? words.kind.coreRevision : words.kind[decision.kind] ?? decision.kind;
+      const why = decision.kind === "revision" && decision.recommended ? `<br><span class="muted">${words.labelWhy}</span> ${esc2(decision.recommended)}` : "";
+      const taken = setupRow ? `<span class="muted">${words.labelItem}</span> ${withChips(esc2, decision.originalText ?? "")}<br><span class="muted">${words.labelSetup}</span> ${esc2(decision.recommended)}` + (setupState === "granted" ? "" : `<br><span class="muted">${setupState.startsWith("done: ") ? words.labelDid : words.labelWhyNot}:</span> ${esc2(setupState.replace(/^(done|parked): /, ""))}`) : couldNotVerify ? `<span class="muted">${words.labelItem}</span> ${withChips(esc2, decision.originalText ?? "")}<br><span class="muted">${words.labelWhy}</span> ${esc2(decision.recommended)}` : decision.kind === "revision" ? `<span class="muted">${words.labelChange}</span> ${wordDiffHtml(esc2(decision.originalText), esc2(decision.newText))}${why}` : esc2(decision.recommended ?? words.plansOption);
+      const seen = decision.seen ? `<br><span class="small"><span class="muted">${words.labelSaw}</span> ${esc2(decision.seen)}</span>` : "";
       decisionsHtml.push(
-        `<tr><td data-label="Card">${idPill(esc2, decision.displayId)}</td><td data-label="Kind">${esc2(kindLabel)}</td><td data-label="Question or item">${esc2(decision.question)}${decision.stepExcerpt ? `<br><span class="small muted">Plan step: ${esc2(decision.stepExcerpt)}</span>` : ""}</td><td data-label="What it took">${taken}${seen}${shotsHtml(decision.shots, decision.question)}</td></tr>`
+        `<tr${cardAttr(decision.displayId)}><td data-label="${words.cardCol}">${idPill(esc2, decision.displayId)}</td><td data-label="${words.kindCol}">${esc2(kindLabel)}</td><td data-label="${words.questionCol}">${esc2(decision.question)}${decision.stepExcerpt ? `<br><span class="small muted">${esc2(words.planStep(decision.stepExcerpt))}</span>` : ""}</td><td data-label="${words.tookCol}">${taken}${seen}${shotsHtml(decision.shots, decision.question)}</td></tr>`
       );
     }
     decisionsHtml.push(`</tbody></table></div>`);
   }
   const cardStateSection = data.state ? cardStateHtml(data, esc2) : [];
   if (data.executive) {
-    const exec = executiveHtml(data, esc2);
-    parts.push(nextLine, ...exec.lead, ...yoursHtml, ...exec.watch, ...summaryVideoHtml, ...exec.facts, metaHtml, noteHtml2);
-    parts.push(`<details class="evidence"><summary>Evidence</summary>`);
-    parts.push(...beforeMergeHtml, ...changesHtml, ...stopsHtml, ...cardStateSection, ...cardVideosHtml, ...summaryHtml, ...decisionsHtml, ...timelineHtml);
+    const exec3 = executiveHtml(data, esc2);
+    const layer = (cls, html3) => html3.length > 0 ? [`<div class="${cls}">`, ...html3, `</div>`] : [];
+    const radio = (name, id, label2, checked) => `<input type="radio" name="${name}" id="${id}"${checked ? " checked" : ""}><label for="${id}">${label2}</label>`;
+    const modes = [
+      ["ozet", words.modeSummary],
+      ["merge", words.modeMerge],
+      ["ayrinti", words.modeDetail],
+      ["video", words.modeVideos]
+    ];
+    parts.push(
+      nextLine,
+      `<nav class="bar" aria-label="${words.barLabel}"><div class="seg" role="radiogroup" aria-label="${words.modeLabel}">` + modes.map(([id, label2]) => radio("mode", `mode-${id}`, label2, id === "ozet")).join("") + `</div>` + (cardFilterOn ? `<div class="pick" role="radiogroup" aria-label="${words.cardFilterLabel}">${radio("card", "c-all", words.allCards, true)}` + data.cards.map((card, index) => radio("card", `c-${index}`, esc2(card.displayId), false)).join("") + `</div>` : "") + `</nav>`
+    );
+    if (cardFilterOn) parts.push(`<p class="filtered-note small muted">${esc2(words.filteredNote)}</p>`);
+    parts.push(...layer("r-ozet", exec3.lead), ...yoursHtml, ...layer("r-ozet r-merge", exec3.watch));
+    parts.push(...layer("r-ozet r-video", summaryVideoHtml), ...layer("r-ozet", exec3.facts), metaHtml, noteHtml2);
+    parts.push(...layer("r-merge r-ayrinti", beforeMergeHtml), ...layer("r-merge", [...changesHtml, ...stopsHtml, ...cardStateSection, ...summaryHtml]));
+    parts.push(
+      ...layer("r-video", [
+        ...cardVideosHtml.length > 0 ? [`<h2>${esc2(words.cardSummaries)}</h2>`, ...cardVideosHtml] : [],
+        ...recordingsHtml.length > 0 ? [`<h2>${esc2(words.fullRecordings)}</h2>`, `<ul>`, ...recordingsHtml, `</ul>`] : []
+      ])
+    );
+    parts.push(...layer("r-ayrinti", [...decisionsHtml, ...timelineHtml]));
   } else {
     if (nextLine) parts.push(nextLine);
     parts.push(metaHtml, noteHtml2, ...cardStateSection, ...summaryVideoHtml, ...cardVideosHtml, ...summaryHtml, ...yoursHtml);
     parts.push(...beforeMergeHtml, ...changesHtml, ...stopsHtml, ...timelineHtml, ...decisionsHtml);
   }
-  parts.push(`<h2>Cards</h2>`);
+  const layered = !!data.executive;
+  const failedOf = (card) => card.runs[0] ? card.runs[0].items.filter((item) => item.status === "failed") : [];
+  const cardsCls = layered && !data.cards.some((card) => failedOf(card).length > 0) ? ' class="r-merge r-ayrinti"' : "";
+  parts.push(`<h2${cardsCls}>${esc2(words.cards)}</h2>`);
   const itemHtml = (item, run2) => {
-    const impact = item.impact ? ` <span class="${item.impact === "broken" || item.impact === "flaw" ? "bad" : "muted"}">\xB7 ${TEST_REPORT_IMPACT_LABEL[item.impact]}</span>` : "";
-    const label2 = `<span class="${item.status === "passed" ? "ok" : item.status === "failed" ? "bad" : "muted"}">${STATUS_LABEL[item.status]}</span>${impact}`;
+    const impact = item.impact ? ` <span class="${item.impact === "broken" || item.impact === "flaw" ? "bad" : "muted"}">\xB7 ${esc2(words.impact[item.impact] ?? item.impact)}</span>` : "";
+    const label2 = `<span class="${item.status === "passed" ? "ok" : item.status === "failed" ? "bad" : "muted"}">${words.status[item.status]}</span>${impact}`;
     const clips = run2.video?.state === "embedded" ? run2.video.clips : null;
     const second = item.videoAt !== null && clips ? clipTimeOf(item.videoAt, clips) : item.videoAt;
-    const at = second !== null ? ` <span class="small muted num">video ${Math.floor(second / 60)}:${String(Math.floor(second % 60)).padStart(2, "0")}</span>` : "";
+    const at = second !== null ? ` <span class="small muted num">${words.videoAt(`${Math.floor(second / 60)}:${String(Math.floor(second % 60)).padStart(2, "0")}`)}</span>` : "";
     const lines2 = [`<div class="item"><p>${label2} ${item.plainItem ? esc2(item.plainItem) : withChips(esc2, item.item)}${at}</p>`];
     if (item.plainItem) lines2.push(`<p class="small muted">${withChips(esc2, item.item)}</p>`);
-    if (item.note) lines2.push(`<p class="small muted">${esc2(item.note)}</p>`);
-    if (item.status !== "passed" && item.approach) lines2.push(`<p class="small">${esc2(item.approach)}</p>`);
-    if (item.status !== "passed" && item.steps.length > 0) {
-      lines2.push(`<ol class="small">${item.steps.map((step) => `<li>${esc2(step)}</li>`).join("")}</ol>`);
+    if (item.note) lines2.push(`<p class="small muted">${esc2(item.note === MISSING_EVIDENCE_NOTE ? rc().cardState.missingEvidenceNote : item.note)}</p>`);
+    const passed = item.status === "passed";
+    const raw = [];
+    const how = passed ? raw : lines2;
+    if (!passed || extras.rawEvidence) {
+      if (item.approach) how.push(`<p class="small">${esc2(item.approach)}</p>`);
+      if (item.steps.length > 0) how.push(`<ol class="small">${item.steps.map((step) => `<li>${esc2(step)}</li>`).join("")}</ol>`);
+      if (item.expected) how.push(`<p class="small"><span class="muted">${words.labelExpected}</span> ${esc2(item.expected)}</p>`);
     }
-    if (item.status !== "passed" && item.expected) lines2.push(`<p class="small"><span class="muted">Expected:</span> ${esc2(item.expected)}</p>`);
-    if (item.plainObserved) lines2.push(`<p class="small"><span class="muted">Saw:</span> ${esc2(item.plainObserved)}</p>`);
+    if (item.plainObserved) lines2.push(`<p class="small"><span class="muted">${words.labelSaw}</span> ${esc2(item.plainObserved)}</p>`);
     if (item.observed) {
       lines2.push(
-        item.plainObserved ? `<p class="small muted">${esc2(item.observed)}</p>` : `<p class="small"><span class="muted">Saw:</span> ${esc2(item.observed)}</p>`
+        item.plainObserved ? `<p class="small muted">${esc2(item.observed)}</p>` : `<p class="small"><span class="muted">${words.labelSaw}</span> ${esc2(item.observed)}</p>`
       );
     }
     if (item.error) lines2.push(`<p class="small bad">${esc2(item.error)}</p>`);
-    if (item.status !== "passed" && item.command) lines2.push(`<pre>${esc2(item.command)}</pre>`);
-    if (item.status !== "passed" && item.output) lines2.push(`<pre>${esc2(item.output)}</pre>`);
+    if (!passed || extras.rawEvidence) {
+      if (item.command) how.push(`<pre>${esc2(item.command)}</pre>`);
+      if (item.output) how.push(`<pre>${esc2(item.output)}</pre>`);
+    }
+    if (raw.length > 0) lines2.push(`<div class="r-ayrinti">${raw.join("")}</div>`);
     lines2.push(shotsHtml(item.shots, item.item), `</div>`);
     return lines2.join("");
   };
   const videoHtml = (run2) => {
-    const video = run2.video;
-    if (!video) return "";
-    if (video.state === "removed") {
-      return `<p class="small muted">Video removed${video.removedAt ? ` on ${esc2(video.removedAt.slice(0, 10))}` : ""} by the recording rule.</p>`;
+    const video3 = run2.video;
+    if (!video3) return "";
+    if (video3.state === "removed") {
+      return `<p class="small muted">${esc2(words.videoRemoved(video3.removedAt ? video3.removedAt.slice(0, 10) : null))}</p>`;
     }
-    if (video.state === "missing") return `<p class="small muted">Video no longer on disk.</p>`;
-    if (video.state === "left-out") return `<p class="small muted">Video not in this file, still on the card.</p>`;
-    const src = embed(video);
-    if (!src) return `<p class="small muted">Video could not be read.</p>`;
+    if (video3.state === "missing") return `<p class="small muted">${esc2(words.videoMissing)}</p>`;
+    if (video3.state === "left-out") return `<p class="small muted">${esc2(words.videoLeftOut)}</p>`;
+    const src = embed(video3);
+    if (!src) return `<p class="small muted">${esc2(words.videoUnreadable)}</p>`;
     const firstShot = run2.items.flatMap((item) => item.shots).find((shot) => shot.present && !shot.leftOut);
     const poster = firstShot ? embed(firstShot) : null;
-    const size = `${(video.bytes / (1024 * 1024)).toFixed(1)} MB`;
-    const caption = video.clips ? `Screen recording of this run \xB7 MP4 \xB7 idle parts cut \xB7 ${size}.` : `Screen recording of this run \xB7 WebM \xB7 ${size}. A phone that cannot play WebM still shows the screenshots.`;
+    const size = `${(video3.bytes / (1024 * 1024)).toFixed(1)} MB`;
+    const caption = video3.clips ? words.recordingMp4(size) : words.recordingWebm(size);
     return `<video controls playsinline preload="none"${poster ? ` poster="${poster}"` : ""} src="${src}"></video><p class="small muted">${caption}</p>`;
   };
   const checklistHtml = (card) => {
-    if (card.checklist.length === 0) return `<p class="muted small">No checklist.</p>`;
-    const rows = [`<div class="t"><table><thead><tr><th>Item</th><th>Ticked by</th><th>Newest run</th></tr></thead><tbody>`];
+    if (card.checklist.length === 0) return `<p class="muted small">${esc2(words.noChecklist)}</p>`;
+    const rows = [`<div class="t"><table><thead><tr><th>${words.itemCol}</th><th>${words.tickedByCol}</th><th>${words.newestRunCol}</th></tr></thead><tbody>`];
     let heading = "";
     for (const item of card.checklist) {
       if (item.heading !== heading) {
         heading = item.heading;
         rows.push(`<tr><th colspan="3">${esc2(heading)}</th></tr>`);
       }
-      const ticked = !item.checked ? '<span class="muted">not ticked</span>' : item.tickedBy ? who(item.tickedBy) : '<span class="muted">unknown</span>';
-      const newest = item.lastStatus ? `${item.lastStatus === "failed" ? `<span class="bad">${STATUS_LABEL.failed}</span>` : STATUS_LABEL[item.lastStatus]} \xB7 ${esc2(item.lastEvidence)}` : '<span class="muted">no run named it</span>';
+      const ticked = !item.checked ? `<span class="muted">${words.notTicked}</span>` : item.tickedBy ? who(item.tickedBy) : `<span class="muted">${words.unknown}</span>`;
+      const newest = item.lastStatus ? `${item.lastStatus === "failed" ? `<span class="bad">${words.status.failed}</span>` : words.status[item.lastStatus]} \xB7 ${esc2(evidenceWord(item.lastEvidence))}` : `<span class="muted">${words.noRunNamed}</span>`;
       rows.push(`<tr><td>${withChips(esc2, item.text)}</td><td>${ticked}</td><td>${newest}</td></tr>`);
     }
     rows.push(`</tbody></table></div>`);
     return rows.join("");
   };
   const revisionsOf = (card) => data.decisions.filter((decision) => decision.displayId === card.displayId && decision.kind === "revision" && decision.originalText && decision.newText);
-  for (const card of data.cards) {
-    parts.push(`<h3>${idPill(esc2, card.displayId)} ${esc2(card.title)}</h3>`);
+  data.cards.forEach((card, index) => {
+    const failed = failedOf(card);
+    const newest = card.runs[0];
+    const rest = layered ? ' class="r-merge r-ayrinti"' : "";
+    const sectionCls = layered && failed.length === 0 ? "card r-merge r-ayrinti" : "card";
+    parts.push(`<section class="${sectionCls}" id="card-${index}"${cardAttr(card.displayId)}>`);
+    parts.push(`<h3><span class="id">${esc2(card.displayId)}</span> ${esc2(card.title)}</h3>`);
     parts.push(`<p class="small muted">${esc2(card.where)}${card.commit ? ` \xB7 <code>${esc2(card.commit.slice(0, 7))}</code>` : ""}</p>`);
+    if (failed.length > 0) {
+      parts.push(`<h4>${esc2(words.failedNewest(failed.length))}</h4>`);
+      for (const item of failed) parts.push(itemHtml(item, newest));
+    }
+    parts.push(`<div${rest}>`);
     if (card.chainRegression) parts.push(`<p class="small">${esc2(card.chainRegression)}</p>`);
     if (card.selfFixes === null) {
-      parts.push(`<p class="small muted">What Vezir fixed on its own is not readable here: no git history for this card.</p>`);
+      parts.push(`<p class="small muted">${esc2(words.fixesUnreadable)}</p>`);
     } else if (card.selfFixes.length > 0) {
-      parts.push(`<h4>What Vezir fixed on its own (${card.selfFixes.length})</h4><ul>`);
+      parts.push(`<h4>${esc2(words.fixedHeading(card.selfFixes.length))}</h4><ul>`);
       for (const fix of card.selfFixes) {
         parts.push(`<li>${esc2(fix.text)}${fix.commit ? ` <code>${esc2(fix.commit.slice(0, 7))}</code>` : ""}</li>`);
       }
       parts.push(`</ul>`);
     }
-    const newest = card.runs[0];
-    const failed = newest ? newest.items.filter((item) => item.status === "failed") : [];
     const manual = card.checklist.filter((item) => item.manual && !item.checked);
     const reworded = revisionsOf(card);
-    if (failed.length > 0) {
-      parts.push(`<h4>Failed on the newest run (${failed.length})</h4>`);
-      for (const item of failed) parts.push(itemHtml(item, newest));
-    }
     if (manual.length > 0) {
-      parts.push(`<h4>[manual], not ticked (${manual.length})</h4><ul>`);
+      parts.push(`<h4>${esc2(words.manualNotTicked(manual.length))}</h4><ul>`);
       for (const item of manual) parts.push(`<li>${withChips(esc2, item.text)}</li>`);
       parts.push(`</ul>`);
     }
     if (reworded.length > 0) {
-      parts.push(`<h4>Reworded (${reworded.length})</h4><ul>`);
-      for (const decision of reworded) parts.push(`<li>${wordDiffHtml(esc2(decision.originalText), esc2(decision.newText))}</li>`);
+      parts.push(`<h4>${esc2(words.reworded(reworded.length))}</h4><ul>`);
+      for (const decision of reworded) parts.push(`<li>${revHtml(esc2, esc2(decision.originalText), esc2(decision.newText), decision.recommended)}</li>`);
       parts.push(`</ul>`);
     }
     if (card.runs.length === 0 && card.checklist.length === 0) {
-      parts.push(`<p class="muted small">No checklist. No Test Report runs on this card.</p>`);
-      continue;
+      parts.push(`<p class="muted small">${esc2(words.noChecklistNoRuns)}</p>`, `</div>`, `</section>`);
+      return;
     }
-    const runCount = `${card.runs.length} run${card.runs.length === 1 ? "" : "s"}`;
-    parts.push(`<details><summary>Full checklist and ${runCount}</summary>`);
+    parts.push(`<details${layered ? ' class="r-ayrinti" open' : ""}><summary>${esc2(words.fullChecklist(card.runs.length))}</summary>`);
     parts.push(checklistHtml(card));
-    if (card.runs.length === 0) parts.push(`<p class="muted small">No Test Report runs on this card.</p>`);
+    if (card.runs.length === 0) parts.push(`<p class="muted small">${esc2(words.noRuns)}</p>`);
     card.runs.forEach((run2) => {
-      const counts = [
-        run2.counts.passed ? `${run2.counts.passed} passed` : "",
-        run2.counts.failed ? `${run2.counts.failed} failed` : "",
-        run2.counts.manual ? `${run2.counts.manual} manual` : ""
-      ].filter(Boolean).join(", ");
+      const counts = words.runCounts(run2.counts.passed, run2.counts.failed, run2.counts.manual);
       parts.push(
-        `<details><summary>Run #${run2.number} \xB7 ${atFull(run2.runAt)} \xB7 ${esc2(run2.label)} \xB7 ${esc2(run2.evidence)}${counts ? ` \xB7 ${counts}` : ""}</summary>`
+        `<details><summary>${esc2(words.run(run2.number))} \xB7 ${atFull(run2.runAt)} \xB7 ${esc2(run2.label)} \xB7 ${esc2(evidenceWord(run2.evidence))}${counts ? ` \xB7 ${esc2(counts)}` : ""}</summary>`
       );
       if (run2.failureLine) parts.push(`<p class="small">${esc2(run2.failureLine)}</p>`);
-      if (!run2.checklistApplied) parts.push(`<p class="small muted">This run's ticks were not applied: its checklist was refused.</p>`);
+      if (!run2.checklistApplied) parts.push(`<p class="small muted">${text3(words.ticksNotApplied)}</p>`);
       for (const warning of run2.warnings) parts.push(`<p class="small">${esc2(warning)}</p>`);
       parts.push(videoHtml(run2));
       for (const item of run2.items) parts.push(itemHtml(item, run2));
       parts.push(`</details>`);
     });
-    parts.push(`</details>`);
-  }
-  parts.push(`<h2>Time and cost</h2>`);
+    parts.push(`</details>`, `</div>`, `</section>`);
+  });
+  if (layered) parts.push(`<div class="r-ayrinti">`);
+  parts.push(`<h2>${esc2(words.timeCost)}</h2>`);
   if (data.totals.runs === 0) {
-    parts.push(`<p class="muted">No run on record.</p>`);
+    parts.push(`<p class="muted">${esc2(words.noRunOnRecord)}</p>`);
   } else {
-    const costHead = (first) => `<div class="t cost"><table><colgroup><col><col><col><col></colgroup><thead><tr><th>${first}</th><th>Runs</th><th>AI time</th><th>Cost, as reported</th></tr></thead><tbody>`;
-    parts.push(`<h4>By card</h4>`, costHead("Card"));
+    const costHead = (first) => `<div class="t cost"><table><colgroup><col><col><col><col></colgroup><thead><tr><th>${first}</th><th>${words.runsCol}</th><th>${words.aiTimeCol}</th><th>${words.costCol}</th></tr></thead><tbody>`;
+    parts.push(`<h4>${esc2(words.byCard)}</h4>`, costHead(words.cardCol));
     for (const card of data.cards) {
       parts.push(
-        `<tr><td>${idPill(esc2, card.displayId)}</td><td class="num">${card.runCount}</td><td class="num">${formatMs2(card.aiMs)}</td><td class="num">${cost(card.cost)}</td></tr>`
+        `<tr><td>${idPill(esc2, card.displayId)}</td><td class="num">${card.runCount}</td><td class="num">${formatMs(card.aiMs)}</td><td class="num">${cost(card.cost)}</td></tr>`
       );
     }
     parts.push(
-      `<tr class="total"><td>All</td><td class="num">${data.totals.runs}</td><td class="num">${formatMs2(data.totals.ms)}</td><td class="num">${cost(data.totals.cost)}</td></tr></tbody></table></div>`
+      `<tr class="total"><td>${words.all}</td><td class="num">${data.totals.runs}</td><td class="num">${formatMs(data.totals.ms)}</td><td class="num">${cost(data.totals.cost)}</td></tr></tbody></table></div>`
     );
-    parts.push(`<h4>By phase</h4>`, costHead("Phase"));
+    parts.push(`<h4>${esc2(words.byPhase)}</h4>`, costHead(words.phaseCol));
     for (const phase of data.totals.phases) {
       parts.push(
-        `<tr><td>${esc2(phase.phase)}</td><td class="num">${phase.runs}</td><td class="num">${formatMs2(phase.ms)}</td><td class="num">${cost(phase.cost)}</td></tr>`
+        `<tr><td>${esc2(phase.phase)}</td><td class="num">${phase.runs}</td><td class="num">${formatMs(phase.ms)}</td><td class="num">${cost(phase.cost)}</td></tr>`
       );
     }
     parts.push(`</tbody></table></div>`);
     parts.push(
-      `<p class="small muted">The cost is what the AI CLI reported. On a subscription it is not what you are billed. A provider that reports nothing shows only time.</p>`
+      `<p class="small muted">${esc2(words.costNote)}</p>`
     );
   }
   const infoCount = (kind) => data.gaps.filter((gap) => gap.kind === kind).length;
   const infoLines = [
-    [infoCount("video-left-out"), "run recording is not in this file, to keep it a size you can share. It stays on its card in Ideafy.", "run recordings are not in this file, to keep it a size you can share. They stay on each card in Ideafy."],
-    [infoCount("video-removed"), "run recording was removed by the recording rule.", "run recordings were removed by the recording rule."],
-    [infoCount("screenshot-missing"), "screenshot is no longer on disk.", "screenshots are no longer on disk."]
+    [infoCount("video-left-out"), words.infoVideoLeftOut],
+    [infoCount("video-removed"), words.infoVideoRemoved],
+    [infoCount("screenshot-missing"), words.infoShotMissing]
   ];
-  const info = infoLines.filter(([count]) => count > 0).map(([count, one, many]) => `<p class="small muted">${count} ${count === 1 ? one : many}</p>`);
-  if (info.length > 0) parts.push(`<h2>Not in this file</h2>`, ...info);
-  if (data.executive) parts.push(`</details>`);
-  parts.push(`</main></body></html>`);
+  const info = infoLines.filter(([count]) => count > 0).map(([count, line]) => `<p class="small muted">${esc2(line(count))}</p>`);
+  if (info.length > 0) parts.push(`<h2>${esc2(words.notInFile)}</h2>`, ...info);
+  if (layered) parts.push(`</div>`);
+  parts.push(`</main>${hasChapters ? `<script>${CHAPTER_JUMP_JS}</script>` : ""}</body></html>`);
   return parts.join("\n");
 }
 
@@ -42074,9 +43271,9 @@ function fileBytes(target2) {
     return null;
   }
 }
-function readyClipBytes(ref, video, homeDir) {
+function readyClipBytes(ref, video3, homeDir) {
   const runDir = testReportRunDir(ref.cardId, ref.runId, homeDir);
-  const sourceBytes = fileBytes(path15.join(runDir, path15.basename(video.file)));
+  const sourceBytes = fileBytes(path15.join(runDir, path15.basename(video3.file)));
   if (sourceBytes === null) return null;
   let note;
   try {
@@ -42084,17 +43281,17 @@ function readyClipBytes(ref, video, homeDir) {
   } catch {
     return null;
   }
-  if (!note.renderedAt || note.sourceKey !== renderSourceKey(video.file, sourceBytes, clipsFromIntervals(video.intervals))) return null;
+  if (!note.renderedAt || note.sourceKey !== renderSourceKey(video3.file, sourceBytes, clipsFromIntervals(video3.intervals))) return null;
   return fileBytes(path15.join(runDir, REPORT_CLIP_FILE));
 }
-function readClicks(ref, video, homeDir) {
-  let text4;
+function readClicks(ref, video3, homeDir) {
+  let text5;
   try {
-    text4 = readFileSync7(path15.join(testReportRunDir(ref.cardId, ref.runId, homeDir), CLICK_LOG_FILE), "utf8");
+    text5 = readFileSync7(path15.join(testReportRunDir(ref.cardId, ref.runId, homeDir), CLICK_LOG_FILE), "utf8");
   } catch {
     return null;
   }
-  return parseClickLog(text4, Date.parse(video.startedAt), video.tab ?? 0);
+  return parseClickLog(text5, Date.parse(video3.startedAt), video3.tab ?? 0);
 }
 function readStoredExecSummary(anchorCardId, homeDir) {
   try {
@@ -42117,8 +43314,8 @@ function collectReportData(db2, cardId, opts = {}) {
     timeZone: opts.timeZone,
     redactFolders: [[opts.homeDir ?? homedir6(), "~"]],
     fileSize: (ref) => fileBytes(runFile(ref, opts.homeDir)),
-    readyClipBytes: (ref, video) => readyClipBytes(ref, video, opts.homeDir),
-    readClicks: (ref, video) => readClicks(ref, video, opts.homeDir),
+    readyClipBytes: (ref, video3) => readyClipBytes(ref, video3, opts.homeDir),
+    readClicks: (ref, video3) => readClicks(ref, video3, opts.homeDir),
     readSummary: (anchor) => readStoredExecSummary(anchor, opts.homeDir)
   });
 }
@@ -42160,7 +43357,8 @@ function cardSummaryDir(cardId, homeDir) {
   return path15.join(cardArtifactDir(cardId, homeDir), "run-report");
 }
 function cardSummarySourceKey(spec) {
-  return JSON.stringify([SUMMARY_VERSION, spec.cards.map((card) => card.clips)]);
+  const clips = spec.cards.map((card) => card.clips);
+  return JSON.stringify(spec.lang ? [SUMMARY_VERSION, clips, spec.lang] : [SUMMARY_VERSION, clips]);
 }
 function cardSummaryWanted(status, runs, now = /* @__PURE__ */ new Date()) {
   if (status === "completed" || status === "withdrawn") return false;
@@ -42181,10 +43379,10 @@ function cardSummaryState(db2, cardId, opts = {}) {
     note = JSON.parse(readFileSync7(path15.join(dir, CARD_SUMMARY_NOTE), "utf8"));
   } catch {
   }
-  const current = note?.sourceKey === cardSummarySourceKey(spec);
+  const current2 = note?.sourceKey === cardSummarySourceKey(spec);
   const file2 = path15.join(dir, CARD_SUMMARY_FILE);
-  if (current && note?.renderedAt && fileBytes(file2) !== null) return { state: "ready", file: file2, version: note.renderedAt, runs: summaryRunNumbers(spec, data) };
-  if (current && (note?.failures ?? 0) >= RENDER_MAX_FAILURES) return { state: "none" };
+  if (current2 && note?.renderedAt && fileBytes(file2) !== null) return { state: "ready", file: file2, version: note.renderedAt, runs: summaryRunNumbers(spec, data), spec };
+  if (current2 && (note?.failures ?? 0) >= RENDER_MAX_FAILURES) return { state: "none" };
   return cardSummaryWanted(row.status, parseTestReports(row.test_reports) ?? [], opts.now) ? { state: "pending" } : { state: "none" };
 }
 function dataUri(file2) {
@@ -42197,11 +43395,11 @@ function dataUri(file2) {
   }
 }
 var LOCAL_PATH = /(?<![\w.:/-])(~|&lt;project&gt;|\/Users|\/home|\/private\/var|\/var\/folders|\/tmp)\/([^\s"'<>&`)\]]*)/g;
-function scrubLocalPaths(html) {
-  return html.replace(LOCAL_PATH, (_match, prefix, rest) => {
-    const segments = rest.split("/").filter(Boolean);
-    if (segments.length === 0 || segments.length === 1 && (prefix === "/Users" || prefix === "/home")) return "\u2026";
-    return segments[segments.length - 1];
+function scrubLocalPaths(html3) {
+  return html3.replace(LOCAL_PATH, (_match, prefix, rest) => {
+    const segments2 = rest.split("/").filter(Boolean);
+    if (segments2.length === 0 || segments2.length === 1 && (prefix === "/Users" || prefix === "/home")) return "\u2026";
+    return segments2[segments2.length - 1];
   });
 }
 function base64Bytes(bytes) {
@@ -42246,12 +43444,16 @@ function buildShareableRunReport(db2, cardId, opts) {
   const chainSummary = ready ? { kind: "summary", file: ready.file, bytes: ready.bytes } : null;
   const summaryStates = /* @__PURE__ */ new Map();
   const cardSummaries = [];
+  const cardChapters = /* @__PURE__ */ new Map();
   if (data.chain) {
     for (const card of data.cards) {
       const state = cardSummaryState(db2, card.id, { homeDir: opts.homeDir });
       if (state.state === "ready") {
         const bytes2 = fileBytes(state.file);
-        if (bytes2 !== null) cardSummaries.push({ kind: "card-summary", file: state.file, bytes: bytes2, displayId: card.displayId });
+        if (bytes2 !== null) {
+          cardSummaries.push({ kind: "card-summary", file: state.file, bytes: bytes2, displayId: card.displayId });
+          cardChapters.set(card.displayId, summaryChapters(state.spec));
+        }
       } else if (state.state === "pending") {
         summaryStates.set(card.displayId, "not-ready");
       }
@@ -42272,17 +43474,17 @@ function buildShareableRunReport(db2, cardId, opts) {
     const shotsIn = new Set([...taken2].flatMap((entry) => entry.shot ? [entry.shot] : []));
     for (const shot of allShots) shot.leftOut = shot.present && !shotsIn.has(shot);
     const summaryIn = [...taken2].find((entry) => entry.kind === "summary");
-    const summary = summaryIn ? { state: "in-file", src: tokenOf(summaryIn.file), bytes: summaryIn.bytes, durationSec: summaryDuration(spec) } : ready ? { state: "left-out" } : { state: summaryHasClips(spec) ? "not-ready" : "none" };
+    const summary = summaryIn ? { state: "in-file", src: tokenOf(summaryIn.file), bytes: summaryIn.bytes, durationSec: summaryDuration(spec), chapters: summaryChapters(spec) } : ready ? { state: "left-out" } : { state: summaryHasClips(spec) ? "not-ready" : "none" };
     const cardRows = [];
     for (const card of data.cards) {
       const entry = cardSummaries.find((candidate) => candidate.displayId === card.displayId);
       if (entry) {
-        cardRows.push(taken2.has(entry) ? { displayId: card.displayId, state: "in-file", src: tokenOf(entry.file), bytes: entry.bytes } : { displayId: card.displayId, state: "left-out" });
+        cardRows.push(taken2.has(entry) ? { displayId: card.displayId, state: "in-file", src: tokenOf(entry.file), bytes: entry.bytes, chapters: cardChapters.get(card.displayId) } : { displayId: card.displayId, state: "left-out" });
       } else if (summaryStates.get(card.displayId) === "not-ready") {
         cardRows.push({ displayId: card.displayId, state: "not-ready" });
       }
     }
-    const versionNote = overCap2 ? "Shareable version \xB7 over 25 MB even without media, so none is in it \xB7 full recordings stay on the card" : "Shareable version \xB7 full recordings stay on the card";
+    const versionNote = reportCopy(data.lang).collect.shareable(overCap2);
     const page = renderRunReport(data, (ref) => MIME2[path15.extname(ref.file).toLowerCase()] ? tokenOf(runFile(ref, opts.homeDir)) : null, summary, {
       versionNote,
       cardSummaries: cardRows
@@ -42292,23 +43494,23 @@ function buildShareableRunReport(db2, cardId, opts) {
   const bare = Buffer.byteLength(render(/* @__PURE__ */ new Set(), false));
   const overCap = bare + SHAREABLE_SLACK_BYTES > SHAREABLE_MAX_BYTES;
   const taken = overCap ? /* @__PURE__ */ new Set() : budgetMedia(media, SHAREABLE_MAX_BYTES - bare - SHAREABLE_SLACK_BYTES);
-  let html = "";
+  let html3 = "";
   let bytes = 0;
   for (; ; ) {
     tokens.clear();
     const page = render(taken, overCap);
-    html = page;
+    html3 = page;
     for (const [file2, token] of tokens) {
       const uri = dataUri(file2);
-      html = html.split(token).join(uri ?? "");
+      html3 = html3.split(token).join(uri ?? "");
     }
-    bytes = Buffer.byteLength(html);
+    bytes = Buffer.byteLength(html3);
     if (bytes <= SHAREABLE_MAX_BYTES || taken.size === 0) break;
     const last = [...media].reverse().find((entry) => taken.has(entry));
     if (last) taken.delete(last);
   }
   return {
-    html,
+    html: html3,
     filename: runReportFilename(data.code, data.generatedAt, "shareable"),
     bytes,
     videosEmbedded: [...taken].filter((entry) => entry.kind !== "shot").length,
@@ -42328,12 +43530,13 @@ function buildRunReport(db2, cardId, opts = {}) {
       state: "in-file",
       src: `data:video/mp4;base64,${readFileSync7(ready.file).toString("base64")}`,
       bytes: ready.bytes,
-      durationSec: summaryDuration(spec)
+      durationSec: summaryDuration(spec),
+      chapters: summaryChapters(spec)
     };
     const cap = opts.videoCapBytes ?? RUN_REPORT_VIDEO_CAP_BYTES;
     data = collectReportData(db2, cardId, { ...opts, videoCapBytes: Math.max(0, cap - ready.bytes) }) ?? data;
   }
-  const html = renderRunReport(data, (ref) => {
+  const html3 = renderRunReport(data, (ref) => {
     const mime = MIME2[path15.extname(ref.file).toLowerCase()];
     if (!mime) return null;
     try {
@@ -42341,11 +43544,11 @@ function buildRunReport(db2, cardId, opts = {}) {
     } catch {
       return null;
     }
-  }, summary);
+  }, summary, { rawEvidence: true });
   return {
-    html,
+    html: html3,
     filename: runReportFilename(data.code, data.generatedAt),
-    bytes: Buffer.byteLength(html),
+    bytes: Buffer.byteLength(html3),
     videosEmbedded: data.videos.embedded,
     videosLeftOut: data.videos.leftOut,
     summaryVideo: summary.state === "left-out" ? "none" : summary.state
@@ -42379,8 +43582,8 @@ var STUCK_HEADLINE = "Running this again will not change it";
 var SEND_TO_AUTOPILOT_TO_PASS = "Send to Autopilot to make this pass";
 var STUCK_REVISE_LABEL = "Revise";
 var STUCK_EXPLANATION = "This item stayed the same twice on the same code. Rewrite it, or let Autopilot fix the code and test it again.";
-function stuckKey(text4) {
-  return stripItemTokens(decodeHtmlEntities(text4.replace(/<[^>]*>/g, " "))).toLowerCase().replace(/[.,;:!?/\\|()[\]{}<>@#$%^&*"'`~=+\-_]/g, " ").replace(/\s+/g, " ").trim();
+function stuckKey(text5) {
+  return stripItemTokens(decodeHtmlEntities(text5.replace(/<[^>]*>/g, " "))).toLowerCase().replace(/[.,;:!?/\\|()[\]{}<>@#$%^&*"'`~=+\-_]/g, " ").replace(/\s+/g, " ").trim();
 }
 function sameStamp(a, b2) {
   if (!a?.commit || !b2?.commit || a.commit !== b2.commit) return false;
@@ -42428,7 +43631,7 @@ function stuckBlocksPreVerify(stuck, checklistHtml, verifyScope) {
   const runnable = runnableItemTexts(checklistHtml, groups);
   if (runnable.length === 0) return false;
   const keys = new Set(stuck.map((s) => stuckKey(s.item)));
-  return runnable.every((text4) => keys.has(stuckKey(text4)));
+  return runnable.every((text5) => keys.has(stuckKey(text5)));
 }
 function stuckRunsLine(stuck) {
   return `#${stuck.runNumbers[0]} and #${stuck.runNumbers[1]} \xB7 ${stuck.commit}`;
@@ -42828,10 +44031,10 @@ function normalizeUseWorktree(value) {
   return Boolean(value);
 }
 var ATTACHMENT_IMG = /<img\b[^>]*?\bsrc=["'](\/api\/cards\/[^"']+\/attachments\/[^"']+)["'][^>]*>/gi;
-function extractImagesFromHtml(html, fieldName) {
+function extractImagesFromHtml(html3, fieldName) {
   const images = [];
   let index = 0;
-  for (const match of html.matchAll(ATTACHMENT_IMG)) {
+  for (const match of html3.matchAll(ATTACHMENT_IMG)) {
     const [ref] = attachmentRefs2(match[1]);
     if (!ref) continue;
     try {
@@ -42842,7 +44045,7 @@ function extractImagesFromHtml(html, fieldName) {
     }
   }
   const imgRegex = /<img[^>]*src=["']data:(image\/[^;]+);base64,([^"']+)["'][^>]*>/gi;
-  const cleanedHtml = html.replace(imgRegex, (match, mimeType, data) => {
+  const cleanedHtml = html3.replace(imgRegex, (match, mimeType, data) => {
     const id = `${fieldName}_image_${index}`;
     images.push({ id, data, mimeType, fieldName, index });
     index++;
@@ -42855,18 +44058,18 @@ function extractCardImages(card) {
   const allImages = [];
   const cleanedCard = { ...card };
   for (const field of IMAGE_FIELDS) {
-    const html = card[field];
-    if (!html) continue;
-    const { cleanedHtml, images } = extractImagesFromHtml(html, field);
+    const html3 = card[field];
+    if (!html3) continue;
+    const { cleanedHtml, images } = extractImagesFromHtml(html3, field);
     cleanedCard[field] = cleanedHtml;
     allImages.push(...images);
   }
   return { cleanedCard, images: allImages };
 }
 var PLANNING_STATUSES = /* @__PURE__ */ new Set(["backlog", "bugs", "progress"]);
-function hasHtmlText(html) {
-  if (!html) return false;
-  return html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim().length > 0;
+function hasHtmlText(html3) {
+  if (!html3) return false;
+  return html3.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim().length > 0;
 }
 function buildOpinionPlanningNote(card) {
   if (!PLANNING_STATUSES.has(card.status)) return null;
@@ -43207,30 +44410,30 @@ var ROADMAP_TOOLS = [
     }
   }
 ];
-var text3 = (value, isError = false) => ({ content: [{ type: "text", text: value }], ...isError ? { isError } : {} });
+var text4 = (value, isError = false) => ({ content: [{ type: "text", text: value }], ...isError ? { isError } : {} });
 function roadmapTool(db2, name, args) {
-  if (!hasCapability(db2, "roadmap")) return text3(missingCapabilityMessage(name, "roadmap"), true);
+  if (!hasCapability(db2, "roadmap")) return text4(missingCapabilityMessage(name, "roadmap"), true);
   const projectId2 = String(args.projectId ?? "");
-  if (!projectId2) return text3(`${name}: projectId is required.`, true);
+  if (!projectId2) return text4(`${name}: projectId is required.`, true);
   try {
     if (name === "get_roadmap") {
       const roadmap2 = getRoadmap2(db2, projectId2);
-      return roadmap2 ? text3(JSON.stringify(withProposals(db2, roadmap2), null, 2)) : text3(roadmapGenerationGuide2(projectFolderHasCode2(db2, projectId2)));
+      return roadmap2 ? text4(JSON.stringify(withProposals(db2, roadmap2), null, 2)) : text4(roadmapGenerationGuide2(projectFolderHasCode2(db2, projectId2)));
     }
     if (name === "propose_phase" || PROPOSAL_OPS.includes(args.op)) {
-      if (!hasCapability(db2, "roadmapProposals")) return text3(missingCapabilityMessage(name, "roadmapProposals"), true);
+      if (!hasCapability(db2, "roadmapProposals")) return text4(missingCapabilityMessage(name, "roadmapProposals"), true);
       const phaseId = String(args.phaseId ?? "");
-      if (!phaseId) return text3(`${name}: phaseId is required.`, true);
+      if (!phaseId) return text4(`${name}: phaseId is required.`, true);
       if (name === "propose_phase") {
         const stored = savePhaseProposal2(db2, { projectId: projectId2, phaseId, proposal: args.proposal });
-        return text3(
+        return text4(
           `Proposal saved: ${phaseProposalSummary2(stored.proposal)}. No card exists yet. Tell the user it is ready to read in Ideafy's Plan view; open it with update_roadmap op "open_phase" only when they explicitly ask.
 ${JSON.stringify(stored.proposal, null, 2)}`
         );
       }
       if (args.op === "dismiss_phase_proposal") {
         dismissPhaseProposal2(db2, projectId2, phaseId);
-        return text3("Proposal dismissed. Nothing was opened; the phase can be proposed again.");
+        return text4("Proposal dismissed. Nothing was opened; the phase can be proposed again.");
       }
       const result = applyPhaseProposal2(db2, { projectId: projectId2, phaseId, author: IDEAFY_AUTHOR2 });
       const lines2 = result.features.map((feature) => {
@@ -43238,7 +44441,7 @@ ${JSON.stringify(stored.proposal, null, 2)}`
         const waits2 = feature.waitsFor.length ? `, waits for ${feature.waitsFor.join(", ")}` : ", starts now";
         return `- ${feature.name}: ${feature.groupCode ? `chain ${feature.groupCode} (${ids})` : ids}${waits2}`;
       });
-      return text3(`${result.phaseName} is open: ${result.cards} ${result.cards === 1 ? "card" : "cards"} in Backlog.
+      return text4(`${result.phaseName} is open: ${result.cards} ${result.cards === 1 ? "card" : "cards"} in Backlog.
 ${lines2.join("\n")}`);
     }
     if (name === "save_roadmap") {
@@ -43247,16 +44450,16 @@ ${lines2.join("\n")}`);
         phases: args.phases,
         later: args.later
       });
-      return text3(`Roadmap draft saved. It is not the roadmap until it is approved (update_roadmap op: approve).
+      return text4(`Roadmap draft saved. It is not the roadmap until it is approved (update_roadmap op: approve).
 ${JSON.stringify(roadmap2, null, 2)}`);
     }
     if (args.op === REMOVE_OP) {
-      if (!hasCapability(db2, "roadmapPlacement")) return text3(missingCapabilityMessage(name, "roadmapPlacement"), true);
+      if (!hasCapability(db2, "roadmapPlacement")) return text4(missingCapabilityMessage(name, "roadmapPlacement"), true);
       const removed = removeRoadmap2(db2, projectId2, {
         expectedUpdatedAt: typeof args.expectedUpdatedAt === "string" ? args.expectedUpdatedAt : null
       });
       const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-      return text3(
+      return text4(
         `Roadmap removed: ${count(removed.phases, "phase")}, ${count(removed.features, "feature")} and ${count(removed.later, "Later line")} deleted; ${count(removed.cardsWithPlacement, "card")} lost a roadmap place. Every card and chain is still on the board. The project has no roadmap now; this cannot be undone, a new one is drafted with save_roadmap.`
       );
     }
@@ -43267,12 +44470,12 @@ ${JSON.stringify(roadmap2, null, 2)}`);
       "ideafy"
     );
     if (card) {
-      return text3(`Opened ${card.displayId ?? card.id} "${card.title}" in Backlog, linked to the feature.
+      return text4(`Opened ${card.displayId ?? card.id} "${card.title}" in Backlog, linked to the feature.
 ${JSON.stringify(roadmap, null, 2)}`);
     }
-    return text3(JSON.stringify(roadmap, null, 2));
+    return text4(JSON.stringify(roadmap, null, 2));
   } catch (error2) {
-    if (error2 instanceof RoadmapError2) return text3(`${name}: ${error2.message} Nothing was written.`, true);
+    if (error2 instanceof RoadmapError2) return text4(`${name}: ${error2.message} Nothing was written.`, true);
     throw error2;
   }
 }
@@ -43520,10 +44723,10 @@ async function openCardSessionTool(db2, input, deps = {}) {
 }
 
 // merge-card.ts
-function withStashWarning(text4, warning) {
-  return warning ? `${text4}
+function withStashWarning(text5, warning) {
+  return warning ? `${text5}
 
-Warning: ${warning}` : text4;
+Warning: ${warning}` : text5;
 }
 function mergeCardText(result) {
   switch (result.kind) {
@@ -43642,7 +44845,7 @@ function mergeChainText(result) {
   switch (result.kind) {
     case "ok":
       return withStashWarning(
-        `${result.branch} merged into ${result.targetBranch} as ${result.mergedCommit}; ${result.completed.length} card(s) moved to Completed. The chain's branch, its worktree and the cards' branches were deleted. To undo: git revert -m 1 ${result.mergedCommit}.`,
+        `${result.branch} merged into ${result.targetBranch} as ${result.mergedCommit}; ${result.completed.length} card(s) moved to Completed.${result.keptInTest.length > 0 ? ` ${result.keptInTest.join(", ")} ${result.keptInTest.length === 1 ? "stays" : "stay"} in Human Test to test on main.` : ""} The chain's branch, its worktree and the cards' branches were deleted. To undo: git revert -m 1 ${result.mergedCommit}.`,
         result.stashRestoreWarning
       );
     case "notFound":
@@ -43759,7 +44962,7 @@ function chainStateText(db2, cardId) {
   return formatChainState2(state).join("\n");
 }
 function readTestReport(db2, card, opts = {}) {
-  const fail = (text4) => ({ content: [{ type: "text", text: text4 }], isError: true });
+  const fail = (text5) => ({ content: [{ type: "text", text: text5 }], isError: true });
   if (!hasCapability(db2, "testReports")) {
     return fail(
       "get_test_report: this Ideafy database has no Test Reports yet (cards.test_reports). Update the Ideafy app \u2014 it adds the column on its next start."
@@ -43925,9 +45128,9 @@ function foldChar(c) {
   }
   return ch;
 }
-function foldText(text4) {
-  const out = new Array(text4.length);
-  for (let i = 0; i < text4.length; i++) out[i] = foldChar(text4[i]);
+function foldText(text5) {
+  const out = new Array(text5.length);
+  for (let i = 0; i < text5.length; i++) out[i] = foldChar(text5[i]);
   return out.join("");
 }
 function queryTerms(query) {
@@ -43936,11 +45139,11 @@ function queryTerms(query) {
 }
 var SNIPPET_LENGTH = 240;
 var SNIPPET_LEAD = 80;
-function snippetAround(text4, at) {
+function snippetAround(text5, at) {
   const start = Math.max(0, at - SNIPPET_LEAD);
-  const end = Math.min(text4.length, start + SNIPPET_LENGTH);
-  const body = text4.slice(start, end).trim();
-  return `${start > 0 ? "\u2026" : ""}${body}${end < text4.length ? "\u2026" : ""}`;
+  const end = Math.min(text5.length, start + SNIPPET_LENGTH);
+  const body = text5.slice(start, end).trim();
+  return `${start > 0 ? "\u2026" : ""}${body}${end < text5.length ? "\u2026" : ""}`;
 }
 function projectPrefix(db2, projectId2) {
   const row = db2.prepare(`SELECT id_prefix as idPrefix FROM projects WHERE id = ?`).get(projectId2);
@@ -43979,7 +45182,7 @@ function searchCards(db2, opts) {
   for (const row of rows) {
     const title = htmlToText2(row.title);
     const foldedTitle = foldText(title);
-    const bodies = [row.aiOpinion, row.solutionSummary, row.description].map((html) => htmlToText2(html).replace(/\s+/g, " ")).filter((text4) => text4.length > 0);
+    const bodies = [row.aiOpinion, row.solutionSummary, row.description].map((html3) => htmlToText2(html3).replace(/\s+/g, " ")).filter((text5) => text5.length > 0);
     const foldedBodies = bodies.map(foldText);
     let score = matchesCardNumber2(numberQuery, { idPrefix: prefix, taskNumber: row.taskNumber }) ? NUMBER_WEIGHT : 0;
     for (const term of terms) {
@@ -45122,11 +46325,15 @@ The server writes the card's verdict, score, priority and complexity from those 
       },
       {
         name: "merge_chain",
-        description: "Merge & Complete for a whole chain with an integration branch (IDE-612), the same as the parent card's Merge & Complete on the board. Call only when the user explicitly asked to merge the chain. Every card of the chain that is not withdrawn must be in chain (taken in with merge_card) or Completed; otherwise it names the ones still open. It merges main into the chain's branch first (a conflict stops it and names the files), then merges the chain into the default branch with one --no-ff merge commit, moves every member to Completed together and deletes the chain's branch, its worktree and the cards' kept branches. Undo later only with git revert -m 1 of that commit. Uncommitted work in the main checkout is stashed and restored, never committed.",
+        description: "Merge & Complete for a whole chain with an integration branch (IDE-612), the same as the parent card's Merge & Complete on the board. Call only when the user explicitly asked to merge the chain. Every card of the chain that is not withdrawn must be in chain (taken in with merge_card) or Completed; otherwise it names the ones still open. It merges main into the chain's branch first (a conflict stops it and names the files), then merges the chain into the default branch with one --no-ff merge commit, moves every member to Completed together (with complete: false the parent stays in Human Test, and so does every child with an unticked [manual] or [after-merge] item) and deletes the chain's branch, its worktree and the cards' kept branches. Undo later only with git revert -m 1 of that commit. Uncommitted work in the main checkout is stashed and restored, never committed.",
         inputSchema: {
           type: "object",
           properties: {
-            groupId: { type: "string", description: "The chain's id (list_groups)" }
+            groupId: { type: "string", description: "The chain's id (list_groups)" },
+            complete: {
+              type: "boolean",
+              description: "Default true, except when a child has an unticked [manual] or [after-merge] item or the parent an unticked [after-merge] item: then the chain lands with complete: false unless you pass true. false keeps the parent in Human Test after the merge, so the user can test the whole chain on main, together with every child that still has such an item; the other children move to Completed. The chain still closes and its branches are deleted. Only when the user asked for that."
+            }
           },
           required: ["groupId"]
         }
@@ -45424,11 +46631,11 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         }
         const planDecisions = openPlanDecisionDetails2(card);
         if (planDecisions.length > 0) {
-          card.planDecisions = planDecisions.map(({ text: text4, question, options, recommended }) => ({
+          card.planDecisions = planDecisions.map(({ text: text5, question, options, recommended }) => ({
             question,
             options,
             recommended,
-            text: text4
+            text: text5
           }));
         }
         const cardWithReports = card;
@@ -45766,9 +46973,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         const writeFields = Object.values(fields2).some((value) => value !== void 0);
         if (!writeFields && !reorder && blockedBy === void 0 && splitFrom === void 0 && parked !== void 0) {
           if (expectedUpdatedAt !== void 0) {
-            const current = db.prepare("SELECT updated_at FROM cards WHERE id = ?").get(id);
-            if (current && current.updated_at !== expectedUpdatedAt) {
-              return { content: [{ type: "text", text: staleMessage(current.updated_at) }], isError: true };
+            const current2 = db.prepare("SELECT updated_at FROM cards WHERE id = ?").get(id);
+            if (current2 && current2.updated_at !== expectedUpdatedAt) {
+              return { content: [{ type: "text", text: staleMessage(current2.updated_at) }], isError: true };
             }
           }
           const result = setParked2(db, [id], parked, (/* @__PURE__ */ new Date()).toISOString());
@@ -47192,22 +48399,22 @@ ${waiting}` : ""}` : choice === "silent" ? `${bound} This session is outside eve
         return { content: [{ type: "text", text: result.text }], ...result.ok ? {} : { isError: true } };
       }
       case "merge_chain": {
-        const { groupId } = args;
+        const { groupId, complete } = args;
         const unwalked = unwalkedChildItemsText2(chainUnwalkedItems2(db, groupId));
         const review = mergeReviewText2(chainMergeReview2(db, groupId));
-        const result = await mergeChain2(db, groupId);
-        const text4 = mergeChainText(result);
-        const said = [text4, unwalked && `${unwalked}.`, review].filter(Boolean).join(review ? "\n" : " ");
+        const result = await mergeChain2(db, groupId, { complete: typeof complete === "boolean" ? complete : void 0 });
+        const text5 = mergeChainText(result);
+        const said = [text5, unwalked && `${unwalked}.`, review].filter(Boolean).join(review ? "\n" : " ");
         return {
-          content: [{ type: "text", text: result.kind === "ok" ? said : text4 }],
+          content: [{ type: "text", text: result.kind === "ok" ? said : text5 }],
           ...result.kind === "ok" ? {} : { isError: true }
         };
       }
       case "rollback_chain": {
         const { groupId } = args;
         const result = await rollbackChain2(db, groupId);
-        const text4 = result.kind === "ok" ? `${result.branch} deleted; ${result.restored} card(s) back in Human Test with their own branch active.` : result.kind === "alreadyMerged" ? `The chain is already on main. Undo it with: git revert -m 1 ${result.mergedCommit}. Nothing was rolled back.` : result.kind === "notRepo" ? `${result.workingDir} is not a git repository. Nothing was rolled back.` : "This chain has no integration branch. Nothing was rolled back.";
-        return { content: [{ type: "text", text: text4 }], ...result.kind === "ok" ? {} : { isError: true } };
+        const text5 = result.kind === "ok" ? `${result.branch} deleted; ${result.restored} card(s) back in Human Test with their own branch active.` : result.kind === "alreadyMerged" ? `The chain is already on main. Undo it with: git revert -m 1 ${result.mergedCommit}. Nothing was rolled back.` : result.kind === "notRepo" ? `${result.workingDir} is not a git repository. Nothing was rolled back.` : "This chain has no integration branch. Nothing was rolled back.";
+        return { content: [{ type: "text", text: text5 }], ...result.kind === "ok" ? {} : { isError: true } };
       }
       case "list_groups": {
         const { projectId: projectId2, includeArchived } = args ?? {};
