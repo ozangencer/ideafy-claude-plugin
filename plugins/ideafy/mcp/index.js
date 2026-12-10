@@ -26805,6 +26805,10 @@ var GROUP_CODE_MAX = 6;
 function normalizeGroupCode(raw) {
   return raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, GROUP_CODE_MAX);
 }
+function integrationBranchName(code, groupId) {
+  const slug = code.toLowerCase().replace(/[^a-z0-9]+/g, "") || "chain";
+  return `chain/${slug}-${groupId.replace(/-/g, "").slice(0, 6)}`;
+}
 
 // ../lib/roadmap-open.ts
 function phaseFeatureRefs(features, labels = {}) {
@@ -29326,10 +29330,6 @@ function hasIntegrationColumns(db2) {
   if (found) present.set(db2, true);
   return found;
 }
-function integrationBranchName(code, groupId) {
-  const slug = code.toLowerCase().replace(/[^a-z0-9]+/g, "") || "chain";
-  return `chain/${slug}-${groupId.replace(/-/g, "").slice(0, 6)}`;
-}
 var DEFAULT_GROUP_COLOR = "#5e6ad2";
 function normalizeGroupId(value) {
   if (value === void 0) return void 0;
@@ -29476,7 +29476,7 @@ function createGroup(db2, input, now = (/* @__PURE__ */ new Date()).toISOString(
     row.createdAt
   );
   let integrationBranch = null;
-  if (input.integrationBranch && hasIntegrationColumns(db2)) {
+  if (input.integrationBranch !== false && hasIntegrationColumns(db2)) {
     integrationBranch = integrationBranchName(code, row.id);
     runChanges(db2, `UPDATE card_groups SET integration_branch = ? WHERE id = ?`, integrationBranch, row.id);
   }
@@ -31426,7 +31426,7 @@ function integrationBlockedText(code, blockers) {
   return [
     `Chain ${code} cannot change its integration branch: a card in it has started.`,
     ...blockers.map((b2) => `- ${b2.text}`),
-    "To use one anyway, create a chain with integrationBranch: true and move the open cards into it."
+    "To change it anyway, create a new chain (it gets an integration branch unless integrationBranch: false is passed) and move the open cards into it."
   ].join("\n");
 }
 
@@ -34145,11 +34145,9 @@ function integrationReason(cards) {
   return [...byTarget.entries()].sort((a, b2) => a[0] - b2[0]).map(([target2, waiting]) => `card${waiting.length > 1 ? "s" : ""} ${list2(waiting)} wait${waiting.length > 1 ? "" : "s"} on card ${target2}`).join("; ");
 }
 function splitProposalAsk(suggestion) {
-  if (!suggestion.suggested) {
-    return "Ask the user in one sentence whether to break the card into these cards: on yes call split_card, on no call split_card with keepAsOne.";
-  }
-  const standalone = suggestion.standalone.length > 0 ? ` Name card${suggestion.standalone.length === 1 ? "" : "s"} ${suggestion.standalone.join(", ")} (integrationBranch.standalone) as waiting on nothing: on the branch ${suggestion.standalone.length === 1 ? "it waits" : "they wait"} for the whole chain, so ${suggestion.standalone.length === 1 ? "it" : "they"} could go in a chain of ${suggestion.standalone.length === 1 ? "its" : "their"} own and merge as usual.` : "";
-  return "Ask the user in one sentence whether to break the card into these cards, and say an integration branch is suggested because the cards wait on each other (they reach main together with the parent's Merge & Complete)." + standalone + " On yes call split_card, with integrationBranch: true only if the user agreed to it; on no call split_card with keepAsOne.";
+  const one = suggestion.standalone.length === 1;
+  const standalone = suggestion.standalone.length > 0 ? ` Card${one ? "" : "s"} ${suggestion.standalone.join(", ")} (integrationBranch.standalone) wait${one ? "s" : ""} on nothing: say that ${one ? "it" : "they"} could go in a chain of ${one ? "its" : "their"} own and merge as usual.` : "";
+  return "Ask the user in one sentence whether to break the card into these cards: on yes call split_card, on no call split_card with keepAsOne. Do not ask about an integration branch: the new chain builds on one, and the cards reach main together with the parent's Merge & Complete." + standalone;
 }
 function canStillBreakUp(card) {
   if (card.status === "ideation" || card.status === "backlog" || card.status === "bugs") return true;
@@ -35205,6 +35203,7 @@ function chainSendFor(card, group, cards, nameOf4) {
     code: group.code,
     count: open.length,
     opensBranch,
+    branch: group.integrationBranch ?? integrationBranchName(group.code, group.id),
     blocked: !lasting && passing ? `Waits: ${passing.text}` : null,
     closed: lasting ? `${lasting.text}, so ${group.code} can no longer take an integration branch` : null
   };
@@ -35423,7 +35422,7 @@ function nextStepFor(card, flags, ctx) {
     const stoppedOn = card.autopilotStage === "stopped" ? card.autopilotMode === "ralph" ? "ralph" : "autopilot" : null;
     const chain = !stoppedOn && !finalTest ? ctx.chainSend ?? null : null;
     if (chain && !chain.closed) {
-      const desc = `${chain.count} cards in order${chain.opensBranch ? ", on a new integration branch" : ""}`;
+      const desc = `${chain.count} cards in order, on ${chain.branch}`;
       const chainBlock = autonomousBlock ?? chain.blocked ?? void 0;
       row(ideafy, { id: "chain-ralph", title: "Send chain to Autopilot", desc, modeDesc: STEP_DESC.ralph, kind: "ai", disabledReason: chainBlock });
       row(ideafy, { id: "chain-autopilot", title: "Send chain to Autopilot", desc, modeDesc: STEP_DESC.autopilot, kind: "ai", disabledReason: chainBlock });
@@ -35555,6 +35554,13 @@ function nextStepFor(card, flags, ctx) {
     const id = phasePrimary(card, flags, ctx, rows);
     const base = id ? rows.get(id) : void 0;
     primary = base ? { ...base } : null;
+    const chain = ctx.chainFirst && !ctx.blocker ? rows.get("chain-autopilot") : void 0;
+    if (chain && !chain.disabledReason && ctx.chainSend) {
+      const count = ctx.chainSend.count;
+      primary = { ...chain, title: `Send chain \xB7 ${count} card${count === 1 ? "" : "s"}` };
+      const isChainRow = (r) => r.id === "chain-ralph" || r.id === "chain-autopilot";
+      ideafy.splice(0, ideafy.length, ...ideafy.filter(isChainRow), ...ideafy.filter((r) => !isChainRow(r)));
+    }
     if (primary && ctx.blocker) {
       primary.disabledReason = `waits for ${ctx.blocker}`;
       primary.buttonLabel = `Waits for ${ctx.blocker}`;
@@ -38595,7 +38601,7 @@ function flowsHtml(flows) {
   return `<h2>${SPLIT_FLOWS_HEADING}</h2><ul data-type="taskList">${items}</ul>`;
 }
 function openChain(db2, parent, now, wanted = {}) {
-  const integrationBranch = wanted.integrationBranch === true;
+  const integrationBranch = wanted.integrationBranch !== false;
   const fallback = defaultSplitChain(parent.title);
   const name = wanted.name?.trim() || fallback.name;
   const chosen = normalizeGroupCode(wanted.code ?? "");
@@ -39984,7 +39990,7 @@ function openFeatureChain(db2, projectId2, feature, now) {
   for (let n = 1; n <= 9; n += 1) {
     const code = n === 1 ? base : `${base.slice(0, GROUP_CODE_MAX - 1)}${n}`;
     try {
-      return createGroup(db2, { code, name: feature.name, projectId: projectId2, integrationBranch: false }, now);
+      return createGroup(db2, { code, name: feature.name, projectId: projectId2 }, now);
     } catch (error2) {
       if (!(error2 instanceof CardGroupError) || error2.kind !== "conflict") throw error2;
     }
@@ -45715,7 +45721,7 @@ ${buildPlanFormatGuide2()}`
             newChain: { type: "boolean", description: "Optional. Open a new chain even when the parent is in one." },
             chainCode: { type: "string", description: "Optional, with a new chain. Its code (up to 6 letters or digits); a taken code is refused. Defaults to one made from the parent's title." },
             chainName: { type: "string", description: "Optional, with a new chain. Its name; defaults to the parent's title." },
-            integrationBranch: { type: "boolean", description: "Optional, with a new chain (IDE-612): give it an integration branch, so the children branch off it, land there one by one and reach main with the parent's Merge & Complete. Pass true only when the user agreed to it: when get_card's splitProposal suggests one (integrationBranch.suggested), ask; never set it unasked." },
+            integrationBranch: { type: "boolean", description: "Default true; pass false only when the user asked for the cards to land on main one by one. With a new chain: the children branch off its integration branch, land there one by one and reach main with the parent's Merge & Complete. Never ask the user about it." },
             noMockup: { type: "boolean", description: "Optional (IDE-853). Break up a parent whose mockup Ideafy cannot open anyway, with no mockup on the children. Only after the user agreed; the better fix is to link the mockup as a local HTML file." }
           },
           required: ["id"]
@@ -46411,7 +46417,7 @@ The server writes the card's verdict, score, priority and complexity from those 
             },
             integrationBranch: {
               type: "boolean",
-              description: "Give the chain an integration branch (default false): its cards branch off chain/<code>-<id>, are merged into it one by one (Merge into chain, through merge_card) and the whole chain lands on main at once with merge_chain. Only when the user asked for it."
+              description: "Default true; pass false only when the user asked for cards to land on main one by one. With the branch, the chain's cards branch off chain/<code>-<id>, are merged into it one by one (Merge into chain, through merge_card) and the whole chain lands on main at once with merge_chain."
             }
           },
           required: ["code"]
@@ -47125,7 +47131,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         }
         try {
           const named = chainCode || chainName;
-          const chain = newChain || named && !groupId || integrationBranch && !groupId ? { mode: "new", code: chainCode, name: chainName, integrationBranch: integrationBranch === true } : groupId ? { mode: "existing", groupId } : void 0;
+          const chain = newChain || named && !groupId || typeof integrationBranch === "boolean" && !groupId ? { mode: "new", code: chainCode, name: chainName, integrationBranch: integrationBranch !== false } : groupId ? { mode: "existing", groupId } : void 0;
           const result = splitCard2(db, {
             cardId: id,
             choices: { cards, flows, chain, ...noMockup === true ? { noMockup: true } : {} },
@@ -48433,7 +48439,7 @@ ${waiting}` : ""}` : choice === "silent" ? `${bound} This session is outside eve
       case "create_group": {
         const input = args;
         const group = createGroup2(db, input);
-        const branchNote = group.integrationBranch ? ` Its cards branch off ${group.integrationBranch}, which opens on the first card's start.` : "";
+        const branchNote = group.integrationBranch ? ` Its cards branch off ${group.integrationBranch}, which opens on the first card's start.` : " Its cards land on main one by one.";
         return {
           content: [{
             type: "text",
