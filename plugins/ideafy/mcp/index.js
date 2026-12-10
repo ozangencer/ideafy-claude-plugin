@@ -23808,7 +23808,7 @@ function sanitizeForReminder(value, maxLength = 120) {
   const neutralized = collapsed.replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, '\\"');
   return neutralized.length > maxLength ? `${neutralized.slice(0, maxLength)}\u2026` : neutralized;
 }
-var SPLIT_PARENT_RULE = "This card was split into the cards below. Your job is to join the pieces and show the idea works end to end. Do not redo what the child cards did: read their plans and changes first (get_card). The chain's code reaches this worktree by merge: never cherry-pick, copy or squash a child card's commits into it. When a change from the chain is missing here, stop and say so. Fix a joining gap in your own plan and commit; for a bigger gap, propose a new card. The `## End-to-end` group on its checklist was written before any child existed: when you write the checklist, write that group too, after your own groups and under the same heading, naming the children's real cards, screens and files. A flow that needs nested AI runs or a merge is still a run's to walk on a verify-server copy; give a long one its own group rather than `[manual]`, which stays for what no run on this machine can do. Once every child is ready and the card has neither a plan nor a checklist of its own, its next step is the final test, not a plan: it walks the `## End-to-end` flows as they stand, a failed flow gets one fix through the verify-fix round, and it stops at Ready to merge. Write a plan only if the person asks for one: a plan after the final test sends the card back to In Progress and clears the End-to-end ticks, so the flows are walked again on the new code. Starting that plan with start_card_run takes `planNote`: ask the person what the test showed. When the parent's verify starts, the server writes `## Chain regression \xB7 \u2026` groups itself: the core flows of the children whose files changed on the chain's code since their last pass. It also writes `## Chain leftovers \xB7 \u2026` groups: the items Vezir handed over on a child as `[manual]` or parked, tried once more on the combined code; one that still does not pass stays `[manual]` on the parent. The person's own `[manual]` and `[after-merge]` items on a child are not walked; Merge lists them. A run that writes the checklist never writes, deletes or renames these groups and never changes their items. When you write the checklist after a plan with a `## Joining Gaps` section, every checklist item that section names goes into your own group, word for word as the plan wrote it. When the person asks, you may update the children's detail and plan: in a card chat you propose it as a card-update block, in a terminal you read the child with get_card and write it with update_card, passing the updatedAt you read as expectedUpdatedAt and, for an addition, append: true with only the new section.";
+var SPLIT_PARENT_RULE = "This card was split into the cards below. Your job is to join the pieces and show the idea works end to end. Do not redo what the child cards did: read their plans and changes first (get_card). The chain's code reaches this worktree by merge: never cherry-pick, copy or squash a child card's commits into it. When a change from the chain is missing here, stop and say so. Fix a joining gap in your own plan and commit; for a bigger gap, propose a new card. The `## End-to-end` group on its checklist was written before any child existed: when you write the checklist, write that group too, after your own groups and under the same heading, naming the children's real cards, screens and files. A flow that needs nested AI runs or a merge is still a run's to walk on a verify-server copy; give a long one its own group rather than `[manual]`, which stays for what no run on this machine can do. Once every child is ready and the card has neither a plan nor a checklist of its own, its next step is the final test, not a plan: it walks the `## End-to-end` flows as they stand, a failed flow gets one fix through the verify-fix round, and it stops at Ready to merge. Write a plan only if the person asks for one: a plan after the final test sends the card back to In Progress and clears the End-to-end ticks, so the flows are walked again on the new code. Starting that plan with start_card_run takes `planNote`: ask the person what the test showed. When the parent's verify starts, the server writes `## Chain regression \xB7 \u2026` groups itself: the core flows of the children whose files changed on the chain's code since their last pass. It also writes `## Chain leftovers \xB7 \u2026` groups: the items Autopilot handed over on a child as `[manual]` or parked, tried once more on the combined code; one that still does not pass stays `[manual]` on the parent. The person's own `[manual]` and `[after-merge]` items on a child are not walked; Merge lists them. A run that writes the checklist never writes, deletes or renames these groups and never changes their items. When you write the checklist after a plan with a `## Joining Gaps` section, every checklist item that section names goes into your own group, word for word as the plan wrote it. When the person asks, you may update the children's detail and plan: in a card chat you propose it as a card-update block, in a terminal you read the child with get_card and write it with update_card, passing the updatedAt you read as expectedUpdatedAt and, for an addition, append: true with only the new section.";
 var SPLIT_PARENT_PLANNING_RULE = `Before you write this parent's plan, check where the children's code is joined:
 1. Work at the chain's tip. In an app run that is the folder the run works in: the chain's worktree, or the project folder when the card is in no chain. In a terminal session, check the chain's \`chain/...\` branch out in a worktree of its own. Run the project's typecheck and its test suite there \u2014 read the commands from package.json scripts or the project's CLAUDE.md. Give each command at most 5 minutes; when the suite does not finish in that time, run the tests nearest to the files the children changed instead, and say which ones you ran.
 2. A failure in a file the chain did not change is not a gap: when \`git log <default branch>..HEAD -- <file>\` prints nothing, it fails on the default branch already. Give it one sentence under Edge Cases. A dependency that still cannot be found is a setup problem, not a gap: say the code could not be checked, and carry on.
@@ -24292,7 +24292,7 @@ var PLAN_DECISION_RULE = `Decisions you cannot make: when a product or trade-off
 
 More than one card: when writing the plan shows that this card really holds more than one card's work (parts that can each ship on their own, layers that can land separately, or clearly different risks), raise it. If someone can answer you, say so before you save the plan, and narrow the plan to what they decide. In a one-shot run, write \`[NEEDS_DECISION: This plan holds N cards' work: A, B, C. Break it up? \u2014 options: keep as one card | break it up \u2014 recommended: keep as one card]\` right above the first step. A long plan alone is no reason, and neither is a card with many files and one risk. Don't raise it for a card already broken out of another unless it is again that big, or for a split the user already turned down.`;
 var PLAN_DECISION_ONE_SHOT_LINE = "Decide when you can; when you can't, write the question as a `[NEEDS_DECISION: \u2026]` line under the step it affects, as the plan rule above says.";
-var RALPH_PLAN_DECISION_LINE = "Vezir mode: this card does not stop on a decision marker \u2014 Vezir takes the option you recommend and logs it for the person to review. Every `[NEEDS_DECISION: \u2026]` line ends with ` \u2014 recommended: <the option you chose>`, and its step is written with that option.";
+var RALPH_PLAN_DECISION_LINE = "Decides mode: this card does not stop on a decision marker \u2014 Autopilot takes the option you recommend and logs it for the person to review. Every `[NEEDS_DECISION: \u2026]` line ends with ` \u2014 recommended: <the option you chose>`, and its step is written with that option.";
 function buildDecisionAnswerMessage(answers) {
   const lines2 = answers.map((answer, index) => `${index + 1}. ${answer.question}
    Decision: ${answer.choice}`);
@@ -24528,13 +24528,13 @@ var chainState = {
   stopCause: {
     you: "Waited for you",
     conflict: "Chain conflict",
-    ralph: "Vezir's own failure",
+    ralph: "Autopilot's own failure",
     environment: "Environment or network"
   },
   textOnlyCaveat: "tested as text only, no recording",
   noRun: "no run",
   memberPassed: (n) => `${n} passed`,
-  decisionText: (displayId, n) => `${displayId} \xB7 ${plural(n, "decision")} Vezir took`,
+  decisionText: (displayId, n) => `${displayId} \xB7 ${plural(n, "decision")} Autopilot took`,
   stepsTitle: "What to do",
   optionalTitle: "Optional \xB7 does not hold the merge",
   tryOnMainAndTick: (n) => `Try ${plural(n, "check")} on main and tick ${n === 1 ? "it" : "them"}`,
@@ -24546,7 +24546,7 @@ var chainState = {
   solveStop: (displayId) => `Solve the stop in ${displayId}`,
   stopped: (reason) => `Stopped: ${reason}.`,
   pressContinue: "Press Continue",
-  continueDetail: "Vezir goes on from where it stopped.",
+  continueDetail: "Autopilot goes on from where it stopped.",
   fixFailing: (n) => `Fix ${plural(n, "failing check")}`,
   cardsToFinish: (n) => `${plural(n, "card")} ${n === 1 ? "is" : "are"} still to finish`,
   statusWord: {
@@ -24563,7 +24563,7 @@ var chainState = {
   mergeReady: "Every card is ready and the final test is walked.",
   mergeWaits: "Opens once the steps above are done.",
   afterTheMerge: "After the merge.",
-  stoppedAt: (displayId) => `Vezir stopped at ${displayId}`,
+  stoppedAt: (displayId) => `Autopilot stopped at ${displayId}`,
   checksFailing: (n) => `${plural(n, "check")} ${n === 1 ? "is" : "are"} failing`,
   tickThenMerge: (n) => `Tick ${plural(n, "check")}, then merge`,
   watchStale: (n, all) => `${n === 1 ? "1 pass was" : `${all ? "All " : ""}${n} passes were`} taken before later changes.`,
@@ -24600,12 +24600,12 @@ var exec = {
   tallyList: (words) => `, ${listAnd(words)}`,
   yours: (n) => `${n} yours`,
   afterMerge: (n) => `${n} after merge`,
-  /** " Vezir took 4 decisions on its own and reworded 2 items."; empty with neither. */
+  /** " Autopilot took 4 decisions on its own and reworded 2 items."; empty with neither. */
   vezirTook: (accepted, reworded) => {
     const took = [];
     if (accepted > 0) took.push(`took ${plural(accepted, "decision")} on its own`);
     if (reworded > 0) took.push(`reworded ${plural(reworded, "item")}`);
-    return took.length > 0 ? ` Vezir ${took.join(" and ")}.` : "";
+    return took.length > 0 ? ` Autopilot ${took.join(" and ")}.` : "";
   },
   flag: {
     migration: "a database migration",
@@ -24645,12 +24645,12 @@ var exec = {
   continueAfter: (n, cause) => `${n} Continue ${{
     you: "after a stop that waited for you",
     conflict: "after a chain conflict",
-    ralph: "after Vezir's own failure",
+    ralph: "after Autopilot's own failure",
     environment: "after an environment or network stop"
   }[cause]}`,
   handCount: (n, kind) => {
     const [one, many] = {
-      "took-off": ["card taken off Vezir", "cards taken off Vezir"],
+      "took-off": ["card taken off Autopilot", "cards taken off Autopilot"],
       "hand-merge": ["card merged into the chain by hand", "cards merged into the chain by hand"],
       "hand-tick": ["item ticked by hand", "items ticked by hand"],
       "hand-edit": ["hand edit of a plan or checklist", "hand edits of a plan or checklist"]
@@ -24671,12 +24671,12 @@ var collect = {
   whereInChain: "In the chain",
   whereStopped: "Stopped",
   whereReady: "Ready to merge",
-  whereOnVezir: (stage) => `On Vezir (${stage})`,
-  /** Vezir's stage as the card shows it; English keeps the stage's own name. */
+  whereOnVezir: (stage) => `On Autopilot (${stage})`,
+  /** Decides mode's stage as the card shows it; English keeps the stage's own name. */
   stage: { planning: "planning", implementing: "implementing", verifying: "verifying", fixing: "fixing" },
   whereStatus: { ideation: "Ideation", backlog: "Backlog", bugs: "Bugs", progress: "In Progress", test: "Human Test" },
-  sent: "Sent to Vezir",
-  continued: "Continued on Vezir",
+  sent: "Sent to Autopilot",
+  continued: "Continued on Autopilot",
   stopsAfter: (rounds) => ` \xB7 stops after the same failure ${rounds}\xD7`,
   runCounts: (passed, failed, manual, evidence) => ` \xB7 ${passed} passed${failed ? `, ${failed} failed` : ""}${manual ? `, ${manual} manual` : ""} \xB7 ${evidence}`,
   reportGone: " \xB7 its report is no longer on the card",
@@ -24699,7 +24699,7 @@ var collect = {
   nextReadThenContinue: (reason) => `${reason}. Read it below, then Continue.`,
   nextReady: (displayId) => `Ready to merge. Your turn: Merge & Complete on ${displayId ?? "the card"}.`,
   nextHolds: (checks, displayId) => `Your turn: ${plural(checks, "check")} before the merge, then Merge & Complete on ${displayId ?? "the card"}.`,
-  nextStillOn: (displayId) => `Vezir is still on ${displayId}.`,
+  nextStillOn: (displayId) => `Autopilot is still on ${displayId}.`,
   chainRegression: (t, cost) => `Chain regression: ${t.cards} card${t.cards === 1 ? "" : "s"} re-walked, ${t.walked} item${t.walked === 1 ? "" : "s"}, ${t.passedFirst} passed, ${t.fixed} fixed, ${t.handedOver > 0 ? `${t.handedOver} handed over (${t.environment} environment, ${t.code} code)` : "0 handed over"} \xB7 ${cost === null ? "cost unknown" : `~$${cost.toFixed(2)}`}`,
   shareable: (overCap) => overCap ? "Shareable version \xB7 over 25 MB even without media, so none is in it \xB7 full recordings stay on the card" : "Shareable version \xB7 full recordings stay on the card"
 };
@@ -24713,12 +24713,12 @@ var html = {
     "ui-text-only": "On-screen items with only text evidence",
     "ticked-by-you": "Ticked by a person, not by a run",
     unticked: "Not ticked: still open or left to you",
-    "core-revision": "Core-flow items Vezir reworded",
-    unverifiable: "Items Vezir could not verify, now yours",
-    "setup-parked": "Items Vezir parked, now yours",
-    "ralph-set-up": "Vezir set up",
-    "accepted-decision": "Decisions Vezir took for you",
-    revision: "Test items Vezir reworded",
+    "core-revision": "Core-flow items Autopilot reworded",
+    unverifiable: "Items Autopilot could not verify, now yours",
+    "setup-parked": "Items Autopilot parked, now yours",
+    "ralph-set-up": "Autopilot set up",
+    "accepted-decision": "Decisions Autopilot took for you",
+    revision: "Test items Autopilot reworded",
     "video-removed": "Recordings no longer on disk",
     "video-left-out": "Recordings not in this file (past the size limit), still on the card",
     "screenshot-missing": "Screenshots whose file is gone"
@@ -24758,9 +24758,9 @@ var html = {
   factCost: "Cost and time",
   scopeChain: (cards) => `Chain of ${plural(cards, "card")}`,
   scopeSingle: "Single card",
-  kicker: (title) => `Vezir report \xB7 ${title}`,
-  plainTitle: (title) => `Vezir report: ${title}`,
-  docTitle: (code) => `Vezir report \xB7 ${code}`,
+  kicker: (title) => `Autopilot report \xB7 ${title}`,
+  plainTitle: (title) => `Autopilot report: ${title}`,
+  docTitle: (code) => `Autopilot report \xB7 ${code}`,
   manualLeft: "[manual] items left to you",
   turnMerge: "Merge",
   whatNext: "What happens next",
@@ -24813,7 +24813,7 @@ var html = {
   shotLeftOut: (file2) => `Screenshot ${file2}: left out of the shareable file, on the card.`,
   shotGone: (file2) => `Screenshot ${file2} is no longer on disk.`,
   decisions: "Decisions",
-  noDecisions: "Vezir took no decision for you, reworded no test item and handed none over.",
+  noDecisions: "Autopilot took no decision for you, reworded no test item and handed none over.",
   kindCol: "Kind",
   questionCol: "Question or item",
   tookCol: "What it took",
@@ -24873,8 +24873,8 @@ var html = {
   notTicked: "not ticked",
   unknown: "unknown",
   noRunNamed: "no run named it",
-  fixesUnreadable: "What Vezir fixed on its own is not readable here: no git history for this card.",
-  fixedHeading: (n) => `What Vezir fixed on its own (${n})`,
+  fixesUnreadable: "What Autopilot fixed on its own is not readable here: no git history for this card.",
+  fixedHeading: (n) => `What Autopilot fixed on its own (${n})`,
   failedNewest: (n) => `Failed on the newest run (${n})`,
   manualNotTicked: (n) => `[manual], not ticked (${n})`,
   reworded: (n) => `Reworded (${n})`,
@@ -24905,7 +24905,7 @@ var video = {
   upper: (text5) => text5.toUpperCase(),
   bannerAi: "Ideafy is on it",
   bannerYou: "Your turn",
-  vezirRun: "Vezir run",
+  vezirRun: "Autopilot run",
   testRun: "Test run",
   noRecordingLeft: "No recording left for this card.",
   result: "Result",
@@ -24923,7 +24923,7 @@ var video = {
   passedIn: (run2) => `passed in #${run2}`,
   checklistItem: "A checklist item",
   cardsWaitForYou: (n) => `${n} card${n === 1 ? "" : "s"} wait${n === 1 ? "s" : ""} for you`,
-  cardsOnVezir: (n) => `${n} card${n === 1 ? "" : "s"} on Vezir`,
+  cardsOnVezir: (n) => `${n} card${n === 1 ? "" : "s"} on Autopilot`,
   checked: (ticked, total) => `${ticked}/${total} checked`,
   runs: (n) => plural(n, "run"),
   stops: (n) => plural(n, "stop")
@@ -25033,13 +25033,13 @@ var chainState2 = {
   stopCause: {
     you: "Seni bekledi",
     conflict: "Zincir \xE7ak\u0131\u015Fmas\u0131",
-    ralph: "Vezir'in kendi hatas\u0131",
+    ralph: "Autopilot'\u0131n kendi hatas\u0131",
     environment: "Ortam ya da a\u011F"
   },
   textOnlyCaveat: "yaln\u0131zca metin olarak test edildi, kay\u0131t yok",
   noRun: "\xE7al\u0131\u015Ft\u0131rma yok",
   memberPassed: (n) => `${n} ge\xE7ti`,
-  decisionText: (displayId, n) => `${displayId} \xB7 Vezir'in ald\u0131\u011F\u0131 ${n} karar`,
+  decisionText: (displayId, n) => `${displayId} \xB7 Autopilot'\u0131n ald\u0131\u011F\u0131 ${n} karar`,
   stepsTitle: "Yap\u0131lacaklar",
   optionalTitle: "\u0130ste\u011Fe ba\u011Fl\u0131 \xB7 merge buna ba\u011Fl\u0131 de\u011Fil",
   tryOnMainAndTick: (n) => `${n} kontrol\xFC main'de dene ve i\u015Faretle`,
@@ -25051,7 +25051,7 @@ var chainState2 = {
   solveStop: (displayId) => `${displayId} kart\u0131ndaki duru\u015Fu \xE7\xF6z`,
   stopped: (reason) => `Durdu: ${reason}.`,
   pressContinue: "Continue d\xFC\u011Fmesine bas",
-  continueDetail: "Vezir durdu\u011Fu yerden devam eder.",
+  continueDetail: "Autopilot durdu\u011Fu yerden devam eder.",
   fixFailing: (n) => `${n} ba\u015Far\u0131s\u0131z kontrol\xFC d\xFCzelt`,
   cardsToFinish: (n) => `${n} kart hala bitmedi`,
   statusWord: {
@@ -25068,7 +25068,7 @@ var chainState2 = {
   mergeReady: "Her kart haz\u0131r ve son test tamamland\u0131.",
   mergeWaits: "Yukar\u0131daki ad\u0131mlar bitince a\xE7\u0131l\u0131r.",
   afterTheMerge: "Merge'den sonra.",
-  stoppedAt: (displayId) => `Vezir ${displayId} kart\u0131nda durdu`,
+  stoppedAt: (displayId) => `Autopilot ${displayId} kart\u0131nda durdu`,
   checksFailing: (n) => `${n} kontrol ba\u015Far\u0131s\u0131z`,
   tickThenMerge: (n) => `${n} kontrol\xFC i\u015Faretle, sonra merge et`,
   watchStale: (n, all) => all && n > 1 ? `${n} kontrol\xFCn hepsi sonraki de\u011Fi\u015Fikliklerden \xF6nce ge\xE7ti.` : `${n} kontrol sonraki de\u011Fi\u015Fikliklerden \xF6nce ge\xE7ti.`,
@@ -25109,7 +25109,7 @@ var exec2 = {
     const took = [];
     if (accepted > 0) took.push(`kendi ba\u015F\u0131na ${accepted} karar ald\u0131`);
     if (reworded > 0) took.push(`${reworded} maddeyi yeniden yazd\u0131`);
-    return took.length > 0 ? ` Vezir ${took.join(" ve ")}.` : "";
+    return took.length > 0 ? ` Autopilot ${took.join(" ve ")}.` : "";
   },
   flag: {
     migration: "bir veritaban\u0131 migration'\u0131",
@@ -25145,11 +25145,11 @@ var exec2 = {
   continueAfter: (n, cause) => `${{
     you: "seni bekleyen bir duru\u015Ftan sonra",
     conflict: "bir zincir \xE7ak\u0131\u015Fmas\u0131ndan sonra",
-    ralph: "Vezir'in kendi hatas\u0131ndan sonra",
+    ralph: "Autopilot'\u0131n kendi hatas\u0131ndan sonra",
     environment: "bir ortam ya da a\u011F duru\u015Fundan sonra"
   }[cause]} ${n} Continue`,
   handCount: (n, kind) => `${n} ${{
-    "took-off": "kart Vezir'den al\u0131nd\u0131",
+    "took-off": "kart Autopilot'tan al\u0131nd\u0131",
     "hand-merge": "kart zincire elle merge edildi",
     "hand-tick": "madde elle i\u015Faretlendi",
     "hand-edit": "plan ya da checklist elle d\xFCzenlendi"
@@ -25168,11 +25168,11 @@ var collect2 = {
   whereInChain: "Zincirde",
   whereStopped: "Durdu",
   whereReady: "Ready to merge",
-  whereOnVezir: (stage) => `Vezir'de (${stage})`,
+  whereOnVezir: (stage) => `Autopilot'ta (${stage})`,
   stage: { planning: "planl\u0131yor", implementing: "geli\u015Ftiriyor", verifying: "do\u011Fruluyor", fixing: "d\xFCzeltiyor" },
   whereStatus: { ideation: "Ideation", backlog: "Backlog", bugs: "Bugs", progress: "In Progress", test: "Human Test" },
-  sent: "Vezir'e g\xF6nderildi",
-  continued: "Vezir'de s\xFCrd\xFCr\xFCld\xFC",
+  sent: "Autopilot'a g\xF6nderildi",
+  continued: "Autopilot'ta s\xFCrd\xFCr\xFCld\xFC",
   stopsAfter: (rounds) => ` \xB7 ayn\u0131 hata ${rounds} kez tekrarlan\u0131nca durur`,
   runCounts: (passed, failed, manual, evidence) => ` \xB7 ${passed} ge\xE7ti${failed ? `, ${failed} ba\u015Far\u0131s\u0131z` : ""}${manual ? `, ${manual} elle` : ""} \xB7 ${evidence}`,
   reportGone: " \xB7 raporu art\u0131k kartta yok",
@@ -25195,7 +25195,7 @@ var collect2 = {
   nextReadThenContinue: (reason) => `${reason}. A\u015Fa\u011F\u0131da oku, sonra Continue d\xFC\u011Fmesine bas.`,
   nextReady: (displayId) => `Merge'e haz\u0131r. S\u0131ra sende: ${displayId ? `${displayId} kart\u0131nda` : "kartta"} Merge & Complete.`,
   nextHolds: (checks, displayId) => `S\u0131ra sende: merge'den \xF6nce ${checks} kontrol, sonra ${displayId ? `${displayId} kart\u0131nda` : "kartta"} Merge & Complete.`,
-  nextStillOn: (displayId) => `Vezir hala ${displayId} kart\u0131nda.`,
+  nextStillOn: (displayId) => `Autopilot hala ${displayId} kart\u0131nda.`,
   chainRegression: (t, cost) => `Zincir regresyonu: ${t.cards} kart yeniden y\xFCr\xFCt\xFCld\xFC, ${t.walked} madde, ${t.passedFirst} ge\xE7ti, ${t.fixed} d\xFCzeltildi, ${t.handedOver > 0 ? `${t.handedOver} devredildi (${t.environment} ortam, ${t.code} kod)` : "0 devredildi"} \xB7 ${cost === null ? "maliyet bilinmiyor" : `~$${cost.toFixed(2)}`}`,
   shareable: (overCap) => overCap ? "Payla\u015F\u0131labilir s\xFCr\xFCm \xB7 medya olmadan bile 25 MB'\u0131 a\u015F\u0131yor, bu y\xFCzden hi\xE7 medya yok \xB7 tam kay\u0131tlar kartta duruyor" : "Payla\u015F\u0131labilir s\xFCr\xFCm \xB7 tam kay\u0131tlar kartta duruyor"
 };
@@ -25209,12 +25209,12 @@ var html2 = {
     "ui-text-only": "Yaln\u0131zca metin kan\u0131t\u0131 olan ekran maddeleri",
     "ticked-by-you": "Bir \xE7al\u0131\u015Ft\u0131rman\u0131n de\u011Fil, bir ki\u015Finin i\u015Faretledikleri",
     unticked: "\u0130\u015Faretlenmemi\u015F: hala a\xE7\u0131k ya da sana b\u0131rak\u0131lm\u0131\u015F",
-    "core-revision": "Vezir'in yeniden yazd\u0131\u011F\u0131 temel ak\u0131\u015F maddeleri",
-    unverifiable: "Vezir'in do\u011Frulayamad\u0131\u011F\u0131, art\u0131k sende olan maddeler",
-    "setup-parked": "Vezir'in bekletti\u011Fi, art\u0131k sende olan maddeler",
-    "ralph-set-up": "Vezir'in kurdu\u011Fu",
-    "accepted-decision": "Vezir'in senin yerine ald\u0131\u011F\u0131 kararlar",
-    revision: "Vezir'in yeniden yazd\u0131\u011F\u0131 test maddeleri",
+    "core-revision": "Autopilot'\u0131n yeniden yazd\u0131\u011F\u0131 temel ak\u0131\u015F maddeleri",
+    unverifiable: "Autopilot'\u0131n do\u011Frulayamad\u0131\u011F\u0131, art\u0131k sende olan maddeler",
+    "setup-parked": "Autopilot'\u0131n bekletti\u011Fi, art\u0131k sende olan maddeler",
+    "ralph-set-up": "Autopilot'\u0131n kurdu\u011Fu",
+    "accepted-decision": "Autopilot'\u0131n senin yerine ald\u0131\u011F\u0131 kararlar",
+    revision: "Autopilot'\u0131n yeniden yazd\u0131\u011F\u0131 test maddeleri",
     "video-removed": "Art\u0131k diskte olmayan kay\u0131tlar",
     "video-left-out": "Bu dosyada olmayan (boyut s\u0131n\u0131r\u0131n\u0131 a\u015Fan), kartta duran kay\u0131tlar",
     "screenshot-missing": "Dosyas\u0131 silinmi\u015F ekran g\xF6r\xFCnt\xFCleri"
@@ -25254,9 +25254,9 @@ var html2 = {
   factCost: "Maliyet ve s\xFCre",
   scopeChain: (cards) => `${cards} kartl\u0131k zincir`,
   scopeSingle: "Tek kart",
-  kicker: (title) => `Vezir raporu \xB7 ${title}`,
-  plainTitle: (title) => `Vezir raporu: ${title}`,
-  docTitle: (code) => `Vezir raporu \xB7 ${code}`,
+  kicker: (title) => `Autopilot raporu \xB7 ${title}`,
+  plainTitle: (title) => `Autopilot raporu: ${title}`,
+  docTitle: (code) => `Autopilot raporu \xB7 ${code}`,
   manualLeft: "Sana b\u0131rak\u0131lan [manual] maddeler",
   turnMerge: "Merge",
   whatNext: "S\u0131rada ne var",
@@ -25307,7 +25307,7 @@ var html2 = {
   shotLeftOut: (file2) => `Ekran g\xF6r\xFCnt\xFCs\xFC ${file2}: payla\u015F\u0131labilir dosyaya al\u0131nmad\u0131, kartta duruyor.`,
   shotGone: (file2) => `Ekran g\xF6r\xFCnt\xFCs\xFC ${file2} art\u0131k diskte yok.`,
   decisions: "Kararlar",
-  noDecisions: "Vezir senin yerine karar almad\u0131, hi\xE7bir test maddesini yeniden yazmad\u0131 ve hi\xE7birini sana devretmedi.",
+  noDecisions: "Autopilot senin yerine karar almad\u0131, hi\xE7bir test maddesini yeniden yazmad\u0131 ve hi\xE7birini sana devretmedi.",
   kindCol: "T\xFCr",
   questionCol: "Soru ya da madde",
   tookCol: "Ne se\xE7ti",
@@ -25367,8 +25367,8 @@ var html2 = {
   notTicked: "i\u015Faretlenmedi",
   unknown: "bilinmiyor",
   noRunNamed: "hi\xE7bir \xE7al\u0131\u015Ft\u0131rma bunu anmad\u0131",
-  fixesUnreadable: "Vezir'in kendi ba\u015F\u0131na d\xFCzelttikleri burada okunam\u0131yor: bu kart\u0131n git ge\xE7mi\u015Fi yok.",
-  fixedHeading: (n) => `Vezir'in kendi ba\u015F\u0131na d\xFCzelttikleri (${n})`,
+  fixesUnreadable: "Autopilot'\u0131n kendi ba\u015F\u0131na d\xFCzelttikleri burada okunam\u0131yor: bu kart\u0131n git ge\xE7mi\u015Fi yok.",
+  fixedHeading: (n) => `Autopilot'\u0131n kendi ba\u015F\u0131na d\xFCzelttikleri (${n})`,
   failedNewest: (n) => `En son \xE7al\u0131\u015Ft\u0131rmada ba\u015Far\u0131s\u0131z olanlar (${n})`,
   manualNotTicked: (n) => `[manual], i\u015Faretlenmemi\u015F (${n})`,
   reworded: (n) => `Yeniden yaz\u0131lanlar (${n})`,
@@ -25395,11 +25395,11 @@ var html2 = {
   infoShotMissing: (n) => `${n} ekran g\xF6r\xFCnt\xFCs\xFC art\u0131k diskte yok.`
 };
 var video2 = {
-  // "Vezir" is "VEZİR", "ılık" is "ILIK": the Turkish rule, not the default one.
+  // "Decides" is "VEZİR", "ılık" is "ILIK": the Turkish rule, not the default one.
   upper: (text5) => text5.toLocaleUpperCase("tr"),
   bannerAi: "Ideafy \xFCzerinde \xE7al\u0131\u015F\u0131yor",
   bannerYou: "S\u0131ra sende",
-  vezirRun: "Vezir \xE7al\u0131\u015Ft\u0131rmas\u0131",
+  vezirRun: "Autopilot \xE7al\u0131\u015Ft\u0131rmas\u0131",
   testRun: "Test \xE7al\u0131\u015Ft\u0131rmas\u0131",
   noRecordingLeft: "Bu kart i\xE7in kay\u0131t kalmad\u0131.",
   result: "Sonu\xE7",
@@ -25417,7 +25417,7 @@ var video2 = {
   passedIn: (run2) => `#${run2} \xE7al\u0131\u015Ft\u0131rmas\u0131nda ge\xE7ti`,
   checklistItem: "Bir checklist maddesi",
   cardsWaitForYou: (n) => `${n} kart seni bekliyor`,
-  cardsOnVezir: (n) => `${n} kart Vezir'de`,
+  cardsOnVezir: (n) => `${n} kart Autopilot'ta`,
   checked: (ticked, total) => `${ticked}/${total} i\u015Faretli`,
   runs: (n) => `${n} \xE7al\u0131\u015Ft\u0131rma`,
   stops: (n) => `${n} duru\u015F`
@@ -28382,14 +28382,14 @@ function isActiveAutopilotStage(stage) {
 function autopilotModeOf(value) {
   return value === "ralph" ? "ralph" : "default";
 }
-function autopilotModeName(mode) {
-  return mode === "ralph" ? "Vezir" : "Autopilot";
+function autopilotModeName(_mode) {
+  return "Autopilot";
 }
 function withCurrentModeName(text5) {
-  return text5.replace(/\bRalph\b/g, "Vezir");
+  return text5.replace(/\b(?:Ralph|Vezir) needs the browser: /g, "Autopilot needs the browser to decide for you: ").replace(/\b(?:Ralph|Vezir)\b/g, "Autopilot");
 }
-var RALPH_BROWSER_PREFIX = "Vezir needs the browser: ";
-var RALPH_BROWSER_UNUSED = "the browser was not used on [ui] items \u2014 Vezir does not accept a text report";
+var RALPH_BROWSER_PREFIX = "Autopilot needs the browser to decide for you: ";
+var RALPH_BROWSER_UNUSED = "the browser was not used on [ui] items \u2014 Autopilot does not accept a text report";
 var DECISION_STOP_PREFIX = "plan needs your decision: ";
 function decisionStopQuestion(reason) {
   if (!reason?.startsWith(DECISION_STOP_PREFIX)) return null;
@@ -28413,7 +28413,7 @@ function autopilotResume(card) {
 function plural3(n, word) {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
-var CHECKLIST_STOP = /^(\d+ items? (blocked|still unticked|left unticked)\b|not ready to merge:|(?:Vezir|Ralph) finished · \d+ (core )?items? needs? you\b)/;
+var CHECKLIST_STOP = /^(\d+ items? (blocked|still unticked|left unticked)\b|not ready to merge:|(?:Autopilot|Vezir|Ralph) finished · \d+ (core )?items? needs? you\b)/;
 function stopReasonOutdated(card) {
   if (!nothingLeftToRun(card)) return false;
   const reason = card.autopilotStopReason ?? "";
@@ -28432,7 +28432,7 @@ function autopilotStopText(card) {
   }
   const question = decisionStopQuestion(card.autopilotStopReason);
   if (question) return `${DECISION_STOP_HEADLINE} \xB7 ${question}`;
-  return card.autopilotStopReason || "no reason given";
+  return card.autopilotStopReason ? withCurrentModeName(card.autopilotStopReason) : "no reason given";
 }
 function landsAtReady(ready) {
   return ready.ok || ready.manualLeft > 0 && ready.missing.length === 1;
@@ -28471,7 +28471,7 @@ function chainAutopilotStatus(members, opts = {}) {
   const live = members.filter((m2) => m2.status !== "withdrawn");
   const ralph = live.some((m2) => m2.ralph && m2.autopilotStage);
   const accepted = live.reduce((sum, m2) => sum + (m2.accepted ?? 0), 0);
-  let line = ralph ? status.line.replace(/^Autopilot\b/, "Vezir") : status.line;
+  let line = ralph && (status.kind === "running" || status.kind === "queued") ? `${status.line} \xB7 decides` : status.line;
   if (accepted > 0) line = `${line} \xB7 made ${accepted} plan decision${accepted === 1 ? "" : "s"} for you`;
   return { ...status, line };
 }
@@ -31337,7 +31337,7 @@ function recordRalphStopByPerson(db2, cardId, at) {
   if (!hasRalphModeColumn(db2)) return;
   const row = getRow(db2, `SELECT autopilot_mode AS mode FROM cards WHERE id = ?`, cardId);
   if (row?.mode !== "ralph") return;
-  recordRalphEvent(db2, { cardId, kind: "stopped", at, detail: { reason: "taken off Vezir by you", byPerson: true } });
+  recordRalphEvent(db2, { cardId, kind: "stopped", at, detail: { reason: "taken off Autopilot by you", byPerson: true } });
 }
 function parseDetail(detail) {
   if (!detail) return {};
@@ -33213,7 +33213,7 @@ function chainCheckWarnings(check2) {
     if (child.offPlan.length) parts.push(`changed outside its plan: ${fileList(child.offPlan)}`);
     if (child.driftCommits) parts.push(`${plural4(child.driftCommits, "commit")} on its files since its checklist`);
     if (child.unticked) parts.push(`${plural4(child.unticked, "item")} not walked`);
-    if (child.decisions.length) parts.push(`${plural4(child.decisions.length, "decision")} taken by Vezir`);
+    if (child.decisions.length) parts.push(`${plural4(child.decisions.length, "decision")} taken by Autopilot`);
     return `Chain check \xB7 ${child.name}: ${parts.join("; ")}`;
   });
 }
@@ -33305,7 +33305,7 @@ function chainMergeReview(db2, groupId) {
 function mergeReviewText(review) {
   const lines2 = review.flatMap((card) => [
     ...card.items.map((item) => `- ${card.name}: ${item.text}${item.manual ? " [manual]" : ""}`),
-    ...card.decisions.map((decision) => `- ${card.name}, Vezir decided: ${decision}`)
+    ...card.decisions.map((decision) => `- ${card.name}, Autopilot decided: ${decision}`)
   ]);
   return lines2.length > 0 ? lines2.join("\n") : null;
 }
@@ -33386,7 +33386,7 @@ function stateOf(row) {
     retried: !!row.retried,
     fixUsed: !!row.fixUsed,
     mode,
-    // Every Autopilot card runs the verify loop (IDE-815), Vezir or not. A
+    // Every Autopilot card runs the verify loop (IDE-815), Decides or not. A
     // card that was mid-run before that has empty columns: 3 rounds, count 0,
     // and its clock starts at its next run.
     loop: {
@@ -33519,10 +33519,10 @@ function startAutopilot(db2, cardId, opts = {}) {
       const toReady = readyOnContinue(row);
       if (mode === "ralph") {
         if (!hasModeColumn) {
-          return { ok: false, reason: "ineligible", message: `Cannot send ${displayId} to Vezir: the database has no autopilot_mode column yet \u2014 open the Ideafy app once so it migrates` };
+          return { ok: false, reason: "ineligible", message: `Cannot send ${displayId} to Autopilot: the database has no autopilot_mode column yet \u2014 open the Ideafy app once so it migrates` };
         }
         const browser = toReady ? null : (opts.browserCheck ?? browserPrereqs)();
-        if (browser && !browser.ok) return { ok: false, reason: "ineligible", message: `Cannot send ${displayId} to Vezir: ${browser.reason}` };
+        if (browser && !browser.ok) return { ok: false, reason: "ineligible", message: `Cannot send ${displayId} to Autopilot: ${browser.reason}` };
       }
       const ineligible = ineligibleReason(row);
       const held = ineligible ? null : sessionHoldRefusal(db2, cardId);
@@ -35234,7 +35234,7 @@ var STEP_DESC = {
   autopilot: "Builds and tests on its own. Stops to ask when unsure.",
   ralph: "Decides for you, proves every screen in the browser.",
   "chain-autopilot": "Carry every open card of the chain, in order",
-  "chain-ralph": "Vezir on every open card of the chain, in order",
+  "chain-ralph": "Decides for you on every open card of the chain, in order",
   "stop-autopilot": "Leave the card where it is; a run going finishes",
   "leave-autopilot": "Stops for good; you take it from here",
   decide: "Answer the plan's question on the Solution tab",
@@ -35399,7 +35399,7 @@ function nextStepFor(card, flags, ctx) {
     });
   }
   if (isActiveAutopilotStage(card.autopilotStage ?? null)) {
-    row(ideafy, { id: "stop-autopilot", title: card.autopilotMode === "ralph" ? "Stop Vezir" : "Stop Autopilot", kind: "ai" });
+    row(ideafy, { id: "stop-autopilot", title: "Stop Autopilot", kind: "ai" });
   } else if (flags.canStart && ctx.mode !== "work") {
     const html3 = card.testScenarios ?? "";
     const refusal = autopilotIneligibleReason({
@@ -35425,13 +35425,14 @@ function nextStepFor(card, flags, ctx) {
     if (chain && !chain.closed) {
       const desc = `${chain.count} cards in order${chain.opensBranch ? ", on a new integration branch" : ""}`;
       const chainBlock = autonomousBlock ?? chain.blocked ?? void 0;
-      row(ideafy, { id: "chain-ralph", title: "Send chain to Vezir", desc, modeDesc: STEP_DESC.ralph, kind: "ai", disabledReason: chainBlock });
+      row(ideafy, { id: "chain-ralph", title: "Send chain to Autopilot", desc, modeDesc: STEP_DESC.ralph, kind: "ai", disabledReason: chainBlock });
       row(ideafy, { id: "chain-autopilot", title: "Send chain to Autopilot", desc, modeDesc: STEP_DESC.autopilot, kind: "ai", disabledReason: chainBlock });
     }
     const singleDesc = chain ? { desc: `This card only; the rest of ${chain.code} is not sent` } : {};
     if (stoppedOn !== "ralph") {
       row(ideafy, {
         id: "autopilot",
+        // Beside a Continue the other mode's send stands alone, so it names its mode (IDE-922).
         title: stoppedOn === "autopilot" ? "Continue on Autopilot" : "Send to Autopilot",
         ...finalTest ? { desc: FINAL_TEST_AUTOPILOT_DESC } : singleDesc,
         modeDesc: finalTest ? FINAL_TEST_AUTOPILOT_DESC : STEP_DESC.autopilot,
@@ -35441,7 +35442,7 @@ function nextStepFor(card, flags, ctx) {
     }
     row(ideafy, {
       id: "ralph",
-      title: stoppedOn === "ralph" ? "Continue on Vezir" : "Send to Vezir",
+      title: stoppedOn === "ralph" ? "Continue on Autopilot \xB7 decides" : stoppedOn === "autopilot" ? "Send to Autopilot \xB7 decides" : "Send to Autopilot",
       ...finalTest ? { desc: FINAL_TEST_RALPH_DESC } : singleDesc,
       modeDesc: finalTest ? FINAL_TEST_RALPH_DESC : STEP_DESC.ralph,
       kind: "ai",
@@ -35451,10 +35452,9 @@ function nextStepFor(card, flags, ctx) {
   const stoppedOnDecision = card.autopilotStage === "stopped" && findPlanDecisions(card.solutionSummary).length > 0;
   if (stoppedOnDecision) row(together, { id: "decide", title: "Decide", kind: "you" });
   if (card.autopilotStage === "stopped" && !autopilotNothingToDo(card)) {
-    const name = card.autopilotMode === "ralph" ? "Vezir" : "Autopilot";
     row(ideafy, {
       id: "leave-autopilot",
-      title: `Take off ${name}`,
+      title: "Take off Autopilot",
       kind: "neutral"
     });
   }
@@ -39354,7 +39354,7 @@ function refusalMessage(code, refusals, name = "Autopilot") {
 }
 function startChainAutopilot(db2, groupId, opts = {}) {
   const ralph = opts.mode === "ralph";
-  const name = ralph ? "Vezir" : "Autopilot";
+  const name = autopilotModeName(opts.mode);
   const group = getIntegrationGroup(db2, groupId);
   const plain = group ? null : getRow(db2, `SELECT code FROM card_groups WHERE id = ?`, groupId);
   if (!group && !plain) return { ok: false, reason: "not-found", message: "Chain not found" };
@@ -39364,11 +39364,11 @@ function startChainAutopilot(db2, groupId, opts = {}) {
       return {
         ok: false,
         reason: "ineligible",
-        message: `Cannot send ${code} to Vezir: the database has no Chain Vezir columns yet \u2014 open the Ideafy app once so it migrates`
+        message: `Cannot send ${code} to Autopilot: the database has no Chain Autopilot columns yet \u2014 open the Ideafy app once so it migrates`
       };
     }
     const browser = (opts.browserCheck ?? browserPrereqs)();
-    if (!browser.ok) return { ok: false, reason: "ineligible", message: `Cannot send ${code} to Vezir: ${browser.reason}` };
+    if (!browser.ok) return { ok: false, reason: "ineligible", message: `Cannot send ${code} to Autopilot: ${browser.reason}` };
   } else if (!group) {
     return {
       ok: false,
@@ -39391,7 +39391,7 @@ function startChainAutopilot(db2, groupId, opts = {}) {
     const stage = isAutopilotStage(row.stage) ? row.stage : null;
     if (isActiveAutopilotStage(stage) || stage === "ready") {
       if (ralph && isActiveAutopilotStage(stage) && modes.get(row.id) !== "ralph") {
-        refusals.push({ cardId: row.id, displayId: nameOf2(row), reason: "already on Autopilot \u2014 stop the chain, then send it to Vezir" });
+        refusals.push({ cardId: row.id, displayId: nameOf2(row), reason: "already on Autopilot (asks) \u2014 stop the chain, then send it again with Decides" });
         continue;
       }
       kept.push(row.id);
@@ -39484,7 +39484,7 @@ function startChainAutopilot(db2, groupId, opts = {}) {
     let message = `Sent ${code} to ${name}: ${opened}${parts.join(", ")}`;
     if (ralph) {
       const rounds = maxRounds !== void 0 ? ` \xB7 stops after the same failure ${ralphRoundsText(maxRounds)}\xD7` : "";
-      message = `Sent ${code} to Vezir: ${opened}${parts.join(", ")}${rounds} \xB7 chain time cap ${chainCapText(queued.length)}`;
+      message = `Sent ${code} to Autopilot: ${opened}${parts.join(", ")}${rounds} \xB7 chain time cap ${chainCapText(queued.length)}`;
     }
     return {
       ok: true,
@@ -40284,7 +40284,7 @@ function buildChainCheckSection(check2) {
     if (child.offPlan.length) parts.push(`changed outside its plan: ${child.offPlan.join(", ")}`);
     if (child.driftCommits) parts.push(`${child.driftCommits} commit(s) on its files since its checklist`);
     if (child.unticked) parts.push(`${child.unticked} item(s) nobody walked`);
-    if (child.decisions.length) parts.push(`decisions Vezir took: ${child.decisions.join(" / ")}`);
+    if (child.decisions.length) parts.push(`decisions Autopilot took: ${child.decisions.join(" / ")}`);
     return `- ${child.name}: ${parts.join("; ")}`;
   });
   return `
@@ -40910,7 +40910,7 @@ function formatChainState(state) {
       if (state.ralph.stopped.next) lines2.push(`Next: ${state.ralph.stopped.next}`);
     }
     for (const entry of state.ralph.decisions) lines2.push(chainDecisionText(entry));
-    section2("Vezir", lines2);
+    section2("Autopilot decided", lines2);
   }
   section2("Cards", state.cards.map((row) => `${row.displayId}${row.isParent ? " (final test)" : ""} \xB7 ${row.title} \u2014 ${row.counts}`));
   return out;
@@ -41306,7 +41306,7 @@ function buildSummarySpecIn(data, stories) {
     title: data.chain?.name ?? data.cards[0]?.title ?? data.title,
     banner: coverBanner(data.cards, banners),
     meta: [data.projectName, day].filter(Boolean).join(" \xB7 "),
-    // Runs and stops count Vezir's events: a zero there says nothing about the card.
+    // Runs and stops count Decides mode's events: a zero there says nothing about the card.
     outcome: [
       rc().video.checked(ticked, total),
       ...data.totals.runs > 0 ? [rc().video.runs(data.totals.runs)] : [],
@@ -41708,7 +41708,7 @@ function summaryInput(data) {
   }
   const accepted = data.decisions.filter((decision) => decision.kind === "acceptance");
   if (accepted.length > 0) {
-    lines2.push("", "Questions Vezir answered on its own (the person never chose):");
+    lines2.push("", "Questions Autopilot answered on its own (the person never chose):");
     for (const decision of accepted) {
       lines2.push(`- ${clean(decision.question)}${decision.recommended ? ` \u2014 took: ${clean(decision.recommended)}` : ""}`);
     }
@@ -42283,7 +42283,7 @@ function reportNextStep(data) {
   if (holds > 0) {
     return { text: words.nextHolds(holds, mergeCard3?.displayId ?? null), yourTurn: true };
   }
-  const onRalph = cards.find((card) => card.onVezir ?? card.where.startsWith("On Vezir")) ?? cards.find((card) => card.status !== "completed" && !card.isParent);
+  const onRalph = cards.find((card) => card.onVezir === true) ?? cards.find((card) => card.status !== "completed" && !card.isParent);
   return { text: onRalph ? words.nextStillOn(onRalph.displayId) : words.headline[headline], yourTurn: false };
 }
 var SELF_FIX_PHASES = /* @__PURE__ */ new Set(["verify-fix", "chain-resolve"]);
@@ -43310,7 +43310,7 @@ function readStoredExecSummary(anchorCardId, homeDir) {
 }
 function runReportFilename(code, at, version2 = "full") {
   const safe = code.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "card";
-  return `vezir-report-${safe}-${at.slice(0, 10)}${version2 === "shareable" ? "-shareable" : ""}.html`;
+  return `autopilot-report-${safe}-${at.slice(0, 10)}${version2 === "shareable" ? "-shareable" : ""}.html`;
 }
 function collectReportData(db2, cardId, opts = {}) {
   return collectRunReport(db2, cardId, {
@@ -44158,15 +44158,15 @@ var CAPABILITIES = {
   splitProposals: ["card_split_proposals", "card_id"],
   /** autopilot_stage (0035) — the card's Autopilot stage, written by queue_card's `autopilot`. */
   autopilot: ["cards", "autopilot_stage"],
-  /** autopilot_mode (0038) — Vezir (IDE-731), written by queue_card's `mode: "ralph"`. */
+  /** autopilot_mode (0038) — Decides (IDE-731), written by queue_card's `mode: "ralph"`. */
   ralph: ["cards", "autopilot_mode"],
   /** card_decisions (0039) — the decision ledger (IDE-732), read by get_card's `decisions`. */
   decisions: ["card_decisions", "card_id"],
-  /** autopilot_fail_count (0040) — Vezir's same-failure counter and round limit (IDE-733), written by queue_card's `maxRounds`. */
+  /** autopilot_fail_count (0040) — Decides mode's same-failure counter and round limit (IDE-733), written by queue_card's `maxRounds`. */
   ralphLoop: ["cards", "autopilot_fail_count"],
-  /** ralph_deadline (0041) — Chain Vezir's time cap (IDE-734), written by queue_card's `groupId` + `mode: "ralph"`. */
+  /** ralph_deadline (0041) — Chain Decides mode's time cap (IDE-734), written by queue_card's `groupId` + `mode: "ralph"`. */
   chainRalph: ["card_groups", "ralph_deadline"],
-  /** ralph_events (0042) — what Vezir did on a card (IDE-747), read by export_run_report. */
+  /** ralph_events (0042) — what Decides did on a card (IDE-747), read by export_run_report. */
   ralphEvents: ["ralph_events", "card_id"],
   /** parked_at (0043) — a card parked below its column, written by update_card's `parked`. */
   parked: ["cards", "parked_at"],
@@ -45501,7 +45501,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
     tools: [
       {
         name: "get_card",
-        description: "Get a kanban card by ID. When the card belongs to a chain, `chain` gives its place in that chain: position/total, predecessors and successors in chain order (displayId, title, status), and `next`, the chain's first member that is neither completed nor withdrawn. `chain.mainConflict: { files }` appears when bringing main into the chain's integration branch would conflict (a dry run; nothing is merged). When the card has blocked-by links, `blockedBy` lists the cards it waits on and `blocks` the cards waiting on it, each with displayId, title, status, `landed` (its code is already in what this card would start from) and the link's note. When an opinion or plan suggested a link the user has not answered yet, `suggestedBlockedBy` lists those cards with the reason: ask the user, then add_dependency on yes or remove_dependency on no. When an opinion proposed breaking the card into cards and the user has not answered, `splitProposal` holds the cards: ask the user, then split_card on yes or split_card with keepAsOne on no. `split` names the card this one was broken out of (`parent`) and the cards broken out of it (`children`), with `role`, the one sentence this relation gives the card: a parent joins its children and shows the whole works end to end, a child keeps to its own scope. Each child carries `status`, `tests` (ticked/total such as 4/6, null without a checklist), a short `plan` summary, the `files` its plan names, and `ready`: Completed, in Human Test with every item ticked and its branch merged, or in its chain's branch, whatever its ticks say. A parent waits on its children by this stricter rule, so a child's `landed` in `blockedBy` follows `ready`; every other link keeps the plain code-is-in rule. `split.chainRegression` on a split parent says which children its verify re-walks as `## Chain regression \xB7 \u2026` groups on the chain's combined code (`written: true` with `at`, `tip` and every child's `reason`: changed, conflict-resolved, no-stamp, unchanged, no-core), or before that verify a `preview` of what it would pick today; once a run walked those groups, `measured` adds per child the items walked, passed first time, fixed after a work round and handed over (environment or code), with the groups' approximate run cost (null when a run reported none, never 0). `split.chainLeftovers` does the same for the `## Chain leftovers \xB7 \u2026` groups, the items Vezir handed over on a child (`[manual]` as could not verify, or parked) tried once more on the combined code: `written: true` with `at` and each child's items with `kind` and Vezir's `reason`, or a `preview`. `split.strayChildren` on a split parent lists children that left its chain or its link but still count, so its end-to-end test waits on them: ask the user whether to detach each (update_card splitFrom: null) or put it back. `split.unwalkedChildItems` counts the items a child in the chain left that nothing walks, those the parent took over as Chain leftovers counted on the parent's line while unticked there, and `split.mergeReview` lists them per card with what Vezir decided there, read only, as the Merge window does. `finalTestReady: true` means a split parent with every child ready and no plan or checklist of its own: its next step is the End-to-end test (start_card_run), not a plan. When the card has a Test Report, `testReport` gives how many runs it holds and how the newest came out; read the runs themselves with get_test_report. When commits have touched the card's files since its checklist was written, `testsDrift` lists them (base, files, commits, total): the checklist may have gone stale. `planDrift` does the same since its plan was written: the code wins over the plan. When the plan's Files list and what the card's work changed disagree, `planVsBranch` lists both sides: `touched`, `untouched` (planned, not changed yet) and `offPlan` (changed, not in the plan), read from its worktree, its branch, or (`source: commits`) its `Card:` trailer commits. When a Backlog or Bugs card's plan carries `[NEEDS_DECISION: \u2026]` questions, `planDecisions` lists them, each with its `question`, its `options` (empty on an older marker) and the `recommended` one the plan is written with: the card does not start or queue until the user answers. Ask the user, then pass their answer to answer_plan_decisions; never answer for them. A question the user answered stays in the plan as `[NEEDS_DECISION decided: \u2026 \u2014 chosen: \u2026]`. `decisions` is the card's decision ledger, read only: each question Vezir took with the recommended option (kind `acceptance`, with `recommended` and the plan `step` it shaped); its plan shows them as `[NEEDS_DECISION accepted: \u2026]`. Kind `revision` is a checklist item Vezir reworded (`originalText`, `newText`, `reason`; source `ralph-verify-core` when it was a core-flow item on a checklist Vezir wrote itself). Source `ralph-unverifiable` is an item Vezir could not verify on this machine (`item`, `reason`), now `[manual]` and the person's. `authorship` says who wrote and who last edited each tab (`you` or `ideafy`, with the date) and who ticked each checked item, so you can see what the user changed by hand. `story` is the card's eight steps (Idea, Verdict, Argued, Plan, Built, Proof, Your test, Merge; seven on a Work card) with who moves at each and its state (done, now, todo, skipped), the step in play as `now`, and `banner`, whose move it is in the words of the app's turn banner (null when nobody's). `roadmap`, only when the project has an approved roadmap, gives the card's `placement` (the feature it was opened as, Evaluate's decision, or not_checked) and `section`, the short roadmap: the open phase and its features, the next phase, the first Later lines.",
+        description: "Get a kanban card by ID. When the card belongs to a chain, `chain` gives its place in that chain: position/total, predecessors and successors in chain order (displayId, title, status), and `next`, the chain's first member that is neither completed nor withdrawn. `chain.mainConflict: { files }` appears when bringing main into the chain's integration branch would conflict (a dry run; nothing is merged). When the card has blocked-by links, `blockedBy` lists the cards it waits on and `blocks` the cards waiting on it, each with displayId, title, status, `landed` (its code is already in what this card would start from) and the link's note. When an opinion or plan suggested a link the user has not answered yet, `suggestedBlockedBy` lists those cards with the reason: ask the user, then add_dependency on yes or remove_dependency on no. When an opinion proposed breaking the card into cards and the user has not answered, `splitProposal` holds the cards: ask the user, then split_card on yes or split_card with keepAsOne on no. `split` names the card this one was broken out of (`parent`) and the cards broken out of it (`children`), with `role`, the one sentence this relation gives the card: a parent joins its children and shows the whole works end to end, a child keeps to its own scope. Each child carries `status`, `tests` (ticked/total such as 4/6, null without a checklist), a short `plan` summary, the `files` its plan names, and `ready`: Completed, in Human Test with every item ticked and its branch merged, or in its chain's branch, whatever its ticks say. A parent waits on its children by this stricter rule, so a child's `landed` in `blockedBy` follows `ready`; every other link keeps the plain code-is-in rule. `split.chainRegression` on a split parent says which children its verify re-walks as `## Chain regression \xB7 \u2026` groups on the chain's combined code (`written: true` with `at`, `tip` and every child's `reason`: changed, conflict-resolved, no-stamp, unchanged, no-core), or before that verify a `preview` of what it would pick today; once a run walked those groups, `measured` adds per child the items walked, passed first time, fixed after a work round and handed over (environment or code), with the groups' approximate run cost (null when a run reported none, never 0). `split.chainLeftovers` does the same for the `## Chain leftovers \xB7 \u2026` groups, the items Autopilot handed over on a child (`[manual]` as could not verify, or parked) tried once more on the combined code: `written: true` with `at` and each child's items with `kind` and Autopilot's `reason`, or a `preview`. `split.strayChildren` on a split parent lists children that left its chain or its link but still count, so its end-to-end test waits on them: ask the user whether to detach each (update_card splitFrom: null) or put it back. `split.unwalkedChildItems` counts the items a child in the chain left that nothing walks, those the parent took over as Chain leftovers counted on the parent's line while unticked there, and `split.mergeReview` lists them per card with what Autopilot decided there, read only, as the Merge window does. `finalTestReady: true` means a split parent with every child ready and no plan or checklist of its own: its next step is the End-to-end test (start_card_run), not a plan. When the card has a Test Report, `testReport` gives how many runs it holds and how the newest came out; read the runs themselves with get_test_report. When commits have touched the card's files since its checklist was written, `testsDrift` lists them (base, files, commits, total): the checklist may have gone stale. `planDrift` does the same since its plan was written: the code wins over the plan. When the plan's Files list and what the card's work changed disagree, `planVsBranch` lists both sides: `touched`, `untouched` (planned, not changed yet) and `offPlan` (changed, not in the plan), read from its worktree, its branch, or (`source: commits`) its `Card:` trailer commits. When a Backlog or Bugs card's plan carries `[NEEDS_DECISION: \u2026]` questions, `planDecisions` lists them, each with its `question`, its `options` (empty on an older marker) and the `recommended` one the plan is written with: the card does not start or queue until the user answers. Ask the user, then pass their answer to answer_plan_decisions; never answer for them. A question the user answered stays in the plan as `[NEEDS_DECISION decided: \u2026 \u2014 chosen: \u2026]`. `decisions` is the card's decision ledger, read only: each question Autopilot took with the recommended option (kind `acceptance`, with `recommended` and the plan `step` it shaped); its plan shows them as `[NEEDS_DECISION accepted: \u2026]`. Kind `revision` is a checklist item Autopilot reworded (`originalText`, `newText`, `reason`; source `ralph-verify-core` when it was a core-flow item on a checklist Autopilot wrote itself). Source `ralph-unverifiable` is an item Autopilot could not verify on this machine (`item`, `reason`), now `[manual]` and the person's. `authorship` says who wrote and who last edited each tab (`you` or `ideafy`, with the date) and who ticked each checked item, so you can see what the user changed by hand. `story` is the card's eight steps (Idea, Verdict, Argued, Plan, Built, Proof, Your test, Merge; seven on a Work card) with who moves at each and its state (done, now, todo, skipped), the step in play as `now`, and `banner`, whose move it is in the words of the app's turn banner (null when nobody's). `roadmap`, only when the project has an approved roadmap, gives the card's `placement` (the feature it was opened as, Evaluate's decision, or not_checked) and `section`, the short roadmap: the open phase and its features, the next phase, the first Later lines.",
         inputSchema: {
           type: "object",
           properties: {
@@ -45543,7 +45543,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       ...ROADMAP_TOOLS,
       {
         name: "export_run_report",
-        description: "Write a Vezir run report as one HTML file with its screenshots and videos inside: the same file as the app's Download report. It opens on a double-click, on a phone too, with no server. A card in a chain reports its whole chain. Holds where each card stands and which commit it landed with, the timeline with each stop's reason, the decisions Vezir took, the test results, time and cost, and a rule-based Look at first list. On top sits an executive summary whose numbers are the code's; its two paragraphs labelled Written by AI are the ones the app last wrote and only while they still match the report (this tool makes no AI call, so they may be missing). Built from the card as it is now, so write it again after a Continue. Screenshots and videos may contain sensitive data: say so when you hand the path over. Pass version: shareable for the file the app's Shareable link gives (under 25 MB, summary videos and screenshots, no local paths). Returns the file's path, its size, how many videos did not fit under the size limit and whether the summary video is in the file. Nothing on the card changes.",
+        description: "Write an Autopilot run report as one HTML file with its screenshots and videos inside: the same file as the app's Download report. It opens on a double-click, on a phone too, with no server. A card in a chain reports its whole chain. Holds where each card stands and which commit it landed with, the timeline with each stop's reason, the decisions Autopilot took, the test results, time and cost, and a rule-based Look at first list. On top sits an executive summary whose numbers are the code's; its two paragraphs labelled Written by AI are the ones the app last wrote and only while they still match the report (this tool makes no AI call, so they may be missing). Built from the card as it is now, so write it again after a Continue. Screenshots and videos may contain sensitive data: say so when you hand the path over. Pass version: shareable for the file the app's Shareable link gives (under 25 MB, summary videos and screenshots, no local paths). Returns the file's path, its size, how many videos did not fit under the size limit and whether the summary video is in the file. Nothing on the card changes.",
         inputSchema: {
           type: "object",
           properties: {
@@ -46229,12 +46229,12 @@ The server writes the card's verdict, score, priority and complexity from those 
             },
             mode: {
               type: "string",
-              enum: ["default", "ralph", "vezir"],
-              description: `Only with autopilot: true (a cardId or a groupId), and only when the user explicitly asked for Vezir (IDE-731): "ralph" sends the card to Vezir, the app's Send to Vezir (the value keeps Vezir's earlier name; "vezir" is accepted and means the same) \u2014 Autopilot's same verify loop plus a Playwright gate, visual proof for [ui] items and the chain extras. Vezir does not start unless this machine has the Playwright browser (npx and Google Chrome); the refusal names what is missing and writes nothing. On a checklist group with [ui] items Vezir does not accept a text report: a run that never used the browser stops the card instead. Groups with no [ui] items run as on Autopilot. Omitted, the card keeps the mode it was last on (Continue on a stopped Vezir card stays Vezir); "default" puts it back on plain Autopilot. With groupId it is Chain Vezir (IDE-734), the app's Send chain to Vezir: every open member goes on Vezir with the same maxRounds, under a chain time cap of 3 hours per queued card. A chain with no integration branch gets one (chain/\u2026) when no member has started yet \u2014 sending to Vezir is the user's yes to it, and the reply names the branch; a chain with a started member is refused with the list of what started. Merge & Complete to main stays the user's.`
+              enum: ["default", "ralph", "decides", "vezir"],
+              description: `Only with autopilot: true (a cardId or a groupId), and only when the user explicitly asked for Autopilot to decide for them (IDE-731), the Decides side of the app's Send to Autopilot [ Asks | Decides ] switch: "ralph" sends the card that way (the value keeps the mode's first name; "decides" and "vezir" are accepted and mean the same) \u2014 Autopilot's same verify loop plus a Playwright gate, visual proof for [ui] items and the chain extras, and it takes the plan's recommended option instead of stopping to ask. Decides does not start unless this machine has the Playwright browser (npx and Google Chrome); the refusal names what is missing and writes nothing. On a checklist group with [ui] items Decides does not accept a text report: a run that never used the browser stops the card instead. Groups with no [ui] items run as in Asks. Omitted, the card keeps the mode it was last on (Continue on a card stopped in Decides stays in Decides); "default" is Asks, the mode that stops to ask when unsure. With groupId it is the app's Send chain to Autopilot with Decides picked (IDE-734): every open member goes on Autopilot in Decides with the same maxRounds, under a chain time cap of 3 hours per queued card. A chain with no integration branch gets one (chain/\u2026) when no member has started yet \u2014 sending it is the user's yes to it, and the reply names the branch; a chain with a started member is refused with the list of what started. Merge & Complete to main stays the user's.`
             },
             maxRounds: {
               oneOf: [{ type: "integer", minimum: 1, maximum: 10 }, { type: "string", enum: ["unlimited"] }],
-              description: `Only with autopilot: true (IDE-733; every mode since IDE-815), the app's round stepper on Send to Autopilot and Send to Vezir (with groupId, only with mode: "ralph", for every member of the chain): how many times the same failure may come back before Autopilot stops the card \u2014 1 to 10, or "unlimited" (it still stops after 3 hours). A failure is the same when the same checklist item in the same group fails again, even after Autopilot reworded it. Omitted, the project's last value is used (3 when there is none). The value given becomes the project's last value.`
+              description: `Only with autopilot: true (IDE-733; every mode since IDE-815), the app's round stepper on Send to Autopilot, in both modes (with groupId, only with mode: "ralph", for every member of the chain): how many times the same failure may come back before Autopilot stops the card \u2014 1 to 10, or "unlimited" (it still stops after 3 hours). A failure is the same when the same checklist item in the same group fails again, even after Autopilot reworded it. Omitted, the project's last value is used (3 when there is none). The value given becomes the project's last value.`
             }
           }
         }
@@ -46665,7 +46665,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             card.autopilot = {
               stage: autopilot.stage,
               stopReason: autopilot.stopReason,
-              // IDE-731: "ralph" or "default"; continue a Vezir card with mode: "ralph".
+              // IDE-731: "ralph" (Decides) or "default" (Asks); continue a Decides card with mode: "ralph".
               mode: autopilot.mode ?? "default",
               // IDE-733: the loop's round limit (0 = none) and how many rounds in a row failed the same way (every mode since IDE-815).
               ...autopilot.loop ? { maxRounds: autopilot.loop.maxRounds, failCount: autopilot.loop.failCount } : {}
@@ -46806,7 +46806,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         const written = writeRunReport2(db, id, { version: version2 });
         if (!written) {
           return {
-            content: [{ type: "text", text: `export_run_report: ${rawId} has no Vezir run to report. Nothing was written.` }],
+            content: [{ type: "text", text: `export_run_report: ${rawId} has no Autopilot run to report. Nothing was written.` }],
             isError: true
           };
         }
@@ -48198,7 +48198,7 @@ ${waiting}` : ""}` : choice === "silent" ? `${bound} This session is outside eve
           };
         }
         const { cardId: rawCardId, groupId: rawGroupId, afterCardId: rawAfterCardId, scope: rawScope, autopilot, mode: inputMode, visual: rawVisual } = args;
-        const rawMode = inputMode === "vezir" ? "ralph" : inputMode;
+        const rawMode = inputMode === "vezir" || inputMode === "decides" ? "ralph" : inputMode;
         if (rawVisual !== void 0 && typeof rawVisual !== "boolean") {
           return { content: [{ type: "text", text: "queue_card: visual must be true or false. Nothing was written." }], isError: true };
         }
@@ -48221,7 +48221,7 @@ ${waiting}` : ""}` : choice === "silent" ? `${bound} This session is outside eve
         }
         if (rawMode !== void 0) {
           if (rawMode !== "default" && rawMode !== "ralph") {
-            return { content: [{ type: "text", text: `queue_card: mode must be "default", "ralph" or "vezir". Nothing was written.` }], isError: true };
+            return { content: [{ type: "text", text: `queue_card: mode must be "default", "ralph" or "decides". Nothing was written.` }], isError: true };
           }
           if (autopilot !== true) {
             return { content: [{ type: "text", text: "queue_card: mode goes with autopilot: true. Nothing was written." }], isError: true };
@@ -48293,12 +48293,12 @@ ${waiting}` : ""}` : choice === "silent" ? `${bound} This session is outside eve
           );
           if (!started.ok) {
             const conflict = started.chainConflict;
-            const nextStep = started.heldBySession ? ` ${sessionHoldNextStep2(rawMode === "ralph" ? "Vezir" : "Autopilot")}` : conflict ? ` Conflicting files: ${conflict.files.join(", ")}. Solve it in ${conflict.worktreePath} (git merge main, fix, commit, never a rebase), then send it again. Solve with AI on the card in the app does the same.` : "";
+            const nextStep = started.heldBySession ? ` ${sessionHoldNextStep2("Autopilot")}` : conflict ? ` Conflicting files: ${conflict.files.join(", ")}. Solve it in ${conflict.worktreePath} (git merge main, fix, commit, never a rebase), then send it again. Solve with AI on the card in the app does the same.` : "";
             return { content: [{ type: "text", text: `queue_card: ${started.message}. Nothing was written.${nextStep}` }], isError: true };
           }
           const runtime2 = readRuntime2(db);
           if (started.ready) {
-            const ralphName = started.mode === "ralph" ? "Vezir" : "Autopilot";
+            const ralphName = "Autopilot";
             let where = "";
             if (started.ready.land) {
               const landed = await landReadyChainMembers2(db, started.ready.land.groupId);
@@ -48320,7 +48320,7 @@ ${waiting}` : ""}` : choice === "silent" ? `${bound} This session is outside eve
           return {
             content: [{
               type: "text",
-              text: `${started.displayId} is on ${started.mode === "ralph" ? "Vezir" : "Autopilot"}${ralphLimit} (${started.stage}) at #${started.rank} in the run queue. ${armed2} It stops at Ready to merge or with a reason on the card; merging stays the user's call.` + (started.mode === "ralph" ? " A [ui] group whose run never used the browser stops it \u2014 Vezir does not accept a text report." : "") + chainNote
+              text: `${started.displayId} is on Autopilot${started.mode === "ralph" ? " \xB7 decides" : ""}${ralphLimit} (${started.stage}) at #${started.rank} in the run queue. ${armed2} It stops at Ready to merge or with a reason on the card; merging stays the user's call.` + (started.mode === "ralph" ? " A [ui] group whose run never used the browser stops it \u2014 Autopilot does not accept a text report when it decides for the user." : "") + chainNote
             }]
           };
         }
