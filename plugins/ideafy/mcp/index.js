@@ -28159,6 +28159,7 @@ __export(card_ops_exports, {
   projectIdOfCard: () => projectIdOfCard,
   queueDisplayId: () => queueDisplayId,
   queueKindOf: () => queueKindOf,
+  queueLaneOf: () => queueLaneOf,
   queueRowIneligibleReason: () => queueRowIneligibleReason,
   queueWaitReason: () => queueWaitReason,
   queuedChainWarningFor: () => queuedChainWarningFor,
@@ -28551,6 +28552,7 @@ function chainAutopilotSummary(members, opts = {}) {
 var card_queue_exports = {};
 __export(card_queue_exports, {
   APP_RUN_CARD_ENV: () => APP_RUN_CARD_ENV,
+  MAX_QUEUE_RUNS: () => MAX_QUEUE_RUNS,
   QUEUE_CLEARING_STATUSES: () => QUEUE_CLEARING_STATUSES,
   TERMINAL_EDIT_GRACE_MS: () => TERMINAL_EDIT_GRACE_MS,
   TERMINAL_WRITE_OPTIONS: () => TERMINAL_WRITE_OPTIONS,
@@ -28624,6 +28626,7 @@ function conflictingLiveRun(self, live) {
   return null;
 }
 var TERMINAL_EDIT_GRACE_MS = 15e3;
+var MAX_QUEUE_RUNS = 3;
 function terminalWriterHolds(writer, now) {
   if (writer.runsInWorktree) return true;
   if (now - writer.lastEditAt < TERMINAL_EDIT_GRACE_MS) return true;
@@ -29701,10 +29704,14 @@ function queuedWaitReason(db2, row) {
   if (kind === "verify") return null;
   return queueWaitReason(db2, row.id) ?? (kind === "implementation" ? chainOverlapWaitReason(db2, row.id) : null);
 }
-function nextQueueStep(db2) {
+function queueLaneOf(row) {
+  return row.projectId ?? `card:${row.id}`;
+}
+function nextQueueStep(db2, opts = {}) {
   const rows = listQueueRows(db2);
   let waiting = 0;
   for (const row of rows) {
+    if (opts.busyLanes?.has(queueLaneOf(row))) continue;
     const reason = queueRowIneligibleReason(row);
     if (reason) return { kind: "drop", row, reason };
     if (queuedWaitReason(db2, row)) {
@@ -39712,7 +39719,7 @@ function recordCodexTurn(db2, input) {
     );
     return "offered";
   }
-  const cardId = input.cardHint ? cardInProject(db2, input.cardHint, input.projectId) : null;
+  const cardId = input.cardHint ? resolveCardInProject(db2, input.cardHint, input.projectId) : null;
   runChanges(
     db2,
     `INSERT INTO ideafy_sessions (session_id, project_id, state, card_id, provider, cwd, created_at, updated_at)
@@ -39729,7 +39736,7 @@ function recordCodexTurn(db2, input) {
   return cardId ? "bound" : "offered";
 }
 function codexOfferPending(row) {
-  return (row.provider === "codex" || row.provider === "antigravity") && row.state === "offered" && row.createdAt === row.updatedAt;
+  return (row.provider === "codex" || row.provider === "antigravity" || row.provider === "opencode") && row.state === "offered" && row.createdAt === row.updatedAt;
 }
 function markCodexOfferShown(db2, sessionId, now) {
   const row = getRow(
@@ -39805,7 +39812,7 @@ function findFreshUnboundCodexSession(db2, now, opts = {}) {
   const since = new Date(now - (opts.windowMs ?? CODEX_BIND_FALLBACK_MS)).toISOString();
   const all = db2.prepare(
     `SELECT session_id, cwd FROM ideafy_sessions
-       WHERE provider IN ('codex', 'antigravity') AND state = 'offered' AND updated_at >= ?
+       WHERE provider IN ('codex', 'antigravity', 'opencode') AND state = 'offered' AND updated_at >= ?
        ORDER BY updated_at DESC`
   ).all(since);
   const near = opts.cwd ? all.filter((row) => row.cwd && sameTree(row.cwd, opts.cwd)) : [];
@@ -46147,7 +46154,7 @@ The server writes the card's verdict, score, priority and complexity from those 
       },
       {
         name: "list_queue",
-        description: `List the run queue: the cards waiting for an autonomous run, in the order the app will start them \u2014 the order its queue popover shows. One queue serves every project; pass projectId to see one project's cards (rank stays the card's place in the whole queue). Each row: rank, id, displayId, title, status, projectId, kind (implementation = build from its plan; verify = pre-verify walk of a Human Test checklist's core flow), runsInWorktree and waitsOn (set when a card waits on a blocked-by predecessor that has not landed or was withdrawn: the queue passes over it, keeps its place and starts it once that lands). runState is what the app last reported: "running" (armed, starts the next card when its own last card has finished and nothing else writes in the next card's folder), "held" (armed, but a live run, Tests chat or terminal session is working in the next card's folder \u2014 heldBy says which; a run in its own worktree never holds it), "waiting" (armed, but every queued card waits on another card), "paused" (waits for Resume \u2014 pausedReason says why), "app-closed" (the app is not running, so nothing starts) or "unknown" (an app too old to report it \u2014 do not guess). To pause or resume it, use pause_queue / resume_queue \u2014 only when the user asks. The app's warnings about files shared with live runs are not included; for file overlap with other open work, use list_open_work.`,
+        description: `List the run queue: the cards waiting for an autonomous run, in the order the app will start them \u2014 the order its queue popover shows. One queue serves every project; pass projectId to see one project's cards (rank stays the card's place in the whole queue). Each row: rank, id, displayId, title, status, projectId, kind (implementation = build from its plan; verify = pre-verify walk of a Human Test checklist's core flow), runsInWorktree and waitsOn (set when a card waits on a blocked-by predecessor that has not landed or was withdrawn: the queue passes over it, keeps its place and starts it once that lands). runState is what the app last reported: "running" (armed: it starts one card at a time per project, as that project's last queued run finishes and nothing else writes in the card's folder; cards of different projects run side by side, up to 3 at once), "held" (armed, but a live run, Tests chat or terminal session is working in the next card's folder \u2014 heldBy says which; a run in its own worktree never holds it), "waiting" (armed, but every queued card waits on another card), "paused" (waits for Resume \u2014 pausedReason says why), "app-closed" (the app is not running, so nothing starts) or "unknown" (an app too old to report it \u2014 do not guess). To pause or resume it, use pause_queue / resume_queue \u2014 only when the user asks. The app's warnings about files shared with live runs are not included; for file overlap with other open work, use list_open_work.`,
         inputSchema: {
           type: "object",
           properties: {
