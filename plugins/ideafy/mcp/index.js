@@ -21107,12 +21107,17 @@ function plainTextLabel(html3, maxChars) {
   const chars = Array.from(text5);
   return chars.length > maxChars ? `${chars.slice(0, maxChars).join("").trimEnd()}\u2026` : text5;
 }
+var TAG_LIKE = /<[^\s<>][^<>]*>/g;
+function withoutTagLike(text5, replacement = "") {
+  return decodeHtmlEntities(text5).replace(TAG_LIKE, replacement);
+}
 
 // ../lib/markdown.ts
 var markdown_exports = {};
 __export(markdown_exports, {
   assessAppendOnlyRewrite: () => assessAppendOnlyRewrite,
   assessTestRewrite: () => assessTestRewrite,
+  cardMarkdownToHtml: () => cardMarkdownToHtml,
   closestTaskText: () => closestTaskText,
   countRetainedItems: () => countRetainedItems,
   ensureHtml: () => ensureHtml,
@@ -22319,6 +22324,62 @@ d.setOptions({
   gfm: true,
   breaks: true
 });
+var EDITOR_TAGS = /* @__PURE__ */ new Set([
+  "p",
+  "br",
+  "hr",
+  "strong",
+  "em",
+  "s",
+  "u",
+  "mark",
+  "code",
+  "pre",
+  "blockquote",
+  "ul",
+  "ol",
+  "li",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "a",
+  "img",
+  "table",
+  "thead",
+  "tbody",
+  "tfoot",
+  "tr",
+  "th",
+  "td",
+  "colgroup",
+  "col",
+  "caption",
+  "input",
+  "label",
+  "div",
+  "span"
+]);
+function escapeUnknownTags(html3) {
+  return html3.replace(
+    /<\/?([a-zA-Z][a-zA-Z0-9-]*)[^<>]*>/g,
+    (tag, name) => EDITOR_TAGS.has(name.toLowerCase()) ? tag : tag.replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  );
+}
+var cardMarked = new B({
+  gfm: true,
+  breaks: true,
+  renderer: {
+    html(token) {
+      return escapeUnknownTags(token.text);
+    }
+  }
+});
+function cardMarkdownToHtml(markdown) {
+  return cardMarked.parse(markdown, { async: false });
+}
 function convertCheckboxListHtmlToTaskList(html3) {
   if (!html3) return html3;
   return html3.replace(
@@ -22347,7 +22408,7 @@ function markdownToTiptapHtml(markdown) {
   if (!markdown || markdown.trim() === "") {
     return "";
   }
-  let html3 = d.parse(markdown);
+  const html3 = cardMarkdownToHtml(markdown);
   return convertCheckboxListHtmlToTaskList(html3);
 }
 function wrapBareTaskItems(html3) {
@@ -22381,7 +22442,7 @@ function normalizeTestsHtml(html3) {
   );
 }
 function normalizeTaskText(text5) {
-  return decodeHtmlEntities(text5.replace(/<[^>]*>/g, " ")).toLowerCase().replace(/[.,;:!?/\\|()[\]{}<>@#$%^&*"'`~=+\-_]/g, " ").replace(/\s+/g, " ").trim();
+  return withoutTagLike(text5, " ").toLowerCase().replace(/[.,;:!?/\\|()[\]{}<>@#$%^&*"'`~=+\-_]/g, " ").replace(/\s+/g, " ").trim();
 }
 function levenshtein(a, b2, cap) {
   if (a === b2) return 0;
@@ -24344,7 +24405,7 @@ __export(test_report_state_exports, {
 
 // ../lib/ready-to-merge.ts
 function normalize2(text5) {
-  return stripItemTokens(text5).replace(/[`*_~]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  return stripItemTokens(withoutTagLike(text5)).replace(/[`*_~]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 }
 function readyToMerge(input) {
   const html3 = input.testScenarios ?? "";
@@ -28298,26 +28359,6 @@ function transaction(db2, fn) {
   }
 }
 
-// ../lib/prompts/utils.ts
-var utils_exports = {};
-__export(utils_exports, {
-  convertToTipTapTaskList: () => convertToTipTapTaskList,
-  escapeShellArg: () => escapeShellArg,
-  stripHtml: () => stripHtml
-});
-function stripHtml(html3) {
-  if (!html3) return "";
-  return html3.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-}
-function convertToTipTapTaskList(html3) {
-  let result = html3.replace(/<li><input[^>]*checked[^>]*>\s*/gi, '<li data-type="taskItem" data-checked="true">').replace(/<li><input[^>]*type="checkbox"[^>]*>\s*/gi, '<li data-type="taskItem" data-checked="false">');
-  result = result.replace(/<ul>(\s*<li data-type="taskItem")/g, '<ul data-type="taskList">$1');
-  return result;
-}
-function escapeShellArg(arg) {
-  return `'${arg.replace(/'/g, "'\\''")}'`;
-}
-
 // ../lib/ralph-loop.ts
 var RALPH_DEFAULT_MAX_ROUNDS = 3;
 var RALPH_MAX_ROUNDS_LIMIT = 10;
@@ -28334,7 +28375,7 @@ function ralphRoundsText(maxRounds) {
   return maxRounds === 0 ? "\u221E" : String(maxRounds);
 }
 function norm(text5) {
-  return stripItemTokens(stripHtml(text5 ?? "")).replace(/[*_`]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  return stripItemTokens(withoutTagLike(text5 ?? "", " ")).replace(/[*_`]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 }
 function originalItemText(itemText2, revisions) {
   let current2 = itemText2;
@@ -28691,6 +28732,26 @@ function detectPhase(card) {
   if (!hasSolution) return "planning";
   if (!hasTests) return "implementation";
   return "retest";
+}
+
+// ../lib/prompts/utils.ts
+var utils_exports = {};
+__export(utils_exports, {
+  convertToTipTapTaskList: () => convertToTipTapTaskList,
+  escapeShellArg: () => escapeShellArg,
+  stripHtml: () => stripHtml
+});
+function stripHtml(html3) {
+  if (!html3) return "";
+  return html3.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+}
+function convertToTipTapTaskList(html3) {
+  let result = html3.replace(/<li><input[^>]*checked[^>]*>\s*/gi, '<li data-type="taskItem" data-checked="true">').replace(/<li><input[^>]*type="checkbox"[^>]*>\s*/gi, '<li data-type="taskItem" data-checked="false">');
+  result = result.replace(/<ul>(\s*<li data-type="taskItem")/g, '<ul data-type="taskList">$1');
+  return result;
+}
+function escapeShellArg(arg) {
+  return `'${arg.replace(/'/g, "'\\''")}'`;
 }
 
 // ../lib/workspace.ts
@@ -29808,16 +29869,19 @@ function restoreQueueCards(db2, cardIds) {
     return { restored, skipped };
   });
 }
-function clearQueue(db2, keep = /* @__PURE__ */ new Set()) {
+function clearQueue(db2, keep = /* @__PURE__ */ new Set(), workspace) {
   return transaction(db2, () => {
     const rows = allRows(
       db2,
+      // The mode column is read only when asked for: an older database has none.
       `SELECT c.id, c.title, c.queue_position AS queuePosition, c.task_number AS taskNumber,
-              p.id_prefix AS idPrefix
+              p.id_prefix AS idPrefix${workspace ? ", p.mode AS mode" : ""}
        FROM cards c LEFT JOIN projects p ON p.id = c.project_id
        WHERE c.queue_position IS NOT NULL`
     ).sort(compareByQueuePosition);
-    const cleared = rows.filter((row) => !keep.has(row.id));
+    const cleared = rows.filter(
+      (row) => !keep.has(row.id) && (!workspace || (row.mode ?? "development") === workspace)
+    );
     const unqueue = db2.prepare(`UPDATE cards SET queue_position = NULL WHERE id = ?`);
     for (const row of cleared) unqueue.run(row.id);
     return cleared.map((row) => ({ cardId: row.id, displayId: queueDisplayId(row) }));
@@ -43596,7 +43660,7 @@ var SEND_TO_AUTOPILOT_TO_PASS = "Send to Autopilot to make this pass";
 var STUCK_REVISE_LABEL = "Revise";
 var STUCK_EXPLANATION = "This item stayed the same twice on the same code. Rewrite it, or let Autopilot fix the code and test it again.";
 function stuckKey(text5) {
-  return stripItemTokens(decodeHtmlEntities(text5.replace(/<[^>]*>/g, " "))).toLowerCase().replace(/[.,;:!?/\\|()[\]{}<>@#$%^&*"'`~=+\-_]/g, " ").replace(/\s+/g, " ").trim();
+  return stripItemTokens(withoutTagLike(text5, " ")).toLowerCase().replace(/[.,;:!?/\\|()[\]{}<>@#$%^&*"'`~=+\-_]/g, " ").replace(/\s+/g, " ").trim();
 }
 function sameStamp(a, b2) {
   if (!a?.commit || !b2?.commit || a.commit !== b2.commit) return false;
@@ -46152,10 +46216,16 @@ The server writes the card's verdict, score, priority and complexity from those 
       },
       {
         name: "clear_queue",
-        description: "Empty the run queue: every card waiting for an autonomous run is taken out, the same as Clear in the app's queue popover. Only waiting cards go \u2014 a run already going keeps going; this is not Stop. Call it only when the user explicitly asks to clear the whole queue; to take one card out, use unqueue_card. There is no Undo here: the result lists the cleared cards in their old order, so tell the user which ones went. Whether the queue is running stays the app's call \u2014 the next card added there starts it fresh.",
+        description: `Empty the run queue: every card waiting for an autonomous run is taken out, the same as Clear in the app's queue popover. Only waiting cards go \u2014 a run already going keeps going; this is not Stop. Call it only when the user explicitly asks to clear the queue; to take one card out, use unqueue_card. The app's Clear takes out the open workspace's cards only: pass workspace ("development" or "work") to do the same, and the other workspace's cards stay queued. Without it the whole queue goes. There is no Undo here: the result lists the cleared cards in their old order, so tell the user which ones went. Whether the queue is running stays the app's call \u2014 the next card added there starts it fresh.`,
         inputSchema: {
           type: "object",
-          properties: {}
+          properties: {
+            workspace: {
+              type: "string",
+              enum: ["development", "work"],
+              description: "Only the queued cards of this workspace's projects (optional). Omit to clear the whole queue."
+            }
+          }
         }
       },
       {
@@ -48024,11 +48094,19 @@ ${waiting}` : ""}` : choice === "silent" ? `${bound} This session is outside eve
             isError: true
           };
         }
-        const cleared = clearQueue2(db);
+        const { workspace: rawWorkspace } = args ?? {};
+        if (rawWorkspace !== void 0 && rawWorkspace !== "development" && rawWorkspace !== "work") {
+          return {
+            content: [{ type: "text", text: `workspace must be "development" or "work", got "${rawWorkspace}".` }],
+            isError: true
+          };
+        }
+        const cleared = clearQueue2(db, /* @__PURE__ */ new Set(), rawWorkspace);
+        const side = rawWorkspace === "work" ? "Work" : "Development";
         return {
           content: [{
             type: "text",
-            text: cleared.length === 0 ? "The run queue was already empty." : `Cleared ${cleared.length} card(s) from the run queue, in their old order: ${cleared.map((c) => c.displayId).join(", ")}. A run already going was not touched.`
+            text: cleared.length === 0 ? rawWorkspace ? `No ${side} card was waiting in the run queue.` : "The run queue was already empty." : `Cleared ${cleared.length} card(s) from the run queue, in their old order: ${cleared.map((c) => c.displayId).join(", ")}. A run already going was not touched.${rawWorkspace ? ` Only ${side} cards went; the other workspace's cards are still queued.` : ""}`
           }]
         };
       }
