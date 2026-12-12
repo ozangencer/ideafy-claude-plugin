@@ -24694,11 +24694,34 @@ var exec = {
     [after ? " and solved " : "solved ", null],
     [plural(n, "chain conflict"), "ai"]
   ],
+  /**
+   * " and reworded 2 items to match the code" after a fix; alone, "Fixed no
+   * code; reworded …"; "only" when git was not read, so nothing is said of fixes.
+   */
+  reworded: (n, core, lead) => [
+    [lead === "after" ? " and reworded " : lead === "alone" ? "Fixed no code; reworded " : "Reworded ", null],
+    [plural(n, "item"), "ai"],
+    [` to match the code${core > 0 ? ` (${core} in the core flow)` : ""}`, null]
+  ],
   nothingToFix: "Nothing it had to fix on its own.",
   fixesUnreadable: (lead, where) => `${lead ? " " : ""}Its own fixes are not readable here${where ? ` for ${where}` : ""}: git could not be read.`,
   costNotReported: "cost not reported",
+  costNotRecorded: "Not recorded: these runs kept no time or cost.",
+  costPartial: (cost, unreported) => `${cost} (${plural(unreported, "run")} reported no cost)`,
   span: (took) => `; ${took} from first send to last event`,
   costLine: (runs, aiTime, cost, span) => `${plural(runs, "AI run")}, ${aiTime} of AI time, ${cost}${span}.`,
+  /**
+   * The verdict line (IDE-928), every number the code's: "Held: all 7 claims
+   * proven. 2 findings." A check no claim stands on is named in the same line.
+   */
+  verdict: (v2) => {
+    const lead = { held: "Held", partly: "Partly held", failed: "Did not hold" }[v2.kind];
+    const counts = [v2.proven === v2.claims ? `${v2.claims === 1 ? "the one claim" : `all ${v2.claims} claims`} proven` : `${v2.proven} of ${plural(v2.claims, "claim")} proven`];
+    if (v2.failed > 0) counts.push(`${v2.failed} failed`);
+    if (v2.open > 0) counts.push(`${v2.open} not proven yet`);
+    const outside = v2.unclaimed > 0 ? ` ${plural(v2.unclaimed, "check")} ${v2.unclaimed === 1 ? "stands" : "stand"} outside every claim${v2.unclaimedFailed > 0 ? `, ${v2.unclaimedFailed} of them failed` : ""}.` : "";
+    return `${lead}: ${counts.join(", ")}.${outside}${v2.findings > 0 ? ` ${plural(v2.findings, "finding")}.` : ""}`;
+  },
   noIntervention: "You did not step in, as far as the app recorded.",
   intervened: (n, reasons) => `You stepped in at least ${n} ${n === 1 ? "time" : "times"}: ${reasons}.`,
   interventionsNote: "A lower bound: queue pauses and resumes, and work done outside the app, are not counted.",
@@ -24813,6 +24836,37 @@ var html = {
   aiNotYet: "AI summary not written yet.",
   listedByCard: "Listed by card under Card state, in Before merge.",
   holdsNothing: "\xB7 holds nothing back",
+  // IDE-929: the report's top and its claim, finding and decision sections.
+  goalChain: "The chain's goal",
+  goalCard: "The card's goal",
+  verdictBasis: (total, screen, terminal) => `Counted by code from ${plural(total, "check")} \xB7 ${screen} on screen \xB7 ${terminal} in a terminal`,
+  aiWroteGoal: "GOAL AND TITLES WRITTEN BY AI",
+  claimsAllProven: (n) => `Proven \xB7 ${plural(n, "claim")}`,
+  claimsSome: (n, proven) => `Claims \xB7 ${n}, ${proven} proven`,
+  claimStatus: { proven: "Proven", failed: "Failed", open: "Open" },
+  standsOn: "Stands on",
+  claimItems: (n) => plural(n, "check"),
+  claimSeen: { screen: "seen on screen", terminal: "seen in a terminal", you: "ticked by you", "not-run": "not run" },
+  unclaimed: (n) => `${plural(n, "check")} in no claim`,
+  runAt: (run2, at) => `Run ${run2} \xB7 ${at}`,
+  summaryAt: (at) => `Summary video \xB7 ${at}`,
+  onTheCard: "the recording is on the card",
+  outputCut: (n) => `\u2026 ${plural(n, "more line")}`,
+  findings: "Findings",
+  findingSpan: (cards, runs) => `in ${plural(cards, "card")}, ${plural(runs, "run")}`,
+  mergedNotes: (n) => `The ${n} notes it gathers`,
+  minorNotes: (n) => `Small notes \xB7 ${n}`,
+  decideLabel: "Decision:",
+  decideReworded: (n) => `approve the ${plural(n, "check")} Autopilot rewrote to match the code`,
+  decideAccepted: (n) => `look at the ${plural(n, "plan decision")} it took for you`,
+  turnCounts: (checks, decisions) => `${plural(checks, "check")}, ${plural(decisions, "decision")}`,
+  decisionsCount: (n) => plural(n, "decision"),
+  approveThis: "Approve this decision, or change the check back on the card.",
+  untested: "Not tested",
+  untestedNotRun: "no run named it",
+  untestedYours: "yours, above",
+  untestedUnverifiable: "Autopilot could not verify it",
+  untestedParked: "parked",
   factSure: "How sure we are",
   factFixed: "What it fixed on its own",
   factTouched: "What it touched",
@@ -24982,6 +25036,7 @@ var video = {
   status: { passed: "Passed", failed: "Failed", manual: "Manual" },
   statusIn: (status, run2) => `${{ passed: "Passed", failed: "Failed", manual: "Manual" }[status]} in #${run2}`,
   passedIn: (run2) => `passed in #${run2}`,
+  rewordedPassedIn: (run2) => `item reworded, passed in #${run2}`,
   checklistItem: "A checklist item",
   cardsWaitForYou: (n) => `${n} card${n === 1 ? "" : "s"} wait${n === 1 ? "s" : ""} for you`,
   cardsOnVezir: (n) => `${n} card${n === 1 ? "" : "s"} on Autopilot`,
@@ -25195,11 +25250,26 @@ var exec2 = {
     [`${n} zincir \xE7ak\u0131\u015Fmas\u0131n\u0131`, "ai"],
     [" \xE7\xF6zd\xFC", null]
   ],
+  reworded: (n, core, lead) => [
+    [lead === "after" ? " ve " : lead === "alone" ? "Kod d\xFCzeltmedi, " : "", null],
+    [`${n} maddeyi`, "ai"],
+    [` koda g\xF6re yeniden yazd\u0131${core > 0 ? ` (${core} tanesi temel ak\u0131\u015Fta)` : ""}`, null]
+  ],
   nothingToFix: "Kendi ba\u015F\u0131na d\xFCzeltmesi gereken bir \u015Fey olmad\u0131.",
   fixesUnreadable: (lead, where) => `${lead ? " " : ""}Kendi d\xFCzeltmeleri burada okunam\u0131yor${where ? ` (${where})` : ""}: git okunamad\u0131.`,
   costNotReported: "maliyet bildirilmedi",
+  costNotRecorded: "Kaydedilmedi: bu ko\u015Fular s\xFCre ve maliyet tutmad\u0131.",
+  costPartial: (cost, unreported) => `${cost} (${unreported} ko\u015Fu maliyet bildirmedi)`,
   span: (took) => `; ilk g\xF6nderimden son olaya ${took}`,
   costLine: (runs, aiTime, cost, span) => `${runs} AI \xE7al\u0131\u015Ft\u0131rmas\u0131, ${aiTime} AI s\xFCresi, ${cost}${span}.`,
+  verdict: (v2) => {
+    const lead = { held: "Tuttu", partly: "K\u0131smen tuttu", failed: "Tutmad\u0131" }[v2.kind];
+    const counts = [v2.proven === v2.claims ? v2.claims === 1 ? "tek iddia kan\u0131tland\u0131" : `${v2.claims} iddian\u0131n tamam\u0131 kan\u0131tland\u0131` : `${v2.claims} iddiadan ${v2.proven} tanesi kan\u0131tland\u0131`];
+    if (v2.failed > 0) counts.push(`${v2.failed} tanesi kald\u0131`);
+    if (v2.open > 0) counts.push(`${v2.open} tanesi hen\xFCz kan\u0131tlanmad\u0131`);
+    const outside = v2.unclaimed > 0 ? ` ${v2.unclaimed} madde hi\xE7bir iddiaya girmedi${v2.unclaimedFailed > 0 ? `, ${v2.unclaimedFailed} tanesi kald\u0131` : ""}.` : "";
+    return `${lead}: ${counts.join(", ")}.${outside}${v2.findings > 0 ? ` ${v2.findings} bulgu.` : ""}`;
+  },
   noIntervention: "Uygulaman\u0131n kayd\u0131na g\xF6re araya girmedin.",
   intervened: (n, reasons) => `En az ${n} kez araya girdin: ${reasons}.`,
   interventionsNote: "Bu bir alt s\u0131n\u0131r: kuyru\u011Fun durdurulup s\xFCrd\xFCr\xFClmesi ve uygulama d\u0131\u015F\u0131nda yap\u0131lan i\u015F say\u0131lm\u0131yor.",
@@ -25309,6 +25379,36 @@ var html2 = {
   aiNotYet: "AI \xF6zeti hen\xFCz yaz\u0131lmad\u0131.",
   listedByCard: "Merge \xF6ncesi modunda, Kart durumu alt\u0131nda karta g\xF6re listeleniyor.",
   holdsNothing: "\xB7 hi\xE7bir \u015Feyi bekletmiyor",
+  goalChain: "Zincirin amac\u0131",
+  goalCard: "Kart\u0131n amac\u0131",
+  verdictBasis: (total, screen, terminal) => `Kod sayd\u0131: ${total} madde \xB7 ekranda ${screen} \xB7 terminalde ${terminal}`,
+  aiWroteGoal: "AMACI VE BA\u015ELIKLARI AI YAZDI",
+  claimsAllProven: (n) => `Kan\u0131tlananlar \xB7 ${n} iddia`,
+  claimsSome: (n, proven) => `\u0130ddialar \xB7 ${n}, kan\u0131tlanan ${proven}`,
+  claimStatus: { proven: "Kan\u0131tland\u0131", failed: "Kald\u0131", open: "A\xE7\u0131k" },
+  standsOn: "Dayand\u0131\u011F\u0131",
+  claimItems: (n) => `${n} madde`,
+  claimSeen: { screen: "ekranda g\xF6r\xFCld\xFC", terminal: "terminalde g\xF6r\xFCld\xFC", you: "sen i\u015Faretledin", "not-run": "ko\u015Fulmad\u0131" },
+  unclaimed: (n) => `Hi\xE7bir iddiaya girmeyen ${n} kontrol`,
+  runAt: (run2, at) => `Ko\u015Fu ${run2} \xB7 ${at}`,
+  summaryAt: (at) => `\xD6zet video \xB7 ${at}`,
+  onTheCard: "kay\u0131t kartta duruyor",
+  outputCut: (n) => `\u2026 ${n} sat\u0131r daha`,
+  findings: "Bulgular",
+  findingSpan: (cards, runs) => `${cards} kartta, ${runs} ko\u015Fuda`,
+  mergedNotes: (n) => `Birle\u015Fen ${n} not`,
+  minorNotes: (n) => `K\xFC\xE7\xFCk notlar \xB7 ${n}`,
+  decideLabel: "Karar:",
+  decideReworded: (n) => `Autopilot'\u0131n koda uydurdu\u011Fu ${n} maddeyi onayla`,
+  decideAccepted: (n) => `Senin yerine ald\u0131\u011F\u0131 ${n} plan karar\u0131na bak`,
+  turnCounts: (checks, decisions) => `${checks} kontrol, ${decisions} karar`,
+  decisionsCount: (n) => `${n} karar`,
+  approveThis: "Bu karar\u0131 onayla ya da maddeyi kartta geri al.",
+  untested: "Test edilmeyenler",
+  untestedNotRun: "hi\xE7bir ko\u015Fu ad\u0131n\u0131 anmad\u0131",
+  untestedYours: "sende, yukar\u0131da",
+  untestedUnverifiable: "Autopilot do\u011Frulayamad\u0131",
+  untestedParked: "park edildi",
   factSure: "Ne kadar eminiz",
   factFixed: "Kendi ba\u015F\u0131na d\xFCzelttikleri",
   factTouched: "Neye dokundu",
@@ -25476,6 +25576,7 @@ var video2 = {
   status: { passed: "Ge\xE7ti", failed: "Ba\u015Far\u0131s\u0131z", manual: "Elle" },
   statusIn: (status, run2) => `#${run2} \xE7al\u0131\u015Ft\u0131rmas\u0131nda ${{ passed: "ge\xE7ti", failed: "ba\u015Far\u0131s\u0131z", manual: "elle" }[status]}`,
   passedIn: (run2) => `#${run2} \xE7al\u0131\u015Ft\u0131rmas\u0131nda ge\xE7ti`,
+  rewordedPassedIn: (run2) => `madde yeniden yaz\u0131ld\u0131, #${run2} \xE7al\u0131\u015Ft\u0131rmas\u0131nda ge\xE7ti`,
   checklistItem: "Bir checklist maddesi",
   cardsWaitForYou: (n) => `${n} kart seni bekliyor`,
   cardsOnVezir: (n) => `${n} kart Autopilot'ta`,
@@ -27365,6 +27466,7 @@ __export(chain_order_exports, {
   isSplitChildOf: () => isSplitChildOf,
   linkState: () => linkState,
   openLinkReason: () => openLinkReason,
+  parentPastStart: () => parentPastStart,
   placeAfter: () => placeAfter,
   testTicks: () => testTicks,
   unwalkedItems: () => unwalkedItems,
@@ -27409,13 +27511,21 @@ function isReadyForParent(child) {
   if (isInChain(child)) return true;
   if (child.status !== "test" || child.gitBranchStatus === "active") return false;
   const progress = parseTestProgress(child.testScenarios ?? "");
-  return !!progress && progress.total > 0 && progress.checked === progress.total;
+  if (!progress) return false;
+  const ratio = progressRatio(progress);
+  return ratio.total > 0 && progress.checked === ratio.total;
+}
+var parentPastStart = (status) => status === "test" || status === "completed";
+function splitChildReady(child, waiterStatus, waiterGroupId) {
+  return parentPastStart(waiterStatus) ? hasLanded(child, waiterGroupId) : isReadyForParent(child);
 }
 function chainParentIsNext(members) {
   const live = members.filter((member) => member.status !== "withdrawn");
   const parentIds = new Set(live.map((member) => member.splitFromCardId));
   const parent = live.find((member) => parentIds.has(member.id));
-  if (parent) return parent.status !== "completed" && live.every((m2) => m2.id === parent.id || isReadyForParent(m2));
+  if (parent) {
+    return parent.status !== "completed" && live.every((m2) => m2.id === parent.id || splitChildReady(m2, parent.status, parent.groupId));
+  }
   const open = live.filter((member) => member.status !== "completed");
   return open.length > 0 && open.every(isInChain);
 }
@@ -27478,19 +27588,21 @@ function chainMergeBlocker(testScenarios) {
 }
 function testTicks(member) {
   const progress = parseTestProgress(member.testScenarios ?? "");
-  return progress && progress.total > 0 ? `${progress.checked}/${progress.total}` : null;
+  if (!progress) return null;
+  const ratio = progressRatio(progress);
+  return ratio.total > 0 ? `${ratio.checked}/${ratio.total}` : null;
 }
 var isSplitChildOf = (member, waiterId) => !!waiterId && member.splitFromCardId === waiterId;
-function linkState(member, waiterId, waiterGroupId) {
+function linkState(member, waiterId, waiterGroupId, waiterStatus) {
   if (member.status === "withdrawn") return "withdrawn";
-  if (isSplitChildOf(member, waiterId)) return isReadyForParent(member) ? "landed" : "open";
+  if (isSplitChildOf(member, waiterId)) return splitChildReady(member, waiterStatus, waiterGroupId) ? "landed" : "open";
   return hasLanded(member, waiterGroupId) ? "landed" : "open";
 }
-function openLinkReason(member, waiterId) {
+function openLinkReason(member, waiterId, waiterStatus) {
   if (member.status !== "test") return null;
   if (member.gitBranchStatus === "active") return "branch not merged yet";
   if (isInChain(member)) return "in chain, not on main yet";
-  if (isSplitChildOf(member, waiterId)) {
+  if (isSplitChildOf(member, waiterId) && !parentPastStart(waiterStatus)) {
     const ticks = testTicks(member);
     return ticks ? `tests ${ticks} ticked` : "no tests yet";
   }
@@ -27502,14 +27614,16 @@ function nameList(labels) {
   return labels.length > MAX_NAMED ? `${shown} +${labels.length - MAX_NAMED}` : shown;
 }
 function chainOrderWarning(input) {
-  const waiterGroupId = input.members.find((member) => member.id === input.cardId)?.groupId ?? null;
-  const done = (member) => isSplitChildOf(member, input.cardId) ? isReadyForParent(member) : hasLanded(member, member.groupId);
+  const waiter = input.members.find((member) => member.id === input.cardId);
+  const waiterGroupId = waiter?.groupId ?? null;
+  const waiterStatus = waiter?.status ?? null;
+  const done = (member) => isSplitChildOf(member, input.cardId) ? splitChildReady(member, waiterStatus, member.groupId) : hasLanded(member, member.groupId);
   const pending = (member) => member.id !== input.cardId && !done(member) && !input.skip?.has(member.id);
   const linkIds = /* @__PURE__ */ new Set();
   const withdrawnLinks = [];
   const linked = (input.links ?? []).filter((member) => {
     if (linkIds.has(member.id) || member.id === input.cardId) return false;
-    const state = linkState(member, input.cardId, waiterGroupId);
+    const state = linkState(member, input.cardId, waiterGroupId, waiterStatus);
     if (state === "landed") return false;
     linkIds.add(member.id);
     if (state === "withdrawn") {
@@ -27540,7 +27654,7 @@ function chainOrderWarning(input) {
   } else if (chained.length > 1) {
     sentences.push(`${chained.length} open cards come before this card in the chain: ${nameList(chained.map(label2))}.`);
   }
-  const isTicking = (member) => member.status === "test" && member.gitBranchStatus !== "active" && isSplitChildOf(member, input.cardId);
+  const isTicking = (member) => member.status === "test" && member.gitBranchStatus !== "active" && isSplitChildOf(member, input.cardId) && !parentPastStart(waiterStatus);
   const ticking = open.filter(isTicking);
   if (ticking.length === 1) {
     const ticks = testTicks(ticking[0]);
@@ -29036,7 +29150,15 @@ function removeDependency(db2, args) {
   });
 }
 function groupOf(db2, id) {
-  return getRow(db2, "SELECT group_id AS groupId FROM cards WHERE id = ?", id)?.groupId ?? null;
+  return waiterOf(db2, id).groupId;
+}
+function waiterOf(db2, id) {
+  const row = getRow(
+    db2,
+    "SELECT group_id AS groupId, status FROM cards WHERE id = ?",
+    id
+  );
+  return { groupId: row?.groupId ?? null, status: row?.status ?? null };
 }
 function suggestionBlocker({ card, predecessor }, db2) {
   if (predecessor.id === card.id) return "self";
@@ -29170,14 +29292,14 @@ function setBlockedBy(db2, cardId, entries, now, mode) {
     return kept;
   });
 }
-function toRef(row, waiterId) {
+function toRef(row, waiterId, waiterStatus) {
   return {
     id: row.id,
     displayId: formatDisplayId(row.idPrefix, row.taskNumber),
     title: row.title,
     status: row.status,
     gitBranchStatus: row.gitBranchStatus,
-    landed: linkState(row, waiterId) === "landed",
+    landed: linkState(row, waiterId, void 0, waiterStatus) === "landed",
     note: row.note ?? null
   };
 }
@@ -29214,8 +29336,9 @@ function listDependencies(db2, cardId) {
     LINKED_SELECT.replace("%JOIN%", "card_id").replace("%WHERE%", "blocked_by_card_id").replace("%SPLIT%", splitColumns(db2)),
     cardId
   );
+  const waiterStatus = waiterOf(db2, cardId).status;
   return {
-    blockedBy: blockerRows(db2, cardId).map((row) => toRef(row, cardId)),
+    blockedBy: blockerRows(db2, cardId).map((row) => toRef(row, cardId, waiterStatus)),
     blocks: blocks.map((row) => toRef(row))
   };
 }
@@ -29234,12 +29357,12 @@ function waitingOnLine(db2, cardId) {
     const rows = blockerRows(db2, cardId);
     const name = (row) => sanitizeForReminder(label(row), 80);
     const groupId = groupOf(db2, cardId);
-    const open = rows.filter((row) => linkState(row, cardId, groupId) === "open");
-    const withdrawn = rows.filter((row) => linkState(row, cardId, groupId) === "withdrawn");
+    const open = rows.filter((row) => linkState(row, cardId, groupId, card.status) === "open");
+    const withdrawn = rows.filter((row) => linkState(row, cardId, groupId, card.status) === "withdrawn");
     const lines2 = [];
     if (open.length > 0) {
       const parts = open.map((row) => {
-        const why = openLinkReason(row, cardId) ?? `in ${row.status}`;
+        const why = openLinkReason(row, cardId, card.status) ?? `in ${row.status}`;
         return `${name(row)} (${why})`;
       });
       lines2.push(`This card waits on ${parts.join(", ")}. Starting it now builds without that work; say so before writing code.`);
@@ -29257,13 +29380,13 @@ function waitingOnLine(db2, cardId) {
 }
 function queueWaitReason(db2, cardId) {
   try {
-    const groupId = groupOf(db2, cardId);
-    const rows = blockerRows(db2, cardId).filter((row) => linkState(row, cardId, groupId) !== "landed");
+    const { groupId, status } = waiterOf(db2, cardId);
+    const rows = blockerRows(db2, cardId).filter((row) => linkState(row, cardId, groupId, status) !== "landed");
     if (rows.length === 0) return null;
     const first = rows[0];
     const more = rows.length > 1 ? ` +${rows.length - 1}` : "";
-    if (linkState(first, cardId, groupId) === "withdrawn") return `waits on withdrawn ${label(first)}${more}`;
-    const why = openLinkReason(first, cardId) ?? `in ${first.status}`;
+    if (linkState(first, cardId, groupId, status) === "withdrawn") return `waits on withdrawn ${label(first)}${more}`;
+    const why = openLinkReason(first, cardId, status) ?? `in ${first.status}`;
     return `waits on ${label(first)} (${why})${more}`;
   } catch (error2) {
     console.warn("[dependencies] queue wait reason skipped:", error2);
@@ -35357,7 +35480,7 @@ function phasePrimary(card, flags, ctx, rows) {
   if (card.status === "bugs" && has("quick-fix")) return "quick-fix";
   if (card.status === "test") {
     if (card.rebaseConflict && ctx.hasBranch && has("merge") && !rows.get("merge")?.disabledReason) return "merge";
-    if (ctx.chainParentMerge && ctx.hasBranch && has("merge")) return "merge";
+    if (ctx.chainParentMerge && (ctx.hasBranch || ctx.chainMerge === "in-chain") && has("merge")) return "merge";
     if (flags.phase === "verify" && nextVerifyGroup(ctx.testProgress)) return "play";
     const progress = ctx.testProgress;
     const allTicked = !!progress && progress.total > 0 && progress.checked === progress.total;
@@ -35492,11 +35615,12 @@ function nextStepFor(card, flags, ctx) {
       row(ideafy, { id: "chain-autopilot", title: "Send chain to Autopilot", desc, modeDesc: STEP_DESC.autopilot, kind: "ai", disabledReason: chainBlock });
     }
     const singleDesc = chain ? { desc: `This card only; the rest of ${chain.code} is not sent` } : {};
+    const sendTitle = chain && !chain.closed ? "Send only this card to Autopilot" : "Send to Autopilot";
     if (stoppedOn !== "ralph") {
       row(ideafy, {
         id: "autopilot",
         // Beside a Continue the other mode's send stands alone, so it names its mode (IDE-922).
-        title: stoppedOn === "autopilot" ? "Continue on Autopilot" : "Send to Autopilot",
+        title: stoppedOn === "autopilot" ? "Continue on Autopilot" : sendTitle,
         ...finalTest ? { desc: FINAL_TEST_AUTOPILOT_DESC } : singleDesc,
         modeDesc: finalTest ? FINAL_TEST_AUTOPILOT_DESC : STEP_DESC.autopilot,
         kind: "ai",
@@ -35505,7 +35629,7 @@ function nextStepFor(card, flags, ctx) {
     }
     row(ideafy, {
       id: "ralph",
-      title: stoppedOn === "ralph" ? "Continue on Autopilot \xB7 decides" : stoppedOn === "autopilot" ? "Send to Autopilot \xB7 decides" : "Send to Autopilot",
+      title: stoppedOn === "ralph" ? "Continue on Autopilot \xB7 decides" : stoppedOn === "autopilot" ? "Send to Autopilot \xB7 decides" : sendTitle,
       ...finalTest ? { desc: FINAL_TEST_RALPH_DESC } : singleDesc,
       modeDesc: finalTest ? FINAL_TEST_RALPH_DESC : STEP_DESC.ralph,
       kind: "ai",
@@ -35579,6 +35703,16 @@ function nextStepFor(card, flags, ctx) {
   }
   if (card.status === "ideation") {
     row(together, { id: "withdraw", title: "Withdraw", kind: "you" });
+  }
+  if (card.status === "test" && ctx.chainMerge === "in-chain" && ctx.chainParentMerge) {
+    row(together, {
+      id: "merge",
+      title: "Merge & Complete",
+      desc: "Land the chain on main",
+      kind: "you",
+      disabledReason: ctx.running ? "A run is going" : void 0
+    });
+    if (ctx.hasReport !== false) row(together, { id: "report", title: "Open the test report", kind: "you" });
   }
   if (card.status === "test" && ctx.chainMerge !== "in-chain") {
     row(together, {
@@ -41035,7 +41169,7 @@ function renderSourceKey(file2, bytes, clips) {
 }
 
 // ../lib/run-video/summary.ts
-var SUMMARY_VERSION = 12;
+var SUMMARY_VERSION = 13;
 var SUMMARY_FILE = "summary.mp4";
 var SUMMARY_NOTE = "summary.json";
 var CARD_SUMMARY_FILE = "card-summary.mp4";
@@ -41067,7 +41201,7 @@ var SETUP_PREFIX = /^(?:[A-Z]+-\d+:\s*)?(?:(?:ayn\u0131\s+)?kopyada\s+|(?:in|on)
 function momentStatusParts(moment, words = rc().video) {
   if (moment.run === void 0) return [{ text: words.status[moment.status], status: moment.status }];
   const head = { text: words.statusIn(moment.status, moment.run), status: moment.status };
-  if (moment.status === "failed" && moment.passedIn != null) return [head, { text: words.passedIn(moment.passedIn), status: "passed" }];
+  if (moment.status === "failed" && moment.passedIn != null) return [head, moment.reworded ? { text: words.rewordedPassedIn(moment.passedIn), status: "reworded" } : { text: words.passedIn(moment.passedIn), status: "passed" }];
   return [head];
 }
 function momentStatusLine(moment, words = rc().video) {
@@ -41193,19 +41327,24 @@ function readableText(text5, max, redact, sentences = Infinity) {
   return out;
 }
 var isStill = (want) => "still" in want;
-function passedAfter(failed, all) {
+function passedAfter(failed, all, rewordings = []) {
+  const names = [failed.item.item];
+  for (const { from, to } of rewordings) {
+    if (closestTaskText(from, names) >= 0 && closestTaskText(to, names) < 0) names.push(to);
+  }
   let passed = null;
   for (const later of all) {
     if (later.runAt <= failed.run.runAt) continue;
-    const index = closestTaskText(failed.item.item, later.items.map((item) => item.item));
-    if (index < 0) continue;
-    const match = later.items[index];
+    const texts = later.items.map((item) => item.item);
+    const name = names.findIndex((candidate) => closestTaskText(candidate, texts) >= 0);
+    if (name < 0) continue;
+    const match = later.items[closestTaskText(names[name], texts)];
     if (match.status === "failed") passed = null;
-    else if (match.status === "passed" && !passed) passed = { run: later, item: match };
+    else if (match.status === "passed" && !passed) passed = { run: later, item: match, reworded: name > 0 };
   }
   return passed;
 }
-function pickCardClips(card, budget, redact = [], videoRoom = Infinity) {
+function pickCardClips(card, budget, redact = [], videoRoom = Infinity, rewordings = []) {
   const runs = card.runs.filter(playable).sort((a, b2) => b2.runAt.localeCompare(a.runAt));
   if (runs.length === 0) return [];
   const inOrder = [...card.runs].sort((a, b2) => a.runAt.localeCompare(b2.runAt));
@@ -41213,9 +41352,9 @@ function pickCardClips(card, budget, redact = [], videoRoom = Infinity) {
   const ends = endsOf(newest);
   const fixes = /* @__PURE__ */ new Map();
   const fixGroup = (failed) => {
-    const passed = passedAfter(failed, inOrder);
+    const passed = passedAfter(failed, inOrder, rewordings);
     fixes.set(failed, {
-      failed: { run: failed.run.number, passedIn: passed ? passed.run.number : null },
+      failed: { run: failed.run.number, passedIn: passed ? passed.run.number : null, ...passed?.reworded ? { reworded: true } : {} },
       passed: passed ? { run: passed.run.number } : null,
       passedItem: passed?.item ?? null
     });
@@ -41331,7 +41470,11 @@ function pickCardClips(card, budget, redact = [], videoRoom = Infinity) {
 }
 function labelFields(label2) {
   if (!label2 || typeof label2.run !== "number") return {};
-  return label2.passedIn === void 0 ? { run: label2.run } : { run: label2.run, passedIn: label2.passedIn };
+  if (label2.passedIn === void 0) return { run: label2.run };
+  return { run: label2.run, passedIn: label2.passedIn, ...label2.reworded ? { reworded: true } : {} };
+}
+function rewordingsOf(displayId, decisions) {
+  return (decisions ?? []).filter((decision) => decision.kind === "revision" && decision.displayId === displayId && decision.originalText && decision.newText).sort((a, b2) => a.at.localeCompare(b2.at)).map((decision) => ({ from: decision.originalText, to: decision.newText }));
 }
 function toneOf(card, banner) {
   if (card.status === "completed") return "done";
@@ -41368,8 +41511,8 @@ function buildSummarySpecIn(data, stories) {
   const day = date4 ? new Intl.DateTimeFormat(rc().locale, { timeZone: data.timeZone, day: "numeric", month: "short", year: "numeric" }).format(new Date(date4)) : null;
   const ticked = data.cards.reduce((sum, card) => sum + card.ticked, 0);
   const total = data.cards.reduce((sum, card) => sum + card.total, 0);
-  const storyOf = (card) => stories.get(card.id) ?? void 0;
-  const banners = data.cards.map((card) => bannerOf(storyOf(card)));
+  const storyOf2 = (card) => stories.get(card.id) ?? void 0;
+  const banners = data.cards.map((card) => bannerOf(storyOf2(card)));
   return {
     code: data.chain?.code ?? data.cards[0]?.displayId ?? data.code,
     ralph: !!data.ralph,
@@ -41386,9 +41529,9 @@ function buildSummarySpecIn(data, stories) {
     cards: shown.map((card) => ({
       displayId: card.displayId,
       title: card.title,
-      clips: pickCardClips(card, SUMMARY_CARD_SECONDS, data.redact, cardRoom),
-      steps: (storyOf(card)?.steps ?? []).map(({ label: label2, who, state }) => ({ label: label2, who, state })),
-      banner: bannerOf(storyOf(card))
+      clips: pickCardClips(card, SUMMARY_CARD_SECONDS, data.redact, cardRoom, rewordingsOf(card.displayId, data.decisions)),
+      steps: (storyOf2(card)?.steps ?? []).map(({ label: label2, who, state }) => ({ label: label2, who, state })),
+      banner: bannerOf(storyOf2(card))
     })),
     rows: data.cards.map((card, index) => ({
       displayId: card.displayId,
@@ -41421,6 +41564,7 @@ function summaryWalk(spec) {
           item: moment.item,
           status: moment.status,
           result: momentStatusLine(moment, words),
+          parts: momentStatusParts(moment, words),
           still: clip.still === true
         });
         extra += summaryHoldSeconds(moment);
@@ -41593,6 +41737,196 @@ function summarizeInterventions(list2) {
   return { count: list2.length, reasons };
 }
 
+// ../lib/run-report/claims.ts
+function claimItemId(displayId, index) {
+  return `${displayId}#${index}`;
+}
+function hasEvidence(evidence) {
+  return evidence.shots.length > 0 || evidence.video !== null || evidence.command !== null || evidence.output !== null;
+}
+function videoRefOf(run2, item) {
+  const video3 = run2.video;
+  if (!video3 || video3.state !== "embedded" && video3.state !== "left-out") return null;
+  return { cardId: video3.cardId, runId: video3.runId, file: video3.file, at: item.videoAt, state: video3.state };
+}
+function newestByIndex(card) {
+  const texts = card.checklist.map((entry) => entry.text);
+  const out = /* @__PURE__ */ new Map();
+  for (const run2 of card.runs) {
+    for (const item of run2.items) {
+      const index = closestTaskText(item.item, texts);
+      if (index >= 0 && !out.has(index)) out.set(index, { run: run2, item });
+    }
+  }
+  return out;
+}
+function seenOf(entry) {
+  if (entry.lastStatus === "passed" || entry.lastStatus === "failed") return entry.lastEvidence === "visual" ? "screen" : "terminal";
+  if (entry.checked && entry.tickedBy !== "ideafy") return "you";
+  return "not-run";
+}
+function claimItemsOf(data) {
+  return data.cards.flatMap((card) => {
+    const newest = newestByIndex(card);
+    return card.checklist.map((entry, position) => {
+      const id = claimItemId(card.displayId, position + 1);
+      const hit = newest.get(position);
+      const evidence = hit ? {
+        itemId: id,
+        cardId: card.id,
+        displayId: card.displayId,
+        runId: hit.run.id,
+        runNumber: hit.run.number,
+        shots: hit.item.shots.filter((shot) => shot.present),
+        video: videoRefOf(hit.run, hit.item),
+        command: hit.item.command,
+        output: hit.item.output
+      } : null;
+      return {
+        id,
+        cardId: card.id,
+        displayId: card.displayId,
+        index: position + 1,
+        text: entry.text,
+        heading: entry.heading,
+        core: entry.core,
+        checked: entry.checked,
+        status: entry.lastStatus,
+        seen: seenOf(entry),
+        evidence: evidence && hasEvidence(evidence) ? evidence : null
+      };
+    });
+  });
+}
+function itemProven(item) {
+  return item.status === "passed" || item.checked && item.status !== "failed";
+}
+function claimStatusOf(items) {
+  if (items.some((item) => item.status === "failed")) return "failed";
+  return items.length > 0 && items.every(itemProven) ? "proven" : "open";
+}
+function idsOf(list2) {
+  if (!Array.isArray(list2)) return [];
+  return [...new Set(list2.filter((id) => typeof id === "string").map((id) => id.trim()).filter(Boolean))];
+}
+function claimsOf(items, proposals) {
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const claims = [];
+  const covered = /* @__PURE__ */ new Set();
+  let dropped = 0;
+  let unknownIds = 0;
+  for (const proposal of proposals ?? []) {
+    const title = typeof proposal?.title === "string" ? proposal.title.replace(/\s+/g, " ").trim() : "";
+    const ids = idsOf(proposal?.itemIds);
+    const own = ids.flatMap((id) => byId.get(id) ?? []);
+    unknownIds += ids.length - own.length;
+    if (!title || own.length === 0) {
+      dropped++;
+      continue;
+    }
+    for (const item of own) covered.add(item.id);
+    claims.push({
+      title,
+      status: claimStatusOf(own),
+      items: own,
+      evidence: own.flatMap((item) => item.evidence ?? []),
+      cards: [...new Set(own.map((item) => item.displayId))]
+    });
+  }
+  return { claims, unclaimed: items.filter((item) => !covered.has(item.id)), dropped, unknownIds };
+}
+function reportNotesOf(data) {
+  const notes = [];
+  const add = (note) => {
+    if (note.text.trim()) notes.push({ ...note, text: note.text.trim(), id: `N${notes.length + 1}` });
+  };
+  for (const card of data.cards) {
+    const texts = card.checklist.map((entry) => entry.text);
+    for (const run2 of card.runs) {
+      const base = { cardId: card.id, displayId: card.displayId, runId: run2.id, runNumber: run2.number };
+      for (const item of run2.items) {
+        const index = closestTaskText(item.item, texts);
+        const itemId = index >= 0 ? claimItemId(card.displayId, index + 1) : null;
+        const videoAt = videoRefOf(run2, item)?.at ?? null;
+        if (item.caveat) add({ ...base, kind: "caveat", text: item.caveat, itemId, videoAt });
+        if (item.note) add({ ...base, kind: "parser", text: item.note, itemId, videoAt });
+      }
+      for (const warning of run2.warnings) add({ ...base, kind: "warning", text: warning, itemId: null, videoAt: null });
+    }
+  }
+  return notes;
+}
+function noteKey(text5) {
+  return text5.trim().replace(/[.!]+$/, "").toLowerCase();
+}
+function findingOf(text5, notes, proposed) {
+  return {
+    text: text5,
+    notes,
+    cards: new Set(notes.map((note) => note.cardId)).size,
+    runs: new Set(notes.map((note) => `${note.cardId}\0${note.runId}`)).size,
+    displayIds: [...new Set(notes.map((note) => note.displayId))],
+    proposed
+  };
+}
+function findingsOf(notes, proposals) {
+  const byId = new Map(notes.map((note) => [note.id, note]));
+  const taken = /* @__PURE__ */ new Set();
+  const findings = [];
+  let dropped = 0;
+  let unknownIds = 0;
+  for (const proposal of proposals ?? []) {
+    const text5 = typeof proposal?.text === "string" ? proposal.text.replace(/\s+/g, " ").trim() : "";
+    const ids = idsOf(proposal?.noteIds);
+    const known = ids.flatMap((id) => byId.get(id) ?? []);
+    unknownIds += ids.length - known.length;
+    const own = text5 ? known.filter((note) => !taken.has(note.id)) : [];
+    if (own.length === 0) {
+      dropped++;
+      continue;
+    }
+    for (const note of own) taken.add(note.id);
+    findings.push(findingOf(text5, own, true));
+  }
+  const rest = /* @__PURE__ */ new Map();
+  for (const note of notes) {
+    if (taken.has(note.id)) continue;
+    const key2 = noteKey(note.text);
+    rest.set(key2, [...rest.get(key2) ?? [], note]);
+  }
+  for (const group of rest.values()) findings.push(findingOf(group[0].text, group, false));
+  return { findings, dropped, unknownIds };
+}
+function autopilotActsOf(data) {
+  const decisions = data.decisions ?? [];
+  const fixes = data.cards.flatMap((card) => (card.selfFixes ?? []).map((fix) => ({ kind: fix.kind, displayId: card.displayId })));
+  const commits = fixes.filter((fix) => fix.kind === "commit");
+  const revisions = decisions.filter((decision) => decision.kind === "revision");
+  return {
+    fixCommits: commits.length,
+    fixCommitsByCard: [...new Set(commits.map((fix) => fix.displayId))].map((displayId) => ({
+      displayId,
+      count: commits.filter((fix) => fix.displayId === displayId).length
+    })),
+    conflictsSolved: fixes.filter((fix) => fix.kind === "chain-conflict").length,
+    reworded: revisions.length,
+    rewordedCore: revisions.filter((decision) => decision.source === RALPH_CORE_REVISION_SOURCE).length,
+    accepted: decisions.filter((decision) => decision.kind === "acceptance").length,
+    unreadable: data.cards.filter((card) => card.selfFixes === null).map((card) => card.displayId),
+    cards: data.cards.length
+  };
+}
+function verdictOf(claims, findings) {
+  const count = (status) => claims.claims.filter((claim) => claim.status === status).length;
+  const proven = count("proven");
+  const failed = count("failed");
+  const open = count("open");
+  const unclaimedFailed = claims.unclaimed.filter((item) => item.status === "failed").length;
+  const total = claims.claims.length;
+  const kind = total === 0 ? "none" : failed > 0 || unclaimedFailed > 0 ? "failed" : proven === total ? "held" : "partly";
+  return { kind, claims: total, proven, failed, open, findings: findings.findings.length, unclaimed: claims.unclaimed.length, unclaimedFailed };
+}
+
 // ../lib/run-report/executive-summary.ts
 var SUMMARY_FILE_NAME = "exec-summary.json";
 var SUMMARY_PARAGRAPH_MIN = 20;
@@ -41699,32 +42033,33 @@ function touchedSegments(cards) {
   if (unread > 0) out.push({ text: words.notReadableFor(unread), tone: null });
   return out;
 }
-function selfFixLine(cards) {
-  return joinSegments(selfFixSegments(cards));
+function selfFixLine(cards, decisions = []) {
+  return joinSegments(selfFixSegments(cards, decisions));
 }
-function selfFixSegments(cards) {
-  const unreadable = cards.filter((card) => card.selfFixes === null).map((card) => card.displayId);
-  const fixes = cards.flatMap((card) => (card.selfFixes ?? []).map((fix) => ({ ...fix, displayId: card.displayId })));
-  const commits = fixes.filter((fix) => fix.kind === "commit");
-  const conflicts = fixes.filter((fix) => fix.kind === "chain-conflict").length;
-  const perCard = [...new Set(commits.map((fix) => fix.displayId))].map(
-    (id) => `${id}: ${commits.filter((fix) => fix.displayId === id).length}`
-  );
+function selfFixSegments(cards, decisions = []) {
+  const acts = autopilotActsOf({ cards, decisions });
+  const perCard = acts.fixCommitsByCard.map((entry) => `${entry.displayId}: ${entry.count}`);
   const words = rc().exec;
   const out = [];
   const add = (text5, tone = null) => out.push({ text: text5, tone });
-  if (commits.length > 0) out.push(...segments(words.fixed(commits.length, cards.length > 1 ? perCard.join(", ") : null)));
-  if (conflicts > 0) out.push(...segments(words.solved(conflicts, commits.length > 0)));
+  if (acts.fixCommits > 0) out.push(...segments(words.fixed(acts.fixCommits, acts.cards > 1 ? perCard.join(", ") : null)));
+  if (acts.conflictsSolved > 0) out.push(...segments(words.solved(acts.conflictsSolved, acts.fixCommits > 0)));
+  if (acts.reworded > 0) {
+    const lead = out.length > 0 ? "after" : acts.unreadable.length > 0 ? "only" : "alone";
+    out.push(...segments(words.reworded(acts.reworded, acts.rewordedCore, lead)));
+  }
   if (out.length > 0) add(words.end);
-  else if (unreadable.length !== cards.length) add(words.nothingToFix);
-  if (unreadable.length > 0) {
-    add(words.fixesUnreadable(out.length > 0, unreadable.length === cards.length ? null : unreadable.join(", ")));
+  else if (acts.unreadable.length !== acts.cards) add(words.nothingToFix);
+  if (acts.unreadable.length > 0) {
+    add(words.fixesUnreadable(out.length > 0, acts.unreadable.length === acts.cards ? null : acts.unreadable.join(", ")));
   }
   return out;
 }
 function costLine(data) {
   const words = rc().exec;
-  const cost = data.totals.cost === null ? words.costNotReported : `$${data.totals.cost.toFixed(2)}`;
+  if (data.totals.recorded === "none") return words.costNotRecorded;
+  const unreported = data.totals.unreported ?? 0;
+  const cost = data.totals.cost === null ? words.costNotReported : data.totals.recorded === "partial" && unreported > 0 ? words.costPartial(`$${data.totals.cost.toFixed(2)}`, unreported) : `$${data.totals.cost.toFixed(2)}`;
   const span = data.firstAt && data.lastAt ? words.span(formatMs(Date.parse(data.lastAt) - Date.parse(data.firstAt))) : "";
   return words.costLine(data.totals.runs, formatMs(data.totals.ms), cost, span);
 }
@@ -41820,13 +42155,177 @@ function executiveOf(data, interventions, stored) {
   return {
     sure: sureLine(data.cards, data.decisions, tallyOfState(data.state)),
     sureParts: sureSegments(data.cards, data.decisions, tallyOfState(data.state)),
-    selfFixes: selfFixLine(data.cards),
-    selfFixParts: selfFixSegments(data.cards),
+    selfFixes: selfFixLine(data.cards, data.decisions),
+    selfFixParts: selfFixSegments(data.cards, data.decisions),
     touched: joinSegments(touchedSegments(data.cards)),
     touchedParts: touchedSegments(data.cards),
     cost: costLine(data),
     interventions: interventionLine(interventions),
     ai: currentSummary(stored, summaryBasis(summaryInput(data)))
+  };
+}
+var STORY_RULES_VERSION = "story-1";
+var STORY_TITLE_MAX = 90;
+var STORY_FINDING_MAX = 300;
+var STORY_GOAL_MAX = 280;
+function storyStatus(item) {
+  if (item.status === "passed" || item.status === "failed") return `${item.status}, seen ${item.seen === "screen" ? "on screen" : "in a terminal"}`;
+  if (item.seen === "you") return "ticked by the person, no run saw it";
+  return item.checked ? "ticked, no run saw it" : "not run";
+}
+function storyInput(data, items = claimItemsOf(data), notes = reportNotesOf(data)) {
+  const lines2 = [];
+  for (const card of data.cards) {
+    if (lines2.length > 0) lines2.push("");
+    lines2.push(`Card ${card.displayId}: ${card.title}${card.isParent ? " (joins the others; its test is end to end)" : ""}`);
+    if (card.about) lines2.push(`About: ${card.about}`);
+    const own = items.filter((item) => item.cardId === card.id);
+    if (own.length === 0) {
+      lines2.push("No checklist.");
+      continue;
+    }
+    lines2.push("Items:");
+    for (const item of own) lines2.push(`- ${item.id} [${storyStatus(item)}] ${stripItemTokens(item.text)}`);
+  }
+  if (notes.length > 0) {
+    lines2.push("", "Notes the runs left:");
+    for (const note of notes) {
+      lines2.push(`- ${note.id} [${note.displayId}, run ${note.runNumber}${note.itemId ? `, on ${note.itemId}` : ""}] ${note.text.replace(/\s+/g, " ")}`);
+    }
+  }
+  return lines2.join("\n");
+}
+function storyBasis(input) {
+  return djb2(`${STORY_RULES_VERSION}${input}`);
+}
+function stringsOf(list2) {
+  return Array.isArray(list2) ? list2.filter((id) => typeof id === "string") : [];
+}
+var STORY_MARKDOWN = /[*`#>|]|\]\(|^\s*[-•]\s|(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}])/u;
+var STORY_CARD_CODE = /\b[A-Z][A-Z0-9]*-\d+\b|\[card\]|(?<![\p{L}\p{N}])N\d+(?![\p{L}\p{N}])/u;
+var STORY_GRADING = /(?<![\p{L}])(successful(?:ly)?|solid|robust|well done|flawless(?:ly)?|perfect(?:ly)?|başarılı|başarıyla|sağlam|kusursuz|mükemmel)(?![\p{L}])/iu;
+var STORY_VERDICT_WORD = /(?<![\p{L}])(held|proven|proved|succeeded|tuttu|tutmadı|kanıtlandı|kanıtlanmadı|başarısız)(?![\p{L}])/iu;
+function escapeRegExp4(text5) {
+  return text5.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+function storyTextProblem(text5, sources, min, max) {
+  if (!text5) return "it is empty";
+  if (STORY_CARD_CODE.test(text5)) return "it writes a card code or an id";
+  if (STORY_MARKDOWN.test(text5)) return "it has markdown";
+  if (STORY_GRADING.test(text5)) return "it grades the work";
+  if (text5.length < min) return "it is too short";
+  if (text5.length > max) return "it is too long";
+  const hay = sources.join("\n").toLowerCase();
+  for (const token of text5.match(/[\p{L}\p{N}._-]*\d[\p{L}\p{N}._-]*/gu) ?? []) {
+    const bare = token.replace(/^[._-]+|[._-]+$/g, "").toLowerCase();
+    if (!new RegExp(`(?<!\\d)${escapeRegExp4(bare)}(?!\\d)`).test(hay)) return `it writes "${bare}", which the texts it stands on do not`;
+  }
+  return null;
+}
+function goalProblem(text5) {
+  const out = normalizeParagraph(text5 ?? "");
+  if (!out) return "it is empty";
+  if (/\d/.test(out)) return "it has a digit";
+  if (/[.!?…]\s+\S/.test(out)) return "it is more than one sentence";
+  if (STORY_VERDICT_WORD.test(out)) return "it says how the work came out";
+  return storyTextProblem(out, [], SUMMARY_PARAGRAPH_MIN, STORY_GOAL_MAX);
+}
+function uniqueIds(list2) {
+  return [...new Set(stringsOf(list2).map((id) => id.trim()).filter(Boolean))];
+}
+function checkStoryProposals(raw, items, notes) {
+  const counts = {
+    claims: raw.claims.length,
+    findings: raw.findings.length,
+    itemIds: 0,
+    noteIds: 0,
+    unknownItemIds: 0,
+    unknownNoteIds: 0,
+    rejectedTitles: 0,
+    rejectedFindings: 0,
+    singleNote: 0,
+    repeatedItems: 0,
+    goal: "absent"
+  };
+  const problems = [];
+  const quote = (text5) => `"${text5.length > 60 ? `${text5.slice(0, 60)}\u2026` : text5}"`;
+  const itemById = new Map(items.map((item) => [item.id, item]));
+  const takenItems = /* @__PURE__ */ new Set();
+  const claimProposals = [];
+  for (const proposal of raw.claims) {
+    const title = normalizeParagraph(proposal.title ?? "");
+    const ids = uniqueIds(proposal.itemIds);
+    const known = ids.flatMap((id) => itemById.get(id) ?? []);
+    counts.itemIds += ids.length;
+    counts.unknownItemIds += ids.length - known.length;
+    const problem = storyTextProblem(title, known.map((item) => item.text), 3, STORY_TITLE_MAX);
+    if (problem) {
+      counts.rejectedTitles++;
+      problems.push(`the claim ${quote(title)} was dropped because ${problem}`);
+      continue;
+    }
+    const own = ids.filter((id) => !takenItems.has(id));
+    counts.repeatedItems += ids.length - own.length;
+    for (const item of known) takenItems.add(item.id);
+    claimProposals.push({ title, itemIds: own });
+  }
+  const noteById = new Map(notes.map((note) => [note.id, note]));
+  const takenNotes = /* @__PURE__ */ new Set();
+  const findingProposals = [];
+  for (const proposal of raw.findings) {
+    const text5 = normalizeParagraph(proposal.text ?? "");
+    const ids = uniqueIds(proposal.noteIds);
+    const known = ids.flatMap((id) => noteById.get(id) ?? []);
+    counts.noteIds += ids.length;
+    counts.unknownNoteIds += ids.length - known.length;
+    const own = known.filter((note) => !takenNotes.has(note.id));
+    if (own.length < 2) {
+      counts.singleNote++;
+      problems.push(`the finding ${quote(text5)} was dropped because it gathers fewer than two notes of the list`);
+      continue;
+    }
+    const problem = storyTextProblem(text5, own.map((note) => note.text), SUMMARY_PARAGRAPH_MIN / 2, STORY_FINDING_MAX);
+    if (problem) {
+      counts.rejectedFindings++;
+      problems.push(`the finding ${quote(text5)} was dropped because ${problem}`);
+      continue;
+    }
+    for (const note of own) takenNotes.add(note.id);
+    findingProposals.push({ text: text5, noteIds: own.map((note) => note.id) });
+  }
+  if (counts.unknownItemIds + counts.unknownNoteIds > 0) problems.push("some ids are not in the lists; use only ids written there");
+  let goal = null;
+  if (raw.goal) {
+    const problem = goalProblem(raw.goal);
+    counts.goal = problem ? "rejected" : "kept";
+    if (problem) problems.push(`goal was dropped because ${problem}`);
+    else goal = normalizeParagraph(raw.goal);
+  }
+  return { goal, claims: claimsOf(items, claimProposals), findings: findingsOf(notes, findingProposals), counts, problems };
+}
+function verdictLine(verdict) {
+  return verdict.kind === "none" ? null : rc().exec.verdict({ ...verdict, kind: verdict.kind });
+}
+function storyOf(data, stored) {
+  const items = claimItemsOf(data);
+  const notes = reportNotesOf(data);
+  const kept = stored?.story;
+  const current2 = kept && typeof kept.basis === "string" && kept.basis === storyBasis(storyInput(data, items, notes));
+  const checked = current2 ? checkStoryProposals(
+    { goal: typeof kept.goal === "string" ? kept.goal : null, claims: Array.isArray(kept.claims) ? kept.claims : [], findings: Array.isArray(kept.findings) ? kept.findings : [] },
+    items,
+    notes
+  ) : null;
+  const claims = checked?.claims ?? claimsOf(items, null);
+  const findings = checked?.findings ?? findingsOf(notes, null);
+  const verdict = verdictOf(claims, findings);
+  return {
+    goal: checked?.goal ?? null,
+    verdict,
+    verdictLine: verdictLine(verdict),
+    claims,
+    findings,
+    ai: !!checked && (claims.claims.length > 0 || findings.findings.some((finding) => finding.proposed) || checked.goal !== null)
   };
 }
 
@@ -41887,6 +42386,7 @@ function runOf(cardId, run2, index, total, fileSize, readyClipBytes2, readClicks
       command: item.command,
       output: item.output,
       note: item.note,
+      caveat: item.caveat ?? null,
       videoAt: testReportItemVideoAt(item),
       resultAt: testReportItemResultAt(item),
       shots: shotsOf(cardId, run2.id, item.artifacts, fileSize)
@@ -42090,8 +42590,8 @@ function collectRunReportIn(db2, cardId, opts) {
   const gaps = [];
   const cards = ordered.map((row) => {
     const displayId = displayIdOf2(row);
-    const stored = parseTestReports(row.test_reports) ?? [];
-    const runs = stored.map((run2, index) => runOf(row.id, run2, index, stored.length, opts.fileSize, opts.readyClipBytes, opts.readClicks));
+    const stored2 = parseTestReports(row.test_reports) ?? [];
+    const runs = stored2.map((run2, index) => runOf(row.id, run2, index, stored2.length, opts.fileSize, opts.readyClipBytes, opts.readClicks));
     for (const run2 of runs) reportRuns.set(`${row.id}\0${run2.id}`, run2);
     const ticks = cardAuthorship(db2, row.id)?.ticks ?? [];
     const tickerOf = (text5) => {
@@ -42099,7 +42599,7 @@ function collectRunReportIn(db2, cardId, opts) {
       const by = index >= 0 ? ticks[index].by : null;
       return by === "you" || by === "ideafy" ? by : null;
     };
-    const results = resultsOf(stored, row.test_scenarios ?? "");
+    const results = resultsOf(stored2, row.test_scenarios ?? "");
     const checklist = checklistItems(row.test_scenarios).map((item) => {
       const result = results.last(item.text);
       return {
@@ -42174,12 +42674,18 @@ function collectRunReportIn(db2, cardId, opts) {
     else gaps.push({ kind, group: "before-merge", displayId, text: text5 });
   };
   const decisions = ordered.flatMap((row) => {
-    const stored = parseTestReports(row.test_reports) ?? [];
+    const stored2 = parseTestReports(row.test_reports) ?? [];
     return foldDecisions(listCardDecisions(db2, row.id)).map((entry) => {
-      const looked = stored.flatMap((run2) => {
+      const looked = stored2.flatMap((run2) => {
         const hit = run2.decisions?.find((decision2) => decision2.entryId === entry.id);
         return hit ? [{ run: run2, hit }] : [];
       })[0];
+      const walked = looked || entry.kind !== "revision" || entry.source === RALPH_SETUP_SOURCE || !entry.newText ? null : [...stored2].reverse().flatMap((run2) => {
+        const index = closestTaskText(stripItemTokens(entry.newText), run2.items.map((item) => stripItemTokens(item.item)));
+        const hit = index >= 0 ? run2.items[index] : null;
+        return hit && hit.status !== "manual" && (hit.observed || hit.artifacts.length > 0) ? [{ run: run2, hit }] : [];
+      })[0] ?? null;
+      const proof = looked ?? walked;
       const decision = {
         displayId: displayIdOf2(row),
         kind: entry.kind,
@@ -42190,8 +42696,8 @@ function collectRunReportIn(db2, cardId, opts) {
         originalText: entry.originalText,
         newText: entry.newText,
         at: entry.createdAt,
-        seen: looked?.hit.observed ?? null,
-        shots: looked ? shotsOf(row.id, looked.run.id, looked.hit.artifacts, opts.fileSize) : []
+        seen: proof?.hit.observed ?? null,
+        shots: proof ? shotsOf(row.id, proof.run.id, proof.hit.artifacts, opts.fileSize) : []
       };
       if (entry.source === RALPH_SETUP_SOURCE) {
         const item = entry.originalText ?? entry.question;
@@ -42222,6 +42728,8 @@ function collectRunReportIn(db2, cardId, opts) {
     if (typeof event.detail.cost === "number") entry.cost = (entry.cost ?? 0) + event.detail.cost;
     phases.set(phase, entry);
   }
+  const unreported = runEvents.length - costs.length;
+  const recorded = runEvents.length === 0 ? cards.some((card) => card.runs.length > 0) ? "none" : "full" : unreported > 0 ? "partial" : "full";
   const code = group?.code ?? plain?.code ?? displayIdOf2(own);
   const name = group?.name ?? plain?.name ?? own.title;
   const redact = new Map(opts.redactFolders ?? []);
@@ -42297,21 +42805,24 @@ function collectRunReportIn(db2, cardId, opts) {
       ms: runEvents.reduce((sum, event) => sum + (event.detail.durationMs ?? 0), 0),
       cost: costs.length > 0 ? costs.reduce((sum, cost) => sum + cost, 0) : null,
       stops: events.filter((event) => event.kind === "stopped").length,
-      phases: [...phases.values()]
+      phases: [...phases.values()],
+      recorded,
+      unreported
     },
     videos,
     redact: [...redact.entries()].sort((a, b2) => b2[0].length - a[0].length),
     state
   };
   const next = reportNextStep(data);
-  if (opts.cardOnly) return { ...data, next, executive: null };
+  if (opts.cardOnly) return { ...data, next, executive: null, story: null };
   const anchor = (cards.find((card) => card.isParent) ?? cards[0])?.id;
+  const stored = anchor ? opts.readSummary?.(anchor) ?? null : null;
   const executive = executiveOf(
     data,
     interventionsOf(events, authorshipOf(db2, ordered.map((row) => row.id)), { from: data.firstAt, to: data.lastAt }),
-    anchor ? opts.readSummary?.(anchor) ?? null : null
+    stored
   );
-  return { ...data, next, executive };
+  return { ...data, next, executive, story: storyOf(data, stored) };
 }
 function aboutOf(html3) {
   if (!html3) return null;
@@ -42443,8 +42954,21 @@ var REPORT_FONT_CSS = REPORT_FONT_FACES.map(
 ).join("");
 
 // ../lib/run-report/render.ts
-var CHAPTER_JUMP_JS = 'document.documentElement.classList.add("js");for(const b of document.querySelectorAll("button.at"))b.disabled=false;document.addEventListener("click",(e)=>{const b=e.target.closest("button.at");const v=b&&b.closest("section").querySelector("video");if(!v)return;v.currentTime=Math.max(0,Number(b.dataset.t)-5);v.play();v.scrollIntoView({block:"nearest"})});';
-var CHAPTER_JUMP_HASH = "sha256-pagaQCxBugNo5Gt+qbk1HOO+qhBj0aUwBkl9pTugR7M=";
+var CHAPTER_JUMP_JS = 'document.documentElement.classList.add("js");for(const b of document.querySelectorAll("button.at"))b.disabled=false;document.addEventListener("click",(e)=>{const b=e.target.closest("button.at");if(!b)return;const id=b.dataset.v;const v=id?document.getElementById(id):b.closest("section").querySelector("video");if(!v)return;if(id){const m=document.getElementById(b.dataset.m||"mode-ayrinti");if(m)m.checked=true;for(let p=v.parentElement;p;p=p.parentElement)if(p.tagName==="DETAILS")p.open=true}v.currentTime=Math.max(0,Number(b.dataset.t)-5);v.play();v.scrollIntoView({block:"nearest"})});document.addEventListener("keydown",(e)=>{if(e.key==="Escape")for(const z of document.querySelectorAll(".zoom>input:checked"))z.checked=false});';
+var CHAPTER_JUMP_HASH = "sha256-bl3gLUBVb2yJZObTRmlp97j9m3Y6j4hzsYZ+DUMLI9I=";
+var CLAIM_SHOTS = 2;
+var claimShots = (claim) => claim.evidence.flatMap((evidence) => evidence.shots).filter((shot) => /\.(png|jpe?g|webp|gif)$/i.test(shot.file)).slice(0, CLAIM_SHOTS);
+var CLAIM_OUTPUT_LINES = 12;
+function markdownDump(text5) {
+  const rows = text5.split("\n").filter((row) => row.trim());
+  if (rows.length < 2) return false;
+  const shaped = rows.filter((row) => /^\s*\|.*\|\s*$/.test(row) || /^\s*#{1,6}\s/.test(row) || /\*\*[^*]+\*\*/.test(row)).length;
+  return shaped * 2 >= rows.length;
+}
+function setupBanner(text5) {
+  const first = text5.split("\n").find((row) => row.trim()) ?? "";
+  return /^verify server \S+ is up\b/.test(first.trim()) || /^\s*(▲ Next\.js|✓ Ready in|ready - started server|Listening on|Server (is )?(running|listening))/i.test(first);
+}
 var CSS = `
 :root{color-scheme:dark;--bg:#16140F;--sidebar:#12100C;--card:#1F1C18;--fg:#F6F4EE;--muted:#9A9286;--line:#322E2A;--ink:246,244,238;--ai:#47A3BD;--ai-soft:rgba(71,163,189,.13);--you:#E8B67A;--you-soft:rgba(232,182,122,.12);--you-line:rgba(232,182,122,.42);--bugs:#D8775C;--done:#8FBF9F}
 @media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#F7F6F3;--sidebar:#EFECE5;--card:#FCFAF4;--fg:#221F1C;--muted:#6B645A;--line:#E5DFD3;--ink:10,10,10;--ai:#24627B;--ai-soft:rgba(36,98,123,.10);--you:#9A5B1E;--you-soft:rgba(154,91,30,.10);--you-line:rgba(154,91,30,.40);--bugs:#B5492F;--done:#3E7A57}}
@@ -42474,6 +42998,17 @@ pre{font:12px/1.5 "Geist Mono",ui-monospace,Menlo,monospace;background:rgba(var(
 img,video{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
 video{width:100%;background:#000}
 figure{margin:12px 0}figcaption{font-size:12px;color:var(--muted);margin-top:-6px}
+/* A screenshot enlarges on a click (Space on its focus) and closes on another, in CSS alone; Esc closes it where the script runs.
+   The same <img> grows, so no picture is in the file twice. Over a black scrim in both themes, as the app's dialogs. */
+.zoom{display:block;position:relative;cursor:zoom-in}
+.zoom>input{position:absolute;top:0;left:0;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.zoom>input:focus-visible+img{outline:2px solid rgba(var(--ink),.5);outline-offset:2px}
+.zoom:has(>input:checked){cursor:zoom-out}
+.zoom:has(>input:checked)::before{content:"";position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.8)}
+.zoom>input:checked+img{position:fixed;inset:0;z-index:11;margin:auto;width:auto;height:auto;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px)}
+html:has(.zoom>input:checked){overflow:hidden}
+@media(prefers-reduced-motion:no-preference){.zoom:has(>input:checked)::before{animation:zoom-scrim .2s ease-out}.zoom>input:checked+img{animation:zoom-in .2s ease-out}}
+@keyframes zoom-scrim{from{opacity:0}}@keyframes zoom-in{from{opacity:0;transform:scale(.96)}}
 .t{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0}
 table{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}
 th,td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -42524,6 +43059,31 @@ ol.ch button.at{appearance:none;background:none;border:0;padding:0;text-align:le
 .js ol.ch button.at{cursor:pointer;color:var(--ai);text-decoration:underline;text-underline-offset:3px}
 .js ol.ch button.at:hover{color:var(--fg)}
 ol.ch button.at:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+button.at{appearance:none;background:none;border:0;padding:0;font:12px "Geist Mono",ui-monospace,Menlo,monospace;color:var(--muted)}
+.js button.at{cursor:pointer;color:var(--ai);text-decoration:underline;text-underline-offset:3px}
+.js button.at:hover{color:var(--fg)}
+button.at:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.verdict{margin:6px 0 4px}
+.verdict .goal{font-size:13px;color:var(--muted);margin:8px 0 10px}
+.verdict .goal .lbl{font:500 10.5px "Geist Mono",ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);opacity:.72;margin-right:8px}
+.verdict h1{font-size:22px;line-height:1.35;margin:0 0 8px}
+.state-line{font-size:13.5px;margin:0 0 6px}
+.claim{border-top:1px solid var(--line);padding:14px 0 10px}
+.claim .ch{display:flex;gap:10px;align-items:baseline}
+.claim h3{font-size:14.5px;font-weight:600;margin:0 0 4px}
+.claim pre,.claim .ev,.claim .src,.claim details{margin-left:0}
+.ev{display:grid;gap:10px}
+.ev.two{grid-template-columns:1fr 1fr}
+.ev img{margin:6px 0 8px}
+.ev figure{margin:4px 0}
+.src{font-size:12px;color:var(--muted)}
+.finding{border:1px solid var(--line);border-left:3px solid var(--muted);border-radius:8px;padding:4px 14px 10px;margin:10px 0;background:var(--card)}
+.finding h3{margin:8px 0 2px;font-size:14px}
+.mcheck{border:1px solid var(--you-line);border-radius:8px;padding:4px 14px 8px;margin:10px 0}
+.mcheck h3{margin:8px 0 6px;font-size:14px}
+details.minor{border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 0;margin:6px 0 0}
+details.minor ul>li{font-size:13px}
+ul.decide>li{border-color:var(--you-line)}
 .with-js,.js .no-js{display:none}
 .js .with-js{display:inline}
 section.card{scroll-margin-top:64px;border-radius:8px}
@@ -42596,6 +43156,8 @@ p.num{white-space:normal}
 .exec,.turn{padding-left:14px;padding-right:14px}
 dl.facts{grid-template-columns:1fr}
 dl.facts dd{border-top:0;padding-top:0}
+.ev.two{grid-template-columns:1fr}
+.verdict h1{font-size:19px}
 .rows table,.rows tbody{display:block;min-width:0;width:100%}
 .rows thead{display:none}
 .rows tr,.rows td{display:block;width:100%}
@@ -42663,6 +43225,11 @@ function cardAttr(displayId) {
   return anchor ? ` data-card="${anchor}"` : "";
 }
 var cardFilterOn = false;
+function cardsAttr(displayIds) {
+  if (!cardFilterOn) return "";
+  const anchors = displayIds.flatMap((id) => cardAnchors?.get(id) ?? []);
+  return anchors.length > 0 ? ` data-card="${anchors.join(" ")}"` : "";
+}
 var revCount = 0;
 function revHtml(esc2, before, after, why) {
   const words = rc().html;
@@ -42793,23 +43360,6 @@ function cardStateHtml(data, esc2) {
     const itemLine = (line) => line.item ? pillRow(esc2, line.displayId, esc2(line.sentence)) : esc2(line.sentence);
     list2(words.problems, chain.problems.map(itemLine), "bad");
     pointer();
-    const byCard = chainWatchOutGroups(chain).find((group) => group.key === "notes")?.byCard ?? [];
-    if (byCard.length > 0) {
-      const total = byCard.reduce((sum, entry) => sum + entry.notes.length, 0);
-      out.push(
-        `<details class="caveats"><summary>${esc2(words.notesFromRuns(total, byCard.length))}</summary>`
-      );
-      for (const entry of byCard) {
-        out.push(
-          `<details><summary>${idPill(esc2, entry.displayId)} ${esc2(words.notes(entry.notes.length))}</summary><ul>`,
-          ...entry.notes.map(
-            (note) => `<li>${note.sentence ? `${esc2(note.sentence)}<br>` : ""}<span class="muted">${esc2(note.note)}</span></li>`
-          ),
-          `</ul></details>`
-        );
-      }
-      out.push(`</details>`);
-    }
     out.push(`<div class="t"><table><thead><tr><th>${words.cardCol}</th><th>${words.checksCol}</th></tr></thead><tbody>`);
     for (const row of chain.cards) {
       const ai = data.state.aiSummary[row.id];
@@ -42844,7 +43394,7 @@ function cardStateHtml(data, esc2) {
   );
   return out;
 }
-function executiveHtml(data, esc2) {
+function executiveHtml(data, esc2, findings = null) {
   const exec3 = data.executive;
   if (!exec3) return { lead: [], watch: [], facts: [] };
   const words = rc().html;
@@ -42853,6 +43403,7 @@ function executiveHtml(data, esc2) {
   const lines2 = [];
   if (data.state?.kind === "chain") {
     for (const group of chainWatchOutGroups(data.state.chain)) {
+      if (findings && group.key === "notes") continue;
       const pills = group.cards.map((card) => `<span class="id">${esc2(card.displayId)}${card.count > 1 ? ` \xB7 ${card.count}` : ""}</span>`).join(" ");
       lines2.push(
         group.byCard ? `<li><strong>${esc2(group.title)}</strong> <span class="muted">${esc2(group.detail ?? "")} ${esc2(words.listedByCard)}</span></li>` : `<li><strong>${esc2(group.title)}</strong>${group.detail ? ` <span class="muted">${esc2(group.detail)}</span>` : ""} ${pills}</li>`
@@ -42864,7 +43415,14 @@ function executiveHtml(data, esc2) {
     }
   }
   const watch = [];
-  if (exec3.ai?.watch || lines2.length > 0) {
+  if (findings) {
+    const count = data.story?.findings.findings.length ?? 0;
+    if (count + lines2.length > 0) {
+      watch.push(`<section class="watch"><h2>${esc2(words.findings)}${count > 0 ? ` \xB7 ${count}` : ""} <span class="muted small">${esc2(words.holdsNothing)}</span></h2>`, ...findings);
+      if (lines2.length > 0) watch.push(`<ul>`, ...lines2, `</ul>`);
+      watch.push(`</section>`);
+    }
+  } else if (exec3.ai?.watch || lines2.length > 0) {
     watch.push(`<section class="watch"><h2>${esc2(rc().cardState.watchOutTitle)}${lines2.length > 0 ? ` \xB7 ${lines2.length}` : ""} <span class="muted small">${esc2(words.holdsNothing)}</span></h2>`);
     if (exec3.ai?.watch) watch.push(`<p>${esc2(exec3.ai.watch)}</p>`, by);
     if (lines2.length > 0) watch.push(`<ul>`, ...lines2, `</ul>`);
@@ -42916,16 +43474,31 @@ function renderRunReportIn(data, embed, summary, extras) {
   const cost = (value) => value === null ? words.costNotReported : `$${value.toFixed(2)}`;
   const who = (value) => `<span class="who ${value === "ideafy" ? "ai" : "you"}">${words.who[value]}</span>`;
   const evidenceWord = (value) => value ? words.evidence[value] ?? value : "";
-  const filterCss = cardFilterOn ? `@media screen{${data.cards.map((_2, index) => `:root:has(#c-${index}:checked) [data-card]:not([data-card="card-${index}"])`).join(",")}{display:none}}` : "";
+  const filterCss = cardFilterOn ? `@media screen{${data.cards.map((_2, index) => `:root:has(#c-${index}:checked) [data-card]:not([data-card~="card-${index}"])`).join(",")}{display:none}}` : "";
   const parts = [];
   const hasChapters = [summary, ...extras.cardSummaries ?? []].some((video3) => "chapters" in video3 && (video3.chapters?.length ?? 0) > 0);
-  parts.push(
-    `<!doctype html><html lang="${data.lang ?? "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; media-src data:; font-src data:; style-src 'unsafe-inline'${hasChapters ? `; script-src '${CHAPTER_JUMP_HASH}'` : ""}"><meta name="referrer" content="no-referrer"><title>${esc2(words.docTitle(data.code))}</title><style>${REPORT_FONT_CSS}${CSS}${filterCss}</style></head><body><main>`
-  );
+  let jumps = 0;
+  let zooms = 0;
+  const headAt = parts.length;
+  parts.push("");
+  const headHtml = (script2) => `<!doctype html><html lang="${data.lang ?? "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; media-src data:; font-src data:; style-src 'unsafe-inline'${script2 ? `; script-src '${CHAPTER_JUMP_HASH}'` : ""}"><meta name="referrer" content="no-referrer"><title>${esc2(words.docTitle(data.code))}</title><style>${REPORT_FONT_CSS}${CSS}${filterCss}</style></head><body><main>`;
   const scope = data.chain ? words.scopeChain(data.cards.length) : words.scopeSingle;
   const chainNext = data.state?.kind === "chain" ? chainNextSteps(data.state.chain) : null;
   const verdict = chainNext ? chainNext.title : data.state?.kind === "card" ? rc().collect.headline[data.state.card.headline] : null;
-  if (data.executive && verdict) {
+  const story = data.executive ? data.story ?? null : null;
+  const storied = !!story && story.verdict.kind !== "none" && !!story.verdictLine;
+  let stateSaysLanded = false;
+  if (story && storied) {
+    const all = [...story.claims.claims.flatMap((claim) => claim.items), ...story.claims.unclaimed];
+    const seen = (kind) => all.filter((item) => item.seen === kind).length;
+    const landedTop = data.chain?.mergedCommit ? words.landed(esc2(data.chain.landedOn ?? "main"), `<code>${esc2(data.chain.mergedCommit.slice(0, 7))}</code>`).trim() : "";
+    parts.push(
+      `<header class="top"><p class="kicker">${esc2(words.kicker(data.title))}</p>${themePicker()}</header>`,
+      `<div class="verdict">${story.goal ? `<p class="goal"><span class="lbl">${esc2(data.chain ? words.goalChain : words.goalCard)}</span>${esc2(story.goal)}</p>` : ""}<h1>${esc2(story.verdictLine)}</h1><p class="by">${esc2(words.verdictBasis(all.length, seen("screen"), seen("terminal")))}${story.ai ? ` \xB7 <span class="who ai">${words.aiWroteGoal}</span>` : ""}</p></div>`
+    );
+    stateSaysLanded = !!landedTop;
+    if (verdict || landedTop) parts.push(`<p class="state-line">${verdict ? `<strong>${pillCodes(esc2(verdict))}</strong>` : ""}${verdict && landedTop ? " \xB7 " : ""}${landedTop}</p>`);
+  } else if (data.executive && verdict) {
     parts.push(
       `<header class="top"><p class="kicker">${esc2(words.kicker(data.title))}</p>${themePicker()}</header>`,
       `<h1>${pillCodes(esc2(verdict))}</h1>`
@@ -42933,7 +43506,7 @@ function renderRunReportIn(data, embed, summary, extras) {
   } else {
     parts.push(`<header class="top"><h1>${esc2(words.plainTitle(data.title))}</h1>${themePicker()}</header>`);
   }
-  const nextLine = data.next ? `<p class="next${data.next.yourTurn ? " you" : ""}">${pillCodes(esc2(data.next.text))}</p>` : "";
+  const nextLine = data.next && !stateSaysLanded ? `<p class="next${data.next.yourTurn ? " you" : ""}">${pillCodes(esc2(data.next.text))}</p>` : "";
   const diffOf = (gap) => {
     const decision = data.decisions.find(
       (entry) => entry.displayId === gap.displayId && entry.newText != null && `${entry.originalText ?? entry.question} \u2192 ${entry.newText}`.trim() === gap.text
@@ -42942,10 +43515,10 @@ function renderRunReportIn(data, embed, summary, extras) {
     const at = gap.text.indexOf(" \u2192 ");
     return at < 0 ? esc2(gap.text) : revHtml(esc2, esc2(gap.text.slice(0, at)), esc2(gap.text.slice(at + 3)), gap.why);
   };
-  const gapList = (group) => {
+  const gapList = (group, skip = []) => {
     const out = [];
     for (const kind of GAP_ORDER) {
-      if (kind === "unticked") continue;
+      if (kind === "unticked" || skip.includes(kind)) continue;
       const list2 = data.gaps.filter((gap) => gap.kind === kind && (gap.group ?? "before-merge") === group);
       if (list2.length === 0) continue;
       const heading = group === "yours" ? words.manualLeft : words.gapHeading[kind];
@@ -42970,23 +43543,33 @@ function renderRunReportIn(data, embed, summary, extras) {
   };
   const single = data.cards.length === 1 ? data.cards[0].displayId : null;
   const stepped = data.executive && chainNext && chainNext.steps.length > 0 ? chainNext : null;
-  const turnBody = stepped ? stepsHtml(stepped, esc2, reasonOf) : yoursSectionHtml(tally3, esc2, single, reasonOf);
+  const REVISION_KINDS = ["core-revision", "revision"];
+  const rewordedGaps = data.executive ? data.gaps.filter((gap) => REVISION_KINDS.includes(gap.kind)) : [];
+  const acceptedGaps = data.executive ? data.gaps.filter((gap) => gap.kind === "accepted-decision") : [];
+  const decideRows = [];
+  const decideRow = (body) => `<li><strong>${esc2(words.decideLabel)}</strong> ${esc2(body)} <a class="id" href="#before-merge">${esc2(words.gapGroup["before-merge"])}</a></li>`;
+  if (rewordedGaps.length > 0) decideRows.push(decideRow(words.decideReworded(rewordedGaps.length)));
+  if (acceptedGaps.length > 0) decideRows.push(decideRow(words.decideAccepted(acceptedGaps.length)));
+  const decideHtml = decideRows.length > 0 ? [`<ul class="decide">`, ...decideRows, `</ul>`] : [];
+  const turnBody = [...decideHtml, ...stepped ? stepsHtml(stepped, esc2, reasonOf) : yoursSectionHtml(tally3, esc2, single, reasonOf)];
   const readyNoChecks = tally3.yours === 0 && data.next?.yourTurn && !data.chain?.mergedCommit;
   const yourMove = stepped ? stepped.steps[0].yours : false;
-  const turnTitle = tally3.yours > 0 ? `${words.gapGroup.yours} \xB7 ${tally3.yours}` : readyNoChecks ? `${words.gapGroup.yours} \xB7 ${words.turnMerge}` : stepped ? yourMove ? words.gapGroup.yours : words.whatNext : rc().cardState.afterMergeTitle;
-  const yoursHtml = turnBody.length > 0 ? [`<div class="${tally3.yours > 0 || readyNoChecks || yourMove ? "turn" : "exec"}"><h2>${esc2(turnTitle)}</h2>`, ...turnBody, `</div>`] : [];
+  const turnTitleBase = tally3.yours > 0 ? `${words.gapGroup.yours} \xB7 ${decideRows.length > 0 ? words.turnCounts(tally3.yours, decideRows.length) : tally3.yours}` : readyNoChecks ? `${words.gapGroup.yours} \xB7 ${words.turnMerge}` : stepped ? yourMove ? words.gapGroup.yours : words.whatNext : decideRows.length > 0 ? words.gapGroup.yours : rc().cardState.afterMergeTitle;
+  const turnTitle = tally3.yours === 0 && decideRows.length > 0 ? `${turnTitleBase} \xB7 ${words.decisionsCount(decideRows.length)}` : turnTitleBase;
+  const yoursHtml = turnBody.length > 0 ? [`<div class="${tally3.yours > 0 || readyNoChecks || yourMove || decideRows.length > 0 ? "turn" : "exec"}"><h2>${esc2(turnTitle)}</h2>`, ...turnBody, `</div>`] : [];
   const chaptersHtml = (chapters) => {
     if (!chapters || chapters.length === 0) return "";
     const rows = chapters.map((chapter) => {
-      const tone = chapter.status === "passed" ? "ok" : chapter.status === "failed" ? "bad" : "muted";
-      return `<li${cardAttr(chapter.displayId)}><button class="at" type="button" disabled data-t="${Math.max(0, Math.floor(chapter.at))}">${clock(chapter.at)}</button>${idPill(esc2, chapter.displayId)}<span class="body">${esc2(stripItemTokens(chapter.item))} \xB7 <span class="${tone}">${esc2(chapter.result)}</span>${chapter.still ? ` <span class="muted">\xB7 ${esc2(words.chapterNoRecording)}</span>` : ""}</span></li>`;
+      const toneOf2 = (status) => status === "passed" ? "ok" : status === "failed" ? "bad" : "muted";
+      const result = (chapter.parts ?? [{ text: chapter.result, status: chapter.status }]).map((part) => `<span class="${toneOf2(part.status)}">${esc2(part.text)}</span>`).join(` <span class="muted">\xB7</span> `);
+      return `<li${cardAttr(chapter.displayId)}><button class="at" type="button" disabled data-t="${Math.max(0, Math.floor(chapter.at))}">${clock(chapter.at)}</button>${idPill(esc2, chapter.displayId)}<span class="body">${esc2(stripItemTokens(chapter.item))} \xB7 ${result}${chapter.still ? ` <span class="muted">\xB7 ${esc2(words.chapterNoRecording)}</span>` : ""}</span></li>`;
     });
     return `<div class="r-video"><p class="grp">${esc2(words.inThisVideo)}</p><ol class="ch">${rows.join("")}</ol><p class="small muted"><span class="no-js">${esc2(words.chaptersNote)}</span><span class="with-js">${esc2(words.chaptersNoteJump)}</span></p></div>`;
   };
   const summaryVideoHtml = [];
   if (summary.state === "in-file") {
     summaryVideoHtml.push(
-      `<section class="summary-video"><h4>${esc2(words.summaryVideo(clock(Math.round(summary.durationSec))))}</h4><video controls playsinline preload="metadata" src="${summary.src}"></video><p class="small muted">${text3(words.summaryVideoNote((summary.bytes / (1024 * 1024)).toFixed(1)))}</p>${chaptersHtml(summary.chapters)}</section>`
+      `<section class="summary-video"><h4>${esc2(words.summaryVideo(clock(Math.round(summary.durationSec))))}</h4><video id="sv" controls playsinline preload="metadata" src="${summary.src}"></video><p class="small muted">${text3(words.summaryVideoNote((summary.bytes / (1024 * 1024)).toFixed(1)))}</p>${chaptersHtml(summary.chapters)}</section>`
     );
   } else if (summary.state === "not-ready") {
     summaryVideoHtml.push(`<p class="small muted">${esc2(words.summaryNotReady)}</p>`);
@@ -43039,8 +43622,22 @@ function renderRunReportIn(data, embed, summary, extras) {
     );
   }
   summaryHtml.push(`</tbody></table></div>`);
-  const beforeMergeHtml = [`<h2>${esc2(words.gapGroup["before-merge"])}</h2>`];
-  const beforeMerge = gapList("before-merge");
+  const beforeMergeHtml = [`${data.executive ? `<span id="before-merge"></span>` : ""}<h2>${esc2(words.gapGroup["before-merge"])}</h2>`];
+  const mchecks = [];
+  if (data.executive) {
+    for (const kind of REVISION_KINDS) {
+      for (const gap of data.gaps.filter((entry) => entry.kind === kind && (entry.group ?? "before-merge") === "before-merge")) {
+        const decision = data.decisions.find(
+          (entry) => entry.displayId === gap.displayId && entry.newText != null && `${entry.originalText ?? entry.question} \u2192 ${entry.newText}`.trim() === gap.text
+        );
+        const shot = decision?.shots.find((entry) => entry.present);
+        mchecks.push(
+          `<div class="mcheck"${cardAttr(gap.displayId)}><h3>${idPill(esc2, gap.displayId)} ${esc2(words.gapHeading[kind])}</h3>${gap.text.includes(" \u2192 ") ? diffOf(gap) : withChips(esc2, gap.text)}${decision?.seen ? `<p class="small"><span class="muted">${words.labelSaw}</span> ${esc2(decision.seen)}</p>` : ""}${shot ? shotsHtmlLate([shot], gap.text) : ""}<p class="small you">${esc2(words.approveThis)}</p></div>`
+        );
+      }
+    }
+  }
+  const beforeMerge = [...mchecks, ...gapList("before-merge", data.executive ? REVISION_KINDS : [])];
   if (beforeMerge.length === 0) {
     beforeMergeHtml.push(`<p>${esc2(words.nothingFlagged)}</p>`);
   } else {
@@ -43102,12 +43699,135 @@ function renderRunReportIn(data, embed, summary, extras) {
     }
     timelineHtml.push(`</tbody></table></div></details>`);
   }
-  const shotsHtml = (shots, alt) => shots.map((shot) => {
-    if (shot.leftOut) return `<p class="small muted">${esc2(words.shotLeftOut(shot.file))}</p>`;
-    const src = shot.present ? embed(shot) : null;
-    if (!src) return `<p class="small muted">${esc2(words.shotGone(shot.file))}</p>`;
-    return `<figure><img loading="lazy" src="${src}" alt="${esc2(shot.caption ?? alt)}">${shot.caption ? `<figcaption>${esc2(shot.caption)}</figcaption>` : ""}</figure>`;
-  }).join("");
+  const shotsHtml = (shots, alt) => shotsHtmlLate(shots, alt);
+  function shotsHtmlLate(shots, alt) {
+    return shots.map((shot) => {
+      if (shot.leftOut) return `<p class="small muted">${esc2(words.shotLeftOut(shot.file))}</p>`;
+      const src = shot.present ? embed(shot) : null;
+      if (!src) return `<p class="small muted">${esc2(words.shotGone(shot.file))}</p>`;
+      zooms += 1;
+      return `<figure><label class="zoom"><input type="checkbox"><img loading="lazy" src="${src}" alt="${esc2(shot.caption ?? alt)}"></label>${shot.caption ? `<figcaption>${esc2(shot.caption)}</figcaption>` : ""}</figure>`;
+    }).join("");
+  }
+  const runVideoId = /* @__PURE__ */ new Map();
+  data.cards.forEach(
+    (card, cardIndex) => card.runs.forEach((run2) => {
+      if (run2.video?.state === "embedded") runVideoId.set(run2, `rv-${cardIndex}-${run2.number}`);
+    })
+  );
+  const itemKey = (value) => stripItemTokens(value).trim().toLowerCase();
+  const jumpHtml = (cardId, runId, at, itemText2) => {
+    if (at === null) return "";
+    const card = data.cards.find((entry) => entry.id === cardId);
+    const run2 = card?.runs.find((entry) => entry.id === runId);
+    if (!card || !run2) return "";
+    const id = runVideoId.get(run2);
+    if (id && run2.video?.state === "embedded") {
+      const second = run2.video.clips ? clipTimeOf(at, run2.video.clips) : at;
+      jumps++;
+      return `<button class="at" type="button" disabled data-t="${Math.max(0, Math.floor(second))}" data-v="${id}">${esc2(words.runAt(run2.number, clock(second)))}</button>`;
+    }
+    const chapter = itemText2 && summary.state === "in-file" ? summary.chapters?.find((entry) => entry.displayId === card.displayId && itemKey(entry.item) === itemKey(itemText2)) : null;
+    if (chapter) {
+      jumps++;
+      return `<button class="at" type="button" disabled data-t="${Math.max(0, Math.floor(chapter.at))}" data-v="sv" data-m="mode-video">${esc2(words.summaryAt(clock(chapter.at)))}</button>`;
+    }
+    return `<span class="small muted num">${esc2(words.runAt(run2.number, clock(at)))} \xB7 ${esc2(words.onTheCard)}</span>`;
+  };
+  const statusCls = { proven: "ok", failed: "bad", open: "muted" };
+  const claimItemRow = (item) => {
+    const tone = item.status === "passed" ? "ok" : item.status === "failed" ? "bad" : "muted";
+    const state = item.status ? words.status[item.status] : words.claimSeen[item.seen];
+    return pillRow(esc2, item.displayId, `<span class="${tone}">${esc2(state)}</span> ${withChips(esc2, item.text)}`, false);
+  };
+  const claimHtml = (claim) => {
+    const out = [];
+    out.push(
+      `<section class="claim${claim.status === "proven" ? " r-ozet" : ""}"${cardsAttr(claim.cards)}><div class="ch"><span class="state ${statusCls[claim.status]}">${esc2(words.claimStatus[claim.status])}</span><h3>${esc2(claim.title)}</h3></div>`
+    );
+    const shots = claimShots(claim);
+    if (shots.length > 0) {
+      out.push(`<div class="ev${shots.length > 1 ? " two" : ""}">${shots.map((shot) => `<div>${shotsHtmlLate([shot], claim.title)}</div>`).join("")}</div>`);
+    } else {
+      const proof = claim.evidence.find((evidence) => {
+        const text5 = evidence.output ?? evidence.command ?? "";
+        return text5.trim() !== "" && !markdownDump(text5) && !setupBanner(text5);
+      });
+      const raw = proof ? proof.output ?? proof.command ?? "" : "";
+      if (raw.trim()) {
+        const rows = raw.replace(/\s+$/, "").split("\n");
+        const cut = rows.length > CLAIM_OUTPUT_LINES ? [...rows.slice(0, CLAIM_OUTPUT_LINES), words.outputCut(rows.length - CLAIM_OUTPUT_LINES)] : rows;
+        out.push(`<pre>${esc2(cut.join("\n"))}</pre>`);
+      }
+    }
+    const seen = [...new Set(claim.items.map((item) => item.seen))].map((kind) => words.claimSeen[kind]).join(", ");
+    const timed = claim.evidence.find((evidence) => evidence.video && evidence.video.at !== null);
+    const timedItem = timed ? claim.items.find((item) => item.id === timed.itemId) : null;
+    const jump = timed?.video ? jumpHtml(timed.cardId, timed.runId, timed.video.at, timedItem?.text ?? null) : "";
+    out.push(
+      `<p class="src">${esc2(words.standsOn)} ${idPills(esc2, claim.cards)} \xB7 ${esc2(words.claimItems(claim.items.length))} \xB7 ${esc2(seen)}${jump ? ` \xB7 ${jump}` : ""}</p>`,
+      `<details class="minor"><summary>${esc2(words.claimItems(claim.items.length))}</summary><ul>${claim.items.map(claimItemRow).join("")}</ul></details>`,
+      `</section>`
+    );
+    return out.join("");
+  };
+  const claimsHtml = [];
+  let claimsCls = "r-ozet";
+  if (story && story.claims.claims.length > 0) {
+    const list2 = story.claims.claims;
+    const order = ["failed", "open", "proven"];
+    const proven = list2.filter((claim) => claim.status === "proven").length;
+    const unclaimed = story.claims.unclaimed;
+    const unclaimedFailed = unclaimed.some((item) => item.status === "failed");
+    if (proven < list2.length || unclaimedFailed) claimsCls = "r-ozet r-merge";
+    claimsHtml.push(
+      `<h2${proven === list2.length ? ' class="r-ozet"' : ""}>${esc2(proven === list2.length ? words.claimsAllProven(list2.length) : words.claimsSome(list2.length, proven))}</h2>`,
+      ...order.flatMap((status) => list2.filter((claim) => claim.status === status).map(claimHtml))
+    );
+    if (unclaimed.length > 0) {
+      claimsHtml.push(
+        `<details class="minor${unclaimedFailed ? "" : " r-ozet"}"${unclaimedFailed ? " open" : ""}><summary>${esc2(words.unclaimed(unclaimed.length))}</summary><ul>${unclaimed.map(claimItemRow).join("")}</ul></details>`
+      );
+    }
+  }
+  const noteRow = (note) => pillRow(esc2, note.displayId, `<span class="muted">${esc2(words.run(note.runNumber))}</span> ${esc2(note.text === MISSING_EVIDENCE_NOTE ? rc().cardState.missingEvidenceNote : note.text)}`);
+  const findingsHtml = story ? [] : null;
+  if (story && findingsHtml) {
+    const big = story.findings.findings.filter((finding) => finding.proposed || finding.runs > 1);
+    const minor = story.findings.findings.filter((finding) => !big.includes(finding));
+    for (const finding of big) {
+      const timed = finding.notes.find((note) => note.videoAt !== null);
+      const jump = timed ? jumpHtml(timed.cardId, timed.runId, timed.videoAt, null) : "";
+      findingsHtml.push(
+        `<div class="finding"${cardsAttr(finding.displayIds)}><h3>${esc2(finding.text === MISSING_EVIDENCE_NOTE ? rc().cardState.missingEvidenceNote : finding.text)}</h3><p class="small muted">${esc2(words.findingSpan(finding.cards, finding.runs))} ${idPills(esc2, finding.displayIds)}${jump ? ` \xB7 ${jump}` : ""}</p><details class="minor"><summary>${esc2(words.mergedNotes(finding.notes.length))}</summary><ul>${finding.notes.map(noteRow).join("")}</ul></details></div>`
+      );
+    }
+    if (minor.length > 0) {
+      findingsHtml.push(
+        `<details class="minor"><summary>${esc2(words.minorNotes(minor.length))}</summary><ul>${minor.map((finding) => noteRow(finding.notes[0])).join("")}</ul></details>`
+      );
+    }
+  }
+  const untestedHtml = [];
+  if (data.executive) {
+    const rows = [];
+    const listed = /* @__PURE__ */ new Set();
+    const add = (displayId, raw, reason) => {
+      const key2 = `${displayId}\0${itemKey(raw)}`;
+      if (listed.has(key2)) return;
+      listed.add(key2);
+      rows.push(pillRow(esc2, displayId, `${withChips(esc2, raw)} <span class="small muted">\u2014 ${esc2(reason)}</span>`));
+    };
+    for (const gap of data.gaps) {
+      if (gap.kind === "unverifiable") add(gap.displayId, gap.text, gap.why ?? words.untestedUnverifiable);
+      if (gap.kind === "setup-parked") add(gap.displayId, gap.text, gap.why ?? words.untestedParked);
+    }
+    for (const card of data.cards) {
+      for (const item of card.checklist) if (item.manual && !item.checked) add(card.displayId, item.text, words.untestedYours);
+    }
+    for (const item of claimItemsOf(data)) if (item.seen === "not-run" && !item.checked) add(item.displayId, item.text, words.untestedNotRun);
+    if (rows.length > 0) untestedHtml.push(`<h2>${esc2(words.untested)} \xB7 ${rows.length}</h2>`, `<ul>`, ...rows, `</ul>`);
+  }
   const decisionsHtml = [`<h2>${esc2(words.decisions)}</h2>`];
   if (data.decisions.length === 0) {
     decisionsHtml.push(`<p class="muted">${esc2(words.noDecisions)}</p>`);
@@ -43131,7 +43851,7 @@ function renderRunReportIn(data, embed, summary, extras) {
   }
   const cardStateSection = data.state ? cardStateHtml(data, esc2) : [];
   if (data.executive) {
-    const exec3 = executiveHtml(data, esc2);
+    const exec3 = executiveHtml(data, esc2, findingsHtml);
     const layer = (cls, html3) => html3.length > 0 ? [`<div class="${cls}">`, ...html3, `</div>`] : [];
     const radio = (name, id, label2, checked) => `<input type="radio" name="${name}" id="${id}"${checked ? " checked" : ""}><label for="${id}">${label2}</label>`;
     const modes = [
@@ -43145,9 +43865,12 @@ function renderRunReportIn(data, embed, summary, extras) {
       `<nav class="bar" aria-label="${words.barLabel}"><div class="seg" role="radiogroup" aria-label="${words.modeLabel}">` + modes.map(([id, label2]) => radio("mode", `mode-${id}`, label2, id === "ozet")).join("") + `</div>` + (cardFilterOn ? `<div class="pick" role="radiogroup" aria-label="${words.cardFilterLabel}">${radio("card", "c-all", words.allCards, true)}` + data.cards.map((card, index) => radio("card", `c-${index}`, esc2(card.displayId), false)).join("") + `</div>` : "") + `</nav>`
     );
     if (cardFilterOn) parts.push(`<p class="filtered-note small muted">${esc2(words.filteredNote)}</p>`);
-    parts.push(...layer("r-ozet", exec3.lead), ...yoursHtml, ...layer("r-ozet r-merge", exec3.watch));
-    parts.push(...layer("r-ozet r-video", summaryVideoHtml), ...layer("r-ozet", exec3.facts), metaHtml, noteHtml2);
-    parts.push(...layer("r-merge r-ayrinti", beforeMergeHtml), ...layer("r-merge", [...changesHtml, ...stopsHtml, ...cardStateSection, ...summaryHtml]));
+    parts.push(...layer("r-ozet", storied ? [] : exec3.lead), ...yoursHtml);
+    parts.push(...layer(claimsCls, claimsHtml), ...layer("r-ozet r-merge", exec3.watch));
+    parts.push(...layer("r-ozet r-merge r-ayrinti", beforeMergeHtml), ...layer("r-ozet", untestedHtml));
+    parts.push(...layer("r-video", summaryVideoHtml));
+    parts.push(...layer("r-merge", [...changesHtml, ...stopsHtml, ...cardStateSection, ...summaryHtml]));
+    parts.push(...layer("r-ozet", exec3.facts), metaHtml, noteHtml2);
     parts.push(
       ...layer("r-video", [
         ...cardVideosHtml.length > 0 ? [`<h2>${esc2(words.cardSummaries)}</h2>`, ...cardVideosHtml] : [],
@@ -43210,7 +43933,7 @@ function renderRunReportIn(data, embed, summary, extras) {
     const poster = firstShot ? embed(firstShot) : null;
     const size = `${(video3.bytes / (1024 * 1024)).toFixed(1)} MB`;
     const caption = video3.clips ? words.recordingMp4(size) : words.recordingWebm(size);
-    return `<video controls playsinline preload="none"${poster ? ` poster="${poster}"` : ""} src="${src}"></video><p class="small muted">${caption}</p>`;
+    return `<video${runVideoId.has(run2) ? ` id="${runVideoId.get(run2)}"` : ""} controls playsinline preload="none"${poster ? ` poster="${poster}"` : ""} src="${src}"></video><p class="small muted">${caption}</p>`;
   };
   const checklistHtml = (card) => {
     if (card.checklist.length === 0) return `<p class="muted small">${esc2(words.noChecklist)}</p>`;
@@ -43320,7 +44043,9 @@ function renderRunReportIn(data, embed, summary, extras) {
   const info = infoLines.filter(([count]) => count > 0).map(([count, line]) => `<p class="small muted">${esc2(line(count))}</p>`);
   if (info.length > 0) parts.push(`<h2>${esc2(words.notInFile)}</h2>`, ...info);
   if (layered) parts.push(`</div>`);
-  parts.push(`</main>${hasChapters ? `<script>${CHAPTER_JUMP_JS}</script>` : ""}</body></html>`);
+  const script = hasChapters || jumps > 0 || zooms > 0;
+  parts[headAt] = headHtml(script);
+  parts.push(`</main>${script ? `<script>${CHAPTER_JUMP_JS}</script>` : ""}</body></html>`);
   return parts.join("\n");
 }
 
@@ -43485,6 +44210,16 @@ function base64Bytes(bytes) {
 function shareableMediaOrder(data, chainSummary, cardSummaries, shotBytes) {
   const out = [];
   if (chainSummary) out.push(chainSummary);
+  const claimed = /* @__PURE__ */ new Set();
+  for (const claim of data.story?.claims.claims ?? []) {
+    for (const shot of claimShots(claim)) {
+      if (!shot.present || claimed.has(shot)) continue;
+      const bytes = shotBytes(shot);
+      if (bytes === null) continue;
+      claimed.add(shot);
+      out.push({ kind: "shot", file: shot.file, bytes: bytes * 2, shot });
+    }
+  }
   out.push(...cardSummaries);
   const failed = [];
   const rest = [];
@@ -43493,7 +44228,7 @@ function shareableMediaOrder(data, chainSummary, cardSummaries, shotBytes) {
     if (!run2) continue;
     for (const item of run2.items) {
       for (const shot of item.shots) {
-        if (!shot.present) continue;
+        if (!shot.present || claimed.has(shot)) continue;
         const bytes = shotBytes(shot);
         if (bytes === null) continue;
         (item.status === "failed" ? failed : rest).push({ kind: "shot", file: shot.file, bytes, shot });
@@ -43576,11 +44311,9 @@ function buildShareableRunReport(db2, cardId, opts) {
   for (; ; ) {
     tokens.clear();
     const page = render(taken, overCap);
-    html3 = page;
-    for (const [file2, token] of tokens) {
-      const uri = dataUri(file2);
-      html3 = html3.split(token).join(uri ?? "");
-    }
+    const uris = /* @__PURE__ */ new Map();
+    for (const [file2, token] of tokens) uris.set(token, dataUri(file2) ?? "");
+    html3 = page.replace(/ideafy-media:\d+/g, (token) => uris.get(token) ?? "");
     bytes = Buffer.byteLength(html3);
     if (bytes <= SHAREABLE_MAX_BYTES || taken.size === 0) break;
     const last = [...media].reverse().find((entry) => taken.has(entry));
@@ -43639,6 +44372,78 @@ function writeRunReport(db2, cardId, opts = {}) {
   const file2 = path15.join(folder, built.filename);
   writeFileSync4(file2, built.html);
   return { path: file2, bytes: built.bytes, videosEmbedded: built.videosEmbedded, videosLeftOut: built.videosLeftOut, summaryVideo: built.summaryVideo };
+}
+
+// ../lib/run-report/story-brief.ts
+var story_brief_exports = {};
+__export(story_brief_exports, {
+  momentClock: () => momentClock,
+  storyBriefOf: () => storyBriefOf
+});
+var OUTPUT_LINES = 12;
+var ORDER = ["failed", "open", "proven"];
+function storyBriefOf(data) {
+  const story = data?.story;
+  if (!data || !story || story.verdict.kind === "none") return null;
+  const line = withReportLang("en", () => verdictLine(story.verdict));
+  if (!line) return null;
+  const redact = (text5) => {
+    let out = text5;
+    for (const [folder, stand] of data.redact) out = out.split(folder).join(stand);
+    return out;
+  };
+  const itemOf = (item) => ({
+    id: item.id,
+    displayId: item.displayId,
+    text: stripItemTokens(item.text),
+    seen: item.seen,
+    status: item.status ?? null
+  });
+  const all = [...story.claims.claims.flatMap((claim) => claim.items), ...story.claims.unclaimed];
+  const seen = (kind) => all.filter((item) => item.seen === kind).length;
+  const claims = ORDER.flatMap(
+    (status) => story.claims.claims.filter((claim) => claim.status === status).map((claim) => {
+      const shots = claimShots(claim).filter((shot) => shot.present).map((shot) => ({ cardId: shot.cardId, runId: shot.runId, file: shot.file, caption: shot.caption }));
+      const timed = claim.evidence.find((evidence) => evidence.video && evidence.video.at !== null);
+      const proof = shots.length === 0 ? claim.evidence.find((evidence) => evidence.output || evidence.command) : null;
+      const raw = proof ? (proof.output ?? proof.command ?? "").replace(/\s+$/, "") : "";
+      const rows = raw.split("\n");
+      const cut = rows.length > OUTPUT_LINES ? [...rows.slice(0, OUTPUT_LINES), `\u2026 ${rows.length - OUTPUT_LINES} more lines`] : rows;
+      return {
+        title: claim.title,
+        status: claim.status,
+        cards: claim.cards,
+        items: claim.items.map(itemOf),
+        shots,
+        moment: timed?.video && timed.video.at !== null ? { cardId: timed.cardId, displayId: timed.displayId, runId: timed.runId, runNumber: timed.runNumber, item: claim.items.find((item) => item.id === timed.itemId)?.text ?? "", at: timed.video.at } : null,
+        output: raw.trim() ? redact(cut.join("\n")) : null
+      };
+    })
+  );
+  return {
+    goal: story.goal,
+    chain: !!data.chain,
+    verdict: story.verdict,
+    verdictLine: line,
+    basis: { total: all.length, screen: seen("screen"), terminal: seen("terminal") },
+    claims,
+    unclaimed: {
+      count: story.claims.unclaimed.length,
+      failed: story.claims.unclaimed.filter((item) => item.status === "failed").map(itemOf)
+    },
+    findings: story.findings.findings.map((finding) => ({
+      text: finding.text,
+      cards: finding.cards,
+      runs: finding.runs,
+      displayIds: finding.displayIds,
+      proposed: finding.proposed
+    })),
+    ai: story.ai
+  };
+}
+function momentClock(seconds) {
+  const whole = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
 // ../lib/test-report-stuck.ts
@@ -43999,7 +44804,8 @@ var { formatTestReport: formatTestReport2, formatChainState: formatChainState2, 
 var { chainTestReportState: chainTestReportState2 } = unwrap(chain_test_report_state_exports);
 var { isLanded: isLanded2 } = unwrap(test_report_state_exports);
 var { importTerminalArtifacts: importTerminalArtifacts2, removeTestReportRunDirs: removeTestReportRunDirs2, testReportRunDir: testReportRunDir2 } = unwrap(test_report_files_exports);
-var { cardSummaryState: cardSummaryState2, writeRunReport: writeRunReport2 } = unwrap(write_exports);
+var { cardSummaryState: cardSummaryState2, collectReportData: collectReportData2, writeRunReport: writeRunReport2 } = unwrap(write_exports);
+var { storyBriefOf: storyBriefOf2 } = unwrap(story_brief_exports);
 var { attachmentRefs: attachmentRefs2, attachmentContentType: attachmentContentType2 } = unwrap(card_attachments_exports);
 var { canStartCard: canStartCard2, detectBoardPhase: detectBoardPhase2, terminalStartRefusal: terminalStartRefusal2 } = unwrap(card_phase_exports);
 var { parseTestProgress: parseTestProgress2, manualLimitMessage: manualLimitMessage2, afterMergeLimitMessage: afterMergeLimitMessage2 } = unwrap(test_progress_exports);
@@ -45038,6 +45844,32 @@ function chainStateText(db2, cardId) {
   const state = chainTestReportState2([...children.map((row) => member(row, false)), member(parent, true)]);
   return formatChainState2(state).join("\n");
 }
+function verdictText(db2, cardId, homeDir) {
+  let brief;
+  try {
+    brief = storyBriefOf2(collectReportData2(db2, cardId, { noGit: true, homeDir }));
+  } catch {
+    return null;
+  }
+  if (!brief) return null;
+  const lines2 = ["Verdict"];
+  if (brief.goal) lines2.push(`Goal: ${brief.goal}`);
+  lines2.push(
+    brief.verdictLine,
+    `Counted by code from ${brief.basis.total} check${brief.basis.total === 1 ? "" : "s"} \xB7 ${brief.basis.screen} on screen \xB7 ${brief.basis.terminal} in a terminal`
+  );
+  if (brief.claims.length > 0) {
+    lines2.push("", `Claims \xB7 ${brief.claims.length}`);
+    for (const claim of brief.claims) {
+      lines2.push(`- [${claim.status}] ${claim.title} (${claim.items.map((item) => item.id).join(", ")})`);
+    }
+  }
+  if (brief.unclaimed.count > 0) {
+    const failed = brief.unclaimed.failed.map((item) => item.id);
+    lines2.push(`In no claim: ${brief.unclaimed.count} check${brief.unclaimed.count === 1 ? "" : "s"}${failed.length > 0 ? `, failed: ${failed.join(", ")}` : ""}`);
+  }
+  return lines2.join("\n");
+}
 function readTestReport(db2, card, opts = {}) {
   const fail = (text5) => ({ content: [{ type: "text", text: text5 }], isError: true });
   if (!hasCapability(db2, "testReports")) {
@@ -45054,7 +45886,7 @@ function readTestReport(db2, card, opts = {}) {
               git_branch_name as gitBranchName FROM cards WHERE id = ?`
   ).get(card.id);
   const runs = parseTestReports2(row?.testReports);
-  const chainBlock = chainStateText(db2, card.id);
+  const chainBlock = [verdictText(db2, card.id, opts.homeDir), chainStateText(db2, card.id)].filter(Boolean).join("\n\n") || null;
   if (!runs) {
     return {
       content: [
