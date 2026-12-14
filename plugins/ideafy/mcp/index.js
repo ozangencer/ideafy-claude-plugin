@@ -21055,6 +21055,7 @@ __export(test_progress_exports, {
   itemTokensStart: () => itemTokensStart,
   itemsLeft: () => itemsLeft,
   leftForYouText: () => leftForYouText,
+  mainFixOpensWorktree: () => mainFixOpensWorktree,
   manualDroppedWarning: () => manualDroppedWarning,
   manualItemTexts: () => manualItemTexts,
   manualItemsOutsideCore: () => manualItemsOutsideCore,
@@ -23149,6 +23150,13 @@ function flowsOnlyChecklist(html3) {
   if (!html3 || hasOwnChecklist(html3)) return false;
   return splitSections(html3).some((s) => s.label === SPLIT_FLOWS_LABEL && countChecks(s.body).total > 0);
 }
+function mainFixOpensWorktree(card) {
+  if (card.status !== "test") return false;
+  if (card.projectMode === "work" || !card.projectId || card.taskNumber == null) return false;
+  if (card.gitWorktreeStatus === "active") return false;
+  if (card.gitBranchStatus != null && card.gitBranchStatus !== "merged") return false;
+  return !flowsOnlyChecklist(card.testScenarios);
+}
 function finalTestNote(children) {
   const verb = children === 1 ? "child card is" : "child cards are";
   return `<p>All ${children} ${verb} ready; no plan was written.</p>`;
@@ -23814,13 +23822,15 @@ __export(phase_policy_exports, {
   buildPhaseHint: () => buildPhaseHint,
   buildPhasePolicy: () => buildPhasePolicy,
   buildPhasePolicyBody: () => buildPhasePolicyBody,
+  buildSessionIdLine: () => buildSessionIdLine,
   buildStandardPhaseLines: () => buildStandardPhaseLines,
   handOffConsentLines: () => handOffConsentLines,
   isTerminalPhase: () => isTerminalPhase,
   phaseInstructionFor: () => phaseInstructionFor,
   safeDisplayId: () => safeDisplayId,
   sanitizeForReminder: () => sanitizeForReminder,
-  splitChildRule: () => splitChildRule
+  splitChildRule: () => splitChildRule,
+  withSessionIdLine: () => withSessionIdLine
 });
 var PHASE_INSTRUCTIONS = {
   ideation: "evaluate the idea with the rule and template get_card returns for this card, then propose save_opinion. This tool does NOT move the card. Once the opinion is saved, ask separately whether to move the card \u2014 to 'backlog' if the verdict was positive, to 'withdrawn' if it was negative \u2014 and call move_card only on a clear yes. Never report the card as moved until move_card has returned.",
@@ -24008,6 +24018,19 @@ ${body}
 </system-reminder>
 `;
 }
+function buildSessionIdLine(sessionId) {
+  return `This session's id: ${sanitizeForReminder(sessionId, 80)}. Pass it as sessionId to bind_session_to_card and check_write_conflicts; never take it from a transcript file name.`;
+}
+function withSessionIdLine(body, sessionId) {
+  if (!sessionId) return body;
+  const line = buildSessionIdLine(sessionId);
+  const close = body.lastIndexOf("</system-reminder>");
+  if (close === -1) return `${body.replace(/\n*$/, "")}
+${line}
+`;
+  return `${body.slice(0, close)}${line}
+${body.slice(close)}`;
+}
 function buildCreationOfferPolicy(project, signals) {
   if (project.mode === "work") {
     return [
@@ -24017,7 +24040,8 @@ function buildCreationOfferPolicy(project, signals) {
       "start on what the user asked for.",
       "If the user asks for a card, in this message or a later one, call create_card",
       "with this projectId (status ideation, backlog or bugs, from their wording),",
-      "then bind_session_to_card with the returned id, then carry on with their work.",
+      "then bind_session_to_card with the returned id and this session's id (below),",
+      "then carry on with their work.",
       "If they name an existing card, bind to it without creating a new one.",
       "</system-reminder>",
       ""
@@ -24067,8 +24091,8 @@ function buildCreationOfferPolicy(project, signals) {
     "       description drawn from the user's request, and status set to one",
     "       of: 'ideation' | 'backlog' | 'bugs'.",
     "     - Immediately call mcp__ideafy__bind_session_to_card with the returned",
-    "       card id. From the next turn onward the phase-aware policy will kick",
-    "       in automatically.",
+    "       card id and this session's id (named at the end of this block). From",
+    "       the next turn onward the phase-aware policy will kick in automatically.",
     "     - Then proceed with the actual work the user originally asked for.",
     "5. On 'no' or if the request is a quick debug / read-only / lookup question:",
     "   do not offer again. Proceed with the user's request normally. The user",
@@ -28194,6 +28218,7 @@ __export(card_ops_exports, {
   autopilotModeFor: () => autopilotModeFor,
   autopilotRefusal: () => autopilotRefusal,
   bindCodexSessionFromTool: () => bindCodexSessionFromTool,
+  bindConflict: () => bindConflict,
   bindSession: () => bindSession,
   boundSessionHearsPolicy: () => boundSessionHearsPolicy,
   branchStoryCounts: () => branchStoryCounts,
@@ -28325,6 +28350,7 @@ __export(card_ops_exports, {
   listQueueRows: () => listQueueRows,
   listWorkTemplates: () => listWorkTemplates,
   loadStoryInputs: () => loadStoryInputs,
+  mainFixOpensWorktree: () => mainFixOpensWorktree2,
   markCodexOfferShown: () => markCodexOfferShown,
   markPhaseOpened: () => markPhaseOpened,
   markTestReportVideosRemoved: () => markTestReportVideosRemoved,
@@ -28343,6 +28369,7 @@ __export(card_ops_exports, {
   onlyImportExportChange: () => onlyImportExportChange,
   openFeatureAsCard: () => openFeatureAsCard,
   opinionEditFields: () => opinionEditFields,
+  ownClaudeSessionId: () => ownClaudeSessionId,
   parseBlockedBy: () => parseBlockedBy,
   parseUndoSnapshot: () => parseUndoSnapshot,
   parseWriteAck: () => parseWriteAck,
@@ -28414,9 +28441,11 @@ __export(card_ops_exports, {
   saveTestReport: () => saveTestReport,
   saveTestReportBrief: () => saveTestReportBrief,
   saveTests: () => saveTests,
+  sentWhileHeldText: () => sentWhileHeldText,
   serializeBooleanForDb: () => serializeBooleanForDb,
   serializeUseWorktreeForDb: () => serializeUseWorktreeForDb,
-  sessionHoldNextStep: () => sessionHoldNextStep,
+  sessionHoldOf: () => sessionHoldOf,
+  sessionHoldWaitLine: () => sessionHoldWaitLine,
   setAutopilotStage: () => setAutopilotStage,
   setBlockedBy: () => setBlockedBy,
   setCardPlacement: () => setCardPlacement,
@@ -29740,6 +29769,7 @@ __export(workspace_exports, {
 // ../lib/git/branch-name.ts
 var branch_name_exports = {};
 __export(branch_name_exports, {
+  freeFixBranchName: () => freeFixBranchName,
   generateBranchName: () => generateBranchName,
   slugify: () => slugify2
 });
@@ -29749,6 +29779,13 @@ function slugify2(text5) {
 function generateBranchName(idPrefix, taskNumber, title) {
   const slug = slugify2(title);
   return `kanban/${idPrefix}-${taskNumber}-${slug}`;
+}
+async function freeFixBranchName(preferred, exists) {
+  if (!await exists(preferred)) return preferred;
+  for (let n = 1; ; n++) {
+    const name = n === 1 ? `${preferred}-fix` : `${preferred}-fix-${n}`;
+    if (!await exists(name)) return name;
+  }
 }
 
 // ../lib/workspace.ts
@@ -29949,10 +29986,14 @@ function finalTestOpensWorktree(row) {
   if (row.gitBranchStatus || !flowsOnlyChecklist(row.testScenarios)) return false;
   return row.projectMode !== "work" && !!row.projectId && row.taskNumber != null;
 }
+function mainFixOpensWorktree2(row) {
+  const stage = isAutopilotStage(row.autopilotStage) ? row.autopilotStage : null;
+  return isActiveAutopilotStage(stage) && mainFixOpensWorktree(row);
+}
 function queuedRunsInWorktree(row) {
   const activeWorktree = !!row.gitWorktreePath && row.gitWorktreeStatus === "active";
   const kind = queueKindOf(row);
-  if (kind === "verify") return activeWorktree || finalTestOpensWorktree(row);
+  if (kind === "verify") return activeWorktree || finalTestOpensWorktree(row) || mainFixOpensWorktree2(row);
   if (kind === "planning") return false;
   const useWorktree = shouldUseWorktree(
     { useWorktree: row.useWorktree },
@@ -30854,6 +30895,7 @@ import { join as join2 } from "path";
 var core_exports3 = {};
 __export(core_exports3, {
   buildCommitArgs: () => buildCommitArgs,
+  freeFixBranchName: () => freeFixBranchName,
   generateBranchName: () => generateBranchName,
   git: () => git,
   slugify: () => slugify2
@@ -33614,6 +33656,7 @@ var ROW_SELECT2 = `
          c.git_branch_status AS gitBranchStatus,
          c.rebase_conflict AS rebaseConflict,
          c.task_number AS taskNumber,
+         c.project_id AS projectId,
          p.id_prefix AS idPrefix,
          p.mode AS projectMode,
          c.autopilot_stage AS stage,
@@ -33701,7 +33744,8 @@ function ineligibleReason(row) {
     projectMode: row.projectMode,
     useWorktree: row.useWorktree === null ? null : !!row.useWorktree,
     activeWorktree: !!row.gitWorktreePath && row.gitWorktreeStatus === "active",
-    opensWorktree: flowsOnlyChecklist(html3) && !row.gitBranchStatus,
+    // A split parent's final test (IDE-765) or a card whose code is on main (IDE-967).
+    opensWorktree: flowsOnlyChecklist(html3) && !row.gitBranchStatus || mainFixOpensWorktree({ ...row, testScenarios: html3 }),
     stage: row.stage,
     processingType: row.processingType,
     openDecision: findPlanDecisions(row.solutionSummary).length > 0,
@@ -33713,10 +33757,13 @@ function autopilotContinueQuestion(cardId, mode = "default") {
   return `${name} stopped on this card for a plan decision, and the plan no longer asks one. Ask the user whether to continue on ${name}. Call ${queueCallFor(cardId, mode)} only after the user explicitly says yes. ${ownHoldLine(name)}`;
 }
 function ownHoldLine(name) {
-  return `If queue_card refuses with "it is running in ...", this session's own turn holds the card: do not retry, ask the user to press Continue on ${name} once this turn ends.`;
+  return sessionHoldWaitLine(name);
 }
-function sessionHoldNextStep(name) {
-  return `If that session is this one, its turn holds the card and sending again is refused the same way: do not retry, ask the user to send it to ${name} from the card in the app once this turn ends.`;
+function sessionHoldWaitLine(name) {
+  return `queue_card goes through while this turn holds the card: if its reply says it "starts when ... ends its turn", the card is waiting in the queue for ${name}, so do not send it again; end your turn.`;
+}
+function sentWhileHeldText(displayId) {
+  return `Sent to Autopilot \xB7 starts when the session on ${displayId} ends its turn`;
 }
 function queueCallFor(cardId, mode) {
   return mode === "ralph" ? `queue_card({ cardId: "${cardId}", autopilot: true, mode: "ralph" })` : `queue_card({ cardId: "${cardId}", autopilot: true })`;
@@ -33731,6 +33778,9 @@ function autopilotLine(db2, cardId) {
   const { stage, stopReason, mode = "default" } = stateOf(row);
   const name = autopilotModeName(mode);
   if (isActiveAutopilotStage(stage)) {
+    if (!row.processingType && sessionHoldOf(db2, cardId)) {
+      return `${name} is queued on this card (${stage}) and starts when this turn ends; do not edit in its worktree.`;
+    }
     return `${name} is running this card (${stage}) in its worktree; do not edit there. Ask the user to stop ${name} first.`;
   }
   const resume = autopilotResume({
@@ -33764,11 +33814,13 @@ function autopilotLine(db2, cardId) {
 }
 function autopilotRefusal(db2, cardId) {
   const row = readRow(db2, cardId);
-  return row ? ineligibleReason(row) ?? sessionHoldRefusal(db2, cardId) : "Card not found";
+  return row ? ineligibleReason(row) : "Card not found";
 }
-function sessionHoldRefusal(db2, cardId) {
+function sessionHoldOf(db2, cardId) {
   const hold = readRuntime(db2).holds.find((h) => h.cardId === cardId);
-  return hold ? `it is ${hold.reason.charAt(0).toLowerCase()}${hold.reason.slice(1)}` : null;
+  if (!hold) return null;
+  const row = readRow(db2, cardId);
+  return { displayId: row ? queueDisplayId(row) : cardId, reason: hold.reason };
 }
 function readyStepFor(db2, cardId) {
   const chain = cardIntegrationGroup(db2, cardId);
@@ -33798,10 +33850,8 @@ function startAutopilot(db2, cardId, opts = {}) {
         if (browser && !browser.ok) return { ok: false, reason: "ineligible", message: `Cannot send ${displayId} to Autopilot: ${browser.reason}` };
       }
       const ineligible = ineligibleReason(row);
-      const held = ineligible ? null : sessionHoldRefusal(db2, cardId);
-      const refusal = ineligible ?? held;
-      if (refusal) {
-        return { ok: false, reason: "ineligible", message: `Cannot send ${displayId} to ${name}: ${refusal}`, ...held ? { heldBySession: true } : {} };
+      if (ineligible) {
+        return { ok: false, reason: "ineligible", message: `Cannot send ${displayId} to ${name}: ${ineligible}` };
       }
       if (toReady) {
         setAutopilotStage(db2, cardId, "ready");
@@ -33855,7 +33905,16 @@ function startAutopilot(db2, cardId, opts = {}) {
         throw new Refused(`Cannot send ${displayId} to ${name}: ${queued.message.replace(/^Cannot queue [^:]+: /, "")}`);
       }
       if (mode === "ralph") recordRalphSend(db2, cardId, { stage, ...maxRounds !== void 0 ? { maxRounds } : {} }, opts.now);
-      return { ok: true, stage, rank: queued.rank, displayId, mode, ...maxRounds !== void 0 ? { maxRounds } : {} };
+      const heldBy = sessionHoldOf(db2, cardId);
+      return {
+        ok: true,
+        stage,
+        rank: queued.rank,
+        displayId,
+        mode,
+        ...maxRounds !== void 0 ? { maxRounds } : {},
+        ...heldBy ? { heldBy } : {}
+      };
     });
   } catch (error2) {
     if (error2 instanceof Refused) return { ok: false, reason: "ineligible", message: error2.message };
@@ -35589,6 +35648,9 @@ function nextStepFor(card, flags, ctx) {
   const verifyGroup = phase === "verify" ? nextVerifyGroup(ctx.testProgress) : null;
   const interactiveBlock = ctx.running ? "A run is going" : ctx.chatting ? "Chat running" : ctx.softLock ? "Someone else is working on this card" : ctx.locked ? ctx.terminalHold ?? "Session open" : ctx.surface === "mobile" ? "Works at your Mac" : void 0;
   const autonomousBlock = ctx.running ? "A run is going" : ctx.chatting ? "Chat running" : ctx.softLock ? "Someone else is working on this card" : ctx.locked ? ctx.terminalHold ?? "Session open" : ctx.queueRank > 0 ? `Queued #${ctx.queueRank}` : void 0;
+  const heldOnly = ctx.locked && !!ctx.terminalHold && !ctx.running && !ctx.chatting && !ctx.softLock;
+  const autopilotBlock = heldOnly ? ctx.queueRank > 0 ? `Queued #${ctx.queueRank}` : void 0 : autonomousBlock;
+  const heldDesc = (desc) => heldOnly ? { desc: desc ? `${desc}; starts when this turn ends` : "Starts when this turn ends" } : desc ? { desc } : {};
   const mobileMeta = ctx.surface === "mobile" ? "at Mac" : void 0;
   const ideafy = [];
   const together = [];
@@ -35686,29 +35748,30 @@ function nextStepFor(card, flags, ctx) {
       projectMode: ctx.mode,
       useWorktree: card.useWorktree,
       activeWorktree: !!card.gitWorktreePath && card.gitWorktreeStatus === "active",
-      opensWorktree: flowsOnlyChecklist(html3) && !card.gitBranchStatus,
+      // A split parent's final test (IDE-765) or a card whose code is on main (IDE-967).
+      opensWorktree: flowsOnlyChecklist(html3) && !card.gitBranchStatus || mainFixOpensWorktree({ ...card, projectMode: ctx.mode }),
       stage: card.autopilotStage ?? null,
       processingType: card.processingType,
       openDecision: findPlanDecisions(card.solutionSummary).length > 0,
       rebaseConflict: !!card.rebaseConflict
     });
-    const disabledReason = autonomousBlock ?? (refusal ? refusal.charAt(0).toUpperCase() + refusal.slice(1) : void 0);
+    const disabledReason = autopilotBlock ?? (refusal ? refusal.charAt(0).toUpperCase() + refusal.slice(1) : void 0);
     const stoppedOn = card.autopilotStage === "stopped" ? card.autopilotMode === "ralph" ? "ralph" : "autopilot" : null;
     const chain = !stoppedOn && !finalTest ? ctx.chainSend ?? null : null;
     if (chain && !chain.closed) {
-      const desc = `${chain.count} cards in order, on ${chain.branch}`;
-      const chainBlock = autonomousBlock ?? chain.blocked ?? void 0;
-      row(ideafy, { id: "chain-ralph", title: "Send chain to Autopilot", desc, modeDesc: STEP_DESC.ralph, kind: "ai", disabledReason: chainBlock });
-      row(ideafy, { id: "chain-autopilot", title: "Send chain to Autopilot", desc, modeDesc: STEP_DESC.autopilot, kind: "ai", disabledReason: chainBlock });
+      const desc = heldDesc(`${chain.count} cards in order, on ${chain.branch}`);
+      const chainBlock = autopilotBlock ?? chain.blocked ?? void 0;
+      row(ideafy, { id: "chain-ralph", title: "Send chain to Autopilot", ...desc, modeDesc: STEP_DESC.ralph, kind: "ai", disabledReason: chainBlock });
+      row(ideafy, { id: "chain-autopilot", title: "Send chain to Autopilot", ...desc, modeDesc: STEP_DESC.autopilot, kind: "ai", disabledReason: chainBlock });
     }
-    const singleDesc = chain ? { desc: `This card only; the rest of ${chain.code} is not sent` } : {};
+    const singleDesc = heldDesc(chain ? `This card only; the rest of ${chain.code} is not sent` : void 0);
     const sendTitle = chain && !chain.closed ? "Send only this card to Autopilot" : "Send to Autopilot";
     if (stoppedOn !== "ralph") {
       row(ideafy, {
         id: "autopilot",
         // Beside a Continue the other mode's send stands alone, so it names its mode (IDE-922).
         title: stoppedOn === "autopilot" ? "Continue on Autopilot" : sendTitle,
-        ...finalTest ? { desc: FINAL_TEST_AUTOPILOT_DESC } : singleDesc,
+        ...finalTest ? heldDesc(FINAL_TEST_AUTOPILOT_DESC) : singleDesc,
         modeDesc: finalTest ? FINAL_TEST_AUTOPILOT_DESC : STEP_DESC.autopilot,
         kind: "ai",
         disabledReason
@@ -35717,7 +35780,7 @@ function nextStepFor(card, flags, ctx) {
     row(ideafy, {
       id: "ralph",
       title: stoppedOn === "ralph" ? "Continue on Autopilot \xB7 decides" : stoppedOn === "autopilot" ? "Send to Autopilot \xB7 decides" : sendTitle,
-      ...finalTest ? { desc: FINAL_TEST_RALPH_DESC } : singleDesc,
+      ...finalTest ? heldDesc(FINAL_TEST_RALPH_DESC) : singleDesc,
       modeDesc: finalTest ? FINAL_TEST_RALPH_DESC : STEP_DESC.ralph,
       kind: "ai",
       disabledReason
@@ -40170,6 +40233,16 @@ function bindSession(db2, input) {
     input.now,
     input.now
   );
+}
+function ownClaudeSessionId(env = process.env) {
+  const id = env.CLAUDE_CODE_SESSION_ID?.trim();
+  return id ? id : null;
+}
+function bindConflict(db2, input) {
+  if (input.rebind || !input.callerSessionId || input.callerSessionId === input.sessionId) return null;
+  const row = sessionRow(db2, input.sessionId);
+  if (!row || row.state !== "bound" || !row.card_id || row.card_id === input.cardId) return null;
+  return { heldCardId: row.card_id };
 }
 function isBindToolName(toolName) {
   return /(^|[_.:/])bind_session_to_card$/.test(toolName);
@@ -44982,8 +45055,10 @@ var {
   persistCardFieldArtifacts: persistCardFieldArtifacts2,
   resolveCardRef: resolveCardRef2,
   chooseBoundPolicy: chooseBoundPolicy2,
+  bindConflict: bindConflict2,
   bindSession: bindSession2,
   findFreshUnboundCodexSession: findFreshUnboundCodexSession2,
+  ownClaudeSessionId: ownClaudeSessionId2,
   validateCardTitle: validateCardTitle2,
   cardAuthorship: cardAuthorship2,
   loadStoryInputs: loadStoryInputs2,
@@ -45025,7 +45100,9 @@ var {
   chainMergeForCard: chainMergeForCard2,
   isChainParent: isChainParent2,
   syncMainIntoChain: syncMainIntoChain2,
-  sessionHoldNextStep: sessionHoldNextStep2,
+  sessionHoldWaitLine: sessionHoldWaitLine2,
+  sessionHoldOf: sessionHoldOf2,
+  sentWhileHeldText: sentWhileHeldText2,
   startAutopilot: startAutopilot2,
   getAutopilotState: getAutopilotState2,
   autopilotLine: autopilotLine2,
@@ -45805,6 +45882,13 @@ async function startCardRunTool(db2, input, deps = {}) {
   }
   const refusal = finalTestPlan ? null : terminalStartRefusal2(asBoardCard(card), solutionText, testText, progress, modeOf(card));
   if (refusal) return { ok: false, text: `start_card_run: ${name} was not started: ${refusal}. Nothing was changed.` };
+  const hold = runtime.holds.find((h) => h.cardId === card.id);
+  if (hold) {
+    return {
+      ok: false,
+      text: `start_card_run: ${name} was not started: it is ${hold.reason.charAt(0).toLowerCase()}${hold.reason.slice(1)}, and a run does not start under a session's turn. Nothing was changed. queue_card({ cardId: "${card.id}" }) (or with autopilot: true) waits and starts it when that turn ends.`
+    };
+  }
   const phase = detectBoardPhase2(asBoardCard(card), solutionText, testText);
   if (phase === "implementation" && !input.ackChainOrder) {
     const warning = chainOrderWarningFor2(db2, card.id);
@@ -47352,7 +47436,7 @@ The server writes the card's verdict, score, priority and complexity from those 
             },
             sessionId: {
               type: "string",
-              description: "This Claude Code session's id \u2014 the edit hook's message names it. Needed for acknowledge, and to leave out the files this session already edited."
+              description: "This Claude Code session's id \u2014 the Ideafy hook's text and the edit hook's message name it. Left out, CLAUDE_CODE_SESSION_ID is used. Needed for acknowledge, and to leave out the files this session already edited."
             },
             cardId: {
               type: "string",
@@ -47682,17 +47766,21 @@ The server writes the card's verdict, score, priority and complexity from those 
       },
       {
         name: "bind_session_to_card",
-        description: "Bind the current Claude Code or Codex session to an Ideafy card. The call returns the card's phase policy, which applies from this turn onward; in Claude Code the hook re-injects it on every later turn. A session running outside the card's project folder (global mode) gets the global policy instead: board work only, code work handed off. Call this immediately after create_card when starting work from a plain terminal, or when the user names an existing card (e.g. 'this is for IDE-125'). Claude Code provides the sessionId in the hook input as the session_id field. A Codex session (CLI or the ChatGPT app) does not know its own id: leave sessionId out and the board binds the Codex session that just started a turn here; if it answers that more than one is open, ask the user for the session id (`codex resume` lists them).",
+        description: "Bind the current Claude Code or Codex session to an Ideafy card. The call returns the card's phase policy, which applies from this turn onward; in Claude Code the hook re-injects it on every later turn. A session running outside the card's project folder (global mode) gets the global policy instead: board work only, code work handed off. Call this immediately after create_card when starting work from a plain terminal, or when the user names an existing card (e.g. 'this is for IDE-125'). Claude Code: pass the id the Ideafy hook's text names (This session's id: ...); left out, the server uses CLAUDE_CODE_SESSION_ID. Never take the id from a transcript file name: the newest file can be another open session's, and binding it takes that session's card away, so the server refuses an id bound to another card that is not this session's. A Codex session (CLI or the ChatGPT app) does not know its own id: leave sessionId out and the board binds the Codex session that just started a turn here; if it answers that more than one is open, ask the user for the session id (`codex resume` lists them).",
         inputSchema: {
           type: "object",
           properties: {
             sessionId: {
               type: "string",
-              description: "Session ID. Claude Code: read it from the hook input's session_id field, or from the SESSION_ID environment variable if available. Codex: leave it out unless the user gave you one."
+              description: `Session ID. Claude Code: the id the Ideafy hook's text names ("This session's id: ..."); left out, CLAUDE_CODE_SESSION_ID is used. Codex: leave it out unless the user gave you one.`
             },
             cardId: {
               type: "string",
               description: "Card to bind this session to: UUID, display ID (e.g., IDE-125), or task number."
+            },
+            rebind: {
+              type: "boolean",
+              description: "Only after a refusal that names this same session's id as bound to another card, and only when that id really is this session's (it changed card after /clear or --resume). Never to bind another session."
             }
           },
           required: ["cardId"]
@@ -49090,14 +49178,15 @@ ${formatWarning}` : ""}${mockupNoteFor(id)}` }]
         };
       }
       case "bind_session_to_card": {
-        const { sessionId: givenSessionId, cardId } = args;
+        const { sessionId: givenSessionId, cardId, rebind } = args;
         if (!cardId) {
           return {
             content: [{ type: "text", text: "cardId is required" }],
             isError: true
           };
         }
-        let sessionId = givenSessionId ?? "";
+        const callerSessionId = ownClaudeSessionId2();
+        let sessionId = givenSessionId || callerSessionId || "";
         if (!sessionId) {
           const fallback = findFreshUnboundCodexSession2(db, Date.now(), { cwd: process.cwd() });
           if (fallback.kind !== "one") {
@@ -49125,6 +49214,23 @@ ${formatWarning}` : ""}${mockupNoteFor(id)}` }]
         if (!card) {
           return {
             content: [{ type: "text", text: `Card not found: ${cardId}` }],
+            isError: true
+          };
+        }
+        const conflict = bindConflict2(db, { sessionId, cardId: card.id, callerSessionId, rebind });
+        if (conflict) {
+          const held = db.prepare(
+            `SELECT c.title, c.task_number as taskNumber, p.id_prefix as idPrefix
+               FROM cards c LEFT JOIN projects p ON p.id = c.project_id WHERE c.id = ?`
+          ).get(conflict.heldCardId);
+          const heldName = held ? formatDisplayId2(held.idPrefix, held.taskNumber) ?? held.title : conflict.heldCardId;
+          return {
+            content: [
+              {
+                type: "text",
+                text: `Not bound: session ${sessionId} is bound to ${heldName}, and this session's id is ${callerSessionId}. Binding it would take ${heldName} away from that session. Bind this session instead: pass the id the Ideafy hook's text names, or leave sessionId out. Only if ${sessionId} really is this session (its id changed after /clear or --resume), call again with rebind: true.`
+              }
+            ],
             isError: true
           };
         }
@@ -49259,7 +49365,8 @@ ${waiting}` : ""}` : choice === "silent" ? `${bound} This session is outside eve
         };
       }
       case "check_write_conflicts": {
-        const { projectId: projectId2, files: rawFiles, sessionId, acknowledge, cardId: rawCardId } = args ?? {};
+        const { projectId: projectId2, files: rawFiles, sessionId: givenSessionId, acknowledge, cardId: rawCardId } = args ?? {};
+        const sessionId = givenSessionId || ownClaudeSessionId2() || void 0;
         if (!projectId2) {
           return { content: [{ type: "text", text: "check_write_conflicts needs a projectId." }], isError: true };
         }
@@ -49445,10 +49552,12 @@ ${waiting}` : ""}` : choice === "silent" ? `${bound} This session is outside eve
           const runtime2 = readRuntime2(db);
           const armed2 = runtime2.appState === "closed" ? "The Ideafy app is closed, so nothing starts; the queue opens paused on the next launch." : await armQueueIfIdle({ port: appPort(runtime2) });
           const order = started.queued.map((q2) => `${q2.displayId} (${q2.stage})`).join(", ");
+          const heldMembers = started.queued.filter((q2) => sessionHoldOf2(db, q2.cardId)).map((q2) => q2.displayId);
+          const heldNote = heldMembers.length > 0 ? ` ${heldMembers.join(", ")} ${heldMembers.length === 1 ? "waits" : "wait"} for ${heldMembers.length === 1 ? "its session's turn" : "their sessions' turns"} to end.` : "";
           return {
             content: [{
               type: "text",
-              text: `${started.message}.${order ? ` Run order: ${order}.` : ""}${landedNote} ${armed2} Each child goes into the chain branch at Ready to merge; the parent stops at Ready to merge, and Merge & Complete to main stays the user's call.`
+              text: `${started.message}.${order ? ` Run order: ${order}.` : ""}${heldNote}${landedNote} ${armed2} Each child goes into the chain branch at Ready to merge; the parent stops at Ready to merge, and Merge & Complete to main stays the user's call.`
             }]
           };
         }
@@ -49478,7 +49587,7 @@ ${waiting}` : ""}` : choice === "silent" ? `${bound} This session is outside eve
           );
           if (!started.ok) {
             const conflict = started.chainConflict;
-            const nextStep = started.heldBySession ? ` ${sessionHoldNextStep2("Autopilot")}` : conflict ? ` Conflicting files: ${conflict.files.join(", ")}. Solve it in ${conflict.worktreePath} (git merge main, fix, commit, never a rebase), then send it again. Solve with AI on the card in the app does the same.` : "";
+            const nextStep = conflict ? ` Conflicting files: ${conflict.files.join(", ")}. Solve it in ${conflict.worktreePath} (git merge main, fix, commit, never a rebase), then send it again. Solve with AI on the card in the app does the same.` : "";
             return { content: [{ type: "text", text: `queue_card: ${started.message}. Nothing was written.${nextStep}` }], isError: true };
           }
           const runtime2 = readRuntime2(db);
@@ -49502,10 +49611,11 @@ ${waiting}` : ""}` : choice === "silent" ? `${bound} This session is outside eve
           }
           const ralphLimit = started.mode === "ralph" && started.maxRounds !== void 0 ? started.maxRounds === 0 ? " \xB7 no round limit, stops after 3 hours" : ` \xB7 stops after the same failure ${started.maxRounds}\xD7` : "";
           const armed2 = runtime2.appState === "closed" ? "The Ideafy app is closed, so nothing starts; the queue opens paused on the next launch." : await armQueueIfIdle({ port: appPort(runtime2) });
+          const heldLead = started.heldBy ? `${sentWhileHeldText2(started.heldBy.displayId)} (${started.heldBy.reason.toLowerCase()}). ${sessionHoldWaitLine2("Autopilot")} ` : "";
           return {
             content: [{
               type: "text",
-              text: `${started.displayId} is on Autopilot${started.mode === "ralph" ? " \xB7 decides" : ""}${ralphLimit} (${started.stage}) at #${started.rank} in the run queue. ${armed2} It stops at Ready to merge or with a reason on the card; merging stays the user's call.` + (started.mode === "ralph" ? " A [ui] group whose run never used the browser stops it \u2014 Autopilot does not accept a text report when it decides for the user." : "") + chainNote
+              text: heldLead + `${started.displayId} is on Autopilot${started.mode === "ralph" ? " \xB7 decides" : ""}${ralphLimit} (${started.stage}) at #${started.rank} in the run queue. ${armed2} It stops at Ready to merge or with a reason on the card; merging stays the user's call.` + (started.mode === "ralph" ? " A [ui] group whose run never used the browser stops it \u2014 Autopilot does not accept a text report when it decides for the user." : "") + chainNote
             }]
           };
         }
