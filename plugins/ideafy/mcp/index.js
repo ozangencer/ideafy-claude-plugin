@@ -31004,6 +31004,50 @@ function cardHasWebPreview(db2, cardId) {
   }
 }
 
+// ../lib/platform/legacy-platform.ts
+var KNOWN_AI_PLATFORMS = ["claude", "antigravity", "codex", "opencode"];
+var RETIRED_GEMINI_PLATFORM = "gemini";
+function isKnownAiPlatform(value) {
+  return typeof value === "string" && KNOWN_AI_PLATFORMS.includes(value);
+}
+function normalizeCardPlatform(value) {
+  return isKnownAiPlatform(value) ? value : null;
+}
+function normalizeGlobalPlatform(value) {
+  if (value === RETIRED_GEMINI_PLATFORM) return "antigravity";
+  return isKnownAiPlatform(value) ? value : "claude";
+}
+
+// ../lib/visual-verify-support.ts
+var VISUAL_VERIFY_PLATFORMS = ["claude", "codex", "opencode"];
+function platformSupportsVisualVerify(platform) {
+  return VISUAL_VERIFY_PLATFORMS.includes(platform ?? "claude");
+}
+
+// ../lib/card-ops/card-platform.ts
+var PLATFORM_NAMES = {
+  claude: "Claude Code",
+  codex: "Codex",
+  opencode: "OpenCode",
+  antigravity: "Antigravity"
+};
+function cardPlatform(db2, cardId) {
+  try {
+    const card = getRow(db2, `SELECT ai_platform AS aiPlatform FROM cards WHERE id = ?`, cardId);
+    const pinned = normalizeCardPlatform(card?.aiPlatform);
+    if (pinned) return pinned;
+    const setting = getRow(db2, `SELECT value FROM settings WHERE key = 'ai_platform'`);
+    return normalizeGlobalPlatform(setting?.value);
+  } catch {
+    return "claude";
+  }
+}
+function decidesPlatformRefusal(db2, cardId) {
+  const platform = cardPlatform(db2, cardId);
+  if (platformSupportsVisualVerify(platform)) return null;
+  return `${PLATFORM_NAMES[platform]} cannot add a browser to a single run; pick Claude Code, Codex or OpenCode for this card`;
+}
+
 // ../lib/git/head.ts
 var head_exports = {};
 __export(head_exports, {
@@ -34357,7 +34401,10 @@ function startAutopilot(db2, cardId, opts = {}) {
         if (!hasModeColumn) {
           return { ok: false, reason: "ineligible", message: `Cannot send ${displayId} to Autopilot: the database has no autopilot_mode column yet \u2014 open the Ideafy app once so it migrates` };
         }
-        const browser = toReady || !cardHasWebPreview(db2, cardId) ? null : (opts.browserCheck ?? browserPrereqs)();
+        const needsBrowser = !toReady && cardHasWebPreview(db2, cardId);
+        const platformRefusal = needsBrowser ? decidesPlatformRefusal(db2, cardId) : null;
+        if (platformRefusal) return { ok: false, reason: "ineligible", message: `Cannot send ${displayId} to Autopilot: ${platformRefusal}` };
+        const browser = needsBrowser ? (opts.browserCheck ?? browserPrereqs)() : null;
         if (browser && !browser.ok) return { ok: false, reason: "ineligible", message: `Cannot send ${displayId} to Autopilot: ${browser.reason}` };
       }
       const ineligible = ineligibleReason(row);
@@ -37336,15 +37383,6 @@ function saveTestReportBrief(db2, args) {
   });
 }
 
-// ../lib/platform/legacy-platform.ts
-var KNOWN_AI_PLATFORMS = ["claude", "antigravity", "codex", "opencode"];
-function isKnownAiPlatform(value) {
-  return typeof value === "string" && KNOWN_AI_PLATFORMS.includes(value);
-}
-function normalizeCardPlatform(value) {
-  return isKnownAiPlatform(value) ? value : null;
-}
-
 // ../lib/work-templates.ts
 var WORK_TEMPLATES_SETTING_KEY = "work_templates";
 var SKILL_DECIDES_EXT = "";
@@ -40218,7 +40256,14 @@ function startChainAutopilot(db2, groupId, opts = {}) {
         message: `Cannot send ${code} to Autopilot: the database has no Chain Autopilot columns yet \u2014 open the Ideafy app once so it migrates`
       };
     }
-    const needsBrowser = openMembers(db2, groupId).some((row) => cardHasWebPreview(db2, row.id));
+    const webMembers = openMembers(db2, groupId).filter((row) => cardHasWebPreview(db2, row.id));
+    const needsBrowser = webMembers.length > 0;
+    for (const row of webMembers) {
+      const platformRefusal = decidesPlatformRefusal(db2, row.id);
+      if (platformRefusal) {
+        return { ok: false, reason: "ineligible", message: `Cannot send ${code} to Autopilot: ${nameOf2(row)}: ${platformRefusal}` };
+      }
+    }
     const browser = needsBrowser ? (opts.browserCheck ?? browserPrereqs)() : { ok: true };
     if (!browser.ok) return { ok: false, reason: "ineligible", message: `Cannot send ${code} to Autopilot: ${browser.reason}` };
   } else if (!group) {
@@ -48015,7 +48060,7 @@ The server writes the card's verdict, score, priority and complexity from those 
             mode: {
               type: "string",
               enum: ["default", "ralph", "decides", "vezir"],
-              description: `Only with autopilot: true (a cardId or a groupId), and only when the user explicitly asked for Autopilot to decide for them (IDE-731), the Decides side of the app's Send to Autopilot [ Asks | Decides ] switch: "ralph" sends the card that way (the value keeps the mode's first name; "decides" and "vezir" are accepted and mean the same) \u2014 Autopilot's same verify loop plus a Playwright gate, visual proof for [ui] items and the chain extras, and it takes the plan's recommended option instead of stopping to ask. Decides does not start unless this machine has the Playwright browser (npx and Google Chrome); the refusal names what is missing and writes nothing. On a checklist group with [ui] items Decides does not accept a text report: a run that never used the browser stops the card instead. Groups with no [ui] items run as in Asks. Omitted, the card keeps the mode it was last on (Continue on a card stopped in Decides stays in Decides); "default" is Asks, the mode that stops to ask when unsure. With groupId it is the app's Send chain to Autopilot with Decides picked (IDE-734): every open member goes on Autopilot in Decides with the same maxRounds, under a chain time cap of 3 hours per queued card. A chain with no integration branch gets one (chain/\u2026) when no member has started yet \u2014 sending it is the user's yes to it, and the reply names the branch; a chain with a started member is refused with the list of what started. Merge & Complete to main stays the user's.`
+              description: `Only with autopilot: true (a cardId or a groupId), and only when the user explicitly asked for Autopilot to decide for them (IDE-731), the Decides side of the app's Send to Autopilot [ Asks | Decides ] switch: "ralph" sends the card that way (the value keeps the mode's first name; "decides" and "vezir" are accepted and mean the same) \u2014 Autopilot's same verify loop plus a Playwright gate, visual proof for [ui] items and the chain extras, and it takes the plan's recommended option instead of stopping to ask. Decides does not start unless this machine has the Playwright browser (npx and Google Chrome) and the card runs on a CLI that can take it for one run (Claude Code, Codex or OpenCode; not Antigravity); a project with no web preview needs neither. The refusal names what is missing and writes nothing. On a checklist group with [ui] items Decides does not accept a text report: a run that never used the browser stops the card instead. Groups with no [ui] items run as in Asks. Omitted, the card keeps the mode it was last on (Continue on a card stopped in Decides stays in Decides); "default" is Asks, the mode that stops to ask when unsure. With groupId it is the app's Send chain to Autopilot with Decides picked (IDE-734): every open member goes on Autopilot in Decides with the same maxRounds, under a chain time cap of 3 hours per queued card. A chain with no integration branch gets one (chain/\u2026) when no member has started yet \u2014 sending it is the user's yes to it, and the reply names the branch; a chain with a started member is refused with the list of what started. Merge & Complete to main stays the user's.`
             },
             maxRounds: {
               oneOf: [{ type: "integer", minimum: 1, maximum: 10 }, { type: "string", enum: ["unlimited"] }],
