@@ -8,13 +8,20 @@
 // exits 2 with the reason on stderr, a closed app stays silent, and only an
 // apply_patch waits for the edit check.
 //
+// The fake server keeps the app's hook-proof contract (IDE-989, the app's
+// lib/api-secret.ts): every case runs with a known <userData>/api-secret, a
+// request without a valid x-ideafy-hook-proof gets 403, and a valid one gets
+// x-ideafy-server-proof back. A "squatter" mode answers without that proof,
+// like whatever else listens on a stale port.
+//
 // Run from the repo root: node scripts/verify-hooks.mjs
 // verify-bundle.mjs runs it too.
 //
 // Lives outside plugins/ideafy/ on purpose: maintainer tooling.
 
 import { spawn, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -33,22 +40,42 @@ const work = mkdtempSync(join(tmpdir(), "ideafy-hooks-verify-"));
 const POLICY = '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"You are in Ideafy project \\"Acme\\"."}}';
 const DENIAL = "Ideafy: src/a.ts has uncommitted changes this session did not make.";
 
+// The launch secret the app writes on every launch; the hooks read it from
+// IDEAFY_USER_DATA, which every case points at `work`.
+const SECRET = "verify-hooks-secret";
+const secretFile = join(work, "api-secret");
+writeFileSync(secretFile, `${SECRET}\n`, { mode: 0o600 });
+const tag = (label, nonce) => createHash("sha256").update(`${SECRET}\n${label}\n${nonce}`).digest("hex");
+
 /** What the fake server answers, per path; changed by each case. */
 let answers = {};
 let requests = [];
+/** true: answer like a stray server on the port, with no server proof. */
+let squatter = false;
 
 const server = createServer((req, res) => {
   let body = "";
   req.on("data", (chunk) => (body += chunk));
   req.on("end", () => {
     const url = new URL(req.url, "http://127.0.0.1");
-    requests.push({ path: url.pathname, query: Object.fromEntries(url.searchParams), body });
+    const proof = String(req.headers["x-ideafy-hook-proof"] ?? "");
+    requests.push({ path: url.pathname, query: Object.fromEntries(url.searchParams), body, proof });
+    const headers = {};
+    if (!squatter) {
+      const [nonce, sent] = proof.split(".");
+      if (!/^[0-9a-f]{32}$/.test(nonce ?? "") || sent !== tag("hook", nonce)) {
+        res.writeHead(403, { "Content-Type": "application/json" });
+        res.end('{"error":"Forbidden","reason":"bad-hook-proof"}');
+        return;
+      }
+      headers["x-ideafy-server-proof"] = tag("server", nonce);
+    }
     const answer = answers[url.pathname];
     if (answer) {
-      res.writeHead(200, { "Content-Type": "text/plain" });
+      res.writeHead(200, { "Content-Type": "text/plain", ...headers });
       res.end(answer);
     } else {
-      res.writeHead(204);
+      res.writeHead(204, headers);
       res.end();
     }
   });
@@ -95,6 +122,7 @@ let failed = 0;
 async function check(label, fn) {
   answers = {};
   requests = [];
+  squatter = false;
   try {
     await fn();
     console.log(`✓ hook · ${label}`);
@@ -194,6 +222,16 @@ await check("the app's own run gets the branch check only", async () => {
   expect(sent("/api/pre-edit-check")[0]?.query.appRun === "1", "the edit check did not carry appRun=1");
 });
 
+await check("a server without the proof gets nothing printed", async () => {
+  squatter = true;
+  answers = { "/api/hook-context": POLICY, "/api/pre-edit-check": DENIAL };
+  const asPrompt = await run(prompt("hello"));
+  expect(asPrompt.code === 0 && asPrompt.stdout === "" && asPrompt.stderr === "", `prompt: exit ${asPrompt.code}, stdout ${JSON.stringify(asPrompt.stdout)}`);
+  const asEdit = await run(tool("apply_patch", { command: PATCH }));
+  expect(asEdit.code === 0 && asEdit.stderr === "", `edit: exit ${asEdit.code}, stderr ${JSON.stringify(asEdit.stderr)}`);
+  expect(sent("/api/hook-context")[0]?.proof && !sent("/api/hook-context")[0].proof.includes(SECRET), "the proof was missing or carried the raw secret");
+});
+
 
 // ---------------------------------------------------------------------------
 // Antigravity (IDE-904): hooks/antigravity.sh, run the way agy runs it, with
@@ -286,6 +324,15 @@ await check("agy: the app's own run gets the branch check only", async () => {
   await settle();
   expect(sent("/api/hook-context").length === 0 && sent("/api/session-activity").length === 0, `asked ${requests.map((r) => r.path).join(", ")}`);
   expect(sent("/api/pre-edit-check")[0]?.query.appRun === "1", "the edit check did not carry appRun=1");
+});
+
+await check("agy: a server without the proof gets nothing printed", async () => {
+  squatter = true;
+  answers = { "/api/hook-context": AGY_POLICY, "/api/pre-edit-check": AGY_DENIAL };
+  const asPrompt = await runAgy(invocation(0));
+  expect(asPrompt.code === 0 && asPrompt.stdout.trim() === "{}", `prompt: exit ${asPrompt.code}, stdout ${JSON.stringify(asPrompt.stdout)}`);
+  const asEdit = await runAgy(agyTool("write_file", { Path: "src/a.ts", Content: "x" }));
+  expect(asEdit.code === 0 && asEdit.stdout.trim() === '{"decision":"allow"}', `edit: exit ${asEdit.code}, stdout ${JSON.stringify(asEdit.stdout)}`);
 });
 
 // ---------------------------------------------------------------------------
@@ -437,7 +484,35 @@ await check("opencode V2: a fake ctx gets the same policy, refusal and MCP entry
   expect(servers.other && servers.ideafy?.command?.[1] === join(pluginRoot, "mcp", "launch.sh"), `servers ${JSON.stringify(servers)}`);
 });
 
+await check("opencode: a server without the proof gets nothing and no request goes to 3030", async () => {
+  squatter = true;
+  answers = { "/api/hook-context": POLICY, "/api/pre-edit-check": DENIAL };
+  const hooks = await ocPlugin.server({ directory: work }, {}, ocEnv());
+  const { input, output } = ocMessage("hello");
+  await hooks["chat.message"](input, output);
+  expect(output.parts.length === 1, `the squatter's policy was added: ${JSON.stringify(output.parts)}`);
+  expect((await ocRefusal(hooks, "apply_patch", { patchText: OC_PATCH })) === null, "the squatter's refusal was believed");
+  const proof = sent("/api/hook-context")[0]?.proof ?? "";
+  expect(/^[0-9a-f]{32}\.[0-9a-f]{64}$/.test(proof), `hook-context proof ${JSON.stringify(proof)}`);
+  // No IDEAFY_PORT and no app-port file: no port at all, so nothing reaches 3030.
+  const core = await import(pathToFileURL(join(pluginRoot, "opencode", "core.js")).href);
+  const bare = { HOME: work, IDEAFY_USER_DATA: work };
+  expect(JSON.stringify(core.ideafyPorts(bare)) === "[]", `ports ${JSON.stringify(core.ideafyPorts(bare))}`);
+  const urls = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (url, init) => (urls.push(String(url)), realFetch(url, init));
+  try {
+    const res = await core.ideafyPost("/api/hook-context", {}, { env: bare });
+    expect(res.state === "down", `state ${res.state}`);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  expect(urls.length === 0, `requests went to ${urls.join(", ")}`);
+});
+
 await new Promise((resolve) => server.close(resolve));
+// The app removes its secret on quit; the closed-app cases run without it.
+rmSync(secretFile, { force: true });
 
 await check("a closed app is silent and lets the edit through", async () => {
   // Nothing listens on the port any more, and HOME holds no Ideafy database.

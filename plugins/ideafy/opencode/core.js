@@ -14,6 +14,7 @@
 // in a folder that is a registered project and not a Work project.
 
 import { spawnSync } from "node:child_process";
+import { createHash, randomBytes } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -39,38 +40,66 @@ export const APP_CLOSED_NOTE =
 
 const dataDir = (env) => env.IDEAFY_USER_DATA || join(homedir(), "Library", "Application Support", "ideafy");
 
-/** IDEAFY_PORT alone when set; else <userData>/app-port, then 3030 (ideafy-port.sh). */
+/**
+ * IDEAFY_PORT alone when set; else the port in <userData>/app-port. No 3030
+ * fallback: whatever else listens there is not Ideafy (ideafy-port.sh).
+ */
 export function ideafyPorts(env = process.env) {
   if (env.IDEAFY_PORT) return [env.IDEAFY_PORT];
-  let filePort = "";
   try {
-    filePort = readFileSync(join(dataDir(env), "app-port"), "utf8").split("\n")[0].replace(/\D/g, "");
+    const filePort = readFileSync(join(dataDir(env), "app-port"), "utf8").split("\n")[0].replace(/\D/g, "");
+    return filePort ? [filePort] : [];
   } catch {
-    /* no file: the default port only */
+    return [];
   }
-  return filePort && filePort !== "3030" ? [filePort, "3030"] : ["3030"];
+}
+
+/** This launch's secret from <userData>/api-secret; "" when the app is closed. */
+export function ideafySecret(env = process.env) {
+  try {
+    return readFileSync(join(dataDir(env), "api-secret"), "utf8").split("\n")[0].replace(/\r/g, "");
+  } catch {
+    return "";
+  }
+}
+
+/** sha256 hex of `secret \n label \n nonce`, as the app's hookTag and ideafy_tag compute it. */
+export function ideafyTag(secret, label, nonce) {
+  return createHash("sha256").update(`${secret}\n${label}\n${nonce}`).digest("hex");
 }
 
 /**
- * POSTs `body` as JSON to the first port that answers.
- * Resolves { state: "ok", text } | { state: "down" } (no port answered) |
- * { state: "slow" } (a server took the request but ran out of time: the port
- * loop stops there, like ideafy_post).
+ * POSTs `body` as JSON to the app with a proof of this launch's secret, and
+ * believes the answer only when the app proves the secret back. The secret
+ * itself never leaves this process: the request carries a fresh nonce and
+ * ideafyTag(secret, "hook", nonce); the app answers with
+ * ideafyTag(secret, "server", nonce) in x-ideafy-server-proof.
+ * Resolves { state: "ok", text } | { state: "down" } (app closed, no port
+ * answered, or the answer did not prove the secret) | { state: "slow" } (a
+ * server took the request but ran out of time: the port loop stops there,
+ * like ideafy_post).
  */
 export async function ideafyPost(path, body, { env = process.env, timeoutMs = REQUEST_MS } = {}) {
+  const secret = ideafySecret(env);
+  if (!secret) return { state: "down" };
   for (const port of ideafyPorts(env)) {
+    const nonce = randomBytes(16).toString("hex");
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const res = await fetch(`http://127.0.0.1:${port}${path}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-ideafy-hook-proof": `${nonce}.${ideafyTag(secret, "hook", nonce)}`,
+        },
         body: JSON.stringify(body),
         signal: controller.signal,
       });
       const text = await res.text();
-      // A server that answers 404 is not Ideafy: try the next port.
-      if (res.ok) return { state: "ok", text: res.status === 204 ? "" : text };
+      // An answer without the server proof is not Ideafy: its body is dropped.
+      const proven = res.headers.get("x-ideafy-server-proof") === ideafyTag(secret, "server", nonce);
+      if (res.ok && proven) return { state: "ok", text: res.status === 204 ? "" : text };
     } catch (error) {
       if (error?.name === "AbortError") return { state: "slow" };
     } finally {

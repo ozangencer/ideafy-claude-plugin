@@ -59,9 +59,9 @@ if [ "$rc" -eq 2 ]; then
 fi
 
 if [ "$rc" -ne 0 ]; then
-  # No port answered. Only warn when this folder is genuinely a tracked project.
+  # The app is closed, or what answered did not prove it is this launch's app. Only warn when this folder is genuinely a tracked project.
   if is_tracked_folder && ! is_work_folder; then
-    printf '<system-reminder>\nIdeafy local server is unreachable (tried port %s). Card tracking, phase-aware policy, and session binding are OFF for this session until Ideafy is launched.\n\nAsk the user ONCE per session whether to launch Ideafy. Explain that this project is tracked by Ideafy but the server is not running, so you cannot create or update kanban cards for this session. On yes, call the Bash tool with: open -b com.ozangencer.ideafy (Ideafy Team: open -b com.ozangencer.ideafy.team). Do not re-ask on later turns in this session even if this reminder keeps appearing while the server is starting up.\n</system-reminder>\n' "$(ideafy_ports | paste -sd / -)"
+    printf '<system-reminder>\nIdeafy is not running. Card tracking, phase-aware policy, and session binding are OFF for this session until Ideafy is launched.\n\nAsk the user ONCE per session whether to launch Ideafy. Explain that this project is tracked by Ideafy but the server is not running, so you cannot create or update kanban cards for this session. On yes, call the Bash tool with: open -b com.ozangencer.ideafy (Ideafy Team: open -b com.ozangencer.ideafy.team). Do not re-ask on later turns in this session even if this reminder keeps appearing while the server is starting up.\n</system-reminder>\n'
   fi
   exit 0
 fi
