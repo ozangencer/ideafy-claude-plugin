@@ -40488,9 +40488,9 @@ var OPEN_PHASE_RULES = [
   `Two small features so tightly bound that neither works without the other may be merged into one, when together they fit ${ROADMAP_MAX_CHAIN_CARDS} cards: keep one of them and name the other in its \`mergedFrom\`.`,
   "Keep the phase's features and their names. Every roadmap feature of the phase that is not a card yet appears exactly once: as a feature, in another feature's `mergedFrom`, or in `moveToNext`. Do not add features the roadmap does not ask for, other than a shared piece. Every change to the feature list goes in `notes` with its reason.",
   'A feature marked "already a card" (over MCP: it carries a `cardId` or a `groupId`) was put on the phase as an existing card or chain. Leave it out of the proposal: no card for it, not in `mergedFrom`, not in `moveToNext`. Name it only in another feature\'s `waitsFor`, when that feature calls code it writes.',
-  'A card\'s `scope` is one or two sentences and names the files it touches. A file that does not exist yet is marked "(new)" only on the first card of the chain that creates it.',
+  'A card\'s `scope` is two or three short sentences. The first says in plain words what works once the card is done, with no file name or tool in it; the last names the files it touches. A file that does not exist yet is marked "(new)" only on the first card of the chain that creates it.',
   "Do not read `.worktrees/`, `node_modules` or build folders (`.next`, `dist`, `build`, `out`).",
-  "Say in `notes` how many features start at once and how deep the waiting goes."
+  "`notes` are for a person who may not write code: plain sentences about what you added, merged, moved or chose for them. No card counts and nothing about waiting; the app shows both."
 ].map((rule) => `- ${rule}`).join("\n");
 var OUTPUT_SHAPE2 = `{
   "features": [
@@ -40498,14 +40498,14 @@ var OUTPUT_SHAPE2 = `{
       "name": "The roadmap feature's name, or a short name for a shared piece",
       "kind": "card" | "chain",
       "chainCode": "chain only: up to 6 letters or digits, e.g. MENU",
-      "cards": [{ "title": "Short title", "scope": "One or two sentences, with the files." }],
+      "cards": [{ "title": "Short title", "scope": "What the card does, with the files it touches." }],
       "waitsFor": ["names of features of this phase"],
       "prerequisite": false,
       "mergedFrom": ["names of roadmap features folded into this one"]
     }
   ],
   "moveToNext": ["names of roadmap features that go to the next phase"],
-  "notes": ["each change to the feature list with its reason; how many start now and the wait depth"]
+  "notes": ["each change to the feature list with its reason"]
 }`;
 function phaseLines(phase, linkedLabels = {}) {
   const state = phase.state === "done" ? "done" : phase.state === "open" ? `open, ${phase.done}/${phase.total} done` : "not opened";
@@ -40806,8 +40806,12 @@ function phaseProposalSummary(proposal) {
     if (counts.singles) head += ` and ${counts.singles} single ${counts.singles === 1 ? "card" : "cards"}`;
     head += ".";
   }
-  const unit = counts.singles === 0 ? "chain" : counts.chains === 0 ? "card" : null;
-  const noun = (n) => unit ? ` ${unit}${n === 1 ? "" : "s"}` : "";
+  if (counts.chains > 0 && counts.singles > 0 && counts.startNow > 0) {
+    const rest = counts.cards - counts.startNow;
+    return `${head} ${plural2(counts.startNow, "card")} can start now${rest > 0 ? `, the other ${rest === 1 ? "one follows" : `${rest} follow`}` : ""}.`;
+  }
+  const unit = counts.singles === 0 ? "chain" : "card";
+  const noun = (n) => ` ${unit}${n === 1 ? "" : "s"}`;
   let start;
   if (total === 0 || counts.startNow === 0) start = "";
   else if (counts.waits === 0) start = total === 1 ? " It can start now." : ` All ${total}${noun(total)} can start now.`;
