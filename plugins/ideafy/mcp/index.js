@@ -37546,7 +37546,7 @@ function normalize2(text5) {
 function readyToMerge(input) {
   const html3 = input.testScenarios ?? "";
   const progress = parseTestProgress(html3);
-  if (!progress) return { ok: false, missing: ["no checklist"], manualLeft: 0, unticked: 0, left: 0, afterMerge: 0, failed: 0, noShot: 0 };
+  if (!progress) return { ok: false, missing: ["no checklist"], manualLeft: 0, unticked: 0, left: 0, afterMerge: 0, failed: 0, noShot: 0, unseen: 0 };
   const missing = [];
   const manualLeft = manualLeftIn(progress);
   const left = itemsLeft(progress);
@@ -37560,9 +37560,15 @@ function readyToMerge(input) {
   );
   const failed = runs[0]?.items.filter((item) => item.status === "failed" && !handed.has(normalize2(item.item))).length ?? 0;
   if (failed > 0) missing.push(`${failed} failed in the last report`);
-  const noShot = shotlessUiItems(html3, runs).length;
+  const shotless = shotlessUiItems(html3, runs);
+  const noShot = shotless.length;
+  const done = /* @__PURE__ */ new Set([
+    ...checklistItems(html3).filter((item) => item.checked).map((item) => normalize2(item.text)),
+    ...runs.flatMap((run2) => run2.items.filter((item) => item.status === "passed" || item.status === "failed").map((item) => normalize2(item.item)))
+  ]);
+  const unseen = shotless.filter((text5) => done.has(normalize2(text5))).length;
   if (noShot > 0) missing.push(`${noShot} [ui] item${noShot === 1 ? " has" : "s have"} no screenshot`);
-  return { ok: missing.length === 0, missing, manualLeft, unticked, left, afterMerge, failed, noShot };
+  return { ok: missing.length === 0, missing, manualLeft, unticked, left, afterMerge, failed, noShot, unseen };
 }
 var CLIP_MARK = "\u2026";
 var MIN_CLIPPED_LENGTH = 400;
@@ -37834,10 +37840,10 @@ function chainChildReadiness(testScenarios, testReports) {
   if (ready.unticked > 0) left.push(`${ready.unticked} left`);
   if (ready.manualLeft > 0) left.push(manualYoursText(ready.manualLeft));
   if (failedPart) left.push(failedPart);
-  if (ready.noShot > 0) left.push(chainNoShotText(ready.noShot));
+  if (ready.unseen > 0) left.push(chainNoShotText(ready.unseen));
   const canGoIn = (parts) => ["can go into chain", ...parts].join(" \xB7 ");
   if (blocker) {
-    const shot = ready.noShot > 0 ? ` \xB7 ${chainNoShotText(ready.noShot)}` : "";
+    const shot = ready.unseen > 0 ? ` \xB7 ${chainNoShotText(ready.unseen)}` : "";
     const line = `tick the Core flow, then Merge into chain${shot}`;
     return {
       state: "blocked",
@@ -38367,10 +38373,10 @@ var html = {
   aiWroteGoal: "GOAL AND TITLES WRITTEN BY AI",
   claimsAllProven: (n) => `Proven \xB7 ${plural(n, "claim")}`,
   claimsSome: (n, proven) => `Claims \xB7 ${n}, ${proven} proven`,
-  claimStatus: { proven: "Proven", failed: "Failed", open: "Open" },
+  claimStatus: { proven: "Proven", failed: "Failed", open: "Not proven yet" },
   standsOn: "Stands on",
   claimItems: (n) => plural(n, "check"),
-  claimSeen: { screen: "seen on screen", terminal: "seen in a terminal", you: "ticked by you", "not-run": "not run" },
+  claimSeen: { screen: "seen on screen", terminal: "seen in a terminal", you: "ticked by you", "not-run": "not checked yet" },
   unclaimed: (n) => `${plural(n, "check")} in no claim`,
   runAt: (run2, at) => `Run ${run2} \xB7 ${at}`,
   summaryAt: (at) => `Summary video \xB7 ${at}`,
@@ -38905,10 +38911,10 @@ var html2 = {
   aiWroteGoal: "AMACI VE BA\u015ELIKLARI AI YAZDI",
   claimsAllProven: (n) => `Kan\u0131tlananlar \xB7 ${n} iddia`,
   claimsSome: (n, proven) => `\u0130ddialar \xB7 ${n}, kan\u0131tlanan ${proven}`,
-  claimStatus: { proven: "Kan\u0131tland\u0131", failed: "Kald\u0131", open: "A\xE7\u0131k" },
+  claimStatus: { proven: "Kan\u0131tland\u0131", failed: "Kald\u0131", open: "Hen\xFCz kan\u0131tlanmad\u0131" },
   standsOn: "Dayand\u0131\u011F\u0131",
   claimItems: (n) => `${n} madde`,
-  claimSeen: { screen: "ekranda g\xF6r\xFCld\xFC", terminal: "terminalde g\xF6r\xFCld\xFC", you: "sen i\u015Faretledin", "not-run": "ko\u015Fulmad\u0131" },
+  claimSeen: { screen: "ekranda g\xF6r\xFCld\xFC", terminal: "terminalde g\xF6r\xFCld\xFC", you: "sen i\u015Faretledin", "not-run": "hen\xFCz denenmedi" },
   unclaimed: (n) => `Hi\xE7bir iddiaya girmeyen ${n} kontrol`,
   runAt: (run2, at) => `Ko\u015Fu ${run2} \xB7 ${at}`,
   summaryAt: (at) => `\xD6zet video \xB7 ${at}`,
@@ -39908,7 +39914,7 @@ function cardTestReportState(allRuns, checklistHtml, asOf = 0, codeChanges, opts
   const detail = tallyDetailParts(tally3);
   const words = rc().cardState;
   if (!merged2 && ready.failed > 0) detail.push(words.failedInLastReport(ready.failed));
-  if (!merged2 && ready.noShot > 0) detail.push(words.noShotDetail(ready.noShot));
+  if (!merged2 && ready.unseen > 0) detail.push(words.noShotDetail(ready.unseen));
   if (!progress) detail.push(rc().tally.noChecklist);
   const runNotes = [];
   const newestRun = runs[0];
@@ -39949,7 +39955,7 @@ function whyParts(state) {
   if (state.tally.yours > 0) parts.push({ text: words.yoursCount(state.tally.yours), tone: "you" });
   if (state.tally.afterMerge > 0) parts.push({ text: words.afterMergeCount(state.tally.afterMerge), tone: "muted" });
   if (!state.merged && state.ready.failed > 0) parts.push({ text: rc().cardState.failedInLastReport(state.ready.failed), tone: "fail" });
-  if (!state.merged && state.ready.noShot > 0) parts.push({ text: noShotText(state.ready.noShot), tone: "fail" });
+  if (!state.merged && state.ready.unseen > 0) parts.push({ text: noShotText(state.ready.unseen), tone: "fail" });
   if (state.tally.total > 0) {
     parts.push({ text: state.counts.split(" \xB7 ")[0], tone: "ai" });
     const stale = stalePasses(state);
@@ -47264,7 +47270,7 @@ function savePlan(db2, args) {
       now: args.now,
       before: { solutionSummary: row.solution_summary },
       after: { solutionSummary: planHtml },
-      replaces: true
+      replaces: !args.editOnly
     });
     const to = holdForDecision(target(args.moveTo, row.status, statusAfterPlan), row.status, planHtml);
     if (to) moveCard(db2, args.id, to, args.now);
@@ -47636,13 +47642,33 @@ function mergeReviewFor(db2, cardId) {
   add(parentName, cardId, []);
   return review;
 }
+function plainChainCards(db2, groupId) {
+  const rows = allRows(
+    db2,
+    `SELECT c.id, c.title, c.status, c.git_branch_status AS gitBranchStatus, c.test_scenarios AS testScenarios,
+            c.task_number AS taskNumber, p.id_prefix AS idPrefix, c.split_from_card_id AS parentId
+     FROM cards c LEFT JOIN projects p ON p.id = c.project_id
+     WHERE c.group_id = ? AND c.status != 'withdrawn' ORDER BY c.task_number`,
+    groupId
+  );
+  return rows.some((row) => row.parentId) ? [] : rows;
+}
 function chainMergeReview(db2, groupId) {
   if (!hasSplitColumn2(db2)) return [];
+  const plain = plainChainCards(db2, groupId).flatMap((card) => {
+    const items = childUnwalked2(card, /* @__PURE__ */ new Map()).map((item) => ({
+      text: stripItemTokens(item.text),
+      heading: item.heading,
+      manual: isManualItem(item.text)
+    }));
+    const decisions = [...new Set(foldDecisions(listCardDecisions(db2, card.id)).map(decisionSentence))];
+    return items.length > 0 || decisions.length > 0 ? [{ name: formatDisplayId(card.idPrefix, card.taskNumber) ?? card.title, items, decisions }] : [];
+  });
   return allRows(
     db2,
     `SELECT DISTINCT split_from_card_id AS parentId FROM cards WHERE group_id = ? AND split_from_card_id IS NOT NULL`,
     groupId
-  ).flatMap((row) => mergeReviewFor(db2, row.parentId));
+  ).flatMap((row) => mergeReviewFor(db2, row.parentId)).concat(plain);
 }
 function mergeReviewText(review) {
   const lines2 = review.flatMap((card) => [
@@ -47663,11 +47689,12 @@ function chainUnwalkedItems(db2, groupId) {
   );
   const byParent = /* @__PURE__ */ new Map();
   for (const row of rows) byParent.set(row.parentId, [...byParent.get(row.parentId) ?? [], row]);
+  if (byParent.size === 0) return unwalkedCount(plainChainCards(db2, groupId), null);
   return [...byParent].reduce((sum, [parentId, children]) => sum + unwalkedCount(children, parentTestsOf(db2, parentId)), 0);
 }
 function unwalkedChildItemsText(count) {
   if (count <= 0) return null;
-  return `${count} child item${count === 1 ? " was" : "s were"} not walked`;
+  return `${count} check${count === 1 ? " was" : "s were"} never run or ticked`;
 }
 
 // ../lib/card-ops/autopilot.ts
@@ -52449,7 +52476,7 @@ function answerPlanDecisions(db2, args) {
     const rewritten = !!args.newPlanHtml;
     if (!rewritten && asked.decided.some((marker) => !marker.tookRecommended)) return { ok: false, reason: "needs-plan" };
     const html3 = rewritten ? decidePlanMarkers(args.newPlanHtml, args.answers).html : asked.html;
-    const saved = savePlan(db2, { id: args.cardId, html: html3, now: args.now, author: args.author, moveTo: null, base: false });
+    const saved = savePlan(db2, { id: args.cardId, html: html3, now: args.now, author: args.author, moveTo: null, base: false, editOnly: true });
     if (!saved.ok) return { ok: false, reason: "not-found" };
     let undoable = false;
     if (hasDecisionLedger(db2)) {
@@ -52526,7 +52553,7 @@ function undoPlanDecision(db2, args) {
     if (!answer) return { ok: false, reason: "nothing-to-undo" };
     if (!waits(row.status)) return { ok: false, reason: "not-waiting" };
     if (sha(row.plan ?? "") !== answer.planAfterHash) return { ok: false, reason: "plan-changed" };
-    const saved = savePlan(db2, { id: args.cardId, html: answer.planBefore, now: args.now, author: args.author, moveTo: null, base: false });
+    const saved = savePlan(db2, { id: args.cardId, html: answer.planBefore, now: args.now, author: args.author, moveTo: null, base: false, editOnly: true });
     if (!saved.ok) return { ok: false, reason: "not-found" };
     const removed = runChanges(
       db2,
