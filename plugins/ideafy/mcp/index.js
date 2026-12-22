@@ -36941,7 +36941,7 @@ __export(phase_policy_exports, {
 });
 var PHASE_INSTRUCTIONS = {
   ideation: "evaluate the idea with the rule and template get_card returns for this card, then propose save_opinion. This tool does NOT move the card. Once the opinion is saved, ask separately whether to move the card \u2014 to 'backlog' if the verdict was positive, to 'withdrawn' if it was negative \u2014 and call move_card only on a clear yes. Never report the card as moved until move_card has returned.",
-  backlog: "propose save_plan. This moves the card to In Progress. Build the plan on the card's AI Opinion when it has one \u2014 get_card returns it with the rule. If the card has no AI Opinion yet, propose save_opinion first, with the evaluation rule get_card returns.",
+  backlog: "propose save_plan. This moves the card to In Progress. Build the plan on the card's AI Opinion when it has one \u2014 get_card returns it with the rule. If the card has no AI Opinion yet, propose save_opinion first, with the evaluation rule get_card returns \u2014 unless the user asked for the plan (Plan together opens the session for that): then plan from the description and do not evaluate.",
   bugs: "propose save_plan. This moves the card to In Progress. Build the plan on the card's AI Opinion when it has one \u2014 get_card returns it with the rule.",
   progress: "propose save_tests. This moves the card to Human Test.",
   // The test column runs on its own policy block (buildTestPhaseLines) rather
@@ -49815,8 +49815,8 @@ function moreRowsOf(step) {
   return { rows, names: rows.map((r) => r.title === "Fix" ? r.title : MORE_NAMES[r.id]).join(", ") };
 }
 var TERMINAL_DESC = {
-  planning: "Write the plan with Claude in a session",
-  implementation: "Build it with Claude in a session",
+  planning: "Write the plan with your agent in a session",
+  implementation: "Build it with your agent in a session",
   retest: "Fix the failed steps in a session",
   verify: "Report an issue in a session"
 };
@@ -59831,6 +59831,67 @@ function splitNote(displayId, outcome2, remind, pendingCards = 0) {
   return `splitInto was not stored: ${outcome2.error ?? "invalid proposal"}`;
 }
 
+// tool-annotations.ts
+var READS = [
+  "get_card",
+  "get_project_by_folder",
+  "get_roadmap",
+  "get_test_report",
+  "list_cards",
+  "list_groups",
+  "list_open_work",
+  "list_projects",
+  "list_queue",
+  "search_cards"
+];
+var WRITES_BOARD = [
+  "add_dependency",
+  "answer_plan_decisions",
+  "bind_session_to_card",
+  "check_write_conflicts",
+  "create_card",
+  "create_group",
+  "ensure_branch",
+  "export_run_report",
+  "move_card",
+  "pause_queue",
+  "propose_phase",
+  "remove_dependency",
+  "revise_tests",
+  "save_opinion",
+  "save_output",
+  "save_plan",
+  "save_roadmap",
+  "save_tests",
+  "split_card",
+  "unqueue_card",
+  "update_card",
+  "update_group",
+  "update_roadmap"
+];
+var ASKS_FIRST = [
+  "clear_queue",
+  "delete_group",
+  "merge_card",
+  "merge_chain",
+  "open_card_session",
+  "queue_card",
+  "resume_queue",
+  "rollback_chain",
+  "start_card_run"
+];
+var ANNOTATIONS = new Map([
+  ...READS.map((name) => [name, { readOnlyHint: true, openWorldHint: false }]),
+  ...WRITES_BOARD.map((name) => [name, { readOnlyHint: false, destructiveHint: false, openWorldHint: false }]),
+  ...ASKS_FIRST.map((name) => [name, { readOnlyHint: false, destructiveHint: true, openWorldHint: false }])
+]);
+function withToolAnnotations(tools) {
+  return tools.map((tool) => {
+    const annotations = ANNOTATIONS.get(tool.name);
+    return annotations ? { ...tool, annotations } : tool;
+  });
+}
+
 // roadmap-tools.ts
 var PROPOSAL_OPS = ["open_phase", "dismiss_phase_proposal"];
 var REMOVE_OP = "remove";
@@ -61119,7 +61180,7 @@ var server = new Server(
 );
 server.setRequestHandler(ListToolsRequestSchema, async () => {
   return {
-    tools: [
+    tools: withToolAnnotations([
       {
         name: "get_card",
         description: "Get a kanban card by ID. When the card belongs to a chain, `chain` gives its place in that chain: position/total, predecessors and successors in chain order (displayId, title, status), and `next`, the chain's first member that is neither completed nor withdrawn; in a chain with no split parent, members already in the chain's integration branch are skipped too. When every open member of such a chain is in the branch, `next` is null and `chain.mergeReady: true` says what is left is merging the chain, which is the user's call. `chain.mainConflict: { files }` appears when bringing main into the chain's integration branch would conflict (a dry run; nothing is merged). When the card has blocked-by links, `blockedBy` lists the cards it waits on and `blocks` the cards waiting on it, each with displayId, title, status, `landed` (its code is already in what this card would start from) and the link's note. When an opinion or plan suggested a link the user has not answered yet, `suggestedBlockedBy` lists those cards with the reason: ask the user, then add_dependency on yes or remove_dependency on no. When an opinion proposed breaking the card into cards and the user has not answered, `splitProposal` holds the cards: ask the user, then split_card on yes or split_card with keepAsOne on no. `split` names the card this one was broken out of (`parent`) and the cards broken out of it (`children`), with `role`, the one sentence this relation gives the card: a parent joins its children and shows the whole works end to end, a child keeps to its own scope. Each child carries `status`, `tests` (ticked/total such as 4/6, null without a checklist), a short `plan` summary, the `files` its plan names, and `ready`: Completed, in Human Test with every item ticked and its branch merged, or in its chain's branch, whatever its ticks say. A parent waits on its children by this stricter rule, so a child's `landed` in `blockedBy` follows `ready`; every other link keeps the plain code-is-in rule. `split.chainRegression` on a split parent says which children its verify re-walks as `## Chain regression \xB7 \u2026` groups on the chain's combined code (`written: true` with `at`, `tip` and every child's `reason`: changed, conflict-resolved, no-stamp, unchanged, no-core), or before that verify a `preview` of what it would pick today; once a run walked those groups, `measured` adds per child the items walked, passed first time, fixed after a work round and handed over (environment or code), with the groups' approximate run cost (null when a run reported none, never 0). `split.chainLeftovers` does the same for the `## Chain leftovers \xB7 \u2026` groups, the items Autopilot handed over on a child (`[manual]` as could not verify, or parked) tried once more on the combined code: `written: true` with `at` and each child's items with `kind` and Autopilot's `reason`, or a `preview`. `split.strayChildren` on a split parent lists children that left its chain or its link but still count, so its end-to-end test waits on them: ask the user whether to detach each (update_card splitFrom: null) or put it back. `split.unwalkedChildItems` counts the items a child in the chain left that nothing walks, those the parent took over as Chain leftovers counted on the parent's line while unticked there, and `split.mergeReview` lists them per card with what Autopilot decided there, read only, as the Merge window does. `finalTestReady: true` means a split parent with every child ready and no plan or checklist of its own: its next step is the End-to-end test (start_card_run), not a plan. When the card has a Test Report, `testReport` gives how many runs it holds and how the newest came out; read the runs themselves with get_test_report. When commits have touched the card's files since its checklist was written, `testsDrift` lists them (base, files, commits, total): the checklist may have gone stale. `planDrift` does the same since its plan was written: the code wins over the plan. When the plan's Files list and what the card's work changed disagree, `planVsBranch` lists both sides: `touched`, `untouched` (planned, not changed yet) and `offPlan` (changed, not in the plan), read from its worktree, its branch, or (`source: commits`) its `Card:` trailer commits. When a Backlog or Bugs card's plan carries `[NEEDS_DECISION: \u2026]` questions, `planDecisions` lists them, each with its `question`, its `options` (empty on an older marker) and the `recommended` one the plan is written with: the card does not start or queue until the user answers. Ask the user, then pass their answer to answer_plan_decisions; never answer for them. A question the user answered stays in the plan as `[NEEDS_DECISION decided: \u2026 \u2014 chosen: \u2026]`. `decisions` is the card's decision ledger, read only: each question Autopilot took with the recommended option (kind `acceptance`, with `recommended` and the plan `step` it shaped); its plan shows them as `[NEEDS_DECISION accepted: \u2026]`. Kind `revision` is a checklist item Autopilot reworded (`originalText`, `newText`, `reason`; source `ralph-verify-core` when it was a core-flow item on a checklist Autopilot wrote itself). Source `ralph-unverifiable` is an item Autopilot could not verify on this machine (`item`, `reason`), now `[manual]` and the person's. `authorship` says who wrote and who last edited each tab (`you` or `ideafy`, with the date) and who ticked each checked item, so you can see what the user changed by hand. `story` is the card's eight steps (Idea, Verdict, Argued, Plan, Built, Proof, Your test, Merge; seven on a Work card) with who moves at each and its state (done, now, todo, skipped), the step in play as `now`, and `banner`, whose move it is in the words of the app's turn banner (null when nobody's). `roadmap`, only when the project has an approved roadmap, gives the card's `placement` (the feature it was opened as, Evaluate's decision, or not_checked) and `section`, the short roadmap: the open phase and its features, the next phase, the first Later lines. In a Work project `project.keyDocuments` lists its Key documents (`path` inside the project folder, a folder ending in a slash, `kind`, `missing: true` when it is not on disk): open the ones the task needs; they are not read for you.",
@@ -62171,7 +62232,7 @@ The server writes the card's verdict, score, priority and complexity from those 
           required: ["cardId"]
         }
       }
-    ]
+    ])
   };
 });
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
