@@ -25,7 +25,7 @@ const REQUEST_MS = 3000;
 const REPORT_MS = 1000;
 
 /** OpenCode's file tools, as the app's edit check names them. */
-const FILE_TOOLS = { write: "Write", edit: "Edit", apply_patch: "apply_patch" };
+const FILE_TOOLS = { write: "Write", edit: "Edit", apply_patch: "apply_patch", patch: "apply_patch" };
 
 /** OpenCode's events, as the app's hook routes name them. Others are dropped. */
 const SESSION_EVENTS = {
@@ -38,7 +38,28 @@ const SESSION_EVENTS = {
   "question.rejected": "PermissionReplied",
   "session.status": "session.status",
   "file.edited": "file.edited",
+  // OpenCode 2: a turn's three ends, and a question as a form.
+  "session.execution.succeeded": "Stop",
+  "session.execution.failed": "Stop",
+  "session.execution.interrupted": "Stop",
+  "form.created": "PermissionRequest",
+  "form.replied": "PermissionReplied",
+  "form.cancelled": "PermissionReplied",
 };
+
+/** What the V2 entry point asks OpenCode's event stream for. */
+export const V2_EVENT_TYPES = [
+  "permission.asked",
+  "permission.replied",
+  "form.created",
+  "form.replied",
+  "form.cancelled",
+  "session.step.started",
+  "session.execution.succeeded",
+  "session.execution.failed",
+  "session.execution.interrupted",
+  "session.deleted",
+];
 
 export const APP_CLOSED_NOTE =
   "The Ideafy app is not running, so card tracking and the edit check are off for this session. This folder is an Ideafy project: ask the user once whether to launch Ideafy (open -b com.ozangencer.ideafy). Do not ask again on later turns.";
@@ -158,7 +179,8 @@ export function toolInput(tool, args = {}) {
   const name = FILE_TOOLS[tool];
   if (!name) return null;
   if (name === "apply_patch") return { tool_name: name, tool_input: { patch: String(args.patchText ?? args.patch ?? "") } };
-  const input = { ...args, file_path: args.filePath ?? args.file_path };
+  // `path` is OpenCode 2's name for it, often relative to the session's folder.
+  const input = { ...args, file_path: args.filePath ?? args.file_path ?? args.path };
   delete input.filePath;
   return { tool_name: name, tool_input: input };
 }
@@ -181,13 +203,16 @@ export function sessionEvent(event) {
  * The entry points call:
  *   prompt(sessionId, text, agent) → the policy text to add, or ""
  *   beforeTool(sessionId, tool, args) → throws Error(reason) when refused
+ *   agent(sessionId, agent)       → the agent a turn runs on, once known
  *   event(event)                  → reports a session event, never throws
+ * `pid` is the process whose end means the session closed; null when it is a
+ * server other sessions share.
  */
-export function createIdeafy({ directory, env = process.env } = {}) {
+export function createIdeafy({ directory, env = process.env, pid = process.pid } = {}) {
   const cwd = directory || process.cwd();
   const appRun = env.IDEAFY_APP_RUN === "1";
   const card = String(env.IDEAFY_CARD_ID || "").replace(/[^A-Za-z0-9_-]/g, "");
-  const activityQuery = `provider=${PROVIDER}&card=${card}&pid=${process.pid}`;
+  const activityQuery = `provider=${PROVIDER}&card=${card}${pid ? `&pid=${pid}` : ""}`;
   let noteGiven = false;
   /** Each session's last agent: plan → another one is the user approving a plan. */
   const lastAgent = new Map();
@@ -236,6 +261,10 @@ export function createIdeafy({ directory, env = process.env } = {}) {
         denial = "";
       }
       if (denial) throw new Error(denial);
+    },
+
+    agent(sessionId, agent) {
+      if (agent) lastAgent.set(sessionId, agent);
     },
 
     event(event) {

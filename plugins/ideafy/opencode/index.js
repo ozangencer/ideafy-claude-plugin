@@ -6,8 +6,7 @@
 // One module, two plugin APIs, as OpenCode's docs describe a package that
 // serves both:
 //   server(input)  V1, the API OpenCode 1.19 runs (measured live)
-//   setup(ctx)     V2, the API the docs describe (not released yet; tried only
-//                  against a fake ctx)
+//   setup(ctx)     V2, the API OpenCode 2 runs (measured on 2.6.7)
 // Both are thin: each wires OpenCode's hooks to the same core (core.js), and
 // neither holds a card rule. A loader file in OpenCode's plugins folder
 // re-exports this module's default; nothing else is exported, because a
@@ -20,7 +19,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createIdeafy } from "./core.js";
+import { createIdeafy, V2_EVENT_TYPES } from "./core.js";
 
 const PLUGIN_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MANIFEST = join(PLUGIN_ROOT, ".opencode-plugin", "plugin.json");
@@ -96,35 +95,74 @@ async function server(input = {}, _options, env = process.env) {
 }
 
 /**
- * V2, as the docs describe it: ctx.session.hook("prompt"),
- * ctx.tool.hook("execute.before"), ctx.mcp.transform, ctx.event.subscribe.
- * Every hook is optional here, so a ctx without one skips that part.
+ * V2: OpenCode 2 (measured on 2.6.7). One plugin instance per folder inside a
+ * server that may be shared by every terminal, so events are reported only for
+ * the sessions whose prompts came through this instance.
  */
-async function setup(ctx = {}, env = process.env) {
-  const ideafy = createIdeafy({ directory: ctx.directory || ctx.worktree || ctx.project?.directory, env });
+async function setup(ctx, env = process.env, argv = process.argv) {
+  // The shared background service outlives the terminals it serves and keeps
+  // the environment of whoever started it: its marks and its process id say
+  // nothing about this session. A private server (`--standalone`) is the
+  // session's own, as OpenCode 1's process was.
+  const shared = argv.includes("--service");
+  const ideafy = createIdeafy({
+    directory: ctx.location?.directory,
+    env: shared ? { ...env, IDEAFY_APP_RUN: "", IDEAFY_CARD_ID: "" } : env,
+    pid: shared ? null : process.pid,
+  });
+  /** Each session's policy, for the model calls of its current turn. */
+  const policies = new Map();
+  const mine = new Set();
 
-  ctx.mcp?.transform?.((servers = {}) => {
+  await ctx.mcp.transform((editor) => {
     try {
       const entry = mcpEntry();
-      return entry ? { ...servers, [MCP_NAME]: entry } : servers;
+      // codemode: false keeps the tools' own names, ideafy_<tool>.
+      if (entry) editor.set(MCP_NAME, { type: entry.type, command: entry.command, codemode: false });
     } catch {
-      return servers;
+      /* no manifest: OpenCode runs without the Ideafy tools */
     }
   });
 
-  ctx.session?.hook?.("prompt", async (event = {}) => {
-    const text = await ideafy.prompt(event.sessionID, event.text ?? promptText(event.parts), event.agent);
-    if (!text) return;
-    if (Array.isArray(event.parts)) event.parts.push(policyPart(text, event.sessionID, event.messageID));
-    else if (Array.isArray(event.context)) event.context.push(text);
-    return { context: text };
+  await ctx.session.hook("prompt", async (event) => {
+    mine.add(event.sessionID);
+    let agent;
+    try {
+      agent = (await ctx.session.get({ sessionID: event.sessionID }))?.agent;
+    } catch {
+      /* unknown agent: no plan approval is read from this turn */
+    }
+    policies.set(event.sessionID, await ideafy.prompt(event.sessionID, event.prompt?.text, agent));
   });
 
-  ctx.tool?.hook?.("execute.before", async (event = {}) => {
-    await ideafy.beforeTool(event.sessionID, event.tool, event.args ?? {});
+  // Into the model's instructions, not the message: the user's own text stays
+  // as typed in the terminal.
+  await ctx.session.hook("context", (event) => {
+    const text = policies.get(event.sessionID);
+    if (text && Array.isArray(event.system)) event.system.push({ type: "text", text });
   });
 
-  ctx.event?.subscribe?.((event) => ideafy.event(event));
+  // Throwing stops the call; OpenCode hands the message to the model.
+  await ctx.tool.hook("execute.before", (event) => ideafy.beforeTool(event.sessionID, event.tool, event.input ?? {}));
+
+  const stop = new AbortController();
+  void (async () => {
+    try {
+      for await (const event of ctx.event.subscribe({ types: V2_EVENT_TYPES, signal: stop.signal })) {
+        const sessionID = event.data?.sessionID ?? event.data?.form?.sessionID;
+        if (!mine.has(sessionID)) continue;
+        if (event.type === "session.step.started") ideafy.agent(sessionID, event.data.agent);
+        else ideafy.event({ type: event.type, properties: { ...event.data, sessionID } });
+        if (event.type === "session.deleted") {
+          mine.delete(sessionID);
+          policies.delete(sessionID);
+        }
+      }
+    } catch {
+      /* the stream ended with the plugin */
+    }
+  })();
+  return () => stop.abort();
 }
 
 export default { id: "ideafy", server, setup };

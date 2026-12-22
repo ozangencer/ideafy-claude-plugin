@@ -493,25 +493,91 @@ await check("opencode: the app's own run gets the branch check only", async () =
   expect(sent("/api/pre-edit-check")[0]?.query.appRun === "1", "the edit check did not carry appRun=1");
 });
 
-await check("opencode V2: a fake ctx gets the same policy, refusal and MCP entry", async () => {
-  const registered = {};
-  const ctx = {
-    directory: work,
-    session: { hook: (name, fn) => (registered[`session.${name}`] = fn) },
-    tool: { hook: (name, fn) => (registered[`tool.${name}`] = fn) },
-    mcp: { transform: (fn) => (registered.mcp = fn) },
-    event: { subscribe: (fn) => (registered.event = fn) },
+/** The parts of OpenCode 2's plugin context the module uses, shaped as measured on 2.6.7. */
+function ocV2Ctx(agents = []) {
+  const hooks = {};
+  const servers = {};
+  const queue = [];
+  let wake = () => {};
+  return {
+    hooks,
+    servers,
+    emit: (type, data) => { queue.push({ type, data }); wake(); },
+    ctx: {
+      location: { directory: work },
+      session: { hook: async (name, fn) => (hooks[name] = fn), get: async () => ({ agent: agents.shift() }) },
+      tool: { hook: async (name, fn) => (hooks[name] = fn) },
+      mcp: { transform: async (fn) => fn({ set: (name, config) => (servers[name] = config) }) },
+      event: {
+        async *subscribe({ types, signal }) {
+          signal.addEventListener("abort", () => wake());
+          while (!signal.aborted) {
+            while (queue.length) { const event = queue.shift(); if (types.includes(event.type)) yield event; }
+            await new Promise((resolve) => (wake = resolve));
+          }
+        },
+      },
+    },
   };
-  await ocPlugin.setup(ctx, ocEnv());
-  expect(["session.prompt", "tool.execute.before", "mcp", "event"].every((k) => typeof registered[k] === "function"), `registered ${Object.keys(registered).join(", ")}`);
+}
+const V2_PRIVATE = ["bun", "opencode", "serve", "--stdio"];
+const V2_SHARED = ["bun", "opencode", "serve", "--service"];
+await check("opencode V2: MCP entry, policy in the instructions, refused edit", async () => {
+  const v2 = ocV2Ctx();
+  const stop = await ocPlugin.setup(v2.ctx, ocEnv({ IDEAFY_CARD_ID: "card-7" }), V2_PRIVATE);
+  expect(v2.servers.ideafy?.command?.[1] === join(pluginRoot, "mcp", "launch.sh") && v2.servers.ideafy.codemode === false, `server ${JSON.stringify(v2.servers)}`);
   answers = { "/api/hook-context": POLICY, "/api/pre-edit-check": DENIAL };
-  const result = await registered["session.prompt"]({ sessionID: "ses_v2", text: "hello" });
-  expect(result?.context === OC_POLICY_TEXT, `prompt returned ${JSON.stringify(result)}`);
-  let refused = null;
-  try { await registered["tool.execute.before"]({ sessionID: "ses_v2", tool: "write", args: { filePath: `${work}/a.ts`, content: "x" } }); } catch (error) { refused = error; }
-  expect(refused?.message === DENIAL, `refusal ${refused?.message}`);
-  const servers = registered.mcp({ other: {} });
-  expect(servers.other && servers.ideafy?.command?.[1] === join(pluginRoot, "mcp", "launch.sh"), `servers ${JSON.stringify(servers)}`);
+  const prompt = { sessionID: "ses_v2", messageID: "msg_1", prompt: { text: "hello", files: [] }, delivery: "steer" };
+  await v2.hooks.prompt(prompt);
+  expect(prompt.prompt.text === "hello", "the user's own text was changed");
+  const call = { sessionID: "ses_v2", system: [] };
+  await v2.hooks.context(call);
+  expect(call.system[0]?.text === OC_POLICY_TEXT, `system ${JSON.stringify(call.system)}`);
+  const other = { sessionID: "ses_other", system: [] };
+  await v2.hooks.context(other);
+  expect(other.system.length === 0, "another session got this one's policy");
+  for (const [tool, input] of [["write", { path: "a.ts", content: "x" }], ["edit", { path: "a.ts" }], ["patch", { patchText: OC_PATCH }]]) {
+    let refused = null;
+    try { await v2.hooks["execute.before"]({ sessionID: "ses_v2", tool, input }); } catch (error) { refused = error; }
+    expect(refused?.message === DENIAL, `${tool}: refusal ${refused?.message}`);
+  }
+  expect(JSON.parse(sent("/api/pre-edit-check")[0].body).tool_input.file_path === "a.ts", "write's path did not reach the check");
+  expect(sent("/api/hook-context")[0]?.query.card_hint === "card-7", "the card hint is missing");
+  stop();
+});
+
+await check("opencode V2: turn ends, waits and an approved plan are reported, for its own sessions only", async () => {
+  answers = {};
+  const v2 = ocV2Ctx([undefined, "build"]);
+  const stop = await ocPlugin.setup(v2.ctx, ocEnv(), V2_PRIVATE);
+  const say = (text) => v2.hooks.prompt({ sessionID: "ses_v2", prompt: { text } });
+  await say("plan it");
+  v2.emit("session.step.started", { sessionID: "ses_v2", agent: "plan" });
+  v2.emit("permission.asked", { id: "p1", sessionID: "ses_v2", action: "shell" });
+  v2.emit("form.created", { form: { id: "f1", sessionID: "ses_v2" } });
+  v2.emit("form.replied", { id: "f1", sessionID: "ses_v2" });
+  v2.emit("session.execution.succeeded", { sessionID: "ses_v2" });
+  v2.emit("session.execution.succeeded", { sessionID: "ses_elsewhere" });
+  await settle();
+  const names = sent("/api/session-activity").map((r) => JSON.parse(r.body).hook_event_name);
+  expect(["PermissionRequest", "PermissionReplied", "Stop"].every((n) => names.includes(n)), `events ${names.join(", ")}`);
+  expect(sent("/api/session-activity").every((r) => JSON.parse(r.body).session_id === "ses_v2"), "another folder's session was reported");
+  await say("go");
+  const turns = sent("/api/hook-context").map((r) => JSON.parse(r.body).plan_approved === true);
+  expect(turns.length === 2 && !turns[0] && turns[1], `plan_approved ${turns.join(", ")}`);
+  stop();
+  await settle();
+});
+
+await check("opencode V2: the shared service's own marks and process id are not a session's", async () => {
+  answers = { "/api/hook-context": POLICY };
+  const v2 = ocV2Ctx();
+  const stop = await ocPlugin.setup(v2.ctx, ocEnv({ IDEAFY_APP_RUN: "1", IDEAFY_CARD_ID: "card-7" }), V2_SHARED);
+  await v2.hooks.prompt({ sessionID: "ses_v2", prompt: { text: "hello" } });
+  await settle();
+  expect(sent("/api/hook-context").length === 1, "a terminal session was taken for the app's own run");
+  expect(requests.every((r) => !r.query.pid && !r.query.card && !r.query.card_hint), `queries ${JSON.stringify(requests.map((r) => r.query))}`);
+  stop();
 });
 
 await check("opencode: a server without the proof gets nothing and no request goes to 3030", async () => {

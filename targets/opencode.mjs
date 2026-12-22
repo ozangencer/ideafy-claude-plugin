@@ -1,4 +1,4 @@
-// OpenCode. Measured against opencode 1.19.6 (see "OpenCode contract" in the
+// OpenCode. Measured against opencode 1.19.6 and 2.6.7 (see "OpenCode contract" in the
 // root README).
 //
 // OpenCode has no plugin manifest of its own and no install from a repo

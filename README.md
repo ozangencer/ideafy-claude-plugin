@@ -244,12 +244,12 @@ antigravity.google/docs/hooks disagree, the measurement wins.
 What OpenCode does with this plugin, measured on opencode 1.19.6 with a probe
 plugin that logged every hook and event (`opencode run --auto`), then with
 `plugins/ideafy/opencode/index.js` loaded from a throwaway
-`XDG_CONFIG_HOME` against a fake Ideafy server. The V2 plugin API is read from
-OpenCode's docs and not released yet: everything marked "docs" is untried.
+`XDG_CONFIG_HOME` against a fake Ideafy server. OpenCode 2 (`setup()`) has its
+own section below, measured on 2.6.7 the same way.
 
 - **Install.** OpenCode loads every `.js` in `~/.config/opencode/plugins/`
   with no config key. `opencode plugin <module>` takes an npm name only; the
-  docs' `opencode plugin add github:…::path:…` belongs to V2. So the Ideafy
+  `opencode plugin add github:…::path:…` belongs to V2. So the Ideafy
   app downloads this repo's plugin folder and writes a one-line loader there:
   `export { default } from "file:///…/plugins/ideafy/opencode/index.js";`.
   No npm package. Writing that file is the app's job (IDE-914).
@@ -285,7 +285,34 @@ OpenCode's docs and not released yet: everything marked "docs" is untried.
 - **Not measured.** The interactive TUI (only `opencode run` was tried), what
   arrives when its terminal tab closes, the permission event (`permission.*`
   and the `permission.ask` hook: a probe run without `--auto` hung before
-  logging anything), and V2 at runtime.
+  logging anything).
+
+### OpenCode 2 (`setup(ctx)`, 2.6.7)
+
+- **Loading.** The same loader file in `plugins/` is picked up; V2 calls
+  `setup(ctx)` and never `server()`. One instance per folder, inside a server.
+- **Which server.** Plain `opencode` and `opencode run` join one background
+  service (`serve --service`) that outlives them and keeps the environment of
+  whoever started it, so its `IDEAFY_*` marks and its pid are not read. With
+  `--standalone`, which the Ideafy app always passes, the server
+  (`serve --stdio`) is the session's own and both count.
+- **MCP.** `ctx.mcp.transform((editor) => editor.set(name, config))`.
+  `codemode: false`, or the tools hide behind one `execute` tool; with it they
+  are `ideafy_<tool>` as in V1.
+- **Policy.** `session.hook("prompt")` gets `{ sessionID, messageID, prompt: {
+  text, files }, delivery }`: no agent (read with `ctx.session.get`), and what
+  it returns is ignored. The policy goes into `system` in
+  `session.hook("context")`, which runs before each model call.
+- **File tools.** `write` and `edit` with `{ path, … }`, often relative;
+  `patch` with `{ patchText }`.
+- **Refusal.** `tool.hook("execute.before")` gets `{ tool, input, sessionID }`;
+  throwing stops the call and the model quotes the message.
+- **Events.** `ctx.event.subscribe({ types, signal })` is an async iterator over
+  the whole server; payload in `event.data`. Turn ends:
+  `session.execution.succeeded|failed|interrupted`. Waits: `permission.asked` /
+  `permission.replied`, `form.created` / `form.replied` / `form.cancelled` (names and
+  fields from the API schema, not seen live). The agent of a turn:
+  `session.step.started`.
 
 ### Wire contract with the app
 
