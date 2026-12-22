@@ -31,6 +31,11 @@ const FILE_TOOLS = { write: "Write", edit: "Edit", apply_patch: "apply_patch" };
 const SESSION_EVENTS = {
   "session.created": "SessionStart",
   "session.idle": "Stop",
+  "permission.asked": "PermissionRequest",
+  "permission.replied": "PermissionReplied",
+  "question.asked": "PermissionRequest",
+  "question.replied": "PermissionReplied",
+  "question.rejected": "PermissionReplied",
   "session.status": "session.status",
   "file.edited": "file.edited",
 };
@@ -174,7 +179,7 @@ export function sessionEvent(event) {
  * One OpenCode process's link to the app. `directory` is the session's folder
  * (OpenCode hands it to the plugin), `env` the process environment.
  * The entry points call:
- *   prompt(sessionId, text)       → the policy text to add, or ""
+ *   prompt(sessionId, text, agent) → the policy text to add, or ""
  *   beforeTool(sessionId, tool, args) → throws Error(reason) when refused
  *   event(event)                  → reports a session event, never throws
  */
@@ -184,6 +189,8 @@ export function createIdeafy({ directory, env = process.env } = {}) {
   const card = String(env.IDEAFY_CARD_ID || "").replace(/[^A-Za-z0-9_-]/g, "");
   const activityQuery = `provider=${PROVIDER}&card=${card}&pid=${process.pid}`;
   let noteGiven = false;
+  /** Each session's last agent: plan → another one is the user approving a plan. */
+  const lastAgent = new Map();
 
   const base = (sessionId, hookEvent) => ({ session_id: sessionId || "", cwd, hook_event_name: hookEvent });
 
@@ -194,9 +201,11 @@ export function createIdeafy({ directory, env = process.env } = {}) {
   };
 
   return {
-    async prompt(sessionId, text) {
+    async prompt(sessionId, text, agent) {
       if (appRun) return "";
-      const payload = { ...base(sessionId, "UserPromptSubmit"), prompt: text ?? "" };
+      const approved = lastAgent.get(sessionId) === "plan" && !!agent && agent !== "plan";
+      if (agent) lastAgent.set(sessionId, agent);
+      const payload = { ...base(sessionId, "UserPromptSubmit"), prompt: text ?? "", ...(approved ? { plan_approved: true } : {}) };
       let policy = "";
       try {
         const res = await ideafyPost(`/api/hook-context?provider=${PROVIDER}&card_hint=${card}`, payload, { env });

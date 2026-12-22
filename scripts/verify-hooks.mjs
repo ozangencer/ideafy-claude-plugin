@@ -450,6 +450,28 @@ await check("opencode: session events are reported as the app names them; others
   expect(JSON.stringify(names) === JSON.stringify(["SessionStart", "Stop"]), `reported ${JSON.stringify(names)}`);
 });
 
+await check("opencode: a permission or a question and its answer are reported", async () => {
+  const hooks = await ocPlugin.server({ directory: work }, {}, ocEnv());
+  for (const type of ["permission.asked", "permission.replied", "question.asked", "question.rejected"]) {
+    await hooks.event({ event: { type, properties: { sessionID: "ses_verify" } } });
+  }
+  await settle();
+  const names = sent("/api/session-activity").map((r) => JSON.parse(r.body).hook_event_name).sort();
+  expect(JSON.stringify(names) === JSON.stringify(["PermissionReplied", "PermissionReplied", "PermissionRequest", "PermissionRequest"]), `reported ${JSON.stringify(names)}`);
+});
+
+await check("opencode: leaving the plan agent marks the turn as an approved plan, once", async () => {
+  answers = { "/api/hook-context": POLICY };
+  const hooks = await ocPlugin.server({ directory: work }, {}, ocEnv());
+  for (const agent of ["plan", "plan", "build", "build"]) {
+    const { input, output } = ocMessage("hello");
+    await hooks["chat.message"]({ ...input, agent }, output);
+  }
+  await settle(); // the turn reports, so none lands in the next check
+  const flags = sent("/api/hook-context").map((r) => JSON.parse(r.body).plan_approved === true);
+  expect(JSON.stringify(flags) === JSON.stringify([false, false, true, false]), `flags ${JSON.stringify(flags)}`);
+});
+
 await check("opencode: the app's own run gets the branch check only", async () => {
   answers = { "/api/hook-context": POLICY };
   const hooks = await ocPlugin.server({ directory: work }, {}, ocEnv({ IDEAFY_APP_RUN: "1" }));

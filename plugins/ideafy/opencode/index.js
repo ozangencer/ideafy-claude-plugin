@@ -78,7 +78,7 @@ async function server(input = {}, _options, env = process.env) {
     },
 
     async "chat.message"(hookInput, output) {
-      const text = await ideafy.prompt(hookInput?.sessionID, promptText(output?.parts));
+      const text = await ideafy.prompt(hookInput?.sessionID, promptText(output?.parts), hookInput?.agent);
       if (!text || !Array.isArray(output?.parts)) return;
       const messageID = hookInput.messageID ?? output.message?.id ?? output.parts[0]?.messageID;
       output.parts.push(policyPart(text, hookInput.sessionID, messageID));
@@ -113,7 +113,7 @@ async function setup(ctx = {}, env = process.env) {
   });
 
   ctx.session?.hook?.("prompt", async (event = {}) => {
-    const text = await ideafy.prompt(event.sessionID, event.text ?? promptText(event.parts));
+    const text = await ideafy.prompt(event.sessionID, event.text ?? promptText(event.parts), event.agent);
     if (!text) return;
     if (Array.isArray(event.parts)) event.parts.push(policyPart(text, event.sessionID, event.messageID));
     else if (Array.isArray(event.context)) event.context.push(text);
