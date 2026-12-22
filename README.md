@@ -116,13 +116,17 @@ install catches a manifest Codex no longer accepts.
   event to `config.toml`, each with a `trusted_hash` and a
   `trusted_content_hash`. The key names the plugin, the hooks file, the event
   and the entry's position: no version, no cache path.
-- Trust across releases: after trusting, `codex exec` ran the hooks with no
-  flag. It still did after a version bump and reinstall (`plugin add` moved the
-  cache folder to the new version), and after a bump that also changed
-  `hooks/codex.sh`. So a release does not ask again as long as
-  `hooks/codex-hooks.json` keeps its entries: same events, same order, same
-  command line. Not measured: changing the command line or the timeout, which
-  is exactly what the rule below forbids.
+- Trust across releases (0.179.0, measured 2026-12-22): **every release ends
+  it.** The approval covers the contents of the whole plugin folder, so after
+  any changed file `hooks/list` says `modified` and the hooks are skipped,
+  while `config.toml` still has the old `trusted_hash`. (On 0.174 it survived
+  as long as `hooks/codex-hooks.json` kept its entries.)
+- Trust without a terminal: `codex app-server`, `hooks/list` for each hook's
+  `key`, `currentHash` and `trustStatus`, then `config/batchWrite` with one
+  upsert on `hooks.state` = `{ <key>: { trusted_hash: <currentHash> } }`; Codex
+  adds `trusted_content_hash` itself. It is what "Trust all and continue"
+  calls. The Ideafy app does this on the person's click, for this plugin's
+  hooks only, and repeats it after an update started in the app.
 - Without persisted trust a plugin hook does not run in `codex exec`, and
   nothing is printed about it: policy and edit check are off and the user sees
   no sign of it. `--dangerously-bypass-hook-trust` runs it for one invocation.
