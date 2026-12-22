@@ -41110,6 +41110,7 @@ __export(plan_files_exports, {
   htmlToText: () => htmlToText,
   isGenerated: () => isGenerated,
   normalizePath: () => normalizePath,
+  onlyNamesFiles: () => onlyNamesFiles,
   pathsOverlap: () => pathsOverlap,
   sharedPlanFiles: () => sharedPlanFiles
 });
@@ -41141,6 +41142,12 @@ function extractPlanFiles(solutionHtml) {
   }
   const section2 = text5.match(/Files to Modify\s*\n([\s\S]*?)(?:\n(?:Implementation Steps|Edge Cases|Dependencies)\b|$)/i);
   return section2 ? pathTokens(section2[1]) : [];
+}
+var NEW_NOTE = /\((?:new|new file|yeni|yeni dosya)\)/gi;
+function onlyNamesFiles(text5, files) {
+  const known = new Set(files.map(dunderless));
+  const tokens = text5.replace(NEW_NOTE, " ").split(/[\s,;|]+/).map((token) => token.replace(/^[`'"“”:.]+|[`'"“”:.]+$/g, "")).filter(Boolean);
+  return tokens.length > 0 && tokens.every((token) => known.has(dunderless(token)));
 }
 function normalizePath(path25) {
   return path25.trim().replace(/^\.\//, "").replace(/\/+$/, "");

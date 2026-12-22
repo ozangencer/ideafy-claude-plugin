@@ -240,7 +240,7 @@ for (const target of targets) {
   console.log(`✓ ${at("neither runtime")}: exits 1 with a clear message`);
 
   if (target.installCheck) {
-    const result = target.installCheck({ repoRoot, work, meta });
+    const result = await target.installCheck({ repoRoot, work, meta });
     if (result.skipped) console.log(`– ${at("real install")}: skipped, ${result.skipped}`);
     else if (!result.ok) fail(`${at("real install")}: ${result.detail}`);
     else console.log(`✓ ${at("real install")}: ${result.detail}`);
