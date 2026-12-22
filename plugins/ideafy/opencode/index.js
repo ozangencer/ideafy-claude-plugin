@@ -24,6 +24,8 @@ import { createIdeafy, V2_EVENT_TYPES } from "./core.js";
 const PLUGIN_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MANIFEST = join(PLUGIN_ROOT, ".opencode-plugin", "plugin.json");
 const MCP_NAME = "ideafy";
+/** How long after the start a first prompt may wait for the board tools (OpenCode 2). */
+const TOOLS_WAIT_MS = 10_000;
 
 /**
  * The MCP entry OpenCode starts, from the manifest's one launch line with its
@@ -113,6 +115,21 @@ async function setup(ctx, env = process.env, argv = process.argv) {
   /** Each session's policy, for the model calls of its current turn. */
   const policies = new Map();
   const mine = new Set();
+  // OpenCode asks the model after two seconds whether the server answered or
+  // not, and a first turn without the board tools says they do not exist.
+  const until = Date.now() + TOOLS_WAIT_MS;
+  const toolsReady = async () => {
+    try {
+      while (Date.now() < until) {
+        const answer = await ctx.mcp.list();
+        const servers = Array.isArray(answer) ? answer : (answer?.data ?? []);
+        if (servers.find((server) => server.name === MCP_NAME)?.status?.status !== "pending") return;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+    } catch {
+      /* OpenCode's own two seconds apply */
+    }
+  };
 
   await ctx.mcp.transform((editor) => {
     try {
@@ -132,7 +149,8 @@ async function setup(ctx, env = process.env, argv = process.argv) {
     } catch {
       /* unknown agent: no plan approval is read from this turn */
     }
-    policies.set(event.sessionID, await ideafy.prompt(event.sessionID, event.prompt?.text, agent));
+    const [policy] = await Promise.all([ideafy.prompt(event.sessionID, event.prompt?.text, agent), toolsReady()]);
+    policies.set(event.sessionID, policy);
   });
 
   // Into the model's instructions, not the message: the user's own text stays

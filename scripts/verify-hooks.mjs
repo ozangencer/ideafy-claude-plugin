@@ -498,16 +498,21 @@ function ocV2Ctx(agents = []) {
   const hooks = {};
   const servers = {};
   const queue = [];
+  let listed = 0;
   let wake = () => {};
   return {
     hooks,
     servers,
+    listed: () => listed,
     emit: (type, data) => { queue.push({ type, data }); wake(); },
     ctx: {
       location: { directory: work },
       session: { hook: async (name, fn) => (hooks[name] = fn), get: async () => ({ agent: agents.shift() }) },
       tool: { hook: async (name, fn) => (hooks[name] = fn) },
-      mcp: { transform: async (fn) => fn({ set: (name, config) => (servers[name] = config) }) },
+      mcp: {
+        transform: async (fn) => fn({ set: (name, config) => (servers[name] = config) }),
+        list: async () => ({ data: [{ name: "ideafy", status: { status: (listed += 1) < 3 ? "pending" : "connected" } }] }),
+      },
       event: {
         async *subscribe({ types, signal }) {
           signal.addEventListener("abort", () => wake());
@@ -529,6 +534,7 @@ await check("opencode V2: MCP entry, policy in the instructions, refused edit", 
   answers = { "/api/hook-context": POLICY, "/api/pre-edit-check": DENIAL };
   const prompt = { sessionID: "ses_v2", messageID: "msg_1", prompt: { text: "hello", files: [] }, delivery: "steer" };
   await v2.hooks.prompt(prompt);
+  expect(v2.listed() === 3, `the first turn did not wait for the board tools (${v2.listed()} looks)`);
   expect(prompt.prompt.text === "hello", "the user's own text was changed");
   const call = { sessionID: "ses_v2", system: [] };
   await v2.hooks.context(call);
