@@ -376,6 +376,7 @@ await check("opencode: the config hook registers ideafy from the manifest's laun
   const hooks = await ocPlugin.server({ directory: work }, {}, ocEnv());
   const cfg = { mcp: { other: { type: "local", command: ["x"] } } };
   await hooks.config(cfg);
+  expect(cfg.skills?.paths?.length === 1 && cfg.skills.paths[0].endsWith("/skills"), `skills folder: ${JSON.stringify(cfg.skills)}`);
   const manifest = JSON.parse(readFileSync(join(pluginRoot, ".opencode-plugin", "plugin.json"), "utf8"));
   const line = manifest.mcpServers.ideafy;
   expect(cfg.mcp.other && cfg.mcp.ideafy?.type === "local" && cfg.mcp.ideafy.enabled === true, `mcp ${JSON.stringify(cfg.mcp)}`);
@@ -499,10 +500,12 @@ function ocV2Ctx(agents = []) {
   const servers = {};
   const queue = [];
   let listed = 0;
+  const skills = { "product-narrative": { id: "product-narrative", content: "the user's own" } };
   let wake = () => {};
   return {
     hooks,
     servers,
+    skills,
     listed: () => listed,
     emit: (type, data) => { queue.push({ type, data }); wake(); },
     ctx: {
@@ -512,6 +515,9 @@ function ocV2Ctx(agents = []) {
       mcp: {
         transform: async (fn) => fn({ set: (name, config) => (servers[name] = config) }),
         list: async () => ({ data: [{ name: "ideafy", status: { status: (listed += 1) < 3 ? "pending" : "connected" } }] }),
+      },
+      skill: {
+        transform: async (fn) => fn({ get: (id) => skills[id], add: (skill) => (skills[skill.id] = skill) }),
       },
       event: {
         async *subscribe({ types, signal }) {
@@ -534,6 +540,8 @@ await check("opencode V2: MCP entry, policy in the instructions, refused edit", 
   answers = { "/api/hook-context": POLICY, "/api/pre-edit-check": DENIAL };
   const prompt = { sessionID: "ses_v2", messageID: "msg_1", prompt: { text: "hello", files: [] }, delivery: "steer" };
   await v2.hooks.prompt(prompt);
+  expect(v2.skills["ideafy-workflow"]?.description?.startsWith("Use Ideafy"), "ideafy-workflow was not registered");
+  expect(v2.skills["product-narrative"].content === "the user's own", "the user's own skill was replaced");
   expect(v2.listed() === 3, `the first turn did not wait for the board tools (${v2.listed()} looks)`);
   expect(prompt.prompt.text === "hello", "the user's own text was changed");
   const call = { sessionID: "ses_v2", system: [] };

@@ -16,13 +16,14 @@
 // keeps OpenCode from exiting. The app frees a closed session's card by the
 // process id every report carries.
 
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createIdeafy, V2_EVENT_TYPES } from "./core.js";
 
 const PLUGIN_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MANIFEST = join(PLUGIN_ROOT, ".opencode-plugin", "plugin.json");
+const SKILLS = join(PLUGIN_ROOT, "skills");
 const MCP_NAME = "ideafy";
 /** How long after the start a first prompt may wait for the board tools (OpenCode 2). */
 const TOOLS_WAIT_MS = 10_000;
@@ -41,6 +42,22 @@ export function mcpEntry(manifestPath = MANIFEST, root = PLUGIN_ROOT) {
     command: [server.command, ...(server.args ?? []).map((arg) => (isAbsolute(arg) ? arg : resolve(arg)))],
     enabled: true,
   };
+}
+
+/** Ideafy's skills, as OpenCode 2's plugin API takes them. */
+function skillEntries(root = SKILLS) {
+  const entries = [];
+  for (const id of readdirSync(root)) {
+    try {
+      const path = join(root, id, "SKILL.md");
+      const [, head, content] = readFileSync(path, "utf8").match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
+      const description = head.match(/^description:\s*(.+)$/m)?.[1].trim();
+      entries.push({ id, name: id, description, path, content: content.trim() });
+    } catch {
+      /* not a skill folder */
+    }
+  }
+  return entries;
 }
 
 /** An id OpenCode sorts after the message's own parts ("prt_" + time + random). */
@@ -68,6 +85,8 @@ async function server(input = {}, _options, env = process.env) {
   const ideafy = createIdeafy({ directory: input.directory || input.worktree, env });
   return {
     async config(cfg) {
+      const paths = cfg.skills?.paths ?? [];
+      if (!paths.includes(SKILLS)) cfg.skills = { ...cfg.skills, paths: [...paths, SKILLS] };
       try {
         const entry = mcpEntry();
         if (!entry) return;
@@ -138,6 +157,15 @@ async function setup(ctx, env = process.env, argv = process.argv) {
       if (entry) editor.set(MCP_NAME, { type: entry.type, command: entry.command, codemode: false });
     } catch {
       /* no manifest: OpenCode runs without the Ideafy tools */
+    }
+  });
+
+  await ctx.skill.transform((editor) => {
+    try {
+      // A skill of the same name that the user keeps themselves wins.
+      for (const skill of skillEntries()) if (!editor.get(skill.id)) editor.add(skill);
+    } catch {
+      /* no skills folder: the tools and the policy still work */
     }
   });
 

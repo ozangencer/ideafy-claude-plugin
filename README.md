@@ -263,6 +263,8 @@ own section below, measured on 2.6.7 the same way.
   command: ["sh", "<plugin>/mcp/launch.sh"], enabled: true }` from the
   manifest's launch line. It shows up in `opencode mcp list` (the target's
   `installCheck` relies on that).
+- **Skills.** The `config` hook adds the plugin's `skills/` folder to
+  `cfg.skills.paths` (both skills listed by `/skill` on 1.19.6).
 - **Policy.** `chat.message(input, output)` with
   `input = { sessionID, messageID, agent, model }`; the module pushes the
   policy as a `synthetic: true` text part with a `prt_` id onto
@@ -299,6 +301,8 @@ own section below, measured on 2.6.7 the same way.
 - **MCP.** `ctx.mcp.transform((editor) => editor.set(name, config))`.
   `codemode: false`, or the tools hide behind one `execute` tool; with it they
   are `ideafy_<tool>` as in V1.
+- **Skills.** `ctx.skill.transform((editor) => editor.add(…))`, one entry per
+  `SKILL.md`; a skill of the same name the user keeps is left alone.
 - **Policy.** `session.hook("prompt")` gets `{ sessionID, messageID, prompt: {
   text, files }, delivery }`: no agent (read with `ctx.session.get`), and what
   it returns is ignored. The policy goes into `system` in
