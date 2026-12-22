@@ -287,6 +287,14 @@ await check("agy: the policy is printed on a turn's first call", async () => {
   expect(activity?.query.provider === "antigravity" && activity.query.event === "PreInvocation" && /^\d*$/.test(activity.query.pid ?? ""), `session-activity query ${JSON.stringify(activity?.query)}`);
 });
 
+await check("agy: a terminal opened from a card names it, with nothing but id characters", async () => {
+  answers = { "/api/hook-context": AGY_POLICY };
+  await runAgy(invocation(0), { IDEAFY_CARD_ID: "card-1&x=$(id)" });
+  expect(sent("/api/hook-context")[0]?.query.card_hint === "card-1xid", `hook-context query ${JSON.stringify(sent("/api/hook-context")[0]?.query)}`);
+  const activity = await waitFor("/api/session-activity");
+  expect(activity?.query.card === "card-1xid", `session-activity query ${JSON.stringify(activity?.query)}`);
+});
+
 await check("agy: run from the plugin folder with no PLUGIN_ROOT, the script is found by cwd", async () => {
   answers = { "/api/hook-context": AGY_POLICY };
   const out = await runAgy(invocation(0), {}, pluginRoot);

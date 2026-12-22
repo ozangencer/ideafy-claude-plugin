@@ -50,6 +50,9 @@ workspace=$(printf '%s' "$body" \
   | sed 's/^.*"\([^"]*\)"$/\1/')
 [ -n "$workspace" ] || workspace=$PWD
 
+# The card a terminal was opened from, when Ideafy opened it.
+card=$(printf %s "${IDEAFY_CARD_ID:-}" | tr -cd 'A-Za-z0-9_-')
+
 # The agy process, so a closed terminal frees its card at once: the first
 # ancestor that is not a shell, at most 3 levels above this script's parent.
 agy_pid() {
@@ -72,7 +75,7 @@ report() {
 }
 
 # Taken before anything goes to the background, while the ancestors still run.
-activity_query="provider=antigravity&event=${event}&pid=$(agy_pid)"
+activity_query="provider=antigravity&event=${event}&card=${card}&pid=$(agy_pid)"
 
 report_in_background() {
   [ "$APP_RUN" = "1" ] && return 0
@@ -101,7 +104,7 @@ case "$event" in
   PreInvocation)
     [ "$APP_RUN" = "1" ] && { printf '{}\n'; exit 0; }
     rc=0
-    policy=$(printf '%s' "$body" | ideafy_post "/api/hook-context?provider=antigravity&event=${event}") || rc=$?
+    policy=$(printf '%s' "$body" | ideafy_post "/api/hook-context?provider=antigravity&event=${event}&card_hint=${card}") || rc=$?
     if [ "$rc" -eq 0 ] && [ -n "$policy" ]; then
       printf '%s\n' "$policy"
     elif [ "$rc" -eq 1 ] && first_invocation && tracked_and_not_work; then
