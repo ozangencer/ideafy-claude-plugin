@@ -3233,8 +3233,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path23) {
-      let input = path23;
+    function removeDotSegments(path25) {
+      let input = path25;
       const output = [];
       let nextSlash = -1;
       let len = 0;
@@ -3433,8 +3433,8 @@ var require_schemes = __commonJS({
         wsComponent.secure = void 0;
       }
       if (wsComponent.resourceName) {
-        const [path23, query] = wsComponent.resourceName.split("?");
-        wsComponent.path = path23 && path23 !== "/" ? path23 : void 0;
+        const [path25, query] = wsComponent.resourceName.split("?");
+        wsComponent.path = path25 && path25 !== "/" ? path25 : void 0;
         wsComponent.query = query;
         wsComponent.resourceName = void 0;
       }
@@ -13505,27 +13505,27 @@ var require_util2 = __commonJS({
       };
     }
     var normalize3 = lruMemoize(function normalize4(aPath) {
-      var path23 = aPath;
+      var path25 = aPath;
       var url2 = urlParse(aPath);
       if (url2) {
         if (!url2.path) {
           return aPath;
         }
-        path23 = url2.path;
+        path25 = url2.path;
       }
-      var isAbsolute3 = exports.isAbsolute(path23);
+      var isAbsolute3 = exports.isAbsolute(path25);
       var parts = [];
       var start = 0;
       var i = 0;
       while (true) {
         start = i;
-        i = path23.indexOf("/", start);
+        i = path25.indexOf("/", start);
         if (i === -1) {
-          parts.push(path23.slice(start));
+          parts.push(path25.slice(start));
           break;
         } else {
-          parts.push(path23.slice(start, i));
-          while (i < path23.length && path23[i] === "/") {
+          parts.push(path25.slice(start, i));
+          while (i < path25.length && path25[i] === "/") {
             i++;
           }
         }
@@ -13546,18 +13546,18 @@ var require_util2 = __commonJS({
           }
         }
       }
-      path23 = parts.join("/");
-      if (path23 === "") {
-        path23 = isAbsolute3 ? "/" : ".";
+      path25 = parts.join("/");
+      if (path25 === "") {
+        path25 = isAbsolute3 ? "/" : ".";
       }
       if (url2) {
-        url2.path = path23;
+        url2.path = path25;
         return urlGenerate(url2);
       }
-      return path23;
+      return path25;
     });
     exports.normalize = normalize3;
-    function join14(aRoot, aPath) {
+    function join15(aRoot, aPath) {
       if (aRoot === "") {
         aRoot = ".";
       }
@@ -13589,7 +13589,7 @@ var require_util2 = __commonJS({
       }
       return joined;
     }
-    exports.join = join14;
+    exports.join = join15;
     exports.isAbsolute = function(aPath) {
       return aPath.charAt(0) === "/" || urlRegexp.test(aPath);
     };
@@ -13803,7 +13803,7 @@ var require_util2 = __commonJS({
             parsed.path = parsed.path.substring(0, index + 1);
           }
         }
-        sourceURL = join14(urlGenerate(parsed), sourceURL);
+        sourceURL = join15(urlGenerate(parsed), sourceURL);
       }
       return normalize3(sourceURL);
     }
@@ -15532,14 +15532,14 @@ var require_source_map = __commonJS({
 var require_previous_map = __commonJS({
   "../node_modules/sanitize-html/node_modules/postcss/lib/previous-map.js"(exports, module) {
     "use strict";
-    var { existsSync: existsSync20, readFileSync: readFileSync14, realpathSync: realpathSync7 } = __require("fs");
-    var { dirname: dirname4, isAbsolute: isAbsolute3, join: join14, relative: relative3, sep: sep5 } = __require("path");
+    var { existsSync: existsSync21, readFileSync: readFileSync14, realpathSync: realpathSync7 } = __require("fs");
+    var { dirname: dirname4, isAbsolute: isAbsolute3, join: join15, relative: relative3, sep: sep5 } = __require("path");
     var { SourceMapConsumer, SourceMapGenerator } = require_source_map();
-    function realPath(path23) {
+    function realPath(path25) {
       try {
-        return realpathSync7(path23);
+        return realpathSync7(path25);
       } catch {
-        return path23;
+        return path25;
       }
     }
     function fromBase64(str2) {
@@ -15602,19 +15602,19 @@ var require_previous_map = __commonJS({
           this.annotation = this.getAnnotationURL(css.substring(start, end));
         }
       }
-      loadFile(path23, cssFile, trusted) {
+      loadFile(path25, cssFile, trusted) {
         if (!trusted && !this.unsafeMap) {
-          if (!/\.map$/i.test(path23)) return void 0;
+          if (!/\.map$/i.test(path25)) return void 0;
           if (!cssFile) return void 0;
-          let rel = relative3(realPath(dirname4(cssFile)), realPath(path23));
+          let rel = relative3(realPath(dirname4(cssFile)), realPath(path25));
           if (rel === ".." || rel.startsWith(".." + sep5) || isAbsolute3(rel)) {
             return void 0;
           }
         }
-        this.root = dirname4(path23);
-        if (existsSync20(path23)) {
-          this.mapFile = path23;
-          return readFileSync14(path23, "utf-8").toString().trim();
+        this.root = dirname4(path25);
+        if (existsSync21(path25)) {
+          this.mapFile = path25;
+          return readFileSync14(path25, "utf-8").toString().trim();
         }
       }
       loadMap(file2, prev) {
@@ -15648,7 +15648,7 @@ var require_previous_map = __commonJS({
           return this.decodeInline(this.annotation);
         } else if (this.annotation) {
           let map2 = this.annotation;
-          if (file2) map2 = join14(dirname4(file2), map2);
+          if (file2) map2 = join15(dirname4(file2), map2);
           let unknown2 = this.loadFile(map2, file2, false);
           if (unknown2) {
             try {
@@ -16412,9 +16412,9 @@ var require_map_generator = __commonJS({
         if (typeof this.mapOpts.annotation === "string") {
           from = dirname4(resolve9(from, this.mapOpts.annotation));
         }
-        let path23 = relative3(from, file2);
-        this.memoizedPaths.set(file2, path23);
-        return path23;
+        let path25 = relative3(from, file2);
+        this.memoizedPaths.set(file2, path25);
+        return path25;
       }
       previous() {
         if (!this.previousMaps) {
@@ -16469,12 +16469,12 @@ var require_map_generator = __commonJS({
           return window.btoa(unescape(encodeURIComponent(str2)));
         }
       }
-      toFileUrl(path23) {
-        let cached4 = this.memoizedFileURLs.get(path23);
+      toFileUrl(path25) {
+        let cached4 = this.memoizedFileURLs.get(path25);
         if (cached4) return cached4;
         if (pathToFileURL) {
-          let fileURL = pathToFileURL(path23).toString();
-          this.memoizedFileURLs.set(path23, fileURL);
+          let fileURL = pathToFileURL(path25).toString();
+          this.memoizedFileURLs.set(path25, fileURL);
           return fileURL;
         } else {
           throw new Error(
@@ -16482,14 +16482,14 @@ var require_map_generator = __commonJS({
           );
         }
       }
-      toUrl(path23) {
-        let cached4 = this.memoizedURLs.get(path23);
+      toUrl(path25) {
+        let cached4 = this.memoizedURLs.get(path25);
         if (cached4) return cached4;
         if (sep5 === "\\") {
-          path23 = path23.replace(/\\/g, "/");
+          path25 = path25.replace(/\\/g, "/");
         }
-        let url2 = encodeURI(path23).replace(/[#?]/g, encodeURIComponent);
-        this.memoizedURLs.set(path23, url2);
+        let url2 = encodeURI(path25).replace(/[#?]/g, encodeURIComponent);
+        this.memoizedURLs.set(path25, url2);
         return url2;
       }
     };
@@ -20153,8 +20153,8 @@ function getErrorMap() {
 
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path23, errorMaps, issueData } = params;
-  const fullPath = [...path23, ...issueData.path || []];
+  const { data, path: path25, errorMaps, issueData } = params;
+  const fullPath = [...path25, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -20269,11 +20269,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path23, key2) {
+  constructor(parent, value, path25, key2) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path23;
+    this._path = path25;
     this._key = key2;
   }
   get path() {
@@ -23917,10 +23917,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path23) {
-  if (!path23)
+function getElementAtPath(obj, path25) {
+  if (!path25)
     return obj;
-  return path23.reduce((acc, key2) => acc?.[key2], obj);
+  return path25.reduce((acc, key2) => acc?.[key2], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -24303,11 +24303,11 @@ function aborted(x2, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path23, issues) {
+function prefixIssues(path25, issues) {
   return issues.map((iss) => {
     var _a2;
     (_a2 = iss).path ?? (_a2.path = []);
-    iss.path.unshift(path23);
+    iss.path.unshift(path25);
     return iss;
   });
 }
@@ -33840,9 +33840,9 @@ function loadSqlite() {
     );
   }
 }
-function openDatabase(path23) {
+function openDatabase(path25) {
   const { DatabaseSync } = loadSqlite();
-  const db2 = new DatabaseSync(path23);
+  const db2 = new DatabaseSync(path25);
   db2.exec("PRAGMA journal_mode = WAL");
   db2.exec("PRAGMA foreign_keys = ON");
   db2.exec("PRAGMA busy_timeout = 5000");
@@ -33851,7 +33851,7 @@ function openDatabase(path23) {
 
 // index.ts
 import { resolve as resolve8, relative as relative2, isAbsolute as isAbsolute2, sep as sep4 } from "path";
-import { homedir as homedir9 } from "os";
+import { homedir as homedir10 } from "os";
 import { mkdirSync as mkdirSync10 } from "fs";
 
 // node_modules/uuid/dist/esm/stringify.js
@@ -37998,6 +37998,7 @@ __export(test_report_exports, {
   TEST_REPORT_VIDEO_NAME: () => TEST_REPORT_VIDEO_NAME,
   buildTestReportRun: () => buildTestReportRun,
   countByStatus: () => countByStatus,
+  evidenceShots: () => evidenceShots,
   extractTestReportFence: () => extractTestReportFence,
   formatVideoTime: () => formatVideoTime,
   hasPlayableVideo: () => hasPlayableVideo,
@@ -38273,7 +38274,8 @@ var collect = {
     Merged: "Merged",
     "Ready for Merge into chain": "Ready for Merge into chain",
     "Can go into chain": "Can go into chain",
-    "Not ready for chain": "Not ready for chain"
+    "Not ready for chain": "Not ready for chain",
+    "In the chain": "In the chain"
   },
   whereWithdrawn: "Withdrawn",
   whereCompleted: "Completed",
@@ -38814,7 +38816,8 @@ var collect2 = {
     Merged: "Merge edildi",
     "Ready for Merge into chain": "Zincire al\u0131nmaya haz\u0131r",
     "Can go into chain": "Zincire al\u0131nabilir",
-    "Not ready for chain": "Zincire haz\u0131r de\u011Fil"
+    "Not ready for chain": "Zincire haz\u0131r de\u011Fil",
+    "In the chain": "Zincirde"
   },
   whereWithdrawn: "Withdrawn",
   whereCompleted: "Completed",
@@ -39181,10 +39184,10 @@ function normalizeCodeStamp(value) {
   const commit = typeof record2.commit === "string" && SHA.test(record2.commit) ? record2.commit : null;
   const dirty = (Array.isArray(record2.dirty) ? record2.dirty : []).map((entry) => {
     if (!entry || typeof entry !== "object") return null;
-    const path23 = str(entry.path, 500);
-    if (!path23) return null;
+    const path25 = str(entry.path, 500);
+    if (!path25) return null;
     const blob = entry.blob;
-    return { path: path23, blob: typeof blob === "string" && SHA.test(blob) ? blob : null };
+    return { path: path25, blob: typeof blob === "string" && SHA.test(blob) ? blob : null };
   }).filter((entry) => entry !== null).slice(0, 50);
   const total = typeof record2.dirtyTotal === "number" && Number.isFinite(record2.dirtyTotal) ? Math.floor(record2.dirtyTotal) : 0;
   if (!commit && dirty.length === 0) return void 0;
@@ -39581,6 +39584,33 @@ function latestItemResults(runs, checklistHtml) {
   });
   return results;
 }
+function evidenceShots(runs, checklistHtml) {
+  const newestVisual = runs.find((run2) => run2.evidence === "visual");
+  const order = new Map(extractTaskItems(checklistHtml).map((entry, index) => [entry.normalized, index]));
+  const newest = /* @__PURE__ */ new Map();
+  const taken = /* @__PURE__ */ new Map();
+  for (const run2 of runs) {
+    for (const item of run2.items) {
+      const listed = checklistKey(item.item, checklistHtml);
+      if (listed === null && run2 !== newestVisual) continue;
+      const key2 = listed ?? `unlisted:${item.item}`;
+      if (!newest.has(key2)) newest.set(key2, item);
+      if (run2.evidence !== "visual" || item.artifacts.length === 0 || taken.has(key2)) continue;
+      if (item.status === "failed" && newest.get(key2).status !== "failed") continue;
+      taken.set(key2, {
+        at: listed === null ? order.size : order.get(listed) ?? order.size,
+        shots: item.artifacts.map((artifact) => ({ run: run2, item, artifact }))
+      });
+    }
+  }
+  const seen = /* @__PURE__ */ new Set();
+  return [...taken.values()].sort((a, b2) => a.at - b2.at).flatMap((entry) => entry.shots).filter(({ run: run2, artifact }) => {
+    const file2 = `${run2.id}/${artifact.file}`;
+    if (seen.has(file2)) return false;
+    seen.add(file2);
+    return true;
+  });
+}
 function latestResultFor(results, text5) {
   const keys = [...results.keys()];
   const index = closestTaskText(text5, keys);
@@ -39801,7 +39831,7 @@ function runCodeCaveat(change, runNumber) {
     return words.stalePassCaveat(change.files.length, runNumber);
   }
   if (change.uncommitted.length > 0) {
-    const names = change.uncommitted.map((path23) => path23.split("/").pop() ?? path23);
+    const names = change.uncommitted.map((path25) => path25.split("/").pop() ?? path25);
     const shown = names.slice(0, 3).join(", ");
     return words.uncommittedCaveat(`${shown}${names.length > 3 ? ` +${names.length - 3}` : ""}`);
   }
@@ -39926,7 +39956,7 @@ function cardTestReportState(allRuns, checklistHtml, asOf = 0, codeChanges, opts
   }
   const headlineNote = ready.ok && problems.length > 0 ? words.failingTicked(problems.length) : null;
   return {
-    headline: merged2 ? "Merged" : opts?.intoChain ? CHAIN_HEADLINE[chainChildReadiness(html3, runs).state] : ready.ok ? "Ready to merge" : "Not ready to merge",
+    headline: merged2 ? "Merged" : opts?.inChain ? "In the chain" : opts?.intoChain ? CHAIN_HEADLINE[chainChildReadiness(html3, runs).state] : ready.ok ? "Ready to merge" : "Not ready to merge",
     merged: merged2,
     ready,
     left,
@@ -40802,9 +40832,7 @@ function phaseProposalSummary(proposal) {
   let head;
   if (counts.chains === 0) head = `${plural2(counts.cards, "card")}, each on its own.`;
   else {
-    head = `${plural2(counts.cards, "card")} in ${plural2(counts.chains, "chain")}`;
-    if (counts.singles) head += ` and ${counts.singles} single ${counts.singles === 1 ? "card" : "cards"}`;
-    head += ".";
+    head = counts.singles ? `${plural2(counts.cards, "card")}: ${counts.cards - counts.singles} in ${plural2(counts.chains, "chain")}, ${counts.singles} on ${counts.singles === 1 ? "its" : "their"} own.` : `${plural2(counts.cards, "card")} in ${plural2(counts.chains, "chain")}.`;
   }
   if (counts.chains > 0 && counts.singles > 0 && counts.startNow > 0) {
     const rest = counts.cards - counts.startNow;
@@ -41114,8 +41142,8 @@ function extractPlanFiles(solutionHtml) {
   const section2 = text5.match(/Files to Modify\s*\n([\s\S]*?)(?:\n(?:Implementation Steps|Edge Cases|Dependencies)\b|$)/i);
   return section2 ? pathTokens(section2[1]) : [];
 }
-function normalizePath(path23) {
-  return path23.trim().replace(/^\.\//, "").replace(/\/+$/, "");
+function normalizePath(path25) {
+  return path25.trim().replace(/^\.\//, "").replace(/\/+$/, "");
 }
 function pathsOverlap(a, b2) {
   const globRoot = (p) => /\/\*+$/.test(p) ? p.replace(/\/\*+$/, "/") : null;
@@ -41139,18 +41167,20 @@ function countPlanSteps(solutionHtml) {
   const after = solutionHtml.slice(heading.index + heading[0].length);
   const next = /<h[12][^>]*>/i.exec(after);
   const body = next ? after.slice(0, next.index) : after;
-  const ol = /<ol\b[^>]*>([\s\S]*?)<\/ol>/i.exec(body);
-  if (ol) {
-    let depth2 = 0;
-    let count = 0;
-    for (const tag of ol[1].matchAll(/<(\/?)(ul|ol|li)\b[^>]*>/gi)) {
-      const closing = tag[1] === "/";
-      if (tag[2].toLowerCase() === "li") {
-        if (!closing && depth2 === 0) count++;
-      } else depth2 += closing ? -1 : 1;
+  let count = 0;
+  const lists = [];
+  for (const [, slash, name, attrs] of body.matchAll(/<(\/?)(ul|ol|li)\b([^>]*)>/gi)) {
+    const tag = name.toLowerCase();
+    if (tag === "li") {
+      if (!slash && lists[lists.length - 1]) count++;
+    } else if (slash) {
+      lists.pop();
+    } else {
+      const start = Number(/\bstart="(\d+)"/i.exec(attrs)?.[1] ?? 0);
+      lists.push(tag === "ol" && (count === 0 ? lists.length === 0 : start === count + 1));
     }
-    if (count > 0) return count;
   }
+  if (count > 0) return count;
   const h3 = body.match(/<h3\b/gi)?.length ?? 0;
   if (h3 > 0) return h3;
   const paragraphs = [...body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map((m2) => htmlToText(m2[1])).filter((text5) => text5 && !/^(files|dosyalar)\s*:/i.test(text5));
@@ -41159,7 +41189,7 @@ function countPlanSteps(solutionHtml) {
 }
 var GENERATED = [/^drizzle\/meta\//, /(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb)$/];
 var isGenerated = (file2) => GENERATED.some((pattern) => pattern.test(file2));
-var dunderless = (path23) => normalizePath(path23).replace(/(^|\/)__([^/]+)__(?=\/|$)/g, "$1$2");
+var dunderless = (path25) => normalizePath(path25).replace(/(^|\/)__([^/]+)__(?=\/|$)/g, "$1$2");
 function comparePlanFiles(planned, touched) {
   const plan = Array.from(new Set(planned.map(normalizePath).filter(Boolean)));
   const branch = Array.from(new Set(touched.map(normalizePath).filter(Boolean)));
@@ -41168,7 +41198,7 @@ function comparePlanFiles(planned, touched) {
   const waiting = [];
   for (const file2 of plan) {
     const key2 = dunderless(file2);
-    const hits = branch.filter((path23) => pathsOverlap(key2, dunderless(path23)));
+    const hits = branch.filter((path25) => pathsOverlap(key2, dunderless(path25)));
     if (hits.length === 0) {
       waiting.push({ path: file2, state: "planned" });
       continue;
@@ -41176,7 +41206,7 @@ function comparePlanFiles(planned, touched) {
     hits.forEach((hit) => used.add(hit));
     done.push({ path: file2.includes("*") ? file2 : hits[0], state: "touched" });
   }
-  const outside = branch.filter((path23) => !used.has(path23) && !isGenerated(path23)).map((path23) => ({ path: path23, state: "outside" }));
+  const outside = branch.filter((path25) => !used.has(path25) && !isGenerated(path25)).map((path25) => ({ path: path25, state: "outside" }));
   return [...done, ...waiting, ...outside];
 }
 
@@ -41700,6 +41730,7 @@ __export(card_ops_exports, {
   planDecisionUndo: () => planDecisionUndo,
   planDriftFor: () => planDriftFor,
   planDriftLine: () => planDriftLine,
+  planFilesOnBranch: () => planFilesOnBranch,
   projectFolderHasCode: () => projectFolderHasCode,
   projectIdOfCard: () => projectIdOfCard,
   queueDisplayId: () => queueDisplayId,
@@ -41965,9 +41996,9 @@ function waitPath(db2, from, to) {
   while (queue.length > 0) {
     const current2 = queue.shift();
     if (current2 === to) {
-      const path23 = [];
-      for (let step = current2; step !== null; step = previous.get(step) ?? null) path23.unshift(step);
-      return path23;
+      const path25 = [];
+      for (let step = current2; step !== null; step = previous.get(step) ?? null) path25.unshift(step);
+      return path25;
     }
     for (const { next } of allRows(
       db2,
@@ -41989,9 +42020,9 @@ function linkOne(db2, cardId, entry, now) {
   if (predecessor.id === cardId) {
     throw new CardDependencyError("self", `${label(card)} cannot wait on itself.`);
   }
-  const path23 = waitPath(db2, predecessor.id, cardId);
-  if (path23) {
-    const names = path23.map((id) => {
+  const path25 = waitPath(db2, predecessor.id, cardId);
+  if (path25) {
+    const names = path25.map((id) => {
       const row = cardRow(db2, id);
       return row ? label(row) : id;
     });
@@ -43137,12 +43168,17 @@ __export(workspace_exports, {
 // ../lib/git/branch-name.ts
 var branch_name_exports = {};
 __export(branch_name_exports, {
+  asciiLetters: () => asciiLetters,
   freeFixBranchName: () => freeFixBranchName,
   generateBranchName: () => generateBranchName,
   slugify: () => slugify2
 });
+var SPELLED = { \u0131: "i", \u0130: "i", \u00DF: "ss", \u00F8: "o", \u00D8: "o", \u00E6: "ae", \u00C6: "ae", \u0142: "l", \u0141: "l" };
+function asciiLetters(text5) {
+  return text5.replace(/[ıİßøØæÆłŁ]/g, (ch) => SPELLED[ch]).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
 function slugify2(text5) {
-  return text5.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").substring(0, 50);
+  return asciiLetters(text5).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").substring(0, 50);
 }
 function generateBranchName(idPrefix, taskNumber, title) {
   const slug = slugify2(title);
@@ -43741,12 +43777,15 @@ function restoreParked(db2, entries, now) {
 
 // ../lib/autonomous-run/browser-prereqs.ts
 import { readdirSync, statSync as statSync3 } from "fs";
-import path7 from "path";
+import path8 from "path";
 
 // ../lib/platform/base-provider.ts
-import { join as join4 } from "path";
+import { join as join5 } from "path";
 
 // ../lib/child-env.ts
+import { existsSync as existsSync2 } from "fs";
+import * as os from "os";
+import * as path from "path";
 var USER_ENV_NAMES = ["HOME", "PATH", "USER", "LANG", "LC_ALL", "SHELL", "TMPDIR"];
 var IDEAFY_PASSED = /* @__PURE__ */ new Set([
   "IDEAFY_USER_DATA",
@@ -43775,12 +43814,25 @@ function shellPathState() {
 function shellPath() {
   return shellPathState().path;
 }
+var VERIFY_NO_NODE_ENV = "IDEAFY_VERIFY_NO_NODE";
+function verifyNodeRoot(env = process.env) {
+  return env.IDEAFY_CARD_FOLDERS_ROOT?.trim() && env[VERIFY_NO_NODE_ENV] || null;
+}
+function managedNodeRoot() {
+  return verifyNodeRoot() ?? path.join(process.env.HOME || os.homedir(), ".ideafy", "node");
+}
+function managedNodeBin() {
+  const bin = path.join(managedNodeRoot(), "current", "bin");
+  return existsSync2(path.join(bin, "node")) ? bin : null;
+}
 function joinPaths(...values) {
   return [...new Set(values.flatMap((value) => value ? value.split(":") : []).filter(Boolean))].join(":");
 }
 function withShellPath(installDirs, existingPath) {
   const fromShell = shellPath();
-  return fromShell ? joinPaths(fromShell, ...installDirs, existingPath) : [...installDirs, existingPath].join(":");
+  const known = fromShell ? joinPaths(fromShell, ...installDirs, existingPath) : [...installDirs, existingPath].join(":");
+  const node = managedNodeBin();
+  return node ? `${known}:${node}` : known;
 }
 function childEnv(env = process.env) {
   const packaged = env.IDEAFY_PACKAGED === "1";
@@ -43797,7 +43849,7 @@ function childEnv(env = process.env) {
 
 // ../lib/find-on-path.ts
 import { accessSync, constants, statSync } from "fs";
-import * as path from "path";
+import * as path2 from "path";
 function isExecutableFile(p) {
   try {
     if (!statSync(p).isFile()) return false;
@@ -43813,7 +43865,7 @@ function findOnPath(binary, pathValue, platform = process.platform) {
   for (const dir of pathValue.split(delimiter)) {
     if (!dir) continue;
     for (const name of names) {
-      const candidate = path.join(dir, name);
+      const candidate = path2.join(dir, name);
       if (isExecutableFile(candidate)) return candidate;
     }
   }
@@ -43822,12 +43874,12 @@ function findOnPath(binary, pathValue, platform = process.platform) {
 
 // ../lib/git/no-tools-env.ts
 import * as fs2 from "fs";
-import * as path4 from "path";
+import * as path5 from "path";
 
 // ../lib/paths.ts
-import path2 from "node:path";
+import path3 from "node:path";
 import fs from "node:fs";
-import os from "node:os";
+import os2 from "node:os";
 function appResourcesRoot() {
   return process.env.IDEAFY_APP_RESOURCES ?? process.env.IDEAFY_ROOT ?? process.cwd();
 }
@@ -43837,8 +43889,8 @@ function resolveUserDataDir() {
     fs.mkdirSync(fromEnv, { recursive: true });
     return fromEnv;
   }
-  const defaultDir = path2.join(
-    os.homedir(),
+  const defaultDir = path3.join(
+    os2.homedir(),
     "Library",
     "Application Support",
     "ideafy"
@@ -43873,9 +43925,9 @@ __export(tools_exports, {
   verifyHidesGit: () => verifyHidesGit
 });
 import { execFile, execFileSync } from "child_process";
-import { accessSync as accessSync2, constants as constants2, existsSync as existsSync2, statSync as statSync2 } from "fs";
-import * as os2 from "os";
-import * as path3 from "path";
+import { accessSync as accessSync2, constants as constants2, existsSync as existsSync3, statSync as statSync2 } from "fs";
+import * as os3 from "os";
+import * as path4 from "path";
 var GIT_TOOLS_MISSING_CODE = "GIT_TOOLS_MISSING";
 var GIT_TOOLS_MISSING_MESSAGE = "Apple's developer tools are not installed. Press Install in Settings \u2192 Version history.";
 var GIT_TOOLS_MISSING_MCP_MESSAGE = "Apple's developer tools are not installed. Open Ideafy and press Install under Version history.";
@@ -43890,7 +43942,7 @@ function gitToolsMessage(state, audience = processAudience) {
 }
 var NO_TOOLS_DIR_NAME = "no-developer-tools";
 function dropNoToolsDeveloperDir(env = process.env) {
-  if (env.DEVELOPER_DIR && path3.basename(env.DEVELOPER_DIR) === NO_TOOLS_DIR_NAME) delete env.DEVELOPER_DIR;
+  if (env.DEVELOPER_DIR && path4.basename(env.DEVELOPER_DIR) === NO_TOOLS_DIR_NAME) delete env.DEVELOPER_DIR;
 }
 dropNoToolsDeveloperDir();
 var GitToolsMissingError = class extends Error {
@@ -43927,8 +43979,8 @@ function runQuiet(file2, args) {
   }
 }
 function widenedPath(env = process.env) {
-  const home = env.HOME || env.USERPROFILE || os2.homedir();
-  return withShellPath([path3.join(home, ".local", "bin"), "/usr/local/bin", "/opt/homebrew/bin"], env.PATH || "");
+  const home = env.HOME || env.USERPROFILE || os3.homedir();
+  return withShellPath([path4.join(home, ".local", "bin"), "/usr/local/bin", "/opt/homebrew/bin"], env.PATH || "");
 }
 function defaultGitToolsDeps() {
   return {
@@ -43936,7 +43988,7 @@ function defaultGitToolsDeps() {
     pathValue: widenedPath(),
     run: runQuiet,
     isExecutable: isExecutableFile2,
-    exists: existsSync2
+    exists: existsSync3
   };
 }
 function findGit(deps, skipStub) {
@@ -43944,9 +43996,9 @@ function findGit(deps, skipStub) {
   const names = deps.platform === "win32" ? ["git.exe", "git.cmd", "git"] : ["git"];
   for (const dir of deps.pathValue.split(delimiter)) {
     if (!dir) continue;
-    if (skipStub && path3.resolve(dir) === "/usr/bin") continue;
+    if (skipStub && path4.resolve(dir) === "/usr/bin") continue;
     for (const name of names) {
-      const candidate = path3.join(dir, name);
+      const candidate = path4.join(dir, name);
       if (deps.isExecutable(candidate)) return candidate;
     }
   }
@@ -43964,7 +44016,7 @@ function detectGitTools(deps = defaultGitToolsDeps()) {
     if (!installerRunning(deps)) return "missing";
     return deps.exists(INSTALL_IN_PROGRESS_FILE) ? "installing" : "waiting";
   }
-  const realGit = path3.join(devDir, "usr", "bin", "git");
+  const realGit = path4.join(devDir, "usr", "bin", "git");
   if (deps.isExecutable(realGit) && deps.run(realGit, ["--version"]) !== null) return "ready";
   return "broken";
 }
@@ -44060,8 +44112,8 @@ exit 127
 `;
 }
 function ensureNoToolsDir(state, root) {
-  const dir = path4.join(root, NO_TOOLS_DIR_NAME);
-  const file2 = path4.join(dir, "usr", "bin", "xcrun");
+  const dir = path5.join(root, NO_TOOLS_DIR_NAME);
+  const file2 = path5.join(dir, "usr", "bin", "xcrun");
   const script = xcrunScript(state);
   let current2 = null;
   try {
@@ -44069,7 +44121,7 @@ function ensureNoToolsDir(state, root) {
   } catch {
   }
   if (current2 !== script) {
-    fs2.mkdirSync(path4.dirname(file2), { recursive: true });
+    fs2.mkdirSync(path5.dirname(file2), { recursive: true });
     const temp = `${file2}.${process.pid}`;
     fs2.writeFileSync(temp, script, { mode: 493 });
     fs2.renameSync(temp, file2);
@@ -44094,7 +44146,7 @@ var MAX_OUTPUT2 = 1024 * 1024;
 function runPath() {
   const home = process.env.HOME || process.env.USERPROFILE || "";
   return withShellPath(
-    [join4(home, ".local", "bin"), join4(home, ".claude", "bin"), "/usr/local/bin", "/opt/homebrew/bin"],
+    [join5(home, ".local", "bin"), join5(home, ".claude", "bin"), "/usr/local/bin", "/opt/homebrew/bin"],
     process.env.PATH || ""
   );
 }
@@ -44113,16 +44165,32 @@ function buildEnv() {
 
 // ../lib/electron-exec-file.ts
 import * as fs3 from "fs";
-import * as path5 from "path";
+import * as path6 from "path";
 var ELECTRON_EXEC_FILENAME = "electron-exec";
 var PLAYWRIGHT_MCP_ENTRY_FILENAME = "playwright-mcp-entry";
 function readPathFile(dir, filename) {
   try {
-    return fs3.readFileSync(path5.join(dir, filename), "utf8").split("\n")[0].trim() || null;
+    return fs3.readFileSync(path6.join(dir, filename), "utf8").split("\n")[0].trim() || null;
   } catch {
     return null;
   }
 }
+
+// ../lib/platform/mcp-tool-names.ts
+var IDEAFY_MCP_SERVER = "ideafy";
+var AGY_RUN_PLUGIN = "ideafy-run";
+function agyRunServer(name) {
+  return `${AGY_RUN_PLUGIN}_${name}`;
+}
+var CLAUDE_TOOL_REFERENCE = new RegExp(`mcp__${IDEAFY_MCP_SERVER}__([a-z_]+)`, "g");
+var CROSS_PROVIDER_NOTE = `
+
+## A note on the tool names above
+
+They belong to the \`${IDEAFY_MCP_SERVER}\` MCP server. Your CLI may register them under a prefixed name \u2014 \`${IDEAFY_MCP_SERVER}_get_card\`, \`${IDEAFY_MCP_SERVER}__get_card\`, \`${IDEAFY_MCP_SERVER}.get_card\` \u2014 so match on the tool's own name and call whatever spelling is actually registered. If no such tool is available at all, say so plainly instead of guessing at the card's contents.`;
+var AGY_PLAYWRIGHT_NOTE = `
+
+The browser tools named \`mcp__playwright__*\` above belong to the MCP server \`${agyRunServer("playwright")}\`. Call them with \`call_mcp_tool\`: ServerName \`${agyRunServer("playwright")}\`, ToolName without the prefix, for example \`browser_navigate\`.`;
 
 // ../lib/run-video/clicks.ts
 var CLICK_LOG_FILE = "clicks.jsonl";
@@ -44173,14 +44241,17 @@ function parseClickLog(text5, startedAtMs, tab = 0) {
   return clicks.sort((a, b2) => a.at - b2.at);
 }
 
+// ../lib/autonomous-run/browser-video.ts
+var AGY_BROWSER_SERVER = agyRunServer("playwright");
+
 // ../lib/userdata-sandbox.ts
 var CARD_FOLDERS_ENV2 = "IDEAFY_CARD_FOLDERS_ROOT";
 var UNOWNED_GRACE_MS = 10 * 6e4;
 
 // ../lib/preview-browser.ts
 import * as fs4 from "fs";
-import * as os3 from "os";
-import * as path6 from "path";
+import * as os4 from "os";
+import * as path7 from "path";
 var PREVIEW_BROWSERS = [
   { id: "chrome", name: "Google Chrome", shortName: "Chrome", bundleId: "com.google.Chrome", app: "Google Chrome.app", binary: "Google Chrome" },
   { id: "safari", name: "Safari", shortName: "Safari", bundleId: "com.apple.Safari", app: "Safari.app" },
@@ -44192,15 +44263,15 @@ var PREVIEW_BROWSERS = [
 function appFolders() {
   return [
     "/Applications",
-    path6.join(os3.homedir(), "Applications"),
+    path7.join(os4.homedir(), "Applications"),
     "/System/Applications",
     "/System/Volumes/Preboot/Cryptexes/App/System/Applications"
   ];
 }
 function installedBrowserExecutable(browser, exists = fs4.existsSync, platform = process.platform) {
   if (platform !== "darwin" || !browser.binary) return null;
-  const folder = appFolders().find((dir) => exists(path6.join(dir, browser.app)));
-  return folder ? path6.join(folder, browser.app, "Contents", "MacOS", browser.binary) : null;
+  const folder = appFolders().find((dir) => exists(path7.join(dir, browser.app)));
+  return folder ? path7.join(folder, browser.app, "Contents", "MacOS", browser.binary) : null;
 }
 
 // ../lib/autonomous-run/browser-prereqs.ts
@@ -44230,7 +44301,7 @@ function playwrightMcpLaunch(input = {}) {
     if (own) return own;
   }
   const resourcesRoot = input.resourcesRoot ?? appResourcesRoot();
-  const localEntry = path7.join(resourcesRoot, "node_modules", "@playwright", "mcp", "cli.js");
+  const localEntry = path8.join(resourcesRoot, "node_modules", "@playwright", "mcp", "cli.js");
   if (exists(localEntry)) return { kind: "local", command: "node", args: [localEntry] };
   const userDataDir = input.userDataDir === void 0 ? defaultUserDataDir() : input.userDataDir;
   if (userDataDir) {
@@ -44251,11 +44322,11 @@ function chromeCandidates(platform = process.platform, env = process.env) {
   const home = env.HOME || env.USERPROFILE || "";
   if (platform === "darwin") {
     const app = "Google Chrome.app/Contents/MacOS/Google Chrome";
-    return [path7.join("/Applications", app), ...home ? [path7.join(home, "Applications", app)] : []];
+    return [path8.join("/Applications", app), ...home ? [path8.join(home, "Applications", app)] : []];
   }
   if (platform === "win32") {
-    const exe = path7.win32.join("Google", "Chrome", "Application", "chrome.exe");
-    return [env.LOCALAPPDATA, env.PROGRAMFILES, env["PROGRAMFILES(X86)"]].filter((root) => Boolean(root)).map((root) => path7.win32.join(root, exe));
+    const exe = path8.win32.join("Google", "Chrome", "Application", "chrome.exe");
+    return [env.LOCALAPPDATA, env.PROGRAMFILES, env["PROGRAMFILES(X86)"]].filter((root) => Boolean(root)).map((root) => path8.win32.join(root, exe));
   }
   return ["/opt/google/chrome/chrome"];
 }
@@ -44316,7 +44387,7 @@ function gitToolsRefusal(projectMode, audience) {
 
 // ../lib/run-target.ts
 import * as fs5 from "fs";
-import * as path8 from "path";
+import * as path9 from "path";
 
 // ../lib/preview-url.ts
 var DEFAULT_PREVIEW_URL = "http://localhost:{port}";
@@ -44344,7 +44415,7 @@ function readdirSafe(dir) {
   }
 }
 function readPackageJson(projectPath) {
-  const pkgPath = path8.join(projectPath, "package.json");
+  const pkgPath = path9.join(projectPath, "package.json");
   if (!fs5.existsSync(pkgPath)) return null;
   try {
     const pkg = JSON.parse(fs5.readFileSync(pkgPath, "utf-8"));
@@ -44368,7 +44439,7 @@ function packageRunMode(pkg) {
 }
 function isStaticSite(projectPath) {
   if (!projectPath) return false;
-  if (!fs5.existsSync(path8.join(projectPath, "index.html"))) return false;
+  if (!fs5.existsSync(path9.join(projectPath, "index.html"))) return false;
   const pkg = readPackageJson(projectPath);
   return !pkg || packageRunMode(pkg) === null;
 }
@@ -44391,7 +44462,7 @@ function runDetectionFolder(projectPath, worktreePath) {
   if (detectRunMode(projectPath) !== "none") return projectPath;
   return detectRunMode(worktreePath) !== "none" ? worktreePath : projectPath;
 }
-var WORKTREES_SUBDIR = path8.join(".worktrees", "kanban");
+var WORKTREES_SUBDIR = path9.join(".worktrees", "kanban");
 var STATIC_PREVIEW_ENTRY_ENV = "IDEAFY_STATIC_PREVIEW_ENTRY";
 function quoted(value) {
   return `"${value}"`;
@@ -44402,14 +44473,39 @@ function staticPreviewCommand(env = process.env, resourcesRoot = env.IDEAFY_APP_
   if (env.IDEAFY_PACKAGED === "1" && electronExec && bundledEntry) {
     return `/usr/bin/env ELECTRON_RUN_AS_NODE=1 ${quoted(electronExec)} ${quoted(bundledEntry)} --port {port}`;
   }
-  return `node ${quoted(path8.join(resourcesRoot, "scripts", "static-preview-server.mjs"))} --port {port}`;
+  return `node ${quoted(path9.join(resourcesRoot, "scripts", "static-preview-server.mjs"))} --port {port}`;
 }
 var DEFAULT_COMMANDS = {
-  server: "npm run dev -- -p {port}",
   app: "npm run dev",
   xcode: null,
   none: null
 };
+var LONG_PORT_TOOLS = /* @__PURE__ */ new Set([
+  "vite",
+  "astro",
+  "nuxt",
+  "nuxi",
+  "gatsby",
+  "ng",
+  "remix",
+  "react-router",
+  "vinxi",
+  "webpack",
+  "webpack-dev-server"
+]);
+var ENV_PORT_TOOLS = /* @__PURE__ */ new Set(["nest", "react-scripts"]);
+function scriptTool(script) {
+  const last = script.split(/&&|\|\||;/).pop() ?? "";
+  const words = tokenizeCommand(last).filter((word) => !/^[A-Z_][A-Z0-9_]*=/i.test(word) && !["cross-env", "npx"].includes(word));
+  return words[0] ? path9.posix.basename(words[0]) : null;
+}
+function serverCommand(projectPath) {
+  const scripts = readPackageJson(projectPath)?.scripts ?? {};
+  const name = !scripts.dev && scripts.start ? "start" : "dev";
+  const tool = scriptTool(scripts[name] ?? "");
+  if (tool && ENV_PORT_TOOLS.has(tool)) return `npm run ${name}`;
+  return `npm run ${name} -- ${tool && LONG_PORT_TOOLS.has(tool) ? "--port" : "-p"} {port}`;
+}
 function isRunMode(value) {
   return typeof value === "string" && RUN_MODES.includes(value);
 }
@@ -44424,7 +44520,7 @@ function resolveRunTarget(input) {
     return { mode, command: command2, needsPort: false, previewUrl: null, oneShot: true };
   }
   const isServer = mode === "server";
-  const defaultCommand = isServer && isStaticSite(inspected) ? staticPreviewCommand() : DEFAULT_COMMANDS[mode];
+  const defaultCommand = mode !== "server" ? DEFAULT_COMMANDS[mode] : isStaticSite(inspected) ? staticPreviewCommand() : serverCommand(inspected);
   const command = input.runCommand?.trim() || defaultCommand;
   return {
     mode,
@@ -44440,6 +44536,36 @@ function knownNoWebPreview(input) {
   const target2 = resolveRunTarget(input);
   if (target2.mode === "none") return isRunMode(input.runMode);
   return !(target2.mode === "server" && !!target2.previewUrl && !!target2.command);
+}
+function tokenizeCommand(command) {
+  const tokens = [];
+  let current2 = "";
+  let quote = null;
+  let started = false;
+  for (const char of command) {
+    if (quote) {
+      if (char === quote) quote = null;
+      else current2 += char;
+      continue;
+    }
+    if (char === '"' || char === "'") {
+      quote = char;
+      started = true;
+      continue;
+    }
+    if (/\s/.test(char)) {
+      if (started) {
+        tokens.push(current2);
+        current2 = "";
+        started = false;
+      }
+      continue;
+    }
+    current2 += char;
+    started = true;
+  }
+  if (started) tokens.push(current2);
+  return tokens;
 }
 
 // ../lib/card-ops/web-preview.ts
@@ -44467,50 +44593,6 @@ function cardHasWebPreview(db2, cardId) {
   }
 }
 
-// ../lib/platform/legacy-platform.ts
-var KNOWN_AI_PLATFORMS = ["claude", "antigravity", "codex", "opencode"];
-var RETIRED_GEMINI_PLATFORM = "gemini";
-function isKnownAiPlatform(value) {
-  return typeof value === "string" && KNOWN_AI_PLATFORMS.includes(value);
-}
-function normalizeCardPlatform(value) {
-  return isKnownAiPlatform(value) ? value : null;
-}
-function normalizeGlobalPlatform(value) {
-  if (value === RETIRED_GEMINI_PLATFORM) return "antigravity";
-  return isKnownAiPlatform(value) ? value : "claude";
-}
-
-// ../lib/visual-verify-support.ts
-var VISUAL_VERIFY_PLATFORMS = ["claude", "codex", "opencode"];
-function platformSupportsVisualVerify(platform) {
-  return VISUAL_VERIFY_PLATFORMS.includes(platform ?? "claude");
-}
-
-// ../lib/card-ops/card-platform.ts
-var PLATFORM_NAMES = {
-  claude: "Claude Code",
-  codex: "Codex",
-  opencode: "OpenCode",
-  antigravity: "Antigravity"
-};
-function cardPlatform(db2, cardId) {
-  try {
-    const card = getRow(db2, `SELECT ai_platform AS aiPlatform FROM cards WHERE id = ?`, cardId);
-    const pinned = normalizeCardPlatform(card?.aiPlatform);
-    if (pinned) return pinned;
-    const setting = getRow(db2, `SELECT value FROM settings WHERE key = 'ai_platform'`);
-    return normalizeGlobalPlatform(setting?.value);
-  } catch {
-    return "claude";
-  }
-}
-function decidesPlatformRefusal(db2, cardId) {
-  const platform = cardPlatform(db2, cardId);
-  if (platformSupportsVisualVerify(platform)) return null;
-  return `${PLATFORM_NAMES[platform]} cannot add a browser to a single run; pick Claude Code, Codex or OpenCode for this card`;
-}
-
 // ../lib/git/head.ts
 var head_exports = {};
 __export(head_exports, {
@@ -44521,8 +44603,8 @@ __export(head_exports, {
   mergeProbe: () => mergeProbe
 });
 import { execFileSync as execFileSync2 } from "child_process";
-import { existsSync as existsSync6, statSync as statSync4 } from "fs";
-import { join as join8 } from "path";
+import { existsSync as existsSync7, statSync as statSync4 } from "fs";
+import { join as join9 } from "path";
 
 // ../lib/git/core.ts
 var core_exports3 = {};
@@ -44594,10 +44676,10 @@ function codeStamp(cwd) {
   if (status === null) return commit ? { commit, dirty: [], dirtyTotal: 0 } : null;
   const paths = [...new Set(parsePorcelainPaths(status))];
   const listed = paths.slice(0, MAX_STAMP_FILES);
-  const present5 = listed.filter((path23) => {
+  const present5 = listed.filter((path25) => {
     try {
-      const full = join8(cwd, path23);
-      return existsSync6(full) && statSync4(full).isFile();
+      const full = join9(cwd, path25);
+      return existsSync7(full) && statSync4(full).isFile();
     } catch {
       return false;
     }
@@ -44606,12 +44688,12 @@ function codeStamp(cwd) {
   if (present5.length > 0) {
     const out = run(cwd, ["hash-object", "--", ...present5]);
     const lines2 = out ? out.split("\n") : [];
-    if (lines2.length === present5.length) present5.forEach((path23, index) => hashes.set(path23, lines2[index].trim()));
+    if (lines2.length === present5.length) present5.forEach((path25, index) => hashes.set(path25, lines2[index].trim()));
   }
   if (!commit && listed.length === 0) return null;
   return {
     commit,
-    dirty: listed.map((path23) => ({ path: path23, blob: hashes.get(path23) ?? null })),
+    dirty: listed.map((path25) => ({ path: path25, blob: hashes.get(path25) ?? null })),
     dirtyTotal: paths.length
   };
 }
@@ -44636,8 +44718,8 @@ function mergeProbe(cwd, ours, theirs) {
 }
 
 // ../lib/card-ops/integration-branch.ts
-import { existsSync as existsSync9, mkdirSync as mkdirSync3 } from "fs";
-import { join as join10 } from "path";
+import { existsSync as existsSync10, mkdirSync as mkdirSync3 } from "fs";
+import { join as join11 } from "path";
 
 // ../lib/git/repo.ts
 var repo_exports = {};
@@ -44653,7 +44735,7 @@ __export(repo_exports, {
   isGitRepo: () => isGitRepo,
   worktreeHasUncommittedChanges: () => worktreeHasUncommittedChanges
 });
-import { existsSync as existsSync7 } from "fs";
+import { existsSync as existsSync8 } from "fs";
 async function isGitRepo(projectPath) {
   try {
     await git(projectPath, "rev-parse", "--git-dir");
@@ -44718,7 +44800,7 @@ async function getBranchStatus(projectPath, branchName) {
   }
 }
 async function worktreeHasUncommittedChanges(worktreePath) {
-  if (!existsSync7(worktreePath)) return false;
+  if (!existsSync8(worktreePath)) return false;
   try {
     const { stdout } = await git(worktreePath, "status", "--porcelain", "-uno");
     return stdout.trim().length > 0;
@@ -44785,7 +44867,7 @@ async function fetchRemote(projectPath) {
   }
 }
 async function getUnpushedStatus(projectPath, options = {}) {
-  if (!existsSync7(projectPath) || !await isGitRepo(projectPath)) return UNSUPPORTED;
+  if (!existsSync8(projectPath) || !await isGitRepo(projectPath)) return UNSUPPORTED;
   try {
     const { stdout: remotes } = await git(projectPath, "remote");
     if (!remotes.trim()) return UNSUPPORTED;
@@ -44864,22 +44946,22 @@ __export(worktree_exports, {
   squashMergeFromWorktree: () => squashMergeFromWorktree,
   worktreeExists: () => worktreeExists
 });
-import { existsSync as existsSync8, mkdirSync as mkdirSync2, realpathSync } from "fs";
-import path9, { join as join9 } from "path";
+import { existsSync as existsSync9, mkdirSync as mkdirSync2, realpathSync } from "fs";
+import path10, { join as join10 } from "path";
 
 // ../lib/verify-copy.ts
 var VERIFY_COPY_ROOT_ENV = "IDEAFY_VERIFY_COPY_ROOT";
-function trimSlashes(path23) {
-  return path23.length > 1 ? path23.replace(/[\\/]+$/, "") : path23;
+function trimSlashes(path25) {
+  return path25.length > 1 ? path25.replace(/[\\/]+$/, "") : path25;
 }
 function verifyCopyRoot(env = process.env) {
   const root = env[VERIFY_COPY_ROOT_ENV]?.trim();
   return root ? trimSlashes(root) : null;
 }
-function isForeignToCopy(path23, env = process.env) {
+function isForeignToCopy(path25, env = process.env) {
   const root = verifyCopyRoot(env);
   if (!root) return false;
-  const target2 = trimSlashes(path23);
+  const target2 = trimSlashes(path25);
   return !(target2 === root || target2.startsWith(`${root}/`) || target2.startsWith(`${root}\\`));
 }
 function copyLiveBranchRefusal(branch, where) {
@@ -44889,15 +44971,15 @@ function copyLiveBranchRefusal(branch, where) {
 
 // ../lib/git/worktree.ts
 function getWorktreeBaseDir(projectPath) {
-  return join9(projectPath, ".worktrees", "kanban");
+  return join10(projectPath, ".worktrees", "kanban");
 }
 function getWorktreePath(projectPath, branchName) {
   const branchPart = branchName.startsWith("kanban/") ? branchName.slice(7) : branchName;
-  return join9(getWorktreeBaseDir(projectPath), branchPart);
+  return join10(getWorktreeBaseDir(projectPath), branchPart);
 }
 async function worktreeExists(projectPath, worktreePath) {
   try {
-    if (!existsSync8(worktreePath)) {
+    if (!existsSync9(worktreePath)) {
       return false;
     }
     const { stdout } = await git(projectPath, "worktree", "list", "--porcelain");
@@ -44945,7 +45027,7 @@ async function createWorktree(projectPath, branchName, baseBranch) {
   const worktreePath = getWorktreePath(projectPath, branchName);
   const baseDir = getWorktreeBaseDir(projectPath);
   try {
-    if (!existsSync8(baseDir)) {
+    if (!existsSync9(baseDir)) {
       mkdirSync2(baseDir, { recursive: true });
       console.log(`[Git Worktree] Created base directory: ${baseDir}`);
     }
@@ -45005,13 +45087,13 @@ function isCwdInsideWorktree(worktreePath, cwd = process.cwd()) {
     try {
       return realpathSync(p);
     } catch {
-      return path9.resolve(p);
+      return path10.resolve(p);
     }
   };
   const here = resolve9(cwd);
   const wt = resolve9(worktreePath);
   if (here === wt) return true;
-  return here.startsWith(wt + path9.sep);
+  return here.startsWith(wt + path10.sep);
 }
 async function pruneWorktrees(projectPath, log = silent) {
   try {
@@ -45109,7 +45191,7 @@ async function findCardBranch(projectPath, idPrefix, taskNumber) {
   if (names.size !== 1) return null;
   const [branchName] = names;
   const worktree = (await listWorktrees(projectPath)).find(
-    (w2) => w2.branch === branchName && !w2.isPrunable && !w2.foreign && existsSync8(w2.path)
+    (w2) => w2.branch === branchName && !w2.isPrunable && !w2.foreign && existsSync9(w2.path)
   );
   return { branchName, worktreePath: worktree?.path ?? null };
 }
@@ -45315,7 +45397,7 @@ function cardIntegrationGroup(db2, cardId) {
   return group?.integrationBranch && !group.mergedCommit ? group : null;
 }
 function integrationWorktreePath(projectPath, branch) {
-  return join10(getWorktreeBaseDir(projectPath), "..", branch);
+  return join11(getWorktreeBaseDir(projectPath), "..", branch);
 }
 async function checkedOutAt(projectPath, branch) {
   const holders = (await listWorktrees(projectPath)).filter((wt) => wt.branch === branch);
@@ -45338,8 +45420,8 @@ async function ensureIntegrationBranch(db2, groupId, opts = {}) {
       return { kind: "failed", error: copyLiveBranchRefusal(branch, "ref"), liveBranch: true };
     }
     const worktreePath = integrationWorktreePath(workingDir, branch);
-    const parent = join10(worktreePath, "..");
-    if (!existsSync9(parent)) mkdirSync3(parent, { recursive: true });
+    const parent = join11(worktreePath, "..");
+    if (!existsSync10(parent)) mkdirSync3(parent, { recursive: true });
     let created = false;
     if (await branchExists(workingDir, branch)) {
       await git(workingDir, "worktree", "add", worktreePath, branch);
@@ -45411,7 +45493,7 @@ async function syncChainIntoParent(db2, cardId, opts) {
   if (!group?.integrationBranch || !isChainParent(db2, cardId, group.id)) return { kind: "upToDate", chainBranch: null };
   const chainBranch = group.integrationBranch;
   const { worktreePath, branchName } = opts;
-  if (!worktreePath || !branchName || !existsSync9(worktreePath)) return { kind: "upToDate", chainBranch };
+  if (!worktreePath || !branchName || !existsSync10(worktreePath)) return { kind: "upToDate", chainBranch };
   try {
     if (!gitRead(worktreePath, ["rev-parse", "--verify", "--quiet", `refs/heads/${chainBranch}`])) {
       log(`[Chain] ${chainBranch} not found; chain tip not merged into the parent ${branchName}`);
@@ -45461,10 +45543,10 @@ function defaultBranchOf(repo) {
   return gitRead(repo, ["rev-parse", "--verify", "--quiet", "refs/heads/main"]) ? "main" : "master";
 }
 function chainWorktreeOf(repo, branch) {
-  let path23 = null;
+  let path25 = null;
   for (const line of (gitRead(repo, ["worktree", "list", "--porcelain"]) ?? "").split("\n")) {
-    if (line.startsWith("worktree ")) path23 = line.slice("worktree ".length);
-    else if (line === `branch refs/heads/${branch}` && path23) return path23;
+    if (line.startsWith("worktree ")) path25 = line.slice("worktree ".length);
+    else if (line === `branch refs/heads/${branch}` && path25) return path25;
   }
   return integrationWorktreePath(repo, branch);
 }
@@ -46024,7 +46106,8 @@ var IDEAFY_AUTHOR = { actor: "ideafy" };
 var YOU_AUTHOR = { actor: "you" };
 
 // ../lib/card-ops/branch-files.ts
-import { existsSync as existsSync10 } from "fs";
+import { existsSync as existsSync11 } from "fs";
+import path11 from "path";
 function defaultBranchName(repo) {
   const remote = gitRead(repo, ["symbolic-ref", "refs/remotes/origin/HEAD"]);
   if (remote) return remote.replace("refs/remotes/origin/", "").replace("refs/heads/", "");
@@ -46035,7 +46118,7 @@ function listChangedFiles(repoPath, opts) {
   const base = opts.baseRef || defaultBranchName(repoPath);
   const renames = opts.noRenames ? ["--no-renames"] : [];
   if (opts.worktreePath) {
-    if (!existsSync10(opts.worktreePath)) return [];
+    if (!existsSync11(opts.worktreePath)) return [];
     const mergeBase = gitRead(opts.worktreePath, ["merge-base", base, "HEAD"]);
     if (!mergeBase) return [];
     const stdout = gitRead(opts.worktreePath, ["diff", "--name-only", ...renames, mergeBase]);
@@ -46059,7 +46142,7 @@ function cached3(key2, read) {
 }
 function touchedFiles(db2, cardId, row, repo) {
   const base = chainTipFor(db2, cardId, repo)?.ref ?? defaultBranchName(repo);
-  if (row.worktreeStatus === "active" && row.worktreePath && existsSync10(row.worktreePath)) {
+  if (row.worktreeStatus === "active" && row.worktreePath && existsSync11(row.worktreePath)) {
     const head = currentHead(row.worktreePath);
     const found = cached3(`${row.worktreePath}\0${base}\0${head}`, () => {
       const changed = listChangedFiles(repo, { worktreePath: row.worktreePath, baseRef: base, noRenames: true });
@@ -46095,17 +46178,41 @@ function touchedFiles(db2, cardId, row, repo) {
     return files.length ? { source: "commits", ref: base, files } : null;
   });
 }
+function planFilesOnBranch(db2, cardId) {
+  try {
+    const row = branchRow(db2, cardId);
+    const planned = extractPlanFiles(row?.plan ?? "").map(normalizePath).filter((file2) => !file2.startsWith("/") && !file2.includes("*"));
+    const repo = row?.projectFolder || row?.cardFolder;
+    if (!row || !repo || planned.length === 0) return [];
+    const found = /* @__PURE__ */ new Set();
+    const worktree = row.worktreeStatus === "active" ? row.worktreePath : null;
+    if (worktree) {
+      for (const file2 of planned) if (existsSync11(path11.join(worktree, file2))) found.add(file2);
+    }
+    for (const ref of [row.branch, chainTipFor(db2, cardId, repo)?.ref]) {
+      if (!ref || found.size === planned.length) continue;
+      const listed = gitRead(repo, ["ls-tree", "-r", "--name-only", "-z", `refs/heads/${ref}`, "--", ...planned]);
+      for (const file2 of listed?.split("\0") ?? []) if (file2) found.add(file2);
+    }
+    return planned.filter((file2) => found.has(file2));
+  } catch {
+    return [];
+  }
+}
+function branchRow(db2, cardId) {
+  return getRow(
+    db2,
+    `SELECT c.solution_summary AS plan, c.git_worktree_path AS worktreePath,
+            c.git_worktree_status AS worktreeStatus, c.git_branch_name AS branch,
+            c.task_number AS taskNumber, p.id_prefix AS idPrefix,
+            p.folder_path AS projectFolder, c.project_folder AS cardFolder
+     FROM cards c LEFT JOIN projects p ON p.id = c.project_id WHERE c.id = ?`,
+    cardId
+  ) ?? void 0;
+}
 function planBranchFilesFor(db2, cardId) {
   try {
-    const row = getRow(
-      db2,
-      `SELECT c.solution_summary AS plan, c.git_worktree_path AS worktreePath,
-              c.git_worktree_status AS worktreeStatus, c.git_branch_name AS branch,
-              c.task_number AS taskNumber, p.id_prefix AS idPrefix,
-              p.folder_path AS projectFolder, c.project_folder AS cardFolder
-       FROM cards c LEFT JOIN projects p ON p.id = c.project_id WHERE c.id = ?`,
-      cardId
-    );
+    const row = branchRow(db2, cardId);
     if (!row) return null;
     const planned = extractPlanFiles(row.plan ?? "");
     if (planned.length === 0) return null;
@@ -46323,7 +46430,7 @@ var MAX_RUN_COMMITS = 5;
 function blobsAt(repo, ref, paths) {
   const out = gitRead(repo, ["ls-tree", "-r", ref, "--", ...paths]);
   if (out === null) return null;
-  const blobs = new Map(paths.map((path23) => [path23, null]));
+  const blobs = new Map(paths.map((path25) => [path25, null]));
   for (const line of out.split("\n")) {
     const match = /^\d+ blob ([0-9a-f]{40})\t(.+)$/.exec(line);
     if (match) blobs.set(match[2], match[1]);
@@ -46503,8 +46610,8 @@ __export(card_attachments_exports, {
   storeImageIn: () => storeImageIn
 });
 import { createHash } from "crypto";
-import { copyFileSync as copyFileSync2, existsSync as existsSync12, mkdirSync as mkdirSync5, readFileSync as readFileSync6, renameSync as renameSync3, writeFileSync as writeFileSync4 } from "fs";
-import path11 from "path";
+import { copyFileSync as copyFileSync2, existsSync as existsSync13, mkdirSync as mkdirSync5, readFileSync as readFileSync6, renameSync as renameSync3, writeFileSync as writeFileSync4 } from "fs";
+import path13 from "path";
 
 // ../lib/artifact-links.ts
 var artifact_links_exports = {};
@@ -46521,9 +46628,9 @@ __export(artifact_links_exports, {
   persistArtifacts: () => persistArtifacts,
   persistCardArtifacts: () => persistCardArtifacts
 });
-import { copyFileSync, existsSync as existsSync11, mkdirSync as mkdirSync4, readFileSync as readFileSync5, realpathSync as realpathSync2, statSync as statSync5, writeFileSync as writeFileSync3 } from "fs";
-import { homedir as homedir3, tmpdir } from "os";
-import path10 from "path";
+import { copyFileSync, existsSync as existsSync12, mkdirSync as mkdirSync4, readFileSync as readFileSync5, realpathSync as realpathSync2, statSync as statSync5, writeFileSync as writeFileSync3 } from "fs";
+import { homedir as homedir4, tmpdir } from "os";
+import path12 from "path";
 
 // ../lib/artifact-fence.ts
 var ARTIFACT_FENCE_MAX_BYTES = 512 * 1024;
@@ -46730,19 +46837,19 @@ var CARD_FOLDERS_ROOT_ENV = "IDEAFY_CARD_FOLDERS_ROOT";
 function cardFoldersRoot(homeDir) {
   if (homeDir === void 0) {
     const fromEnv = process.env[CARD_FOLDERS_ROOT_ENV]?.trim();
-    if (fromEnv) return path10.resolve(fromEnv);
+    if (fromEnv) return path12.resolve(fromEnv);
   }
-  return path10.join(homeDir ?? homedir3(), ".ideafy", "images");
+  return path12.join(homeDir ?? homedir4(), ".ideafy", "images");
 }
 function cardArtifactDir(cardId, homeDir) {
   if (!isSafeCardId(cardId)) throw new Error(`Unsafe card id: ${JSON.stringify(String(cardId)).slice(0, 80)}`);
   const root = cardFoldersRoot(homeDir);
-  const dir = path10.join(root, cardId);
-  if (path10.dirname(dir) !== root) throw new Error("Card folder escapes the cards root");
+  const dir = path12.join(root, cardId);
+  if (path12.dirname(dir) !== root) throw new Error("Card folder escapes the cards root");
   return dir;
 }
 function isInside(child, parent) {
-  return child === parent || child.startsWith(parent + path10.sep);
+  return child === parent || child.startsWith(parent + path12.sep);
 }
 function sameContents(a, b2) {
   const sa = statSync5(a);
@@ -46751,11 +46858,11 @@ function sameContents(a, b2) {
   return readFileSync5(a).equals(readFileSync5(b2));
 }
 function destinationFor(base, dir, isSame) {
-  const ext = path10.extname(base);
+  const ext = path12.extname(base);
   const stem = ext ? base.slice(0, -ext.length) : base;
   for (let n = 1; ; n++) {
-    const candidate = path10.join(dir, n === 1 ? base : `${stem}-${n}${ext}`);
-    if (!existsSync11(candidate)) return candidate;
+    const candidate = path12.join(dir, n === 1 ? base : `${stem}-${n}${ext}`);
+    if (!existsSync12(candidate)) return candidate;
     if (isSame(candidate)) return candidate;
   }
 }
@@ -46769,7 +46876,7 @@ function saveArtifactFences(text5, cardDir) {
   const links = [];
   const fences = extractArtifactFences(text5).filter((fence) => fence.closed);
   if (fences.length === 0) return { text: text5, links };
-  const scratchDir = path10.join(cardDir, SCRATCH_DIR);
+  const scratchDir = path12.join(cardDir, SCRATCH_DIR);
   let out = "";
   let cursor = 0;
   for (const fence of fences) {
@@ -46786,8 +46893,8 @@ function saveArtifactFences(text5, cardDir) {
     try {
       mkdirSync4(scratchDir, { recursive: true });
       const target2 = destinationFor(fence.filename, scratchDir, (candidate) => sameBytes(candidate, contents));
-      if (!existsSync11(target2)) writeFileSync3(target2, contents);
-      const link = `[${path10.basename(target2)}](${pathToFileUrl(target2)})`;
+      if (!existsSync12(target2)) writeFileSync3(target2, contents);
+      const link = `[${path12.basename(target2)}](${pathToFileUrl(target2)})`;
       links.push({ start: out.length, end: out.length + link.length });
       out += link;
     } catch (error2) {
@@ -46890,7 +46997,7 @@ function persistArtifactLinks(html3, cardDir, sources = {}) {
     const source = fileUrlToPath(rawHref.replace(/&amp;/g, "&"));
     if (!source) return anchor;
     const real = realOf(source);
-    if (isInside(real ?? path10.resolve(source), realCardDir)) return anchor;
+    if (isInside(real ?? path12.resolve(source), realCardDir)) return anchor;
     if (!isSensitivePath(source) && !(real && isSensitivePath(real))) return anchor;
     return `<code>${escapeText2(source)}</code>`;
   });
@@ -46908,7 +47015,7 @@ function persistArtifactLinks(html3, cardDir, sources = {}) {
     if (!roots.some((root) => isInside(realSource, root))) return match;
     const inCard = isInside(realSource, realCardDir);
     if (!inCard && (isSensitivePath(source) || isSensitivePath(realSource))) return match;
-    if (inCard && !isInside(realSource, path10.join(realCardDir, SCRATCH_DIR))) {
+    if (inCard && !isInside(realSource, path12.join(realCardDir, SCRATCH_DIR))) {
       return match;
     }
     try {
@@ -46916,7 +47023,7 @@ function persistArtifactLinks(html3, cardDir, sources = {}) {
       const page = isCanvasFile(name) ? standaloneCanvasHtml(readFileSync5(realSource, "utf8")) : null;
       const bytes = page === null ? null : Buffer.from(page, "utf8");
       const target2 = bytes ? destinationFor(standaloneCanvasName(name), realCardDir, (candidate) => sameBytes(candidate, bytes)) : destinationFor(name, realCardDir, (candidate) => sameContents(realSource, candidate));
-      if (!existsSync11(target2)) {
+      if (!existsSync12(target2)) {
         if (bytes) writeFileSync3(target2, bytes);
         else copyFileSync(realSource, target2);
       }
@@ -46945,18 +47052,18 @@ function isAttachmentName(name) {
   return FILE_NAME.test(name);
 }
 function attachmentContentType(name) {
-  const ext = path11.extname(name).slice(1);
+  const ext = path13.extname(name).slice(1);
   return MIME[ext] ?? "application/octet-stream";
 }
 function attachmentUrl(cardId, file2) {
   return `/api/cards/${cardId}/attachments/${file2}`;
 }
 function attachmentDir(cardId, homeDir) {
-  return path11.join(cardArtifactDir(cardId, homeDir), ATTACHMENTS_DIR);
+  return path13.join(cardArtifactDir(cardId, homeDir), ATTACHMENTS_DIR);
 }
 function attachmentPath(cardId, file2, homeDir) {
   if (!CARD_ID2.test(cardId) || !isAttachmentName(file2)) return null;
-  return path11.join(attachmentDir(cardId, homeDir), file2);
+  return path13.join(attachmentDir(cardId, homeDir), file2);
 }
 function sniff(bytes) {
   if (bytes.length >= 8 && bytes.readUInt32BE(0) === 2303741511) return "png";
@@ -46971,8 +47078,8 @@ function storeImageIn(dir, bytes) {
   const ext = sniff(bytes);
   if (!ext) return null;
   const file2 = `${createHash("sha256").update(bytes).digest("hex")}.${ext}`;
-  const target2 = path11.join(dir, file2);
-  if (!existsSync12(target2)) {
+  const target2 = path13.join(dir, file2);
+  if (!existsSync13(target2)) {
     mkdirSync5(dir, { recursive: true });
     const partial2 = `${target2}.${process.pid}.partial`;
     writeFileSync4(partial2, bytes);
@@ -47005,9 +47112,9 @@ function adoptForeign(cardId, url2, ownerId, file2, homeDir) {
   const target2 = attachmentPath(cardId, file2, homeDir);
   if (!source || !target2) return url2;
   try {
-    if (!existsSync12(target2)) {
-      if (!existsSync12(source)) return url2;
-      mkdirSync5(path11.dirname(target2), { recursive: true });
+    if (!existsSync13(target2)) {
+      if (!existsSync13(source)) return url2;
+      mkdirSync5(path13.dirname(target2), { recursive: true });
       copyFileSync2(source, target2);
     }
     return attachmentUrl(cardId, file2);
@@ -47050,7 +47157,7 @@ function attachmentRefs(html3, homeDir) {
     if (seen.has(key2)) continue;
     seen.add(key2);
     const p = attachmentPath(cardId, file2, homeDir);
-    if (p && existsSync12(p)) refs2.push({ cardId, file: file2, path: p });
+    if (p && existsSync13(p)) refs2.push({ cardId, file: file2, path: p });
   }
   return refs2;
 }
@@ -47904,8 +48011,6 @@ function startAutopilot(db2, cardId, opts = {}) {
           return { ok: false, reason: "ineligible", message: `Cannot send ${displayId} to Autopilot: the database has no autopilot_mode column yet \u2014 open the Ideafy app once so it migrates` };
         }
         const needsBrowser = !toReady && cardHasWebPreview(db2, cardId);
-        const platformRefusal = needsBrowser ? decidesPlatformRefusal(db2, cardId) : null;
-        if (platformRefusal) return { ok: false, reason: "ineligible", message: `Cannot send ${displayId} to Autopilot: ${platformRefusal}` };
         const browser = needsBrowser ? (opts.browserCheck ?? browserPrereqs)() : null;
         if (browser && !browser.ok) return { ok: false, reason: "ineligible", message: `Cannot send ${displayId} to Autopilot: ${browser.reason}` };
       }
@@ -48322,7 +48427,7 @@ function reviseTests(db2, args) {
 
 // ../lib/card-ops/split-proposals.ts
 import { statSync as statSync6 } from "fs";
-import path12 from "path";
+import path14 from "path";
 
 // ../lib/prompts/mockup-request.ts
 var mockup_request_exports = {};
@@ -48350,20 +48455,20 @@ function listMockupArtifacts(html3) {
   if (!html3) return [];
   const found = [];
   for (const match of html3.matchAll(/<span\b[^>]*data-type="artifactMention"[^>]*>/gi)) {
-    const path23 = match[0].match(/data-path="([^"]*)"/i)?.[1];
-    if (path23 && HTML_FILE.test(path23)) found.push({ at: match.index ?? 0, path: decodeEntities4(path23) });
+    const path25 = match[0].match(/data-path="([^"]*)"/i)?.[1];
+    if (path25 && HTML_FILE.test(path25)) found.push({ at: match.index ?? 0, path: decodeEntities4(path25) });
   }
   for (const match of html3.matchAll(/file:\/\/[^"'\s)<]+/gi)) {
     if (!HTML_FILE.test(match[0])) continue;
-    const path23 = fileUrlToPath(decodeEntities4(match[0]));
-    if (path23) found.push({ at: match.index ?? 0, path: path23 });
+    const path25 = fileUrlToPath(decodeEntities4(match[0]));
+    if (path25) found.push({ at: match.index ?? 0, path: path25 });
   }
   const seen = /* @__PURE__ */ new Set();
   const paths = [];
-  for (const { path: path23 } of found.sort((a, b2) => a.at - b2.at)) {
-    if (seen.has(path23)) continue;
-    seen.add(path23);
-    paths.push(path23);
+  for (const { path: path25 } of found.sort((a, b2) => a.at - b2.at)) {
+    if (seen.has(path25)) continue;
+    seen.add(path25);
+    paths.push(path25);
   }
   return paths;
 }
@@ -48384,15 +48489,15 @@ function cardMockupsWithSource(card) {
     ["opinion", card.aiOpinion],
     ["description", card.description]
   ]) {
-    for (const path23 of listMockupArtifacts(html3)) {
-      if (!sourceOf.has(path23)) sourceOf.set(path23, source);
+    for (const path25 of listMockupArtifacts(html3)) {
+      if (!sourceOf.has(path25)) sourceOf.set(path25, source);
     }
   }
   const planHasOne = [...sourceOf.values()].includes("solution");
   if (!planHasOne) {
-    return cardMockups(card).map((path23) => ({ path: path23, source: sourceOf.get(path23), dimmed: false }));
+    return cardMockups(card).map((path25) => ({ path: path25, source: sourceOf.get(path25), dimmed: false }));
   }
-  return [...sourceOf].map(([path23, source]) => ({ path: path23, source, dimmed: source !== "solution" }));
+  return [...sourceOf].map(([path25, source]) => ({ path: path25, source, dimmed: source !== "solution" }));
 }
 var MOCKUP_OFFER_HINT = `Mockup: if this card changes UI and its target tab (AI Opinion on an ideation card, the plan after that) has no mockup yet, ask the user in one sentence whether they want an HTML mockup. Only on yes, put the whole file in the save_opinion / save_plan text as one fenced block, \`\`\`html artifact="short-name.html"\`, directly above a \`## Mockup\` heading, and put that section at the end of the text; Ideafy saves it into the card folder and shows it as a link. Never draw one unasked. If the tab already has a mockup and the user asks for a new one, replace its link and its \`## Mockup\` section in place, keep the rest of the text as it is, and leave the old file on disk. Whenever you rewrite a text that has a mockup, its link stays directly above its \`## Mockup\` heading, never at the top of the text.`;
 var LINKED_FILE_RULE = `Linking a file that already exists, such as a mockup in a sibling design repo: link it with its absolute path as a file:// link. The card opens it only when it sits in the project folder, the card folder or one of the project's Linked Folders (project settings). Outside those the chip draws dead, so tell the user which folder to link instead of linking it anyway.`;
@@ -48655,7 +48760,7 @@ var MOCKUP_SELECT = `SELECT ai_opinion AS aiOpinion, solution_summary AS solutio
 function mockupsForChild(db2, parentId, childId) {
   const parent = getRow(db2, MOCKUP_SELECT, parentId);
   const child = getRow(db2, MOCKUP_SELECT, childId);
-  const ownFolder = cardArtifactDir(childId) + path12.sep;
+  const ownFolder = cardArtifactDir(childId) + path14.sep;
   const copies = listMockupArtifacts(child?.description).filter((p) => p.startsWith(ownFolder));
   return [.../* @__PURE__ */ new Set([...parent ? cardMockups(parent) : [], ...copies])].filter(isFile2);
 }
@@ -50398,7 +50503,8 @@ function bannerFor(card, ctx, now) {
   if (ctx.session?.phase === "running") return { kind: "ai", detail: ctx.session.label };
   if (ctx.session?.phase === "waiting") return { kind: "you", detail: ctx.session.label, failed: null, since: null };
   if (ctx.session?.phase === "quiet") return null;
-  const turn = nextTurnFor(card, ctx);
+  const settledInChain = card.status === "test" && card.gitBranchStatus === "in_chain" && card.autopilotStage !== "stopped";
+  const turn = settledInChain ? ctx.chainLanding ?? null : nextTurnFor(card, ctx);
   if ((ctx.queueRank ?? 0) > 0) {
     return { kind: "queued", rank: ctx.queueRank ?? 0, detail: turn?.label ?? "waiting in the queue" };
   }
@@ -50407,8 +50513,10 @@ function bannerFor(card, ctx, now) {
   const stillAsks = state === "blocked" || !!unread || card.autopilotStage === "stopped" || openPlanDecisions(card).length > 0;
   if (ctx.heldByCard && !stillAsks) return null;
   if (!isYourTurn(state) && !unread && turn?.who !== "you") return null;
+  const replied = unread?.kind === "chat" || unread?.kind === "opinion";
+  if (settledInChain && !turn && !isYourTurn(state) && !replied) return null;
   const intoChain = ctx.chainMerge === "into-chain";
-  let detail = isYourTurn(state) ? focusDetail(card, now, state, void 0, void 0, intoChain) : turn?.label ?? "";
+  let detail = isYourTurn(state) ? focusDetail(card, now, state, void 0, void 0, intoChain) : turn?.label ?? (settledInChain ? "new reply" : "");
   let failed = null;
   if (state === "your-test") {
     const count = latestReportFailed(card);
@@ -50767,7 +50875,7 @@ function loadCardStory(db2, cardId, opts = {}) {
             c.git_worktree_path AS gitWorktreePath, c.git_worktree_status AS gitWorktreeStatus,
             c.processing_type AS processingType, c.rebase_conflict AS rebaseConflict, c.output_paths AS outputPaths,
             c.autopilot_stage AS autopilotStage, c.autopilot_mode AS autopilotMode, c.use_worktree AS useWorktree,
-            c.project_folder AS projectFolder, c.project_id AS projectId, c.created_at AS createdAt, c.id, p.mode AS mode
+            c.project_folder AS projectFolder, c.project_id AS projectId, c.created_at AS createdAt, c.id, c.group_id AS groupId, p.mode AS mode
      FROM cards c LEFT JOIN projects p ON p.id = c.project_id WHERE c.id = ?`,
     cardId
   );
@@ -50781,6 +50889,7 @@ function loadCardStory(db2, cardId, opts = {}) {
   return buildCardStory(card, loadStoryInputs(db2, cardId, { git: git3 }), {
     mode: row.mode === "work" ? "work" : "development",
     chainMerge: chainMergeForCard(db2, cardId),
+    chainLanding: card.groupId && isChainParent(db2, cardId, card.groupId) ? { who: "you", label: "Merge & Complete" } : null,
     chainTally: chainTallyForCard(db2, card)
   });
 }
@@ -50927,6 +51036,15 @@ function saveTestReportBrief(db2, args) {
     );
     return { ok: true };
   });
+}
+
+// ../lib/platform/legacy-platform.ts
+var KNOWN_AI_PLATFORMS = ["claude", "antigravity", "codex", "opencode"];
+function isKnownAiPlatform(value) {
+  return typeof value === "string" && KNOWN_AI_PLATFORMS.includes(value);
+}
+function normalizeCardPlatform(value) {
+  return isKnownAiPlatform(value) ? value : null;
 }
 
 // ../lib/work-templates.ts
@@ -51371,7 +51489,7 @@ function extractSplitFence(text5) {
 
 // ../lib/project-has-code.ts
 import * as fs6 from "fs";
-import * as path13 from "path";
+import * as path15 from "path";
 var CODE_EXTENSIONS = /* @__PURE__ */ new Set([
   ".ts",
   ".tsx",
@@ -51450,9 +51568,9 @@ function scan(dir, depth2, budget) {
     if (budget.left-- <= 0) return false;
     if (entry.name.startsWith(".")) continue;
     if (entry.isFile()) {
-      if (CODE_EXTENSIONS.has(path13.extname(entry.name).toLowerCase())) return true;
+      if (CODE_EXTENSIONS.has(path15.extname(entry.name).toLowerCase())) return true;
     } else if (entry.isDirectory() && depth2 < MAX_DEPTH && !SKIPPED_DIRS.has(entry.name.toLowerCase())) {
-      dirs.push(path13.join(dir, entry.name));
+      dirs.push(path15.join(dir, entry.name));
     }
   }
   return dirs.some((child) => scan(child, depth2 + 1, budget));
@@ -52745,7 +52863,7 @@ async function stopOrphanedRunServers(db2, deps) {
 }
 
 // ../lib/card-ops/projects.ts
-import * as path14 from "path";
+import * as path16 from "path";
 var OPEN_COLUMNS = ["ideation", "backlog", "bugs", "progress", "test"];
 function toRef4(row) {
   return {
@@ -52760,13 +52878,13 @@ function toRef4(row) {
 function resolveProjectByFolder(db2, dir) {
   if (!dir || typeof dir !== "string") return null;
   const statement = db2.prepare("SELECT * FROM projects WHERE folder_path = ?");
-  let current2 = path14.resolve(dir);
-  const root = path14.parse(current2).root;
+  let current2 = path16.resolve(dir);
+  const root = path16.parse(current2).root;
   for (let i = 0; i < 64; i++) {
     const row = statement.get(current2);
     if (row) return toRef4({ ...row });
     if (current2 === root) return null;
-    const parent = path14.dirname(current2);
+    const parent = path16.dirname(current2);
     if (parent === current2) return null;
     current2 = parent;
   }
@@ -52784,7 +52902,7 @@ function listProjects(db2, options = {}) {
   if (query) {
     const exact = projects.filter((p) => p.idPrefix.toLowerCase() === query);
     projects = exact.length ? exact : projects.filter(
-      (p) => p.name.toLowerCase().includes(query) || p.idPrefix.toLowerCase().includes(query) || path14.basename(p.folderPath).toLowerCase().includes(query)
+      (p) => p.name.toLowerCase().includes(query) || p.idPrefix.toLowerCase().includes(query) || path16.basename(p.folderPath).toLowerCase().includes(query)
     );
   }
   const withParked = hasParkedColumn(db2);
@@ -52875,23 +52993,23 @@ function projectIdOfCard(db2, cardId) {
 }
 
 // ../lib/linked-folders.ts
-import { existsSync as existsSync13, realpathSync as realpathSync3, statSync as statSync7 } from "fs";
-import { homedir as homedir4 } from "os";
-import path15 from "path";
+import { existsSync as existsSync14, realpathSync as realpathSync3, statSync as statSync7 } from "fs";
+import { homedir as homedir5 } from "os";
+import path17 from "path";
 function parseLinkedFolders(raw) {
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((p) => typeof p === "string" && path15.isAbsolute(p)) : [];
+    return Array.isArray(parsed) ? parsed.filter((p) => typeof p === "string" && path17.isAbsolute(p)) : [];
   } catch {
     return [];
   }
 }
 function isInside2(child, parent) {
-  return child === parent || child.startsWith(parent + path15.sep);
+  return child === parent || child.startsWith(parent + path17.sep);
 }
-function linkedFolderProblem(folder, homeDir = homedir4()) {
-  if (!folder || !path15.isAbsolute(folder)) return "Use an absolute folder path";
+function linkedFolderProblem(folder, homeDir = homedir5()) {
+  if (!folder || !path17.isAbsolute(folder)) return "Use an absolute folder path";
   let real;
   try {
     real = realpathSync3(folder);
@@ -53450,7 +53568,7 @@ async function mergeChain(db2, groupId, opts = {}) {
 }
 
 // ../lib/card-ops/merge-card.ts
-import { existsSync as existsSync14, readFileSync as readFileSync7 } from "fs";
+import { existsSync as existsSync15, readFileSync as readFileSync7 } from "fs";
 function isSplitParent(db2, cardId) {
   const columns2 = db2.prepare(`PRAGMA table_info("cards")`).all();
   if (!columns2.some((column) => column.name === "split_from_card_id")) return false;
@@ -53552,7 +53670,7 @@ async function mergeCard(db2, cardId, opts = {}) {
   }
   const displayId = formatDisplayId(project?.idPrefix, card.taskNumber) ?? `TASK-${card.taskNumber || "X"}`;
   const commitMessage = intoChain ? chainMergeCommitMessage(displayId, card.title, branchName) : mergeCommitMessage(displayId, card.title, branchName);
-  const worktreePath = card.gitWorktreePath && existsSync14(card.gitWorktreePath) ? card.gitWorktreePath : null;
+  const worktreePath = card.gitWorktreePath && existsSync15(card.gitWorktreePath) ? card.gitWorktreePath : null;
   const markConflict = (conflictFiles) => setCardRuntime(db2, cardId, { rebaseConflict: true, conflictFiles }, now());
   let stashSha = null;
   const stashMessage = `kanban-merge-stash-${cardId}-${Date.now()}`;
@@ -53632,7 +53750,7 @@ async function mergeCard(db2, cardId, opts = {}) {
   try {
     if (worktreePath) {
       const gitDir = worktreeGitDir(worktreePath);
-      if (existsSync14(`${gitDir}/rebase-merge`) || existsSync14(`${gitDir}/rebase-apply`) || existsSync14(`${gitDir}/MERGE_HEAD`)) {
+      if (existsSync15(`${gitDir}/rebase-merge`) || existsSync15(`${gitDir}/rebase-apply`) || existsSync15(`${gitDir}/MERGE_HEAD`)) {
         log(`[Merge] Ongoing rebase or merge detected in worktree`);
         const conflictFiles = await unmergedFiles(worktreePath);
         if (!card.rebaseConflict) markConflict(conflictFiles);
@@ -53882,14 +54000,7 @@ function startChainAutopilot(db2, groupId, opts = {}) {
         message: `Cannot send ${code} to Autopilot: the database has no Chain Autopilot columns yet \u2014 open the Ideafy app once so it migrates`
       };
     }
-    const webMembers = openMembers(db2, groupId).filter((row) => cardHasWebPreview(db2, row.id));
-    const needsBrowser = webMembers.length > 0;
-    for (const row of webMembers) {
-      const platformRefusal = decidesPlatformRefusal(db2, row.id);
-      if (platformRefusal) {
-        return { ok: false, reason: "ineligible", message: `Cannot send ${code} to Autopilot: ${nameOf2(row)}: ${platformRefusal}` };
-      }
-    }
+    const needsBrowser = openMembers(db2, groupId).some((row) => cardHasWebPreview(db2, row.id));
     const browser = needsBrowser ? (opts.browserCheck ?? browserPrereqs)() : { ok: true };
     if (!browser.ok) return { ok: false, reason: "ineligible", message: `Cannot send ${code} to Autopilot: ${browser.reason}` };
   } else if (!group) {
@@ -54480,7 +54591,7 @@ function codexHookLastHeard(db2) {
 }
 
 // ../lib/card-ops/roadmap-open.ts
-import { existsSync as existsSync15, rmSync as rmSync2 } from "fs";
+import { existsSync as existsSync16, rmSync as rmSync2 } from "fs";
 var nowIso2 = () => (/* @__PURE__ */ new Date()).toISOString();
 function hasPhaseProposalTable(db2) {
   return !!getRow(db2, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'roadmap_phase_proposals'");
@@ -54634,7 +54745,7 @@ function applyPhaseProposal(db2, args) {
     for (const id of madeCards) {
       try {
         const folder = cardArtifactDir(id);
-        if (existsSync15(folder)) rmSync2(folder, { recursive: true, force: true });
+        if (existsSync16(folder)) rmSync2(folder, { recursive: true, force: true });
       } catch {
       }
     }
@@ -55039,10 +55150,10 @@ __export(card_mockups_exports, {
   mockupState: () => mockupState,
   resolveCardMockupFile: () => resolveCardMockupFile
 });
-import { existsSync as existsSync16, realpathSync as realpathSync4, statSync as statSync8 } from "fs";
-import path16 from "path";
+import { existsSync as existsSync17, realpathSync as realpathSync4, statSync as statSync8 } from "fs";
+import path18 from "path";
 function isInside3(child, parent) {
-  return child === parent || child.startsWith(parent + path16.sep);
+  return child === parent || child.startsWith(parent + path18.sep);
 }
 function realDir(dir) {
   try {
@@ -55052,7 +55163,7 @@ function realDir(dir) {
   }
 }
 function mockupState(cardId, absPath, cardDir = cardArtifactDir(cardId)) {
-  if (!path16.isAbsolute(absPath) || absPath.includes("\0")) return { state: "missing" };
+  if (!path18.isAbsolute(absPath) || absPath.includes("\0")) return { state: "missing" };
   let real;
   try {
     real = realpathSync4(absPath);
@@ -55062,7 +55173,7 @@ function mockupState(cardId, absPath, cardDir = cardArtifactDir(cardId)) {
   }
   const root = realDir(cardDir);
   if (!root || !isInside3(real, root) || real === root) return { state: "outside" };
-  return { state: "preview", relPath: path16.relative(root, real).split(path16.sep).join("/") };
+  return { state: "preview", relPath: path18.relative(root, real).split(path18.sep).join("/") };
 }
 function resolveCardMockupFile(cardId, segments2, cardDir = cardArtifactDir(cardId)) {
   if (segments2.length === 0) return null;
@@ -55073,8 +55184,8 @@ function resolveCardMockupFile(cardId, segments2, cardDir = cardArtifactDir(card
   }
   const root = realDir(cardDir);
   if (!root) return null;
-  const candidate = path16.join(root, ...segments2);
-  if (!existsSync16(candidate)) return null;
+  const candidate = path18.join(root, ...segments2);
+  if (!existsSync17(candidate)) return null;
   const real = realpathSync4(candidate);
   if (!isInside3(real, root) || real === root || !statSync8(real).isFile()) return null;
   return real;
@@ -55094,15 +55205,15 @@ __export(test_report_files_exports, {
   waitForRunVideos: () => waitForRunVideos
 });
 import { copyFileSync as copyFileSync3, mkdirSync as mkdirSync7, readFileSync as readFileSync9, readdirSync as readdirSync5, rmSync as rmSync4, statSync as statSync9 } from "fs";
-import { homedir as homedir5 } from "os";
-import path18 from "path";
+import { homedir as homedir6 } from "os";
+import path20 from "path";
 
 // ../lib/path-guard.ts
 import * as fs7 from "fs";
-import * as path17 from "path";
+import * as path19 from "path";
 function isInside4(parent, child) {
   if (child === parent) return true;
-  const prefix = parent.endsWith(path17.sep) ? parent : parent + path17.sep;
+  const prefix = parent.endsWith(path19.sep) ? parent : parent + path19.sep;
   return child.startsWith(prefix);
 }
 var O_NOFOLLOW = fs7.constants.O_NOFOLLOW ?? 0;
@@ -55114,7 +55225,7 @@ function protectedModuleDirs(checkoutDir) {
     } catch {
     }
   };
-  add(path17.join(checkoutDir, "node_modules"));
+  add(path19.join(checkoutDir, "node_modules"));
   let entries = [];
   try {
     entries = fs7.readdirSync(checkoutDir, { withFileTypes: true });
@@ -55123,8 +55234,8 @@ function protectedModuleDirs(checkoutDir) {
   }
   for (const entry of entries) {
     if (!entry.isDirectory() || entry.name === "node_modules" || entry.name.startsWith(".")) continue;
-    const dir = path17.join(checkoutDir, entry.name);
-    if (fs7.existsSync(path17.join(dir, "package.json"))) add(path17.join(dir, "node_modules"));
+    const dir = path19.join(checkoutDir, entry.name);
+    if (fs7.existsSync(path19.join(dir, "package.json"))) add(path19.join(dir, "node_modules"));
   }
   return out;
 }
@@ -55140,7 +55251,7 @@ var ProtectedPathError = class extends Error {
   }
 };
 function safeRemoveTree(target2, protectedDirs = []) {
-  const abs = path17.resolve(target2);
+  const abs = path19.resolve(target2);
   let st;
   try {
     st = fs7.lstatSync(abs);
@@ -55162,7 +55273,7 @@ function safeRemoveTree(target2, protectedDirs = []) {
     try {
       realDir2 = fs7.realpathSync(dir);
     } catch {
-      realDir2 = path17.resolve(dir);
+      realDir2 = path19.resolve(dir);
     }
     if (isInside4(realDir2, real)) {
       console.warn(`[path-guard] ${new ProtectedPathError(abs, realDir2).message}`);
@@ -55178,9 +55289,9 @@ function safeRemoveTree(target2, protectedDirs = []) {
 var MAX_SCREENSHOT_BYTES = 20 * 1024 * 1024;
 function testReportRunDir(cardId, runId, homeDir) {
   if (!isSafeRunId(runId)) throw new Error(`Unsafe run id: ${JSON.stringify(String(runId)).slice(0, 80)}`);
-  const reports = path18.join(cardArtifactDir(cardId, homeDir), TEST_REPORT_DIR);
-  const dir = path18.join(reports, runId);
-  if (path18.dirname(dir) !== reports) throw new Error("Run folder escapes the card's Test Report folder");
+  const reports = path20.join(cardArtifactDir(cardId, homeDir), TEST_REPORT_DIR);
+  const dir = path20.join(reports, runId);
+  if (path20.dirname(dir) !== reports) throw new Error("Run folder escapes the card's Test Report folder");
   return dir;
 }
 function removeTestReportRunDirs(cardId, runs, homeDir) {
@@ -55204,7 +55315,7 @@ function isFile3(p) {
 function keepWrittenArtifacts(items, runDir) {
   return items.map((item) => ({
     ...item,
-    artifacts: item.artifacts.map((artifact) => ({ ...artifact, file: path18.basename(artifact.file) })).filter((artifact) => isTestReportImageName(artifact.file) && isFile3(path18.join(runDir, artifact.file)))
+    artifacts: item.artifacts.map((artifact) => ({ ...artifact, file: path20.basename(artifact.file) })).filter((artifact) => isTestReportImageName(artifact.file) && isFile3(path20.join(runDir, artifact.file)))
   }));
 }
 function importTerminalArtifacts(items, runDir) {
@@ -55213,9 +55324,9 @@ function importTerminalArtifacts(items, runDir) {
   return items.map((item) => ({
     ...item,
     artifacts: item.artifacts.flatMap((artifact) => {
-      const source = artifact.file.startsWith("~/") ? path18.join(homedir5(), artifact.file.slice(2)) : artifact.file;
-      if (!path18.isAbsolute(source) || !isFile3(source)) return [];
-      const ext = path18.extname(source).toLowerCase();
+      const source = artifact.file.startsWith("~/") ? path20.join(homedir6(), artifact.file.slice(2)) : artifact.file;
+      if (!path20.isAbsolute(source) || !isFile3(source)) return [];
+      const ext = path20.extname(source).toLowerCase();
       const file2 = `shot-${++n}${ext}`;
       if (!isTestReportImageName(file2)) return [];
       try {
@@ -55223,7 +55334,7 @@ function importTerminalArtifacts(items, runDir) {
           mkdirSync7(runDir, { recursive: true });
           made = true;
         }
-        copyFileSync3(source, path18.join(runDir, file2));
+        copyFileSync3(source, path20.join(runDir, file2));
         return [{ ...artifact, file: file2 }];
       } catch {
         return [];
@@ -55242,7 +55353,7 @@ function findRunVideos(runDir) {
   for (const file2 of names) {
     if (!file2.endsWith(".webm") || !isTestReportVideoName(file2)) continue;
     try {
-      const stat = statSync9(path18.join(runDir, file2));
+      const stat = statSync9(path20.join(runDir, file2));
       if (stat.isFile()) videos.push({ file: file2, size: stat.size, birthMs: stat.birthtimeMs || 0 });
     } catch {
     }
@@ -55254,7 +55365,7 @@ function pickRunVideo(runDir, videos) {
   if (videos.length === 1) return { video: videos[0], tab: 0 };
   let counts = /* @__PURE__ */ new Map();
   try {
-    counts = clickCountsByTab(readFileSync9(path18.join(runDir, CLICK_LOG_FILE), "utf8"));
+    counts = clickCountsByTab(readFileSync9(path20.join(runDir, CLICK_LOG_FILE), "utf8"));
   } catch {
   }
   let busiest = -1;
@@ -55283,12 +55394,12 @@ function removeRunVideoFiles(runDir, files) {
   for (const file2 of files ?? findRunVideos(runDir).map((video3) => video3.file)) {
     if (!isTestReportVideoName(file2)) continue;
     try {
-      rmSync4(path18.join(runDir, file2), { force: true });
+      rmSync4(path20.join(runDir, file2), { force: true });
     } catch (error2) {
       console.warn(`[test-report] could not remove video ${file2}:`, error2);
     }
   }
-  if (!files) rmSync4(path18.join(runDir, CLICK_LOG_FILE), { force: true });
+  if (!files) rmSync4(path20.join(runDir, CLICK_LOG_FILE), { force: true });
 }
 function stampArtifactVideoTimes(items, runDir, offset) {
   return items.map((item) => ({
@@ -55296,7 +55407,7 @@ function stampArtifactVideoTimes(items, runDir, offset) {
     artifacts: item.artifacts.map((artifact) => {
       let mtimeMs = NaN;
       try {
-        mtimeMs = statSync9(path18.join(runDir, artifact.file)).mtimeMs;
+        mtimeMs = statSync9(path20.join(runDir, artifact.file)).mtimeMs;
       } catch {
       }
       return { ...artifact, videoAt: offset(mtimeMs) };
@@ -55358,6 +55469,7 @@ var HEADLINES = (() => {
     "Ready for Merge into chain",
     "Not ready to merge",
     "Not ready for chain",
+    "In the chain",
     "Can go into chain",
     "Ready to merge",
     "Merged"
@@ -55476,7 +55588,8 @@ function formatTestReport(input) {
   if (checklistHtml) {
     const state = cardTestReportState(runs, checklistHtml, 0, codeChanges, {
       merged: merged2,
-      intoChain: chainMerge === "into-chain"
+      intoChain: chainMerge === "into-chain",
+      inChain: chainMerge === "in-chain"
     });
     const briefState = briefStateFor(runs, checklistHtml, { merged: !!merged2, chainMerge: chainMerge ?? null });
     out.push("", ...cardStateLines(state, runs[0]?.brief, briefState), "");
@@ -55674,8 +55787,8 @@ __export(write_exports, {
   writeRunReport: () => writeRunReport
 });
 import { mkdirSync as mkdirSync8, readFileSync as readFileSync10, statSync as statSync10, writeFileSync as writeFileSync6 } from "fs";
-import { homedir as homedir6 } from "os";
-import path19 from "path";
+import { homedir as homedir7 } from "os";
+import path21 from "path";
 
 // ../lib/run-video/plan.ts
 var RUN_VIDEO_VERSION = 1;
@@ -55700,7 +55813,7 @@ function renderSourceKey(file2, bytes, clips) {
 }
 
 // ../lib/run-video/summary.ts
-var SUMMARY_VERSION = 13;
+var SUMMARY_VERSION = 14;
 var SUMMARY_FILE = "summary.mp4";
 var SUMMARY_NOTE = "summary.json";
 var CARD_SUMMARY_FILE = "card-summary.mp4";
@@ -55708,6 +55821,7 @@ var CARD_SUMMARY_NOTE = "card-summary.json";
 var CARD_SUMMARY_DAYS = 7;
 var SUMMARY_MAX_SECONDS = 180;
 var SUMMARY_CARD_SECONDS = 30;
+var EARLIER_PASSES_SECONDS = 20;
 var SUMMARY_COVER_SECONDS = 5;
 var SUMMARY_TITLE_SECONDS = 4;
 var SUMMARY_RESULT_SECONDS = 6;
@@ -55803,6 +55917,17 @@ function otherMoments(run2, taken) {
   const items = new Set(taken.map((wanted) => wanted.item));
   return timedItems(run2).filter((item) => !items.has(item)).sort((a, b2) => a.resultAt - b2.resultAt).map((item) => ({ run: run2, item, segments: windowOf(item.resultAt, run2) }));
 }
+function earlierPasses(older, all, rewordings) {
+  const passes = [];
+  for (const run2 of older) {
+    const later = all.filter((other) => other.runAt > run2.runAt).flatMap((other) => other.items.map((item) => item.item));
+    for (const { from, to } of [...rewordings].reverse()) {
+      if (closestTaskText(to, later) >= 0) later.push(from);
+    }
+    passes.push(...otherMoments(run2, []).filter(({ item }) => item.status === "passed" && closestTaskText(item.item, later) < 0));
+  }
+  return passes;
+}
 function sentencesOf(text5) {
   const sentences = [];
   let current2 = "";
@@ -55892,17 +56017,19 @@ function pickCardClips(card, budget, redact = [], videoRoom = Infinity, rewordin
     if (playable(run2) && at !== null) return [failed, { run: run2, item: Object.assign(item, { resultAt: at }), segments: windowOf(at, run2) }];
     return [failed, { run: run2, item, still: true }];
   };
-  const head = [ends.last, ends.first, ...failedMoments(newest)];
+  const [opening, ...earlier] = earlierPasses(older, inOrder, rewordings);
+  const head = [ends.last, ...opening ? [opening] : [], ends.first, ...failedMoments(newest)];
   const groups = [
     ...head.map((wanted) => [wanted]),
     ...older.flatMap(failedMoments).map((wanted) => fixGroup(wanted))
   ];
   groups.push(...otherMoments(newest, groups.flat().filter((want) => !isStill(want))).map((wanted) => [wanted]));
+  groups.push(...earlier.map((wanted) => [wanted]));
   let picked = /* @__PURE__ */ new Map();
   let shown = /* @__PURE__ */ new Map();
   let stills = [];
   const labels = /* @__PURE__ */ new Map();
-  let left = budget;
+  let left = budget + (opening ? EARLIER_PASSES_SECONDS : 0);
   let room = videoRoom;
   const take = (want) => {
     if (isStill(want)) {
@@ -56171,10 +56298,10 @@ function footprintOf(numstat) {
       if (!match) continue;
       const plus = match[1] === "-" ? 0 : Number(match[1]);
       const minus = match[2] === "-" ? 0 : Number(match[2]);
-      const path23 = renamedTo(match[3]);
+      const path25 = renamedTo(match[3]);
       added += plus;
       removed += minus;
-      files.set(path23, (files.get(path23) ?? 0) + plus + minus);
+      files.set(path25, (files.get(path25) ?? 0) + plus + minus);
     }
   }
   const byArea = /* @__PURE__ */ new Map();
@@ -56193,11 +56320,11 @@ function footprintOf(numstat) {
     paths: [...files.keys()].sort()
   };
 }
-function renamedTo(path23) {
-  const braced = /^(.*)\{(.*) => (.*)\}(.*)$/.exec(path23);
+function renamedTo(path25) {
+  const braced = /^(.*)\{(.*) => (.*)\}(.*)$/.exec(path25);
   if (braced) return `${braced[1]}${braced[3]}${braced[4]}`.replace(/\/\//g, "/");
-  const plain = /^(.*) => (.*)$/.exec(path23);
-  return plain ? plain[2] : path23;
+  const plain = /^(.*) => (.*)$/.exec(path25);
+  return plain ? plain[2] : path25;
 }
 
 // ../lib/run-report/interventions.ts
@@ -58578,7 +58705,7 @@ var MIME2 = {
   ".mp4": "video/mp4"
 };
 function runFile(ref, homeDir) {
-  return path19.join(testReportRunDir(ref.cardId, ref.runId, homeDir), path19.basename(ref.file));
+  return path21.join(testReportRunDir(ref.cardId, ref.runId, homeDir), path21.basename(ref.file));
 }
 function fileBytes(target2) {
   try {
@@ -58590,21 +58717,21 @@ function fileBytes(target2) {
 }
 function readyClipBytes(ref, video3, homeDir) {
   const runDir = testReportRunDir(ref.cardId, ref.runId, homeDir);
-  const sourceBytes = fileBytes(path19.join(runDir, path19.basename(video3.file)));
+  const sourceBytes = fileBytes(path21.join(runDir, path21.basename(video3.file)));
   if (sourceBytes === null) return null;
   let note;
   try {
-    note = JSON.parse(readFileSync10(path19.join(runDir, REPORT_CLIP_NOTE), "utf8"));
+    note = JSON.parse(readFileSync10(path21.join(runDir, REPORT_CLIP_NOTE), "utf8"));
   } catch {
     return null;
   }
   if (!note.renderedAt || note.sourceKey !== renderSourceKey(video3.file, sourceBytes, clipsFromIntervals(video3.intervals))) return null;
-  return fileBytes(path19.join(runDir, REPORT_CLIP_FILE));
+  return fileBytes(path21.join(runDir, REPORT_CLIP_FILE));
 }
 function readClicks(ref, video3, homeDir) {
   let text5;
   try {
-    text5 = readFileSync10(path19.join(testReportRunDir(ref.cardId, ref.runId, homeDir), CLICK_LOG_FILE), "utf8");
+    text5 = readFileSync10(path21.join(testReportRunDir(ref.cardId, ref.runId, homeDir), CLICK_LOG_FILE), "utf8");
   } catch {
     return null;
   }
@@ -58612,7 +58739,7 @@ function readClicks(ref, video3, homeDir) {
 }
 function readStoredExecSummary(anchorCardId, homeDir) {
   try {
-    const parsed = JSON.parse(readFileSync10(path19.join(cardArtifactDir(anchorCardId, homeDir), "run-report", SUMMARY_FILE_NAME), "utf8"));
+    const parsed = JSON.parse(readFileSync10(path21.join(cardArtifactDir(anchorCardId, homeDir), "run-report", SUMMARY_FILE_NAME), "utf8"));
     return parsed && typeof parsed.basis === "string" ? parsed : null;
   } catch {
     return null;
@@ -58629,7 +58756,7 @@ function collectReportData(db2, cardId, opts = {}) {
     videoCapBytes: opts.videoCapBytes ?? RUN_REPORT_VIDEO_CAP_BYTES,
     now: opts.now,
     timeZone: opts.timeZone,
-    redactFolders: [[opts.homeDir ?? homedir6(), "~"]],
+    redactFolders: [[opts.homeDir ?? homedir7(), "~"]],
     fileSize: (ref) => fileBytes(runFile(ref, opts.homeDir)),
     readyClipBytes: (ref, video3) => readyClipBytes(ref, video3, opts.homeDir),
     readClicks: (ref, video3) => readClicks(ref, video3, opts.homeDir),
@@ -58639,7 +58766,7 @@ function collectReportData(db2, cardId, opts = {}) {
 function summaryLocation(data, homeDir) {
   const anchor = (data.cards.find((card) => card.isParent) ?? data.cards[0])?.id;
   if (!anchor) return null;
-  return { anchor, dir: path19.join(cardArtifactDir(anchor, homeDir), "run-report") };
+  return { anchor, dir: path21.join(cardArtifactDir(anchor, homeDir), "run-report") };
 }
 function summarySpecOf(db2, data) {
   return buildSummarySpec(data, new Map(data.cards.map((card) => [card.id, loadCardStory(db2, card.id, { stepsOnly: true })])));
@@ -58653,12 +58780,12 @@ function readySummary(data, spec, homeDir) {
   const { dir } = location;
   let note;
   try {
-    note = JSON.parse(readFileSync10(path19.join(dir, SUMMARY_NOTE), "utf8"));
+    note = JSON.parse(readFileSync10(path21.join(dir, SUMMARY_NOTE), "utf8"));
   } catch {
     return null;
   }
   if (!note.renderedAt || note.sourceKey !== summarySourceKey(spec)) return null;
-  const file2 = path19.join(dir, SUMMARY_FILE);
+  const file2 = path21.join(dir, SUMMARY_FILE);
   const bytes = fileBytes(file2);
   return bytes === null ? null : { file: file2, bytes };
 }
@@ -58674,7 +58801,7 @@ function summaryRunNumbers(spec, data) {
   return [...used].sort((a, b2) => a - b2);
 }
 function cardSummaryDir(cardId, homeDir) {
-  return path19.join(cardArtifactDir(cardId, homeDir), "run-report");
+  return path21.join(cardArtifactDir(cardId, homeDir), "run-report");
 }
 function cardSummarySourceKey(spec) {
   const clips = spec.cards.map((card) => card.clips);
@@ -58696,17 +58823,28 @@ function cardSummaryState(db2, cardId, opts = {}) {
   const dir = cardSummaryDir(cardId, opts.homeDir);
   let note = null;
   try {
-    note = JSON.parse(readFileSync10(path19.join(dir, CARD_SUMMARY_NOTE), "utf8"));
+    note = JSON.parse(readFileSync10(path21.join(dir, CARD_SUMMARY_NOTE), "utf8"));
   } catch {
   }
   const current2 = note?.sourceKey === cardSummarySourceKey(spec);
-  const file2 = path19.join(dir, CARD_SUMMARY_FILE);
+  const file2 = path21.join(dir, CARD_SUMMARY_FILE);
   if (current2 && note?.renderedAt && fileBytes(file2) !== null) return { state: "ready", file: file2, version: note.renderedAt, runs: summaryRunNumbers(spec, data), spec };
   if (current2 && (note?.failures ?? 0) >= RENDER_MAX_FAILURES) return { state: "none" };
-  return cardSummaryWanted(row.status, parseTestReports(row.test_reports) ?? [], opts.now) ? { state: "pending" } : { state: "none" };
+  if (cardSummaryWanted(row.status, parseTestReports(row.test_reports) ?? [], opts.now)) return { state: "pending" };
+  const made = note?.renderedAt && fileBytes(file2) !== null ? madeSpec(spec, note.sourceKey) : null;
+  return made ? { state: "ready", file: file2, version: note.renderedAt, runs: summaryRunNumbers(made, data), spec: made } : { state: "none" };
+}
+function madeSpec(spec, sourceKey) {
+  try {
+    const clips = JSON.parse(sourceKey)[1];
+    if (!Array.isArray(clips) || clips.length !== spec.cards.length || !clips.every(Array.isArray)) return null;
+    return { ...spec, cards: spec.cards.map((card, index) => ({ ...card, clips: clips[index] })) };
+  } catch {
+    return null;
+  }
 }
 function dataUri(file2) {
-  const mime = MIME2[path19.extname(file2).toLowerCase()];
+  const mime = MIME2[path21.extname(file2).toLowerCase()];
   if (!mime) return null;
   try {
     return `data:${mime};base64,${readFileSync10(file2).toString("base64")}`;
@@ -58815,7 +58953,7 @@ function buildShareableRunReport(db2, cardId, opts) {
       }
     }
     const versionNote = reportCopy(data.lang).collect.shareable(overCap2);
-    const page = renderRunReport(data, (ref) => MIME2[path19.extname(ref.file).toLowerCase()] ? tokenOf(runFile(ref, opts.homeDir)) : null, summary, {
+    const page = renderRunReport(data, (ref) => MIME2[path21.extname(ref.file).toLowerCase()] ? tokenOf(runFile(ref, opts.homeDir)) : null, summary, {
       versionNote,
       cardSummaries: cardRows
     });
@@ -58865,7 +59003,7 @@ function buildRunReport(db2, cardId, opts = {}) {
     data = collectReportData(db2, cardId, { ...opts, videoCapBytes: Math.max(0, cap - ready.bytes) }) ?? data;
   }
   const html3 = renderRunReport(data, (ref) => {
-    const mime = MIME2[path19.extname(ref.file).toLowerCase()];
+    const mime = MIME2[path21.extname(ref.file).toLowerCase()];
     if (!mime) return null;
     try {
       return `data:${mime};base64,${readFileSync10(runFile(ref, opts.homeDir)).toString("base64")}`;
@@ -58885,9 +59023,9 @@ function buildRunReport(db2, cardId, opts = {}) {
 function writeRunReport(db2, cardId, opts = {}) {
   const built = buildRunReport(db2, cardId, opts);
   if (!built) return null;
-  const folder = path19.join(cardArtifactDir(cardId, opts.homeDir), "run-report");
+  const folder = path21.join(cardArtifactDir(cardId, opts.homeDir), "run-report");
   mkdirSync8(folder, { recursive: true });
-  const file2 = path19.join(folder, built.filename);
+  const file2 = path21.join(folder, built.filename);
   writeFileSync6(file2, built.html);
   return { path: file2, bytes: built.bytes, videosEmbedded: built.videosEmbedded, videosLeftOut: built.videosLeftOut, summaryVideo: built.summaryVideo };
 }
@@ -59062,14 +59200,14 @@ __export(key_documents_exports, {
   resolveKeyDocuments: () => resolveKeyDocuments
 });
 import fs8 from "fs";
-import path21 from "path";
+import path23 from "path";
 
 // ../lib/path-utils.ts
-import * as path20 from "path";
+import * as path22 from "path";
 function safeResolvePath(baseDir, relativePath) {
-  const normalizedBase = path20.resolve(baseDir);
-  const resolvedPath = path20.resolve(baseDir, relativePath);
-  if (resolvedPath !== normalizedBase && !resolvedPath.startsWith(normalizedBase + path20.sep)) {
+  const normalizedBase = path22.resolve(baseDir);
+  const resolvedPath = path22.resolve(baseDir, relativePath);
+  if (resolvedPath !== normalizedBase && !resolvedPath.startsWith(normalizedBase + path22.sep)) {
     return null;
   }
   return resolvedPath;
@@ -59093,7 +59231,7 @@ function resolveKeyDocuments(project) {
   const seen = /* @__PURE__ */ new Set();
   for (const line of parseDocumentPaths(project.documentPaths)) {
     const full = safeResolvePath(base, line);
-    if (!full || full === path21.resolve(base)) continue;
+    if (!full || full === path23.resolve(base)) continue;
     if (seen.has(full)) continue;
     seen.add(full);
     let kind;
@@ -59104,8 +59242,8 @@ function resolveKeyDocuments(project) {
       missing = true;
       kind = /[\\/]$/.test(line) ? "folder" : "file";
     }
-    const relative3 = path21.relative(path21.resolve(base), full).split(path21.sep).join("/");
-    const name = path21.basename(full);
+    const relative3 = path23.relative(path23.resolve(base), full).split(path23.sep).join("/");
+    const name = path23.basename(full);
     result.push({
       relativePath: kind === "folder" ? `${relative3}/` : relative3,
       path: full,
@@ -59587,8 +59725,8 @@ function missingCapabilityMessage(tool, capability) {
 }
 
 // output-paths.ts
-import { existsSync as existsSync18, realpathSync as realpathSync6, statSync as statSync11 } from "fs";
-import { homedir as homedir7 } from "os";
+import { existsSync as existsSync19, realpathSync as realpathSync6, statSync as statSync11 } from "fs";
+import { homedir as homedir8 } from "os";
 import { isAbsolute, relative, resolve as resolve6, sep as sep3 } from "path";
 var OutputPathError = class extends Error {
 };
@@ -59606,7 +59744,7 @@ function resolveOutputPath(projectFolder, inputPath) {
   if (!trimmed) {
     throw new OutputPathError("save_output needs a path to the file that was written.");
   }
-  const expanded = trimmed === "~" || trimmed.startsWith("~/") ? resolve6(homedir7(), trimmed.slice(2)) : trimmed;
+  const expanded = trimmed === "~" || trimmed.startsWith("~/") ? resolve6(homedir8(), trimmed.slice(2)) : trimmed;
   const absolute = isAbsolute(expanded) ? resolve6(expanded) : resolve6(projectFolder, expanded);
   let projectReal;
   try {
@@ -59616,7 +59754,7 @@ function resolveOutputPath(projectFolder, inputPath) {
       `The card's project folder does not exist on this machine: ${projectFolder}. Nothing was recorded.`
     );
   }
-  if (!existsSync18(absolute)) {
+  if (!existsSync19(absolute)) {
     throw new OutputPathError(
       `File not found: ${absolute}. save_output records a file that already exists \u2014 write it first, then call save_output again.`
     );
@@ -59905,22 +60043,22 @@ function roadmapPlacedNote(placed) {
 
 // app-http.ts
 import { readFileSync as readFileSync12 } from "node:fs";
-import { homedir as homedir8 } from "node:os";
-import { join as join13, resolve as resolve7 } from "node:path";
+import { homedir as homedir9 } from "node:os";
+import { join as join14, resolve as resolve7 } from "node:path";
 var API_SECRET_HEADER = "x-ideafy-secret";
 var API_SECRET_FILENAME = "api-secret";
 var APP_SECRET_MISMATCH_TEXT = "Ideafy rejected the call: the app and the plugin disagree on the local API secret. Update the Ideafy plugin or restart the app.";
 function appUserDataDir(env = process.env) {
   const fromEnv = env.IDEAFY_USER_DATA?.trim();
   if (fromEnv) return resolve7(fromEnv);
-  const home = homedir8();
+  const home = homedir9();
   if (process.platform === "darwin") return resolve7(home, "Library/Application Support/ideafy");
   if (process.platform === "win32") return resolve7(env.APPDATA || resolve7(home, "AppData/Roaming"), "ideafy");
   return resolve7(env.XDG_CONFIG_HOME || resolve7(home, ".config"), "ideafy");
 }
 function readAppSecret(env = process.env) {
   try {
-    return readFileSync12(join13(appUserDataDir(env), API_SECRET_FILENAME), "utf8").trim() || null;
+    return readFileSync12(join14(appUserDataDir(env), API_SECRET_FILENAME), "utf8").trim() || null;
   } catch {
     return null;
   }
@@ -59938,7 +60076,7 @@ function isSecretRefusal(result) {
   const reason = result.json?.reason;
   return reason === "missing-secret" || reason === "bad-secret" ? reason : null;
 }
-async function sendOnce(method, path23, body, options, secret) {
+async function sendOnce(method, path25, body, options, secret) {
   const port = options.port ?? appPort();
   const doFetch = options.fetchImpl ?? fetch;
   const headers = {};
@@ -59946,7 +60084,7 @@ async function sendOnce(method, path23, body, options, secret) {
   if (secret) headers[API_SECRET_HEADER] = secret;
   let response;
   try {
-    response = await doFetch(`http://127.0.0.1:${port}${path23}`, {
+    response = await doFetch(`http://127.0.0.1:${port}${path25}`, {
       method,
       headers,
       body: body === void 0 ? void 0 : JSON.stringify(body),
@@ -59964,11 +60102,11 @@ async function sendOnce(method, path23, body, options, secret) {
   }
   return { kind: "ok", status: response.status, json: json2 };
 }
-async function callApp(method, path23, body, options = {}) {
+async function callApp(method, path25, body, options = {}) {
   const readSecret = options.readSecret ?? (() => readAppSecret());
-  let result = await sendOnce(method, path23, body, options, readSecret());
+  let result = await sendOnce(method, path25, body, options, readSecret());
   if (isSecretRefusal(result) === "bad-secret") {
-    result = await sendOnce(method, path23, body, options, readSecret());
+    result = await sendOnce(method, path25, body, options, readSecret());
   }
   if (isSecretRefusal(result) && result.kind === "refused") {
     return { ...result, error: APP_SECRET_MISMATCH_TEXT };
@@ -60318,7 +60456,7 @@ function errorResult(text5) {
 
 // test-report.ts
 import { readFileSync as readFileSync13 } from "node:fs";
-import path22 from "node:path";
+import path24 from "node:path";
 function readTerminalReport(db2, report) {
   if (!hasCapability(db2, "testReports")) {
     return { ok: false, message: missingCapabilityMessage("save_tests", "testReports") };
@@ -60418,7 +60556,7 @@ function verdictText(db2, cardId, homeDir) {
     return null;
   }
   if (!brief) return null;
-  const lines2 = ["Verdict"];
+  const lines2 = [brief.chain ? "Verdict of the whole chain" : "Verdict"];
   if (brief.goal) lines2.push(`Goal: ${brief.goal}`);
   lines2.push(
     brief.verdictLine,
@@ -60487,7 +60625,7 @@ function readTestReport(db2, card, opts = {}) {
         checklistHtml: row?.testScenarios ?? null,
         screenshotsAttached: Boolean(opts.screenshots),
         // The recording's absolute path (IDE-699), for a terminal to open.
-        videoPath: run2.video ? path22.join(testReportRunDir2(card.id, run2.id, opts.homeDir), run2.video.file) : null,
+        videoPath: run2.video ? path24.join(testReportRunDir2(card.id, run2.id, opts.homeDir), run2.video.file) : null,
         summaryLine: summary?.state === "ready" ? `Summary video: ${summary.file}` : summary?.state === "pending" ? "Summary video: not ready yet; the app makes it while it is open and no run is going." : null,
         codeChanges,
         // IDE-810: after the merge the after-merge items count as left (isLanded, IDE-823).
@@ -60509,7 +60647,7 @@ function readTestReport(db2, card, opts = {}) {
     tried++;
     let data;
     try {
-      data = readFileSync13(path22.join(dir, artifact.file)).toString("base64");
+      data = readFileSync13(path24.join(dir, artifact.file)).toString("base64");
     } catch {
       continue;
     }
@@ -60533,7 +60671,7 @@ function readTestReport(db2, card, opts = {}) {
 }
 
 // git-helpers.ts
-import { existsSync as existsSync19, mkdirSync as mkdirSync9 } from "fs";
+import { existsSync as existsSync20, mkdirSync as mkdirSync9 } from "fs";
 async function getCurrentBranch3(cwd) {
   try {
     return await getCurrentBranch2(cwd);
@@ -60545,7 +60683,7 @@ async function createWorktree2(projectPath, branchName, baseBranch) {
   const worktreePath = getWorktreePath2(projectPath, branchName);
   const baseDir = getWorktreeBaseDir2(projectPath);
   try {
-    if (!existsSync19(baseDir)) {
+    if (!existsSync20(baseDir)) {
       mkdirSync9(baseDir, { recursive: true });
     }
     if (await worktreeExists2(projectPath, worktreePath)) {
@@ -60583,9 +60721,9 @@ async function listUncommittedFiles(cwd, files) {
     if (files && files.length > 0) args.push("--", ...files);
     const { stdout } = await git2(cwd, ...args);
     return stdout.split("\n").filter((line) => line.length > 3).map((line) => {
-      const path23 = line.slice(3);
-      const arrow = path23.indexOf(" -> ");
-      return (arrow === -1 ? path23 : path23.slice(arrow + 4)).replace(/^"|"$/g, "");
+      const path25 = line.slice(3);
+      const arrow = path25.indexOf(" -> ");
+      return (arrow === -1 ? path25 : path25.slice(arrow + 4)).replace(/^"|"$/g, "");
     });
   } catch {
     return [];
@@ -60806,7 +60944,7 @@ function markdownCheckboxStats(markdown) {
   return { total: matches.length, checked };
 }
 function getDefaultDataDir() {
-  const home = homedir9();
+  const home = homedir10();
   switch (process.platform) {
     case "darwin":
       return resolve8(home, "Library/Application Support/ideafy");
@@ -62139,11 +62277,11 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         }
         const cardWithReports = card;
         const reportRuns = parseTestReports2(cardWithReports.testReports);
-        const branchRow = reportRuns?.length ? db.prepare(`SELECT git_branch_status AS gitBranchStatus, git_branch_name AS gitBranchName FROM cards WHERE id = ?`).get(card.id) : void 0;
+        const branchRow2 = reportRuns?.length ? db.prepare(`SELECT git_branch_status AS gitBranchStatus, git_branch_name AS gitBranchName FROM cards WHERE id = ?`).get(card.id) : void 0;
         const testReport = testReportCardSummary2(
           reportRuns,
           card.testScenarios ?? null,
-          isLanded2({ status: card.status, ...branchRow }),
+          isLanded2({ status: card.status, ...branchRow2 }),
           // IDE-1017: a chain child's headline reads the chain's rule, as its banner does.
           reportRuns?.length ? chainMergeForCard2(db, card.id) === "into-chain" : false
         );
