@@ -1,6 +1,6 @@
 {
   "name": "ideafy",
-  "version": "0.1.117",
+  "version": "0.1.118",
   "description": "Ideafy kanban integration: card tracking, workflow skills, and Ideafy MCP tools.",
   "mcpServers": {
     "ideafy": {

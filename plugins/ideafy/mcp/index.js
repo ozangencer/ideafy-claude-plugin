@@ -34072,6 +34072,8 @@ var MIN = 60 * 1e3;
 var DEFAULT_RUN_IDLE_TIMEOUT_MS = 8 * MIN;
 var OTHER_PHASE_HARD_LIMIT_MINUTES = 30;
 var VERIFY_HARD_LIMIT_MINUTES = OTHER_PHASE_HARD_LIMIT_MINUTES;
+var RETRY_GIVE_UP_MS = 5 * MIN;
+var RETRY_GAP_MS = 2 * MIN;
 
 // ../lib/test-progress.ts
 var test_progress_exports = {};
@@ -40379,6 +40381,7 @@ __export(roadmap_open_exports, {
   phaseProposalCounts: () => phaseProposalCounts,
   phaseProposalSummary: () => phaseProposalSummary,
   proposalBuildOrder: () => proposalBuildOrder,
+  readScope: () => readScope,
   validatePhaseProposal: () => validatePhaseProposal
 });
 
@@ -40577,6 +40580,19 @@ function validatePhaseProposal(proposal, phaseFeatures) {
   }
   if (!waitDepths(features)) return "Features wait for each other in a circle; waits must not loop.";
   return null;
+}
+var FILE_TOKEN = /`([^`\s]*[/.][^`\s]*)`|((?:[\w@.[\]()-]+\/)*[\w@.[\]()-]*\w\.(?:tsx?|jsx?|mjs|css|json|md|html|py|swift|go|rs|sql|ya?ml|toml))\b/g;
+function readScope(scope) {
+  const files = [];
+  const lines2 = scope.split("\n").map((line) => {
+    const sentences = line.split(/(?<=[.!?])\s+/);
+    const last = sentences[sentences.length - 1];
+    const named = [...last.matchAll(FILE_TOKEN)].map((match) => match[1] ?? match[2]);
+    if (named.length === 0 || sentences.length < 2) return line;
+    files.push(...named);
+    return sentences.slice(0, -1).join(" ");
+  });
+  return { text: lines2.join("\n").replace(/`/g, ""), files: [...new Set(files)] };
 }
 function makeSingleCard(feature) {
   if (feature.kind !== "chain") return feature;
@@ -41607,6 +41623,7 @@ __export(card_ops_exports, {
   tickItem: () => tickItem,
   tickValidationLine: () => tickValidationLine,
   transaction: () => transaction,
+  unbindSession: () => unbindSession,
   undoPlanDecision: () => undoPlanDecision,
   undoSnapshot: () => undoSnapshot,
   unlinkFeature: () => unlinkFeature,
@@ -48262,7 +48279,7 @@ function cardMockupsWithSource(card3) {
   }
   return [...sourceOf].map(([path25, source]) => ({ path: path25, source, dimmed: source !== "solution" }));
 }
-var MOCKUP_OFFER_HINT = `Mockup: if this card changes UI and its target tab (AI Opinion on an ideation card, the plan after that) has no mockup yet, ask the user in one sentence whether they want an HTML mockup. Only on yes, put the whole file in the save_opinion / save_plan text as one fenced block, \`\`\`html artifact="short-name.html"\`, directly above a \`## Mockup\` heading, and put that section at the end of the text; Ideafy saves it into the card folder and shows it as a link. Never draw one unasked. If the tab already has a mockup and the user asks for a new one, replace its link and its \`## Mockup\` section in place, keep the rest of the text as it is, and leave the old file on disk. Whenever you rewrite a text that has a mockup, its link stays directly above its \`## Mockup\` heading, never at the top of the text.`;
+var MOCKUP_OFFER_HINT = `Mockup: if this card changes UI and its target tab (AI Opinion on an ideation card, the plan after that) has no mockup yet, ask the user in one sentence whether they want an HTML mockup, and never in the same message as the question whether to save: one yes must not answer both. Only on yes, put the whole file in the save_opinion / save_plan text as one fenced block, \`\`\`html artifact="short-name.html"\`, directly above a \`## Mockup\` heading, and put that section at the end of the text; Ideafy saves it into the card folder and shows it as a link. Never draw one unasked. If the tab already has a mockup and the user asks for a new one, replace its link and its \`## Mockup\` section in place, keep the rest of the text as it is, and leave the old file on disk. Whenever you rewrite a text that has a mockup, its link stays directly above its \`## Mockup\` heading, never at the top of the text.`;
 var LINKED_FILE_RULE = `Linking a file that already exists, such as a mockup in a sibling design repo: link it with its absolute path as a file:// link. The card opens it only when it sits in the project folder, the card folder or one of the project's Linked Folders (project settings). Outside those the chip draws dead, so tell the user which folder to link instead of linking it anyway.`;
 
 // ../lib/split-proposal.ts
@@ -49986,6 +50003,7 @@ var PROCESSING_LABELS = {
 function formatSince(iso, now = Date.now()) {
   const minutes = runMinutes(iso, now);
   if (minutes === null) return "unknown";
+  if (minutes < 1) return "just now";
   if (minutes < 60) return `${minutes}m ago`;
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `${hours}h ago`;
@@ -50003,9 +50021,9 @@ function yourTestLine(card3, now) {
   if (!progress) return `no checklist yet \xB7 ${formatSince(cardLastActivityAt(card3), now)}`;
   const merged = card3.gitBranchStatus === "merged";
   const left = itemsLeft(progress, { merged });
-  if (progress.core) {
+  if (progress.core && left > 0) {
     const core = progress.core.checked === progress.core.total ? "core flow done" : "core flow open";
-    return left > 0 ? `${leftForYouText(left)} \xB7 ${core}` : core;
+    return `${leftForYouText(left)} \xB7 ${core}`;
   }
   const ratio = progressRatio(progress, { merged });
   return left > 0 ? `${ratio.checked}/${ratio.total} checked \xB7 ${leftForYouText(left)}` : `${ratio.checked}/${ratio.total} checked`;
@@ -50307,7 +50325,8 @@ function buildCardStory(card3, inputs = EMPTY_STORY_INPUTS, ctx = {}) {
       who: draft.who,
       state,
       label: draft.label,
-      sub: state === "skipped" ? "skipped" : state === "todo" ? "" : draft.sub,
+      // Pre-verify is still on offer in Human Test: nobody skipped the proof (IDE-995).
+      sub: state === "skipped" ? draft.id === "proof" && nowId === "your-test" ? "not run yet" : "skipped" : state === "todo" ? "" : draft.sub,
       tab: draft.tab
     };
   });
@@ -51951,7 +51970,8 @@ function escapeHtml6(value) {
 function cardDescription(scope, featureName, phaseName) {
   const lines2 = scope.split(/\n+/).map((line) => line.trim()).filter(Boolean);
   return [
-    ...lines2.map((line) => `<p>${escapeHtml6(line)}</p>`),
+    // The run names files in backticks; as text they would show in the card (IDE-995).
+    ...lines2.map((line) => `<p>${escapeHtml6(line).replace(/`([^`]+)`/g, "<code>$1</code>")}</p>`),
     `<p><em>Feature: ${escapeHtml6(featureName)} \xB7 Phase: ${escapeHtml6(phaseName)}</em></p>`
   ].join("");
 }
@@ -54294,6 +54314,19 @@ function bindConflict(db2, input) {
   const row = sessionRow(db2, input.sessionId);
   if (!row || row.state !== "bound" || !row.card_id || row.card_id === input.cardId) return null;
   return { heldCardId: row.card_id };
+}
+function unbindSession(db2, input) {
+  const row = sessionRow(db2, input.sessionId);
+  if (!row || row.state !== "bound" || !row.card_id) return { kind: "not-bound" };
+  const isCaller = input.callerSessionId === input.sessionId;
+  if (input.cardId ? input.cardId !== row.card_id : !isCaller) return { kind: "refused", heldCardId: row.card_id };
+  runChanges(
+    db2,
+    `UPDATE ideafy_sessions SET state = 'offered', card_id = NULL, updated_at = ? WHERE session_id = ?`,
+    input.now,
+    input.sessionId
+  );
+  return { kind: "unbound", cardId: row.card_id };
 }
 function isBindToolName(toolName) {
   return /(^|[_.:/])bind_session_to_card$/.test(toolName);
@@ -58463,6 +58496,7 @@ var {
   bindSession: bindSession2,
   findFreshUnboundCodexSession: findFreshUnboundCodexSession2,
   ownClaudeSessionId: ownClaudeSessionId2,
+  unbindSession: unbindSession2,
   validateCardTitle: validateCardTitle2,
   cardAuthorship: cardAuthorship2,
   loadStoryInputs: loadStoryInputs2,
@@ -58867,6 +58901,7 @@ var WRITES_BOARD = [
   "save_roadmap",
   "save_tests",
   "split_card",
+  "unbind_session",
   "unqueue_card",
   "update_card",
   "update_group",
@@ -61191,6 +61226,23 @@ The server writes the card's verdict, score, priority and complexity from those 
         }
       },
       {
+        name: "unbind_session",
+        description: "Let this session go of the Ideafy card it is bound to, when the user says they are done with the card here or bound the wrong one. The card itself does not change: no column move, nothing deleted. From the next turn the session has no card and no phase policy, and the hook does not offer one again. To move to another card, call bind_session_to_card with it instead; no unbind is needed first.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            sessionId: {
+              type: "string",
+              description: `Session ID, as the Ideafy hook's text names it ("This session's id: ..."); left out, CLAUDE_CODE_SESSION_ID is used.`
+            },
+            cardId: {
+              type: "string",
+              description: "The card the session is bound to: UUID, display ID (e.g., IDE-125), or task number. Refused when the session holds another one."
+            }
+          }
+        }
+      },
+      {
         name: "bind_session_to_card",
         description: "Bind the current Claude Code or Codex session to an Ideafy card. The call returns the card's phase policy, which applies from this turn onward; in Claude Code the hook re-injects it on every later turn. A session running outside the card's project folder (global mode) gets the global policy instead: board work only, code work handed off. Call this immediately after create_card when starting work from a plain terminal, or when the user names an existing card (e.g. 'this is for IDE-125'). Claude Code: pass the id the Ideafy hook's text names (This session's id: ...); left out, the server uses CLAUDE_CODE_SESSION_ID. Never take the id from a transcript file name: the newest file can be another open session's, and binding it takes that session's card away, so the server refuses an id bound to another card that is not this session's. A Codex session (CLI or the ChatGPT app) does not know its own id: leave sessionId out and the board binds the Codex session that just started a turn here; if it answers that more than one is open, ask the user for the session id (`codex resume` lists them).",
         inputSchema: {
@@ -62387,6 +62439,21 @@ ${formatWarning}` : ""}${mockupNoteFor(id)}`);
 ${policy}${waiting ? `
 ${waiting}` : ""}` : choice === "silent" ? `${bound} This session is outside every project and global mode is off, so no phase policy applies here.${project ? ` To work on the card, open a session in ${project.folderPath}.` : ""}` : `${bound} This column has no phase policy.`
         );
+      }
+      case "unbind_session": {
+        const { sessionId: givenSessionId, cardId } = args;
+        const callerSessionId = ownClaudeSessionId2();
+        const sessionId = givenSessionId || callerSessionId;
+        if (!sessionId) return errorResult("sessionId is required: this client does not say which session is calling.");
+        const named = cardId ? resolveCardRef2(db, cardId, {}) ?? cardId : null;
+        const result = unbindSession2(db, { sessionId, cardId: named, callerSessionId, now: (/* @__PURE__ */ new Date()).toISOString() });
+        if (result.kind === "not-bound") return textResult(`Session ${sessionId} has no card.`);
+        if (result.kind === "refused") {
+          return errorResult(
+            `Not unbound: session ${sessionId} is bound to card ${result.heldCardId}${named ? `, not ${named}` : ", and it is not the session calling. If it really is this session, pass that cardId too"}.`
+          );
+        }
+        return textResult(`Session ${sessionId} is no longer bound to card ${result.cardId}. The card is unchanged. Its phase policy stops applying now.`);
       }
       case "clear_queue": {
         if (!hasCapability(db, "queuePosition")) {
