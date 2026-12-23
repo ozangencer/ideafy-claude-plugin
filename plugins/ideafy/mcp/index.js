@@ -37487,7 +37487,7 @@ __export(plan_decision_exports, {
   RALPH_PLAN_DECISION_LINE: () => RALPH_PLAN_DECISION_LINE,
   buildDecisionAnswerMessage: () => buildDecisionAnswerMessage
 });
-var PLAN_DECISION_RULE = `Decisions you cannot make: when a product or trade-off question cannot be settled from the code, the description or the opinion, write \`[NEEDS_DECISION: one-line question \u2014 options: first option | second option \u2014 recommended: first option]\` on its own line right under the step it affects, and write that step with the option you recommend. Name two to four options, each short enough for a button, one of them the recommended one, word for word. Keep the marker on one line with no square brackets inside and no \`|\` inside an option. Never use it for something the code can answer. While the marker stays in the plan the card does not start or queue; the user answers it on the card, by picking an option or writing their own.
+var PLAN_DECISION_RULE = `Decisions you cannot make: when a product or trade-off question cannot be settled from the code, the description or the opinion, write \`[NEEDS_DECISION: one-line question \u2014 options: first option | second option \u2014 recommended: first option]\` on its own line right under the step it affects, and write that step with the option you recommend. Name two to four options, each short enough for a button, one of them the recommended one, word for word. Keep the marker on one line with no square brackets inside and no \`|\` inside an option. Never use it for something the code can answer, nor for a tool missing on this Mac: Ideafy installs git and Node.js from one button when the card starts, so plan with what fits the project and never ask which one to use or who installs it. While the marker stays in the plan the card does not start or queue; the user answers it on the card, by picking an option or writing their own.
 
 More than one card: when writing the plan shows that this card really holds more than one card's work (parts that can each ship on their own, layers that can land separately, or clearly different risks), raise it. If someone can answer you, say so before you save the plan, and narrow the plan to what they decide. In a one-shot run, write \`[NEEDS_DECISION: This plan holds N cards' work: A, B, C. Break it up? \u2014 options: keep as one card | break it up \u2014 recommended: keep as one card]\` right above the first step. A long plan alone is no reason, and neither is a card with many files and one risk. Don't raise it for a card already broken out of another unless it is again that big, or for a split the user already turned down.`;
 var PLAN_DECISION_ONE_SHOT_LINE = "Decide when you can; when you can't, write the question as a `[NEEDS_DECISION: \u2026]` line under the step it affects, as the plan rule above says.";
@@ -37511,6 +37511,7 @@ The plan is saved for me as soon as you answer, so do not ask me to apply it.`;
 // ../lib/prompts/roadmap-generate.ts
 var roadmap_generate_exports = {};
 __export(roadmap_generate_exports, {
+  OWN_SCREEN_RULE: () => OWN_SCREEN_RULE,
   ROADMAP_DRAFT_MAX_VALIDATION_LINES: () => ROADMAP_DRAFT_MAX_VALIDATION_LINES,
   ROADMAP_GENERATION_RULES: () => ROADMAP_GENERATION_RULES,
   buildRoadmapGeneratePrompt: () => buildRoadmapGeneratePrompt,
@@ -40208,6 +40209,7 @@ ${body.join("\n")}`;
 
 // ../lib/prompts/roadmap-generate.ts
 var ROADMAP_DRAFT_MAX_VALIDATION_LINES = 6;
+var OWN_SCREEN_RULE = "What a person does with the product, they do in the product itself. Adding, changing and removing things happens on its screen, never by typing a command or editing a file, and what they enter is still there the next time. Only an idea that is itself a command-line tool or a library is used that way. A page that only shows a file cannot do this, so choose what can.";
 var ROADMAP_GENERATION_RULES = [
   "Size the roadmap to the idea first, from what the user said: who uses it (only themselves, a few people they know, or customers), and whether they themselves spoke of selling it, paying customers, investment or use inside a company. A small or personal idea starts with one `mvp` phase of at most four features, and its first feature produces something the user can see on screen. Calling it a SaaS, an app or a site is how it is delivered, not a plan to sell it.",
   "Settle v1 first: what the narrative says the first usable version is. Every MVP phase builds toward that list and nothing else.",
@@ -40220,7 +40222,8 @@ var ROADMAP_GENERATION_RULES = [
   'A line the narrative marks as an assumption ("Assumption:", "Varsay\u0131m:") or a question opened because the user skipped an answer does not by itself become a phase, a feature or a validation line. When it names a capability to build, that capability goes to `later`; otherwise it stays in the narrative.',
   "`later` is a list of features for after v1: every capability the narrative names that is not v1, one line each, none dropped silently. A line belongs there only if it could be built and then seen working. Open questions, assumptions to test, interviews and other research, risks, costs, legal duties and what Non-goals rules out are not lines: they stay in the narrative, where the user reads them. A short `later`, or an empty one, is fine.",
   "Each phase has a `goal`: one sentence saying what is true once it is done.",
-  "Write every phase name, feature name, scope and goal in the language the narrative is written in, whatever language you were otherwise told to answer in. Only the JSON keys and the `kind` values stay in English."
+  "Write every phase name, feature name, scope and goal in the language the narrative is written in, whatever language you were otherwise told to answer in. Only the JSON keys and the `kind` values stay in English.",
+  OWN_SCREEN_RULE
 ].map((rule) => `- ${rule}`).join("\n");
 var OUTPUT_SHAPE = `{
   "phases": [
@@ -40281,10 +40284,12 @@ save_roadmap writes a draft only. Approving it is the user's decision: tell them
 var roadmap_open_phase_exports = {};
 __export(roadmap_open_phase_exports, {
   OPEN_PHASE_RULES: () => OPEN_PHASE_RULES,
+  OWN_SCREEN_CARD_RULE: () => OWN_SCREEN_CARD_RULE,
   buildOpenPhasePrompt: () => buildOpenPhasePrompt,
   openPhaseGuide: () => openPhaseGuide,
   roadmapForOpenPhase: () => roadmapForOpenPhase
 });
+var OWN_SCREEN_CARD_RULE = "No card leaves the user a command to type or a file to edit in order to use what it builds, unless the product is itself a command-line tool or a library. When a feature adds or changes something, its card builds the screen for it and keeps what was entered.";
 var OPEN_PHASE_RULES = [
   "Read the roadmap and the code together. Where they differ, the code wins: do not make a card for what already exists, name the file that already does it, and build on what is there.",
   `Decide for every feature whether it is ONE CARD or a CHAIN. A card is one piece of work an AI can plan, build and test in one run: one layer or one flow, roughly up to ten files. A bigger feature is a chain of 2 to ${ROADMAP_MAX_CHAIN_CARDS} cards, in the order they are built; each card stands on the ones before it in the same chain.`,
@@ -40299,7 +40304,8 @@ var OPEN_PHASE_RULES = [
   'A feature marked "already a card" (over MCP: it carries a `cardId` or a `groupId`) was put on the phase as an existing card or chain. Leave it out of the proposal: no card for it, not in `mergedFrom`, not in `moveToNext`. Name it only in another feature\'s `waitsFor`, when that feature calls code it writes.',
   'A card\'s `scope` is two or three short sentences. The first says in plain words what works once the card is done, with no file name or tool in it; the last names the files it touches. A file that does not exist yet is marked "(new)" only on the first card of the chain that creates it.',
   "Do not read `.worktrees/`, `node_modules` or build folders (`.next`, `dist`, `build`, `out`).",
-  "`notes` are for a person who may not write code: plain sentences about what you added, merged, moved or chose for them. No card counts and nothing about waiting; the app shows both."
+  "`notes` are for a person who may not write code: plain sentences about what you added, merged, moved or chose for them. No card counts and nothing about waiting; the app shows both.",
+  OWN_SCREEN_CARD_RULE
 ].map((rule) => `- ${rule}`).join("\n");
 var OUTPUT_SHAPE2 = `{
   "features": [
@@ -44210,18 +44216,38 @@ function readPackageJson(projectPath) {
     return null;
   }
 }
-function packageRunMode(pkg) {
+var PAGE_FOLDERS = ["", "public", "static", "www", "src", "app", "templates", "views"];
+var NODE_SERVER = /\bcreateServer\s*\(|\.listen\s*\(/;
+var PYTHON_SERVER = /\b(?:serve_forever|uvicorn\.run|app\.run)\s*\(/;
+var PYTHON_ENTRIES = ["server.py", "app.py", "main.py"];
+function readTextSafe(file2) {
+  try {
+    return fs5.readFileSync(file2, "utf-8");
+  } catch {
+    return "";
+  }
+}
+function startOpensPage(projectPath, script) {
+  if (PAGE_FOLDERS.some((folder) => fs5.existsSync(path9.join(projectPath, folder, "index.html")))) return true;
+  const file2 = tokenizeCommand(script).find((word) => /\.(?:[cm]?js|[cm]?ts)$/.test(word));
+  return !!file2 && NODE_SERVER.test(readTextSafe(path9.join(projectPath, file2)));
+}
+function pythonServerFile(projectPath) {
+  return PYTHON_ENTRIES.find((name) => PYTHON_SERVER.test(readTextSafe(path9.join(projectPath, name)))) ?? null;
+}
+function packageRunMode(pkg, projectPath) {
   if (SERVER_FRAMEWORKS.some((dep) => pkg.deps.has(dep))) return "server";
   if (pkg.deps.has("electron")) return "app";
   if (pkg.scripts.dev) return "server";
-  if (pkg.scripts.start) return "app";
+  if (pkg.scripts.start) return startOpensPage(projectPath, pkg.scripts.start) ? "server" : "app";
   return null;
 }
 function isStaticSite(projectPath) {
   if (!projectPath) return false;
   if (!fs5.existsSync(path9.join(projectPath, "index.html"))) return false;
+  if (pythonServerFile(projectPath)) return false;
   const pkg = readPackageJson(projectPath);
-  return !pkg || packageRunMode(pkg) === null;
+  return !pkg || packageRunMode(pkg, projectPath) === null;
 }
 function detectRunMode(projectPath) {
   if (!projectPath || !fs5.existsSync(projectPath)) return "none";
@@ -44232,8 +44258,9 @@ function detectRunMode(projectPath) {
   );
   const hasSwiftManifest = entries.includes("Package.swift") || entries.includes("project.yml") && !pkg;
   if (hasXcodeProject || hasSwiftManifest) return "xcode";
-  const fromPackage = pkg ? packageRunMode(pkg) : null;
+  const fromPackage = pkg ? packageRunMode(pkg, projectPath) : null;
   if (fromPackage) return fromPackage;
+  if (pythonServerFile(projectPath)) return "server";
   if (isStaticSite(projectPath)) return "server";
   return "none";
 }
@@ -44281,6 +44308,8 @@ function scriptTool(script) {
 }
 function serverCommand(projectPath) {
   const scripts = readPackageJson(projectPath)?.scripts ?? {};
+  const python = !scripts.dev && !scripts.start ? pythonServerFile(projectPath) : null;
+  if (python) return `python3 ${python}`;
   const name = !scripts.dev && scripts.start ? "start" : "dev";
   const tool = scriptTool(scripts[name] ?? "");
   if (tool && ENV_PORT_TOOLS.has(tool)) return `npm run ${name}`;
