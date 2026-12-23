@@ -19,7 +19,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createIdeafy, V2_EVENT_TYPES } from "./core.js";
+import { createIdeafy, markRun, runPid, unmarkRun, V2_EVENT_TYPES } from "./core.js";
 
 const PLUGIN_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MANIFEST = join(PLUGIN_ROOT, ".opencode-plugin", "plugin.json");
@@ -70,6 +70,16 @@ function partId() {
   for (let i = 0; i < 14; i += 1) rand += chars[Math.floor(Math.random() * chars.length)];
   return `prt_${time}${rand}`;
 }
+
+const alive = (pid) => {
+  if (!pid) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error?.code === "EPERM";
+  }
+};
 
 /** The policy as a synthetic text part on the user's message. */
 function policyPart(text, sessionID, messageID) {
@@ -134,6 +144,9 @@ async function setup(ctx, env = process.env, argv = process.argv) {
   /** Each session's policy, for the model calls of its current turn. */
   const policies = new Map();
   const mine = new Set();
+  /** The app's own sessions this process has marked (see markRun). */
+  const marked = new Set();
+  const stop = new AbortController();
   // OpenCode asks the model after two seconds whether the server answered or
   // not, and a first turn without the board tools says they do not exist.
   const until = Date.now() + TOOLS_WAIT_MS;
@@ -169,8 +182,22 @@ async function setup(ctx, env = process.env, argv = process.argv) {
     }
   });
 
+  // A starting service takes up every turn left unfinished in OpenCode's one
+  // database: the app's run that is still at work in its own process, so two
+  // agents share a card, and one the user stopped, which comes back to life.
+  // Such a turn is held before it asks the model, while the run lives, and
+  // ended after: ending it sooner would write an end into the live run too.
+  const leaveRunAlone = async (sessionID) => {
+    if (!shared || mine.has(sessionID)) return;
+    if (runPid(sessionID, env) === null) return;
+    while (alive(runPid(sessionID, env)) && !stop.signal.aborted) await new Promise((resolve) => setTimeout(resolve, 1000));
+    void Promise.resolve(ctx.session.interrupt?.({ sessionID })).catch(() => {});
+    throw new Error("This turn belongs to an Ideafy run and is not continued here.");
+  };
+
   await ctx.session.hook("prompt", async (event) => {
     mine.add(event.sessionID);
+    if (shared || env.IDEAFY_APP_RUN !== "1") unmarkRun(event.sessionID, env);
     let agent;
     try {
       agent = (await ctx.session.get({ sessionID: event.sessionID }))?.agent;
@@ -183,7 +210,12 @@ async function setup(ctx, env = process.env, argv = process.argv) {
 
   // Into the model's instructions, not the message: the user's own text stays
   // as typed in the terminal.
-  await ctx.session.hook("context", (event) => {
+  await ctx.session.hook("context", async (event) => {
+    if (!shared && env.IDEAFY_APP_RUN === "1" && !marked.has(event.sessionID)) {
+      marked.add(event.sessionID);
+      markRun(event.sessionID, env);
+    }
+    await leaveRunAlone(event.sessionID);
     const text = policies.get(event.sessionID);
     if (text && Array.isArray(event.system)) event.system.push({ type: "text", text });
   });
@@ -191,7 +223,6 @@ async function setup(ctx, env = process.env, argv = process.argv) {
   // Throwing stops the call; OpenCode hands the message to the model.
   await ctx.tool.hook("execute.before", (event) => ideafy.beforeTool(event.sessionID, event.tool, event.input ?? {}));
 
-  const stop = new AbortController();
   void (async () => {
     try {
       for await (const event of ctx.event.subscribe({ types: V2_EVENT_TYPES, signal: stop.signal })) {

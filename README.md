@@ -302,6 +302,14 @@ own section below, measured on 2.6.7 the same way.
   whoever started it, so its `IDEAFY_*` marks and its pid are not read. With
   `--standalone`, which the Ideafy app always passes, the server
   (`serve --stdio`) is the session's own and both count.
+- **Restart recovery.** Every session is in one database with a claim on its
+  unfinished turn, and a starting service takes up every claimed turn, with no
+  check that another process is at work on it (seen on 2.6.7: a terminal opened
+  beside a `--standalone` run did the run's work a second time; a private server
+  never does this). The app's runs are marked in `<userData>/opencode-runs/`,
+  one file per session with the process id; the service holds such a turn in
+  `session.hook("context")` while that process lives and interrupts it after.
+  A prompt the user types into the session takes the mark away.
 - **MCP.** `ctx.mcp.transform((editor) => editor.set(name, config))`.
   `codemode: false`, or the tools hide behind one `execute` tool; with it they
   are `ideafy_<tool>` as in V1.

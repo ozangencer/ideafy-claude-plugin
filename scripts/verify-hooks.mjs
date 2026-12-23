@@ -594,6 +594,35 @@ await check("opencode V2: the shared service's own marks and process id are not 
   stop();
 });
 
+await check("opencode V2: a starting service leaves the app's runs alone, until the user goes on with one", async () => {
+  answers = {};
+  const marks = await import(pathToFileURL(join(pluginRoot, "opencode", "core.js")).href);
+  const env = ocEnv();
+  const run = ocV2Ctx();
+  const stopRun = await ocPlugin.setup(run.ctx, ocEnv({ IDEAFY_APP_RUN: "1" }), V2_PRIVATE);
+  await run.hooks.context({ sessionID: "ses_run", system: [] });
+  expect(marks.runPid("ses_run", env) === process.pid, `the app's run is marked ${marks.runPid("ses_run", env)}`);
+  stopRun();
+
+  const interrupted = [];
+  const v2 = ocV2Ctx();
+  v2.ctx.session.interrupt = async ({ sessionID }) => interrupted.push(sessionID);
+  const stop = await ocPlugin.setup(v2.ctx, env, V2_SHARED);
+  let ended = null;
+  const taken = v2.hooks.context({ sessionID: "ses_run", system: [] }).catch((error) => (ended = error));
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  expect(ended === null && interrupted.length === 0, "a run still at work was touched");
+  marks.markRun("ses_run", env, 0);
+  await taken;
+  expect(ended && interrupted.join() === "ses_run", "a run that is over went on in the service");
+  await v2.hooks.context({ sessionID: "ses_terminal", system: [] });
+  await v2.hooks.prompt({ sessionID: "ses_run", prompt: { text: "go on" } });
+  await v2.hooks.context({ sessionID: "ses_run", system: [] });
+  expect(marks.runPid("ses_run", env) === null, "the session is still marked as the app's");
+  await settle();
+  stop();
+});
+
 await check("opencode: a server without the proof gets nothing and no request goes to 3030", async () => {
   squatter = true;
   answers = { "/api/hook-context": POLICY, "/api/pre-edit-check": DENIAL };

@@ -15,7 +15,7 @@
 
 import { spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -65,6 +65,47 @@ export const APP_CLOSED_NOTE =
   "The Ideafy app is not running, so card tracking and the edit check are off for this session. This folder is an Ideafy project: ask the user once whether to launch Ideafy (open -b com.ozangencer.ideafy). Do not ask again on later turns.";
 
 const dataDir = (env) => env.IDEAFY_USER_DATA || join(homedir(), "Library", "Application Support", "ideafy");
+
+/** A run's mark is of no use once OpenCode has long forgotten the turn. */
+const RUN_MARK_DAYS = 30;
+const runMarks = (env) => join(dataDir(env), "opencode-runs");
+const runMark = (sessionId, env) => (/^[A-Za-z0-9_-]+$/.test(sessionId || "") ? join(runMarks(env), sessionId) : null);
+
+/**
+ * Marks a session as a run the app started, with the process that works on it.
+ * OpenCode's sessions sit in one database, and a background service that starts
+ * takes up every turn it finds unfinished there, a live run of the app or one
+ * it stopped included. The mark is how that service knows to leave it alone.
+ */
+export function markRun(sessionId, env = process.env, pid = process.pid) {
+  const file = runMark(sessionId, env);
+  if (!file) return;
+  try {
+    const dir = runMarks(env);
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
+    const old = Date.now() - RUN_MARK_DAYS * 24 * 60 * 60 * 1000;
+    for (const name of readdirSync(dir)) if (statSync(join(dir, name)).mtimeMs < old) rmSync(join(dir, name), { force: true });
+    writeFileSync(file, String(pid), { mode: 0o600 });
+  } catch {
+    /* unmarked: OpenCode behaves as it does on its own */
+  }
+}
+
+/** The process id in a run's mark; null for a session the app did not start. */
+export function runPid(sessionId, env = process.env) {
+  const file = runMark(sessionId, env);
+  try {
+    return file ? Number(readFileSync(file, "utf8")) || 0 : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The user went on with a run's session themselves: it is theirs now. */
+export function unmarkRun(sessionId, env = process.env) {
+  const file = runMark(sessionId, env);
+  if (file) rmSync(file, { force: true });
+}
 
 /**
  * IDEAFY_PORT alone when set; else the port in <userData>/app-port. No 3030
