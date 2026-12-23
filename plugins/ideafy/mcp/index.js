@@ -1836,8 +1836,8 @@ var require_code2 = __commonJS({
           compositeRule: true
         }, schValid);
         gen.assign(valid, (0, codegen_1._)`${valid} || ${schValid}`);
-        const merged2 = cxt.mergeValidEvaluated(schCxt, schValid);
-        if (!merged2)
+        const merged = cxt.mergeValidEvaluated(schCxt, schValid);
+        if (!merged)
           gen.if((0, codegen_1.not)(valid));
       }));
       cxt.result(valid, () => cxt.reset(), () => cxt.error(true));
@@ -2242,8 +2242,8 @@ var require_resolve = __commonJS({
       }
       return count;
     }
-    function getFullPath(resolver, id = "", normalize3) {
-      if (normalize3 !== false)
+    function getFullPath(resolver, id = "", normalize4) {
+      if (normalize4 !== false)
         id = normalizeId(id);
       const p = resolver.parse(id);
       return _getFullPath(resolver, p);
@@ -3583,7 +3583,7 @@ var require_fast_uri = __commonJS({
     "use strict";
     var { normalizeIPv6, removeDotSegments, recomposeAuthority, normalizeComponentEncoding, isIPv4, nonSimpleDomain } = require_utils();
     var { SCHEMES, getSchemeHandler } = require_schemes();
-    function normalize3(uri, options) {
+    function normalize4(uri, options) {
       if (typeof uri === "string") {
         uri = /** @type {T} */
         serialize(parse4(uri, options), options);
@@ -3819,7 +3819,7 @@ var require_fast_uri = __commonJS({
     }
     var fastUri = {
       SCHEMES,
-      normalize: normalize3,
+      normalize: normalize4,
       resolve: resolve9,
       resolveComponent,
       equal,
@@ -13504,7 +13504,7 @@ var require_util2 = __commonJS({
         return result;
       };
     }
-    var normalize3 = lruMemoize(function normalize4(aPath) {
+    var normalize4 = lruMemoize(function normalize5(aPath) {
       var path25 = aPath;
       var url2 = urlParse(aPath);
       if (url2) {
@@ -13556,7 +13556,7 @@ var require_util2 = __commonJS({
       }
       return path25;
     });
-    exports.normalize = normalize3;
+    exports.normalize = normalize4;
     function join15(aRoot, aPath) {
       if (aRoot === "") {
         aRoot = ".";
@@ -13582,7 +13582,7 @@ var require_util2 = __commonJS({
         aRootUrl.host = aPath;
         return urlGenerate(aRootUrl);
       }
-      var joined = aPath.charAt(0) === "/" ? aPath : normalize3(aRoot.replace(/\/+$/, "") + "/" + aPath);
+      var joined = aPath.charAt(0) === "/" ? aPath : normalize4(aRoot.replace(/\/+$/, "") + "/" + aPath);
       if (aRootUrl) {
         aRootUrl.path = joined;
         return urlGenerate(aRootUrl);
@@ -13805,7 +13805,7 @@ var require_util2 = __commonJS({
         }
         sourceURL = join15(urlGenerate(parsed), sourceURL);
       }
-      return normalize3(sourceURL);
+      return normalize4(sourceURL);
     }
     exports.computeSourceURL = computeSourceURL;
   }
@@ -16922,32 +16922,32 @@ var require_parser = __commonJS({
         let length = tokens.length;
         let value = "";
         let last = "";
-        let clean = true;
+        let clean2 = true;
         let next, prev;
         for (let i = 0; i < length; i += 1) {
           token = tokens[i];
           type = token[0];
           if (type === "space" && i === length - 1 && !customProperty) {
-            clean = false;
+            clean2 = false;
           } else if (type === "comment") {
             prev = tokens[i - 1] ? tokens[i - 1][0] : "empty";
             next = tokens[i + 1] ? tokens[i + 1][0] : "empty";
             if (!SAFE_COMMENT_NEIGHBOR[prev] && !SAFE_COMMENT_NEIGHBOR[next]) {
               if (last === ",") {
-                clean = false;
+                clean2 = false;
               } else {
                 value += token[1];
                 last = token[1].slice(-1);
               }
             } else {
-              clean = false;
+              clean2 = false;
             }
           } else {
             value += token[1];
             last = token[1].slice(-1);
           }
         }
-        if (!clean) {
+        if (!clean2) {
           let raw = tokens.reduce((all, i) => all + i[1], "");
           node.raws[prop] = { raw, value };
         }
@@ -18660,13 +18660,13 @@ var require_sanitize_html = __commonJS({
       return specific.concat(wildcard);
     }
     function mergeStyles(specific, wildcard) {
-      const merged2 = /* @__PURE__ */ Object.create(null);
+      const merged = /* @__PURE__ */ Object.create(null);
       for (const rules of [specific, wildcard]) {
         for (const prop of Object.keys(rules)) {
-          merged2[prop] = has(merged2, prop) ? merged2[prop].concat(rules[prop]) : rules[prop];
+          merged[prop] = has(merged, prop) ? merged[prop].concat(rules[prop]) : rules[prop];
         }
       }
-      return merged2;
+      return merged;
     }
     function filter2(a, cb) {
       const n = [];
@@ -22209,7 +22209,7 @@ var ZodObject = class _ZodObject extends ZodType {
    * upgrade if you are experiencing issues.
    */
   merge(merging) {
-    const merged2 = new _ZodObject({
+    const merged = new _ZodObject({
       unknownKeys: merging._def.unknownKeys,
       catchall: merging._def.catchall,
       shape: () => ({
@@ -22218,7 +22218,7 @@ var ZodObject = class _ZodObject extends ZodType {
       }),
       typeName: ZodFirstPartyTypeKind.ZodObject
     });
-    return merged2;
+    return merged;
   }
   // merge<
   //   Incoming extends AnyZodObject,
@@ -22623,8 +22623,8 @@ var ZodIntersection = class extends ZodType {
       if (isAborted(parsedLeft) || isAborted(parsedRight)) {
         return INVALID;
       }
-      const merged2 = mergeValues(parsedLeft.value, parsedRight.value);
-      if (!merged2.valid) {
+      const merged = mergeValues(parsedLeft.value, parsedRight.value);
+      if (!merged.valid) {
         addIssueToContext(ctx, {
           code: ZodIssueCode.invalid_intersection_types
         });
@@ -22633,7 +22633,7 @@ var ZodIntersection = class extends ZodType {
       if (isDirty(parsedLeft) || isDirty(parsedRight)) {
         status.dirty();
       }
-      return { status: status.value, value: merged2.data };
+      return { status: status.value, value: merged.data };
     };
     if (ctx.common.async) {
       return Promise.all([
@@ -26463,11 +26463,11 @@ function handleIntersectionResults(result, left, right) {
   }
   if (aborted(result))
     return result;
-  const merged2 = mergeValues2(left.value, right.value);
-  if (!merged2.valid) {
-    throw new Error(`Unmergable intersection. Error path: ${JSON.stringify(merged2.mergeErrorPath)}`);
+  const merged = mergeValues2(left.value, right.value);
+  if (!merged.valid) {
+    throw new Error(`Unmergable intersection. Error path: ${JSON.stringify(merged.mergeErrorPath)}`);
   }
-  result.value = merged2.data;
+  result.value = merged.data;
   return result;
 }
 var $ZodTuple = /* @__PURE__ */ $constructor("$ZodTuple", (inst, def) => {
@@ -36220,12 +36220,12 @@ function flowsOnlyChecklist(html3) {
   if (!html3 || hasOwnChecklist(html3)) return false;
   return splitSections(html3).some((s) => s.label === SPLIT_FLOWS_LABEL && countChecks(s.body).total > 0);
 }
-function mainFixOpensWorktree(card) {
-  if (card.status !== "test") return false;
-  if (card.projectMode === "work" || !card.projectId || card.taskNumber == null) return false;
-  if (card.gitWorktreeStatus === "active") return false;
-  if (card.gitBranchStatus != null && card.gitBranchStatus !== "merged") return false;
-  return !flowsOnlyChecklist(card.testScenarios);
+function mainFixOpensWorktree(card3) {
+  if (card3.status !== "test") return false;
+  if (card3.projectMode === "work" || !card3.projectId || card3.taskNumber == null) return false;
+  if (card3.gitWorktreeStatus === "active") return false;
+  if (card3.gitBranchStatus != null && card3.gitBranchStatus !== "merged") return false;
+  return !flowsOnlyChecklist(card3.testScenarios);
 }
 function finalTestNote(children) {
   const verb = children === 1 ? "child card is" : "child cards are";
@@ -36883,8 +36883,8 @@ function buildTestStyleContract(opts = {}) {
   const previewRule = opts.noWebPreview ? lang === "tr" ? "\n\n**Taray\u0131c\u0131 \xF6nizlemesi yok:** Bu projenin taray\u0131c\u0131da a\xE7\u0131lan bir sayfas\u0131 yok, Ideafy burada ekran g\xF6r\xFCnt\xFCs\xFC alamaz. `[ui]` yazma; neye bak\u0131laca\u011F\u0131n\u0131 maddenin kendisinde anlat." : "\n\n**No browser preview:** This project has no browser preview: Ideafy cannot take screenshots here. Do not write `[ui]`; describe what to look at in the item itself." : "";
   return body + languageRule + previewRule;
 }
-function detectCardLanguage(card) {
-  const text5 = `${card.title ?? ""} ${card.description ?? ""}`.slice(0, 300);
+function detectCardLanguage(card3) {
+  const text5 = `${card3.title ?? ""} ${card3.description ?? ""}`.slice(0, 300);
   if (!text5.trim()) return "en";
   if (/[çğıöşü]/i.test(text5)) return "tr";
   const stopwordCount = (text5.toLowerCase().match(/\b(ve|bu|bir|için|ile|daha|ama|veya|ancak|nasıl|neden|olmalı|gerekir|göre)\b/g) || []).length;
@@ -36904,13 +36904,13 @@ var VALID = ["auto", "en", "tr"];
 function normalizeOutputLanguage(v2) {
   return typeof v2 === "string" && VALID.includes(v2) ? v2 : "auto";
 }
-function resolveOutputLanguage(card, projectLanguage) {
+function resolveOutputLanguage(card3, projectLanguage) {
   const pinned = normalizeOutputLanguage(projectLanguage);
   if (pinned === "en" || pinned === "tr") return { lang: pinned, source: "project" };
-  return { lang: detectCardLanguage(card), source: "card" };
+  return { lang: detectCardLanguage(card3), source: "card" };
 }
-function resolveCardLanguage(card, projectLanguage) {
-  return resolveOutputLanguage(card, projectLanguage).lang;
+function resolveCardLanguage(card3, projectLanguage) {
+  return resolveOutputLanguage(card3, projectLanguage).lang;
 }
 var LANGUAGE_NAME = { en: "English", tr: "Turkish" };
 function outputLanguageRule(resolved) {
@@ -37057,15 +37057,15 @@ function buildStandardPhaseLines(status, phaseInstruction) {
 function safeDisplayId(value) {
   return value && /^[A-Za-z0-9]{1,16}-\d{1,9}$/.test(value) ? value : null;
 }
-function buildPhasePolicyBody(card, branchPolicy, mode = "development") {
-  const phaseInstruction = phaseInstructionFor(card.status, mode);
+function buildPhasePolicyBody(card3, branchPolicy, mode = "development") {
+  const phaseInstruction = phaseInstructionFor(card3.status, mode);
   if (!phaseInstruction) return null;
-  const title = sanitizeForReminder(card.title);
-  const displayId = safeDisplayId(card.displayId);
-  const phaseLines2 = card.status === "test" ? buildTestPhaseLines(mode) : buildStandardPhaseLines(card.status, phaseInstruction);
+  const title = sanitizeForReminder(card3.title);
+  const displayId = safeDisplayId(card3.displayId);
+  const phaseLines2 = card3.status === "test" ? buildTestPhaseLines(mode) : buildStandardPhaseLines(card3.status, phaseInstruction);
   const lines2 = [
-    `Ideafy card: ${card.id} \u2014 "${title}"`,
-    `Current column: ${card.status}`,
+    `Ideafy card: ${card3.id} \u2014 "${title}"`,
+    `Current column: ${card3.status}`,
     "",
     "Policy for this session:",
     ...phaseLines2
@@ -37078,11 +37078,11 @@ function buildPhasePolicyBody(card, branchPolicy, mode = "development") {
       `${next()}. This card must be implemented on branch "${branchPolicy.targetBranch}".`,
       "   Before the first Edit/Write/NotebookEdit in this session, verify the",
       "   current branch. If it does not match, call mcp__ideafy__ensure_branch",
-      `   with cardId "${card.id}" to create or check out the correct branch.`,
+      `   with cardId "${card3.id}" to create or check out the correct branch.`,
       "   The PreToolUse hook will block edits performed on the wrong branch."
     );
   }
-  if (gitClauses && (card.status === "progress" || card.status === "bugs")) {
+  if (gitClauses && (card3.status === "progress" || card3.status === "bugs")) {
     lines2.push(
       `${next()}. Before the first edit, call check_write_conflicts with the files you`,
       "   plan to touch. On a conflict, quote it and offer: wait, work in a",
@@ -37122,8 +37122,8 @@ function handOffConsentLines(clause) {
     "   good and moves the card to Completed, with no undo."
   ];
 }
-function buildPhasePolicy(card, branchPolicy, mode = "development") {
-  const body = buildPhasePolicyBody(card, branchPolicy, mode);
+function buildPhasePolicy(card3, branchPolicy, mode = "development") {
+  const body = buildPhasePolicyBody(card3, branchPolicy, mode);
   if (body === null) return null;
   return `<system-reminder>
 ${body}
@@ -37305,22 +37305,22 @@ function handsOff(status, mode) {
   if (status === "progress") return true;
   return mode === "work" && (status === "backlog" || status === "bugs");
 }
-function buildGlobalBoundPolicyBody(card, project, mode = "development") {
-  const phaseInstruction = phaseInstructionFor(card.status, mode);
+function buildGlobalBoundPolicyBody(card3, project, mode = "development") {
+  const phaseInstruction = phaseInstructionFor(card3.status, mode);
   if (!phaseInstruction) return null;
-  const title = sanitizeForReminder(card.title);
-  const displayId = safeDisplayId(card.displayId);
+  const title = sanitizeForReminder(card3.title);
+  const displayId = safeDisplayId(card3.displayId);
   const projectName = sanitizeForReminder(project.name, 60);
   const folder = sanitizeForReminder(project.folderPath, 200);
   const header = [
-    `Ideafy card: ${card.id}${displayId ? ` (${displayId})` : ""} \u2014 "${title}"`,
-    `Current column: ${card.status}`,
+    `Ideafy card: ${card3.id}${displayId ? ` (${displayId})` : ""} \u2014 "${title}"`,
+    `Current column: ${card3.status}`,
     `Project: ${projectName} (${folder}). This session runs outside that folder (global mode).`,
     "",
     "Policy for this session:"
   ];
   let lines2;
-  if (handsOff(card.status, mode)) {
+  if (handsOff(card3.status, mode)) {
     const delegation = globalDelegationOptions(project.folderPath).map((option) => `     - ${option}`);
     lines2 = [
       "1. This card's phase is building it in the project folder, and this",
@@ -37330,7 +37330,7 @@ function buildGlobalBoundPolicyBody(card, project, mode = "development") {
       "2. You may still read the code, answer questions about the card and",
       "   update its description or plan when the user asks."
     ];
-  } else if (card.status === "test") {
+  } else if (card3.status === "test") {
     lines2 = [
       "1. This card is in manual testing. You may check a scenario by reading",
       "   code or running read-only commands; mark it [x] with save_tests only",
@@ -37340,13 +37340,13 @@ function buildGlobalBoundPolicyBody(card, project, mode = "development") {
       "   move the card to Completed; call move_card only on a clear yes."
     ];
   } else {
-    lines2 = buildStandardPhaseLines(card.status, phaseInstruction);
+    lines2 = buildStandardPhaseLines(card3.status, phaseInstruction);
   }
   let clause = lines2.filter((line) => /^\d+\./.test(line)).length;
   lines2.push(
     `${++clause}. Do NOT edit ${projectName}'s files from this session: its CLAUDE.md,`,
     "   worktree rule and branch check do not apply out here.",
-    ...handsOff(card.status, mode) ? ["   Code work is handed off as above."] : [
+    ...handsOff(card3.status, mode) ? ["   Code work is handed off as above."] : [
       "   When the user wants code changed, hand it off:",
       ...globalDelegationOptions(project.folderPath).map((option) => `     - ${option}`)
     ],
@@ -37354,8 +37354,8 @@ function buildGlobalBoundPolicyBody(card, project, mode = "development") {
   );
   return [...header, ...lines2].join("\n");
 }
-function buildGlobalBoundPolicy(card, project, mode = "development") {
-  const body = buildGlobalBoundPolicyBody(card, project, mode);
+function buildGlobalBoundPolicy(card3, project, mode = "development") {
+  const body = buildGlobalBoundPolicyBody(card3, project, mode);
   return body === null ? null : `<system-reminder>
 ${body}
 </system-reminder>
@@ -37527,6 +37527,7 @@ __export(test_report_state_exports, {
   afterMergeText: () => afterMergeText,
   cardTestReportState: () => cardTestReportState,
   caveatText: () => caveatText,
+  fixedChecks: () => fixedChecks,
   isLanded: () => isLanded,
   lastRunLine: () => lastRunLine,
   needsYouTitle: () => needsYouTitle,
@@ -37633,7 +37634,7 @@ __export(chain_order_exports, {
   unwalkedItems: () => unwalkedItems,
   unwalkedItemsOf: () => unwalkedItemsOf
 });
-var isFinished = (card) => card.status === "completed" || card.status === "withdrawn";
+var isFinished = (card3) => card3.status === "completed" || card3.status === "withdrawn";
 function compareByChainOrder(a, b2) {
   const ao = a.groupOrder ?? Number.MAX_SAFE_INTEGER;
   const bo = b2.groupOrder ?? Number.MAX_SAFE_INTEGER;
@@ -37763,8 +37764,8 @@ function isFinalTestReady(parent, children) {
   if (live.length === 0 || !live.every(isReadyForParent)) return false;
   return !!nextVerifyGroup(parseTestProgress(parent.testScenarios ?? ""));
 }
-function finalTestPlanOpen(card) {
-  return card.status === "test" && card.gitBranchStatus !== "in_chain" && isFinalTestNote(card.solutionSummary) && flowsOnlyChecklist(card.testScenarios);
+function finalTestPlanOpen(card3) {
+  return card3.status === "test" && card3.gitBranchStatus !== "in_chain" && isFinalTestNote(card3.solutionSummary) && flowsOnlyChecklist(card3.testScenarios);
 }
 function unwalkedItems(children) {
   return children.filter((child) => child.status === "test").reduce((sum, child) => {
@@ -38029,7 +38030,9 @@ __export(test_report_exports, {
   testReportItemResultAt: () => testReportItemResultAt,
   testReportItemVideoAt: () => testReportItemVideoAt,
   testReportMissingItems: () => testReportMissingItems,
-  testReportSupersededItems: () => testReportSupersededItems
+  testReportSupersededItems: () => testReportSupersededItems,
+  toldItem: () => toldItem,
+  toldRun: () => toldRun
 });
 
 // ../lib/report-copy/en.ts
@@ -38039,7 +38042,7 @@ var tally = {
   afterMergeWaitNote: "Waits for the merge, then it is yours.",
   notHoldingNote: "Does not hold the merge.",
   tickedByYou: "ticked by you",
-  holdsTitle: (merged2, chain) => merged2 ? "Still open" : chain ? "Final test \xB7 holds the merge" : "Before merge",
+  holdsTitle: (merged, chain) => merged ? "Still open" : chain ? "Final test \xB7 holds the merge" : "Before merge",
   afterMergeNowTitle: "After merge \xB7 now on main",
   outsideTitle: (byHand) => byHand ? "By hand" : "In the chain's cards",
   yoursCount: (n) => `${n} yours`,
@@ -38051,7 +38054,6 @@ var tally = {
   passedOf: (passed, total) => `${passed} of ${plural(total, "check")} passed`,
   failing: (n) => `${n} failing`,
   notesTitle: (noted2) => noted2 > 0 ? `Notes on ${plural(noted2, "check")}` : "Notes",
-  chainScope: (cards) => `Chain of ${plural(cards, "card")} \xB7 newest result of each check`,
   noChecklist: "no checklist",
   memberPassed: (passed, total) => `${passed} of ${total} passed`
 };
@@ -38091,6 +38093,7 @@ var cardState = {
   failingTicked: (n) => `${plural(n, "failing item")} ${n === 1 ? "is" : "are"} ticked in Tests`,
   notSeenTitle: "Not seen on screen",
   beforeLaterChanges: (stale, passed) => stale >= passed ? `${passed === 1 ? "" : "all "}before later changes` : `${stale} before later changes`,
+  brokenThenFixed: (n) => n === 1 ? "1 was broken and is fixed" : `${n} were broken and are fixed`,
   watchOutTitle: "Watch out",
   watchStale: (n, all) => `${all && n > 1 ? `All ${n} passes were` : n === 1 ? "1 pass was" : `${n} passes were`} taken before later changes.`,
   watchStaleDetail: (onlyFiles) => `${onlyFiles ? `${plural(onlyFiles, "file")} changed since. ` : "Later commits touched the card's files. "}Pre-verify again to clear it.`,
@@ -38176,23 +38179,6 @@ var duration3 = {
   hours: (h, m2) => `${h}h ${m2}m`
 };
 var exec = {
-  noChecklist: "No checklist to check against",
-  passedOf: (passed, total) => `${passed} of ${plural(total, "check")} passed`,
-  failed: (n) => `${n} failed`,
-  restFirst: "; ",
-  restNext: ", ",
-  end: ".",
-  tallyAll: (where) => `, all ${where}`,
-  tallyList: (words) => `, ${listAnd(words)}`,
-  yours: (n) => `${n} yours`,
-  afterMerge: (n) => `${n} after merge`,
-  /** " Autopilot took 4 decisions on its own and reworded 2 items."; empty with neither. */
-  vezirTook: (accepted, reworded) => {
-    const took = [];
-    if (accepted > 0) took.push(`took ${plural(accepted, "decision")} on its own`);
-    if (reworded > 0) took.push(`reworded ${plural(reworded, "item")}`);
-    return took.length > 0 ? ` Autopilot ${took.join(" and ")}.` : "";
-  },
   flag: {
     migration: "a database migration",
     dependencies: "dependency changes",
@@ -38208,48 +38194,12 @@ var exec = {
   ],
   includes: (phrases) => ` Includes ${listAnd(phrases)}.`,
   notReadableFor: (cards) => ` Not readable here for ${plural(cards, "card")}.`,
-  /** "Fixed 3 problems its checks found (IDE-1: 2, IDE-2: 1)" */
-  fixed: (n, perCard) => [
-    ["Fixed ", null],
-    [plural(n, "problem"), "ai"],
-    [` its checks found${perCard ? ` (${perCard})` : ""}`, null]
-  ],
-  /** " and solved 1 chain conflict", or "solved 1 chain conflict" when nothing came before. */
-  solved: (n, after) => [
-    [after ? " and solved " : "solved ", null],
-    [plural(n, "chain conflict"), "ai"]
-  ],
-  /**
-   * " and reworded 2 items to match the code" after a fix; alone, "Fixed no
-   * code; reworded …"; "only" when git was not read, so nothing is said of fixes.
-   */
-  reworded: (n, core, lead) => [
-    [lead === "after" ? " and reworded " : lead === "alone" ? "Fixed no code; reworded " : "Reworded ", null],
-    [plural(n, "item"), "ai"],
-    [` to match the code${core > 0 ? ` (${core} in the core flow)` : ""}`, null]
-  ],
-  nothingToFix: "Nothing it had to fix on its own.",
-  fixesUnreadable: (lead, where) => `${lead ? " " : ""}Its own fixes are not readable here${where ? ` for ${where}` : ""}: git could not be read.`,
   costNotReported: "cost not reported",
-  costNotRecorded: "Not recorded: these runs kept no time or cost.",
   costPartial: (cost, unreported) => `${cost} (${plural(unreported, "run")} reported no cost)`,
-  span: (took) => `; ${took} from first send to last event`,
-  costLine: (runs, aiTime, cost, span) => `${plural(runs, "AI run")}, ${aiTime} of AI time, ${cost}${span}.`,
-  /**
-   * The verdict line (IDE-928), every number the code's: "Held: all 7 claims
-   * proven. 2 findings." A check no claim stands on is named in the same line.
-   */
-  verdict: (v2) => {
-    const lead = { held: "Held", partly: "Partly held", failed: "Did not hold" }[v2.kind];
-    const counts = [v2.proven === v2.claims ? `${v2.claims === 1 ? "the one claim" : `all ${v2.claims} claims`} proven` : `${v2.proven} of ${plural(v2.claims, "claim")} proven`];
-    if (v2.failed > 0) counts.push(`${v2.failed} failed`);
-    if (v2.open > 0) counts.push(`${v2.open} not proven yet`);
-    const outside = v2.unclaimed > 0 ? ` ${plural(v2.unclaimed, "check")} ${v2.unclaimed === 1 ? "stands" : "stand"} outside every claim${v2.unclaimedFailed > 0 ? `, ${v2.unclaimedFailed} of them failed` : ""}.` : "";
-    return `${lead}: ${counts.join(", ")}.${outside}${v2.findings > 0 ? ` ${plural(v2.findings, "finding")}.` : ""}`;
-  },
+  /** Time without the cost, for a card's report. */
+  timeLine: (runs, aiTime, span) => `${plural(runs, "AI run")}, ${aiTime} of AI time${span ? `. ${span} from start to end` : ""}`,
   noIntervention: "You did not step in, as far as the app recorded.",
   intervened: (n, reasons) => `You stepped in at least ${n} ${n === 1 ? "time" : "times"}: ${reasons}.`,
-  interventionsNote: "A lower bound: queue pauses and resumes, and work done outside the app, are not counted.",
   /** How often the person stepped in, by why (run-report/interventions.ts). */
   continueAfter: (n, cause) => `${n} Continue ${{
     you: "after a stop that waited for you",
@@ -38313,26 +38263,13 @@ var collect = {
   nextReady: (displayId) => `Ready to merge. Your turn: Merge & Complete on ${displayId ?? "the card"}.`,
   nextHolds: (checks, displayId) => `Your turn: ${plural(checks, "check")} before the merge, then Merge & Complete on ${displayId ?? "the card"}.`,
   nextStillOn: (displayId) => `Autopilot is still on ${displayId}.`,
-  chainRegression: (t, cost) => `Chain regression: ${t.cards} card${t.cards === 1 ? "" : "s"} re-walked, ${t.walked} item${t.walked === 1 ? "" : "s"}, ${t.passedFirst} passed, ${t.fixed} fixed, ${t.handedOver > 0 ? `${t.handedOver} handed over (${t.environment} environment, ${t.code} code)` : "0 handed over"} \xB7 ${cost === null ? "cost unknown" : `~$${cost.toFixed(2)}`}`,
-  shareable: (overCap) => overCap ? "Shareable version \xB7 over 25 MB even without media, so none is in it \xB7 full recordings stay on the card" : "Shareable version \xB7 full recordings stay on the card"
+  chainRegression: (t, cost) => `Chain regression: ${t.cards} card${t.cards === 1 ? "" : "s"} re-walked, ${t.walked} item${t.walked === 1 ? "" : "s"}, ${t.passedFirst} passed, ${t.fixed} fixed, ${t.handedOver > 0 ? `${t.handedOver} handed over (${t.environment} environment, ${t.code} code)` : "0 handed over"} \xB7 ${cost === null ? "cost unknown" : `~$${cost.toFixed(2)}`}`
 };
 var html = {
   themeLabel: "Theme",
   themeAuto: "Auto",
   themeNight: "Night",
   themeDay: "Day",
-  gapGroup: { yours: "Your turn", "before-merge": "Read before Merge", "after-merge": "After merge", info: "Not in this file" },
-  gapHeading: {
-    "ui-text-only": "On-screen items with only text evidence",
-    "ticked-by-you": "Ticked by a person, not by a run",
-    "core-revision": "Core-flow items Autopilot reworded",
-    unverifiable: "Items Autopilot could not verify, now yours",
-    "setup-parked": "Items Autopilot parked, now yours",
-    "ralph-set-up": "Autopilot set up",
-    "accepted-decision": "Decisions Autopilot took for you",
-    revision: "Test items Autopilot reworded"
-  },
-  who: { ideafy: "IDEAFY", you: "YOU" },
   status: { passed: "Passed", failed: "Failed", manual: "Manual" },
   evidence: { visual: "visual", text: "text" },
   impact: { broken: "Broken", flaw: "Partly wrong", cosmetic: "Cosmetic" },
@@ -38341,239 +38278,160 @@ var html = {
   cause: {
     this_card: "This card's code",
     test_wording: "The check's wording",
-    later_card: (card, sha7) => `A later card: ${card ? `${card} ` : ""}${sha7}`,
+    later_card: (card3, sha7) => `A later card: ${card3 ? `${card3} ` : ""}${sha7}`,
     environment: "This machine"
   },
-  chip: {
-    ui: "Checked on screen: Autopilot takes a screenshot of this item",
-    manual: "Yours to run: pre-verify and Autopilot leave this item to you",
-    "after-merge": "After merge: check once this lands on main; Ready to merge does not wait on it"
-  },
-  footprintFlag: { migration: "Database migration", dependencies: "Dependencies", "build-config": "Build or CI config", "env-file": "Environment file" },
-  why: "why",
-  whatRunSaid: "What the run said",
-  cardState: "Card state",
   more: (n) => `+${n} more`,
-  inYourTurn: (list2) => `${list2}: in Your turn above.`,
-  aiSummary: "AI SUMMARY",
-  problems: "Problems",
-  notes: (n) => plural(n, "note"),
-  cardCol: "Card",
-  checksCol: "Checks",
-  finalTest: "final test",
-  lastRun: (line) => `Last run: ${line}`,
-  byRule: "The lines above come from the runs by rule, not by AI.",
-  byRuleAi: " Lines marked AI summary were written by AI from the state above.",
-  writtenByAi: "WRITTEN BY AI",
-  aiNotYet: "AI summary not written yet.",
-  listedByCard: "Listed by card under Card state, in Before merge.",
-  holdsNothing: "\xB7 holds nothing back",
-  // IDE-929: the report's top and its claim, finding and decision sections.
-  goalChain: "The chain's goal",
-  goalCard: "The card's goal",
-  verdictBasis: (total, screen, terminal) => `Counted by code from ${plural(total, "check")} \xB7 ${screen} on screen \xB7 ${terminal} in a terminal`,
-  aiWroteGoal: "GOAL AND TITLES WRITTEN BY AI",
-  claimsAllProven: (n) => `Proven \xB7 ${plural(n, "claim")}`,
-  claimsSome: (n, proven) => `Claims \xB7 ${n}, ${proven} proven`,
-  claimStatus: { proven: "Proven", failed: "Failed", open: "Not proven yet" },
-  standsOn: "Stands on",
-  claimItems: (n) => plural(n, "check"),
-  claimSeen: { screen: "seen on screen", terminal: "seen in a terminal", you: "ticked by you", "not-run": "not checked yet" },
-  unclaimed: (n) => `${plural(n, "check")} in no claim`,
-  runAt: (run2, at) => `Run ${run2} \xB7 ${at}`,
-  summaryAt: (at) => `Summary video \xB7 ${at}`,
-  onTheCard: "the recording is on the card",
-  outputCut: (n) => `\u2026 ${plural(n, "more line")}`,
-  findings: "Findings",
-  findingSpan: (cards, runs) => `in ${plural(cards, "card")}, ${plural(runs, "run")}`,
-  mergedNotes: (n) => `The ${n} notes it gathers`,
-  minorNotes: (n) => `Small notes \xB7 ${n}`,
-  decideLabel: "Decision:",
-  decideReworded: (n) => `approve the ${plural(n, "check")} Autopilot rewrote to match the code`,
-  decideAccepted: (n) => `look at the ${plural(n, "plan decision")} it took for you`,
-  turnCounts: (checks, decisions) => `${plural(checks, "check")}, ${plural(decisions, "decision")}`,
-  decisionsCount: (n) => plural(n, "decision"),
-  approveThis: "Approve this decision, or change the check back on the card.",
-  untested: "Not tested",
-  untestedNotRun: "no run named it",
-  untestedYours: "yours, above",
-  untestedUnverifiable: "Autopilot could not verify it",
-  untestedParked: "parked",
-  factSure: "How sure we are",
-  factFixed: "What it fixed on its own",
-  factTouched: "What it touched",
-  factCost: "Cost and time",
-  scopeChain: (cards) => `Chain of ${plural(cards, "card")}`,
-  scopeSingle: "Single card",
-  kicker: (title) => `Autopilot report \xB7 ${title}`,
-  plainTitle: (title) => `Autopilot report: ${title}`,
-  docTitle: (code) => `Autopilot report \xB7 ${code}`,
-  turnMerge: "Merge",
-  whatNext: "What happens next",
-  summaryVideo: (length) => `Summary video \xB7 ${length}`,
-  summaryVideoNote: (mb) => `${mb} MB. Its moments were chosen from the run's data, not by AI.`,
   summaryNotReady: "Summary video not ready yet: open Ideafy, then download again.",
   summaryLeftOut: "Summary video: left out of the shareable file, on the card.",
-  watchCardSummary: (displayId) => `Watch ${displayId} summary`,
-  cardSummaryNote: (displayId, mb) => `${displayId} summary video \xB7 ${mb} MB.`,
-  cardSummaryLeftOut: (displayId) => `${displayId} summary video: left out of the shareable file, on the card.`,
-  cardSummaryNotReady: (displayId) => `${displayId} summary video not ready yet: download again from the card.`,
-  generated: (at) => `generated ${at}`,
-  timesIn: (zone) => `times in ${zone}`,
-  shareNote: "Screenshots and videos may contain sensitive data: check before you share this file. This is Ideafy's own evidence from the runs. No check outside the runs looked at it.",
-  summary: "Summary",
-  /** `commit` comes as markup. */
-  landed: (where, commit) => `Landed on ${where} as ${commit}. `,
-  runsStops: (runs, stops, span) => `${plural(runs, "run")}, ${plural(stops, "stop")}${span ? `, ${span} from first send to last event` : ""}.`,
-  none: "none",
-  whereCol: "Where",
-  commitCol: "Commit",
-  testsCol: "Tests",
-  parent: "parent",
-  stoppedReason: (reason) => `Stopped: ${reason}`,
-  notYet: "not yet",
-  nothingFlagged: "Nothing the data flags. That is not the same as nothing to check.",
-  readFromData: "Read from the data, not judged by AI. A passing run proves only what it looked at.",
-  /** `tag` comes as markup. */
-  uiGateNote: (tag) => `A browser item without the ${tag} tag never went through the visual gate, and this version cannot tell which those are.`,
-  changes: "Changes",
-  changesNote: "From the commits that name each card. Lines are counted over those commits, not net. The diff stays in git.",
-  filesCol: "Files",
-  linesCol: "Lines",
-  mostlyInCol: "Mostly in",
-  knowBeforeCol: "Know before Merge",
-  gitUnreadable: "Not readable here: git could not be read.",
-  noCommitNamesCard: "No commit names this card.",
-  tests: (n) => `${n} tests`,
-  commits: (n) => plural(n, "commit"),
-  stops: "Stops",
-  resolved: "resolved",
-  open: "open",
-  next: (text5) => `Next: ${text5}`,
-  timeline: "Timeline",
-  noTimeline: "No timeline: these runs happened before Ideafy kept this record. Test results below still stand.",
-  allEvents: (n) => `All ${plural(n, "event")}`,
-  timeCol: "Time",
-  whatHappenedCol: "What happened",
-  whoCol: "Who",
-  shotLeftOut: (file2) => `Screenshot ${file2}: left out of the shareable file, on the card.`,
   shotGone: (file2) => `Screenshot ${file2} is no longer on disk.`,
-  decisions: "Decisions",
-  noDecisions: "Autopilot took no decision for you, reworded no test item and handed none over.",
-  kindCol: "Kind",
-  questionCol: "Question or item",
-  tookCol: "What it took",
-  kind: {
-    parked: "parked",
-    setUp: "set up",
-    setupRound: "setup round",
-    couldNotVerify: "could not verify",
-    coreRevision: "core-flow revision",
-    acceptance: "acceptance",
-    revision: "revision"
-  },
-  labelWhy: "Why:",
-  labelItem: "Item:",
-  labelSetup: "Setup:",
-  labelDid: "Did",
-  labelWhyNot: "Why not",
-  labelChange: "Change:",
-  plansOption: "the plan's option",
   labelSaw: "Saw:",
   labelExpected: "Expected:",
-  planStep: (step) => `Plan step: ${step}`,
-  // IDE-921: the mode bar, the card filter, the diff toggle and the Videos mode.
-  barLabel: "What to show",
-  modeLabel: "Reader mode",
-  modeSummary: "Summary",
-  modeMerge: "Before merge",
-  modeDetail: "Detail",
-  modeVideos: "Videos",
-  cardFilterLabel: "Card",
-  allCards: "All cards",
-  filteredNote: "A card filter is on. The numbers above are the whole chain's.",
-  revLabel: "Reworded item",
-  revDiff: "Diff",
-  revBefore: "Before",
-  revAfter: "After",
-  inThisVideo: "In this video",
-  chapterNoRecording: "No recording",
-  chaptersNote: "Times are approximate and for reading: they do not jump here.",
-  chaptersNoteJump: "Times are approximate. Click one and the video plays from 5 seconds before it.",
-  cardSummaries: "The cards' summary videos",
-  cardSummaryTitle: "summary video",
-  fullRecordings: "Full recordings",
-  fullRecordingsAt: (n) => `${n} run${n === 1 ? "" : "s"} with a full screen recording: in the card's section, inside each run, in Detail mode.`,
-  cards: "Cards",
-  videoAt: (at) => `video ${at}`,
   videoRemoved: (on) => `Video removed${on ? ` on ${on}` : ""} by the recording rule.`,
   videoMissing: "Video no longer on disk.",
   videoLeftOut: "Video not in this file, still on the card.",
   videoUnreadable: "Video could not be read.",
-  recordingMp4: (size) => `Screen recording of this run \xB7 MP4 \xB7 idle parts cut \xB7 ${size}.`,
   recordingWebm: (size) => `Screen recording of this run \xB7 WebM \xB7 ${size}. A phone that cannot play WebM still shows the screenshots.`,
-  noChecklist: "No checklist.",
-  itemCol: "Item",
-  tickedByCol: "Ticked by",
-  newestRunCol: "Newest run",
-  notTicked: "not ticked",
-  unknown: "unknown",
-  noRunNamed: "no run named it",
-  fixesUnreadable: "What Autopilot fixed on its own is not readable here: no git history for this card.",
-  fixedHeading: (n) => `What Autopilot fixed on its own (${n})`,
-  failedNewest: (n) => `Failed on the newest run (${n})`,
-  manualNotTicked: (n) => `[manual], not ticked (${n})`,
-  reworded: (n) => `Reworded (${n})`,
-  noChecklistNoRuns: "No checklist. No Test Report runs on this card.",
-  fullChecklist: (runs) => `Full checklist and ${plural(runs, "run")}`,
-  noRuns: "No Test Report runs on this card.",
-  runCounts: (passed, failed, manual) => [passed ? `${passed} passed` : "", failed ? `${failed} failed` : "", manual ? `${manual} manual` : ""].filter(Boolean).join(", "),
-  run: (n) => `Run #${n}`,
-  ticksNotApplied: "This run's ticks were not applied: its checklist was refused.",
-  timeCost: "Time and cost",
-  noRunOnRecord: "No run on record.",
-  runsCol: "Runs",
-  aiTimeCol: "AI time",
-  costCol: "Cost, as reported",
-  byCard: "By card",
-  byPhase: "By phase",
-  phaseCol: "Phase",
-  all: "All",
-  costNotReported: "not reported",
-  costNote: "The cost is what the AI CLI reported. On a subscription it is not what you are billed. A provider that reports nothing shows only time.",
-  notInFile: "Not in this file",
-  infoVideoLeftOut: (n) => n === 1 ? `${n} run recording is not in this file, to keep it a size you can share. It stays on its card in Ideafy.` : `${n} run recordings are not in this file, to keep it a size you can share. They stay on each card in Ideafy.`,
-  infoVideoRemoved: (n) => n === 1 ? `${n} run recording was removed by the recording rule.` : `${n} run recordings were removed by the recording rule.`,
-  infoShotMissing: (n) => n === 1 ? `${n} screenshot is no longer on disk.` : `${n} screenshots are no longer on disk.`
+  noRunOnRecord: "No run on record."
+};
+var card = {
+  title: "Test report",
+  allPassed: (n) => n === 1 ? "The one check passed" : `All ${n} checks passed`,
+  somePassed: (passed, total) => `${passed} of ${plural(total, "check")} passed`,
+  noChecks: "Nothing has been checked yet",
+  stillFail: (n) => n === 1 ? "1 problem is still open" : `${n} problems are still open`,
+  fixed: (n) => n === 1 ? "1 problem was found and fixed" : `${n} problems were found and fixed`,
+  stale: (n) => n === 1 ? "1 check was looked at before the last code change" : `${n} checks were looked at before the last code change`,
+  staleMark: "looked at before the last code change",
+  before: "Before",
+  now: "Now",
+  yourTurn: "Your turn",
+  whatNext: "What happens next",
+  /** The button's own name is drawn strong, between the two halves. */
+  pressMerge: ["Open the card and press ", "; the change goes into the product."],
+  pressComplete: ["The change is in the product. Open the card and press ", " to close it."],
+  mergeButton: "Merge & Complete",
+  completeButton: "Complete",
+  landed: "The change is in the product. Nothing is left for you.",
+  tryFirst: (n) => n === 1 ? "Try this check yourself and tick it on the card. Then the change can go into the product." : `Try these ${n} checks yourself and tick them on the card. Then the change can go into the product.`,
+  tryLanded: (n) => n === 1 ? "The change is in the product. Try this check yourself and tick it on the card." : `The change is in the product. Try these ${n} checks yourself and tick them on the card.`,
+  fixFirst: (n) => n === 1 ? "The problem below has to be fixed before the change goes into the product." : `The ${n} problems below have to be fixed before the change goes into the product.`,
+  fixLanded: (n) => n === 1 ? "The change is in the product, but the problem below is still open. Open the card and have it fixed." : `The change is in the product, but the ${n} problems below are still open. Open the card and have them fixed.`,
+  stopped: (step) => `Autopilot stopped and waits for you. ${step}`,
+  stillWorking: "Ideafy is still working on this. There is nothing for you to do yet.",
+  notReady: "The change is not ready to go into the product yet.",
+  later: (n) => n === 1 ? "After that, 1 check is left to try" : `After that, ${n} checks are left to try`,
+  leftBecause: "Left to you because:",
+  open: "Problems still open",
+  openNote: "the change waits for these",
+  needed: "What you needed",
+  happened: "What happened",
+  video: "Summary video",
+  pickNumber: "Pick a number to go to that check.",
+  goTo: (n) => `Go to check ${n}`,
+  playVideo: "Play the summary video",
+  replay: "Replay this check",
+  watch: "Watch in the video",
+  checked: "What was checked",
+  checkedNote: (n, fixed) => `${plural(n, "check")}${fixed === 0 ? "" : fixed === 1 ? ", the fixed one first" : ", the fixed ones first"}`,
+  moreChecks: (n) => `${n} more ${n === 1 ? "check" : "checks"}`,
+  allOfThemPassed: "all passed",
+  passed: "Passed",
+  failed: "Does not work",
+  tickedByYou: "You tried it and ticked it",
+  fixedBefore: "Before",
+  fixedAfter: "After the fix",
+  foundAndFixed: "Ideafy found the problem, fixed it and tried again",
+  enlarge: "Enlarge the picture",
+  pictureLeftOut: "The picture did not fit in this file. It is on the card in Ideafy.",
+  decided: "What Ideafy decided for you",
+  decidedNote: "have a look, and change it on the card if you disagree",
+  took: "Chose:",
+  sawThen: "What was seen:",
+  rewordedTitle: "The wording of a check was changed to match what was built",
+  because: "Why:",
+  know: "Good to know",
+  knowNote: "none of it holds the change back",
+  details: "Technical details",
+  detailsNote: "files, time, tests",
+  detailsNoteCost: "files, time, cost, tests",
+  files: "Changed files",
+  filesUnread: "Could not be read here",
+  time: "Time",
+  cost: "Cost",
+  selfFixes: "Fixed on its own",
+  steppedIn: "Your part",
+  setUp: "Prepared for the tests",
+  rounds: "Test rounds",
+  events: "Everything that happened",
+  round: (n) => `Round ${n}`,
+  reason: { first: "first check", fix: "after the fix", again: "checked again" },
+  roundCounts: (passed, failed, manual) => [passed > 0 ? `${passed} passed` : null, failed > 0 ? `${failed} failed` : null, manual > 0 ? `${manual} left to you` : null].filter(Boolean).join(", "),
+  recordingOnCard: (cards) => `The full screen recordings are not in this file; they are on the ${cards === 1 ? "card" : "cards"} in Ideafy.`,
+  /** A chain's report (render-chain.ts). */
+  cards: (n, landed) => `${plural(n, "card")}${landed ? ", all in the product" : ""}`,
+  checkedInCards: (checks, cards) => `${plural(checks, "check")}, ${plural(cards, "card")}`,
+  cardPassed: (passed, total) => `${passed}/${total} passed`,
+  cardFailed: (n) => n === 1 ? "1 problem open" : `${n} problems open`,
+  cardFixed: (n) => n === 1 ? "1 problem fixed" : `${n} problems fixed`,
+  cardYours: (n) => `${n} left to you`,
+  cardLater: (n) => `${n} for later`,
+  cardUnchecked: "no checks",
+  tickOn: (name, code) => `Tick it on the card "${name}" (${code}).`,
+  optional: (n) => n === 1 ? "1 more check is yours to try if you like; the change does not wait for it" : `${n} more checks are yours to try if you like; the change does not wait for them`,
+  pressMergeChain: (code) => [`Open the main card (${code}) and press `, "; all the cards go into the product together."],
+  pressCompleteChain: (code) => [`The change is in the product. Open the main card (${code}) and press `, " to close it."],
+  tooLarge: "This file would be over 25 MB, so it has no pictures and no video; they are on the card in Ideafy.",
+  cardList: "Cards",
+  recordingsInside: "The full screen recordings are under Technical details, in their test round.",
+  someRecordings: "Some full screen recordings did not fit in this file; they are on the card in Ideafy.",
+  careful: "Pictures and videos may show private information; look through them before you share this file."
 };
 var video = {
   /** A mono label in capitals, by the language's own rule. */
   upper: (text5) => text5.toUpperCase(),
-  bannerAi: "Ideafy is on it",
-  bannerYou: "Your turn",
-  vezirRun: "Autopilot run",
-  testRun: "Test run",
-  noRecordingLeft: "No recording left for this card.",
   result: "Result",
-  wholeChain: "The whole chain, tested end to end",
-  cardsInChain: "Cards in the chain",
   moreInReport: (n) => `and ${n} more in the report`,
-  testing: "Testing",
-  ideafySaw: "Ideafy saw",
   noRecordingRun: (run2) => `#${run2} \xB7 no recording`,
   noRecording: "No recording",
-  whoYou: "you",
-  whoIdeafy: "Ideafy",
   status: { passed: "Passed", failed: "Failed", manual: "Manual" },
   statusIn: (status, run2) => `${{ passed: "Passed", failed: "Failed", manual: "Manual" }[status]} in #${run2}`,
   passedIn: (run2) => `passed in #${run2}`,
   rewordedPassedIn: (run2) => `item reworded, passed in #${run2}`,
   checklistItem: "A checklist item",
-  cardsWaitForYou: (n) => `${n} card${n === 1 ? "" : "s"} wait${n === 1 ? "s" : ""} for you`,
-  cardsOnVezir: (n) => `${n} card${n === 1 ? "" : "s"} on Autopilot`,
-  checked: (ticked, total) => `${ticked}/${total} checked`,
-  runs: (n) => plural(n, "run"),
-  stops: (n) => plural(n, "stop")
+  testSummary: "Test summary",
+  /** Over a question: which check this is. */
+  check: (n, total) => `Check ${n} of ${total}`,
+  triedAgain: "tried again",
+  /** In place of the question a viewer has just read. */
+  fixedRetry: "The problem was fixed, and the same check was tried again.",
+  rewordedRetry: "The check's wording changed, and it was tried again.",
+  fixedPassed: "Fixed, passed",
+  rewordedPassed: "Passed with its new wording",
+  leftToYou: "Left to you",
+  /** The two pictures look alike: say so, or the viewer looks for a difference. */
+  measured: "This was measured: the picture does not show it.",
+  /** A chain's cover, chapters and closing scene. */
+  testSummaryOf: (cards) => `Test summary \xB7 ${plural(cards, "card")}`,
+  cardOf: (n, total) => `Card ${n} of ${total}`,
+  coverYours: (n) => n === 1 ? "check left to you" : "checks left to you",
+  resultPassed: (n) => n === 1 ? "1 check passed." : `${n} checks passed.`,
+  noChecks: "no checks",
+  openYours: (n) => n === 1 ? "1 check is left to you" : `${n} checks are left to you`,
+  openFailed: (n) => n === 1 ? "1 check still fails" : `${n} checks still fail`,
+  /** Beside a large number on the cover. */
+  coverChecks: (n) => n === 1 ? "check" : "checks",
+  coverRuns: (n) => n === 1 ? "run" : "runs",
+  coverFixed: (n) => n === 1 ? "problem found and fixed" : "problems found and fixed",
+  coverFailed: (n) => n === 1 ? "problem still open" : "problems still open",
+  checksPassed: "checks passed",
+  resultFixed: (n) => n === 1 ? "1 problem was found and fixed." : `${n} problems were found and fixed.`,
+  resultFailed: (n) => n === 1 ? "1 check still fails." : `${n} checks still fail.`,
+  resultYours: (n) => n === 1 ? "1 check is left to you." : `${n} checks are left to you.`,
+  resultAfterMerge: (n) => n === 1 ? "1 check waits for the merge." : `${n} checks wait for the merge.`,
+  resultOffScreen: (n) => n === 1 ? "1 check was done without a screen." : `${n} checks were done without a screen.`,
+  moreChecks: (n) => n === 1 ? "and 1 more check in the report" : `and ${n} more checks in the report`,
+  failedBefore: "failed at first"
 };
 var en = {
   /** Dates and times in the report. */
@@ -38591,6 +38449,7 @@ var en = {
   exec,
   collect,
   html,
+  card,
   video
 };
 
@@ -38600,7 +38459,7 @@ var tally2 = {
   afterMergeWaitNote: "Merge'\xFC bekliyor, sonra sende.",
   notHoldingNote: "Merge buna ba\u011Fl\u0131 de\u011Fil.",
   tickedByYou: "senin i\u015Faretledi\u011Fin",
-  holdsTitle: (merged2, chain) => merged2 ? "Hala a\xE7\u0131k" : chain ? "Son test \xB7 merge buna ba\u011Fl\u0131" : "Merge \xF6ncesi",
+  holdsTitle: (merged, chain) => merged ? "Hala a\xE7\u0131k" : chain ? "Son test \xB7 merge buna ba\u011Fl\u0131" : "Merge \xF6ncesi",
   afterMergeNowTitle: "Merge sonras\u0131 \xB7 art\u0131k main'de",
   outsideTitle: (byHand) => byHand ? "Elle" : "Zincirin kartlar\u0131nda",
   yoursCount: (n) => `${n} sende`,
@@ -38612,7 +38471,6 @@ var tally2 = {
   passedOf: (passed, total) => `${passed}/${total} kontrol ge\xE7ti`,
   failing: (n) => `${n} ba\u015Far\u0131s\u0131z`,
   notesTitle: (noted2) => noted2 > 0 ? `${noted2} kontrolde not` : "Notlar",
-  chainScope: (cards) => `${cards} kartl\u0131k zincir \xB7 her kontrol\xFCn en son sonucu`,
   noChecklist: "checklist yok",
   memberPassed: (passed, total) => `${passed}/${total} ge\xE7ti`
 };
@@ -38650,6 +38508,7 @@ var cardState2 = {
   failingTicked: (n) => `${n} ba\u015Far\u0131s\u0131z madde Tests'te i\u015Faretli`,
   notSeenTitle: "Ekranda g\xF6r\xFClmedi",
   beforeLaterChanges: (stale, passed) => stale >= passed ? passed === 1 ? "sonraki de\u011Fi\u015Fikliklerden \xF6nce" : "hepsi sonraki de\u011Fi\u015Fikliklerden \xF6nce" : `${stale} tanesi sonraki de\u011Fi\u015Fikliklerden \xF6nce`,
+  brokenThenFixed: (n) => `${n} tanesi bozuktu, d\xFCzeltildi`,
   watchOutTitle: "Dikkat",
   watchStale: (n, all) => all && n > 1 ? `${n} kontrol\xFCn hepsi sonraki de\u011Fi\u015Fikliklerden \xF6nce ge\xE7ti.` : `${n} kontrol sonraki de\u011Fi\u015Fikliklerden \xF6nce ge\xE7ti.`,
   watchStaleDetail: (onlyFiles) => `${onlyFiles ? `O zamandan beri ${onlyFiles} dosya de\u011Fi\u015Fti. ` : "Sonraki commit'ler kart\u0131n dosyalar\u0131na dokundu. "}Temizlemek i\xE7in yeniden Pre-verify \xE7al\u0131\u015Ft\u0131r.`,
@@ -38734,22 +38593,6 @@ var duration4 = {
   hours: (h, m2) => `${h} sa ${m2} dk`
 };
 var exec2 = {
-  noChecklist: "Kar\u015F\u0131la\u015Ft\u0131r\u0131lacak checklist yok",
-  passedOf: (passed, total) => `${passed}/${total} kontrol ge\xE7ti`,
-  failed: (n) => `${n} ba\u015Far\u0131s\u0131z`,
-  restFirst: "; ",
-  restNext: ", ",
-  end: ".",
-  tallyAll: (where) => `, hepsi ${where}`,
-  tallyList: (words) => `, ${listAnd2(words)}`,
-  yours: (n) => `${n} sende`,
-  afterMerge: (n) => `${n} merge sonras\u0131`,
-  vezirTook: (accepted, reworded) => {
-    const took = [];
-    if (accepted > 0) took.push(`kendi ba\u015F\u0131na ${accepted} karar ald\u0131`);
-    if (reworded > 0) took.push(`${reworded} maddeyi yeniden yazd\u0131`);
-    return took.length > 0 ? ` Autopilot ${took.join(" ve ")}.` : "";
-  },
   flag: {
     migration: "bir veritaban\u0131 migration'\u0131",
     dependencies: "ba\u011F\u0131ml\u0131l\u0131k de\u011Fi\u015Fiklikleri",
@@ -38763,39 +38606,11 @@ var exec2 = {
   ],
   includes: (phrases) => ` \u0130\xE7inde ${listAnd2(phrases)} var.`,
   notReadableFor: (cards) => ` ${cards} kart i\xE7in burada okunam\u0131yor.`,
-  fixed: (n, perCard) => [
-    ["Kontrollerinin buldu\u011Fu ", null],
-    [`${n} sorunu`, "ai"],
-    [` d\xFCzeltti${perCard ? ` (${perCard})` : ""}`, null]
-  ],
-  solved: (n, after) => [
-    [after ? " ve " : "", null],
-    [`${n} zincir \xE7ak\u0131\u015Fmas\u0131n\u0131`, "ai"],
-    [" \xE7\xF6zd\xFC", null]
-  ],
-  reworded: (n, core, lead) => [
-    [lead === "after" ? " ve " : lead === "alone" ? "Kod d\xFCzeltmedi, " : "", null],
-    [`${n} maddeyi`, "ai"],
-    [` koda g\xF6re yeniden yazd\u0131${core > 0 ? ` (${core} tanesi temel ak\u0131\u015Fta)` : ""}`, null]
-  ],
-  nothingToFix: "Kendi ba\u015F\u0131na d\xFCzeltmesi gereken bir \u015Fey olmad\u0131.",
-  fixesUnreadable: (lead, where) => `${lead ? " " : ""}Kendi d\xFCzeltmeleri burada okunam\u0131yor${where ? ` (${where})` : ""}: git okunamad\u0131.`,
   costNotReported: "maliyet bildirilmedi",
-  costNotRecorded: "Kaydedilmedi: bu ko\u015Fular s\xFCre ve maliyet tutmad\u0131.",
   costPartial: (cost, unreported) => `${cost} (${unreported} ko\u015Fu maliyet bildirmedi)`,
-  span: (took) => `; ilk g\xF6nderimden son olaya ${took}`,
-  costLine: (runs, aiTime, cost, span) => `${runs} AI \xE7al\u0131\u015Ft\u0131rmas\u0131, ${aiTime} AI s\xFCresi, ${cost}${span}.`,
-  verdict: (v2) => {
-    const lead = { held: "Tuttu", partly: "K\u0131smen tuttu", failed: "Tutmad\u0131" }[v2.kind];
-    const counts = [v2.proven === v2.claims ? v2.claims === 1 ? "tek iddia kan\u0131tland\u0131" : `${v2.claims} iddian\u0131n tamam\u0131 kan\u0131tland\u0131` : `${v2.claims} iddiadan ${v2.proven} tanesi kan\u0131tland\u0131`];
-    if (v2.failed > 0) counts.push(`${v2.failed} tanesi kald\u0131`);
-    if (v2.open > 0) counts.push(`${v2.open} tanesi hen\xFCz kan\u0131tlanmad\u0131`);
-    const outside = v2.unclaimed > 0 ? ` ${v2.unclaimed} madde hi\xE7bir iddiaya girmedi${v2.unclaimedFailed > 0 ? `, ${v2.unclaimedFailed} tanesi kald\u0131` : ""}.` : "";
-    return `${lead}: ${counts.join(", ")}.${outside}${v2.findings > 0 ? ` ${v2.findings} bulgu.` : ""}`;
-  },
+  timeLine: (runs, aiTime, span) => `${runs} AI \xE7al\u0131\u015Ft\u0131rmas\u0131, ${aiTime} AI s\xFCresi${span ? `. Ba\u015Ftan sona ${span}` : ""}`,
   noIntervention: "Uygulaman\u0131n kayd\u0131na g\xF6re araya girmedin.",
   intervened: (n, reasons) => `En az ${n} kez araya girdin: ${reasons}.`,
-  interventionsNote: "Bu bir alt s\u0131n\u0131r: kuyru\u011Fun durdurulup s\xFCrd\xFCr\xFClmesi ve uygulama d\u0131\u015F\u0131nda yap\u0131lan i\u015F say\u0131lm\u0131yor.",
   continueAfter: (n, cause) => `${{
     you: "seni bekleyen bir duru\u015Ftan sonra",
     conflict: "bir zincir \xE7ak\u0131\u015Fmas\u0131ndan sonra",
@@ -38854,26 +38669,13 @@ var collect2 = {
   nextReady: (displayId) => `Merge'e haz\u0131r. S\u0131ra sende: ${displayId ? `${displayId} kart\u0131nda` : "kartta"} Merge & Complete.`,
   nextHolds: (checks, displayId) => `S\u0131ra sende: merge'den \xF6nce ${checks} kontrol, sonra ${displayId ? `${displayId} kart\u0131nda` : "kartta"} Merge & Complete.`,
   nextStillOn: (displayId) => `Autopilot hala ${displayId} kart\u0131nda.`,
-  chainRegression: (t, cost) => `Zincir regresyonu: ${t.cards} kart yeniden y\xFCr\xFCt\xFCld\xFC, ${t.walked} madde, ${t.passedFirst} ge\xE7ti, ${t.fixed} d\xFCzeltildi, ${t.handedOver > 0 ? `${t.handedOver} devredildi (${t.environment} ortam, ${t.code} kod)` : "0 devredildi"} \xB7 ${cost === null ? "maliyet bilinmiyor" : `~$${cost.toFixed(2)}`}`,
-  shareable: (overCap) => overCap ? "Payla\u015F\u0131labilir s\xFCr\xFCm \xB7 medya olmadan bile 25 MB'\u0131 a\u015F\u0131yor, bu y\xFCzden hi\xE7 medya yok \xB7 tam kay\u0131tlar kartta duruyor" : "Payla\u015F\u0131labilir s\xFCr\xFCm \xB7 tam kay\u0131tlar kartta duruyor"
+  chainRegression: (t, cost) => `Zincir regresyonu: ${t.cards} kart yeniden y\xFCr\xFCt\xFCld\xFC, ${t.walked} madde, ${t.passedFirst} ge\xE7ti, ${t.fixed} d\xFCzeltildi, ${t.handedOver > 0 ? `${t.handedOver} devredildi (${t.environment} ortam, ${t.code} kod)` : "0 devredildi"} \xB7 ${cost === null ? "maliyet bilinmiyor" : `~$${cost.toFixed(2)}`}`
 };
 var html2 = {
   themeLabel: "Tema",
   themeAuto: "Otomatik",
   themeNight: "Gece",
   themeDay: "G\xFCnd\xFCz",
-  gapGroup: { yours: "S\u0131ra sende", "before-merge": "Merge'den \xF6nce oku", "after-merge": "Merge sonras\u0131", info: "Bu dosyada olmayanlar" },
-  gapHeading: {
-    "ui-text-only": "Yaln\u0131zca metin kan\u0131t\u0131 olan ekran maddeleri",
-    "ticked-by-you": "Bir \xE7al\u0131\u015Ft\u0131rman\u0131n de\u011Fil, bir ki\u015Finin i\u015Faretledikleri",
-    "core-revision": "Autopilot'\u0131n yeniden yazd\u0131\u011F\u0131 temel ak\u0131\u015F maddeleri",
-    unverifiable: "Autopilot'\u0131n do\u011Frulayamad\u0131\u011F\u0131, art\u0131k sende olan maddeler",
-    "setup-parked": "Autopilot'\u0131n bekletti\u011Fi, art\u0131k sende olan maddeler",
-    "ralph-set-up": "Autopilot'\u0131n kurdu\u011Fu",
-    "accepted-decision": "Autopilot'\u0131n senin yerine ald\u0131\u011F\u0131 kararlar",
-    revision: "Autopilot'\u0131n yeniden yazd\u0131\u011F\u0131 test maddeleri"
-  },
-  who: { ideafy: "IDEAFY", you: "SEN" },
   status: { passed: "Ge\xE7ti", failed: "Ba\u015Far\u0131s\u0131z", manual: "Elle" },
   evidence: { visual: "g\xF6rsel", text: "metin" },
   impact: { broken: "Bozuk", flaw: "K\u0131smen yanl\u0131\u015F", cosmetic: "G\xF6rsel kusur" },
@@ -38881,236 +38683,153 @@ var html2 = {
   cause: {
     this_card: "Bu kart\u0131n kodu",
     test_wording: "Maddenin ifadesi",
-    later_card: (card, sha7) => `Sonraki bir kart: ${card ? `${card} ` : ""}${sha7}`,
+    later_card: (card3, sha7) => `Sonraki bir kart: ${card3 ? `${card3} ` : ""}${sha7}`,
     environment: "Bu makine"
   },
-  chip: {
-    ui: "Ekranda kontrol edilir: Autopilot bu maddenin ekran g\xF6r\xFCnt\xFCs\xFCn\xFC al\u0131r",
-    manual: "Senin \xE7al\u0131\u015Ft\u0131raca\u011F\u0131n madde: pre-verify ve Autopilot bunu sana b\u0131rak\u0131r",
-    "after-merge": "Merge sonras\u0131: bu main'e inince kontrol et; Ready to merge bunu beklemez"
-  },
-  footprintFlag: { migration: "Veritaban\u0131 migration'\u0131", dependencies: "Ba\u011F\u0131ml\u0131l\u0131klar", "build-config": "Build ya da CI ayar\u0131", "env-file": "Ortam dosyas\u0131" },
-  why: "neden",
-  whatRunSaid: "\xC7al\u0131\u015Ft\u0131rman\u0131n s\xF6yledikleri",
-  cardState: "Kart durumu",
   more: (n) => `+${n} tane daha`,
-  inYourTurn: (list2) => `${list2}: yukar\u0131da, S\u0131ra sende kutusunda.`,
-  aiSummary: "AI \xD6ZET\u0130",
-  problems: "Sorunlar",
-  notes: (n) => `${n} not`,
-  cardCol: "Kart",
-  checksCol: "Kontroller",
-  finalTest: "son test",
-  lastRun: (line) => `Son \xE7al\u0131\u015Ft\u0131rma: ${line}`,
-  byRule: "Yukar\u0131daki sat\u0131rlar \xE7al\u0131\u015Ft\u0131rmalardan kurala g\xF6re \xE7\u0131kar\u0131ld\u0131, AI taraf\u0131ndan yaz\u0131lmad\u0131.",
-  byRuleAi: " AI \xF6zeti i\u015Faretli sat\u0131rlar\u0131 yukar\u0131daki duruma bakarak AI yazd\u0131.",
-  writtenByAi: "AI YAZDI",
-  aiNotYet: "AI \xF6zeti hen\xFCz yaz\u0131lmad\u0131.",
-  listedByCard: "Merge \xF6ncesi modunda, Kart durumu alt\u0131nda karta g\xF6re listeleniyor.",
-  holdsNothing: "\xB7 hi\xE7bir \u015Feyi bekletmiyor",
-  goalChain: "Zincirin amac\u0131",
-  goalCard: "Kart\u0131n amac\u0131",
-  verdictBasis: (total, screen, terminal) => `Kod sayd\u0131: ${total} madde \xB7 ekranda ${screen} \xB7 terminalde ${terminal}`,
-  aiWroteGoal: "AMACI VE BA\u015ELIKLARI AI YAZDI",
-  claimsAllProven: (n) => `Kan\u0131tlananlar \xB7 ${n} iddia`,
-  claimsSome: (n, proven) => `\u0130ddialar \xB7 ${n}, kan\u0131tlanan ${proven}`,
-  claimStatus: { proven: "Kan\u0131tland\u0131", failed: "Kald\u0131", open: "Hen\xFCz kan\u0131tlanmad\u0131" },
-  standsOn: "Dayand\u0131\u011F\u0131",
-  claimItems: (n) => `${n} madde`,
-  claimSeen: { screen: "ekranda g\xF6r\xFCld\xFC", terminal: "terminalde g\xF6r\xFCld\xFC", you: "sen i\u015Faretledin", "not-run": "hen\xFCz denenmedi" },
-  unclaimed: (n) => `Hi\xE7bir iddiaya girmeyen ${n} kontrol`,
-  runAt: (run2, at) => `Ko\u015Fu ${run2} \xB7 ${at}`,
-  summaryAt: (at) => `\xD6zet video \xB7 ${at}`,
-  onTheCard: "kay\u0131t kartta duruyor",
-  outputCut: (n) => `\u2026 ${n} sat\u0131r daha`,
-  findings: "Bulgular",
-  findingSpan: (cards, runs) => `${cards} kartta, ${runs} ko\u015Fuda`,
-  mergedNotes: (n) => `Birle\u015Fen ${n} not`,
-  minorNotes: (n) => `K\xFC\xE7\xFCk notlar \xB7 ${n}`,
-  decideLabel: "Karar:",
-  decideReworded: (n) => `Autopilot'\u0131n koda uydurdu\u011Fu ${n} maddeyi onayla`,
-  decideAccepted: (n) => `Senin yerine ald\u0131\u011F\u0131 ${n} plan karar\u0131na bak`,
-  turnCounts: (checks, decisions) => `${checks} kontrol, ${decisions} karar`,
-  decisionsCount: (n) => `${n} karar`,
-  approveThis: "Bu karar\u0131 onayla ya da maddeyi kartta geri al.",
-  untested: "Test edilmeyenler",
-  untestedNotRun: "hi\xE7bir ko\u015Fu ad\u0131n\u0131 anmad\u0131",
-  untestedYours: "sende, yukar\u0131da",
-  untestedUnverifiable: "Autopilot do\u011Frulayamad\u0131",
-  untestedParked: "park edildi",
-  factSure: "Ne kadar eminiz",
-  factFixed: "Kendi ba\u015F\u0131na d\xFCzelttikleri",
-  factTouched: "Neye dokundu",
-  factCost: "Maliyet ve s\xFCre",
-  scopeChain: (cards) => `${cards} kartl\u0131k zincir`,
-  scopeSingle: "Tek kart",
-  kicker: (title) => `Autopilot raporu \xB7 ${title}`,
-  plainTitle: (title) => `Autopilot raporu: ${title}`,
-  docTitle: (code) => `Autopilot raporu \xB7 ${code}`,
-  turnMerge: "Merge",
-  whatNext: "S\u0131rada ne var",
-  summaryVideo: (length) => `\xD6zet video \xB7 ${length}`,
-  summaryVideoNote: (mb) => `${mb} MB. Anlar\u0131 AI de\u011Fil, \xE7al\u0131\u015Ft\u0131rman\u0131n verisi se\xE7ti.`,
   summaryNotReady: "\xD6zet video hen\xFCz haz\u0131r de\u011Fil: Ideafy'\u0131 a\xE7, sonra yeniden indir.",
   summaryLeftOut: "\xD6zet video: payla\u015F\u0131labilir dosyaya al\u0131nmad\u0131, kartta duruyor.",
-  watchCardSummary: (displayId) => `${displayId} \xF6zetini izle`,
-  cardSummaryNote: (displayId, mb) => `${displayId} \xF6zet videosu \xB7 ${mb} MB.`,
-  cardSummaryLeftOut: (displayId) => `${displayId} \xF6zet videosu: payla\u015F\u0131labilir dosyaya al\u0131nmad\u0131, kartta duruyor.`,
-  cardSummaryNotReady: (displayId) => `${displayId} \xF6zet videosu hen\xFCz haz\u0131r de\u011Fil: karttan yeniden indir.`,
-  generated: (at) => `olu\u015Fturuldu: ${at}`,
-  timesIn: (zone) => `saatler ${zone} saat diliminde`,
-  shareNote: "Ekran g\xF6r\xFCnt\xFCleri ve videolar hassas veri i\xE7erebilir: bu dosyay\u0131 payla\u015Fmadan \xF6nce kontrol et. Bunlar Ideafy'\u0131n \xE7al\u0131\u015Ft\u0131rmalardan toplad\u0131\u011F\u0131 kendi kan\u0131tlar\u0131. \xC7al\u0131\u015Ft\u0131rmalar d\u0131\u015F\u0131nda hi\xE7bir kontrol bunlara bakmad\u0131.",
-  summary: "\xD6zet",
-  landed: (where, commit) => `${where} \xFCzerine indi \xB7 ${commit}. `,
-  runsStops: (runs, stops, span) => `${runs} \xE7al\u0131\u015Ft\u0131rma, ${stops} duru\u015F${span ? `, ilk g\xF6nderimden son olaya ${span}` : ""}.`,
-  none: "yok",
-  whereCol: "Nerede",
-  commitCol: "Commit",
-  testsCol: "Testler",
-  parent: "ana kart",
-  stoppedReason: (reason) => `Durdu: ${reason}`,
-  notYet: "hen\xFCz yok",
-  nothingFlagged: "Verinin i\u015Faret etti\u011Fi bir \u015Fey yok. Bu, kontrol edilecek bir \u015Fey yok demek de\u011Fil.",
-  readFromData: "Veriden okundu, AI de\u011Ferlendirmedi. Ge\xE7en bir \xE7al\u0131\u015Ft\u0131rma yaln\u0131zca bakt\u0131\u011F\u0131 \u015Feyi kan\u0131tlar.",
-  uiGateNote: (tag) => `${tag} etiketi olmayan bir taray\u0131c\u0131 maddesi g\xF6rsel kontrolden hi\xE7 ge\xE7medi ve bu s\xFCr\xFCm hangileri oldu\u011Funu ay\u0131rt edemiyor.`,
-  changes: "De\u011Fi\u015Fiklikler",
-  changesNote: "Her kart\u0131n ad\u0131n\u0131 ta\u015F\u0131yan commit'lerden. Sat\u0131rlar net de\u011Fil, bu commit'ler boyunca say\u0131ld\u0131. Diff git'te kal\u0131yor.",
-  filesCol: "Dosyalar",
-  linesCol: "Sat\u0131rlar",
-  mostlyInCol: "\xC7o\u011Funlukla",
-  knowBeforeCol: "Merge'den \xF6nce bil",
-  gitUnreadable: "Burada okunam\u0131yor: git okunamad\u0131.",
-  noCommitNamesCard: "Hi\xE7bir commit bu kart\u0131n ad\u0131n\u0131 ta\u015F\u0131m\u0131yor.",
-  tests: (n) => `${n} test`,
-  commits: (n) => `${n} commit`,
-  stops: "Duru\u015Flar",
-  resolved: "\xE7\xF6z\xFCld\xFC",
-  open: "a\xE7\u0131k",
-  next: (text5) => `Sonraki ad\u0131m: ${text5}`,
-  timeline: "Zaman \xE7izelgesi",
-  noTimeline: "Zaman \xE7izelgesi yok: bu \xE7al\u0131\u015Ft\u0131rmalar Ideafy bu kayd\u0131 tutmaya ba\u015Flamadan \xF6nce oldu. A\u015Fa\u011F\u0131daki test sonu\xE7lar\u0131 yine ge\xE7erli.",
-  allEvents: (n) => `${n} olay\u0131n hepsi`,
-  timeCol: "Saat",
-  whatHappenedCol: "Ne oldu",
-  whoCol: "Kim",
-  shotLeftOut: (file2) => `Ekran g\xF6r\xFCnt\xFCs\xFC ${file2}: payla\u015F\u0131labilir dosyaya al\u0131nmad\u0131, kartta duruyor.`,
   shotGone: (file2) => `Ekran g\xF6r\xFCnt\xFCs\xFC ${file2} art\u0131k diskte yok.`,
-  decisions: "Kararlar",
-  noDecisions: "Autopilot senin yerine karar almad\u0131, hi\xE7bir test maddesini yeniden yazmad\u0131 ve hi\xE7birini sana devretmedi.",
-  kindCol: "T\xFCr",
-  questionCol: "Soru ya da madde",
-  tookCol: "Ne se\xE7ti",
-  kind: {
-    parked: "bekletildi",
-    setUp: "kuruldu",
-    setupRound: "kurulum turu",
-    couldNotVerify: "do\u011Frulanamad\u0131",
-    coreRevision: "temel ak\u0131\u015F d\xFCzeltmesi",
-    acceptance: "kabul",
-    revision: "d\xFCzeltme"
-  },
-  labelWhy: "Neden:",
-  labelItem: "Madde:",
-  labelSetup: "Kurulum:",
-  labelDid: "Yapt\u0131\u011F\u0131",
-  labelWhyNot: "Neden yap\u0131lmad\u0131",
-  labelChange: "De\u011Fi\u015Fiklik:",
-  plansOption: "plan\u0131n se\xE7ene\u011Fi",
   labelSaw: "G\xF6rd\xFC\u011F\xFC:",
   labelExpected: "Beklenen:",
-  planStep: (step) => `Plan ad\u0131m\u0131: ${step}`,
-  // IDE-921: mod çubuğu, kart filtresi, fark seçimi ve Videolar modu.
-  barLabel: "Ne g\xF6sterilsin",
-  modeLabel: "Okuyucu modu",
-  modeSummary: "\xD6zet",
-  modeMerge: "Merge \xF6ncesi",
-  modeDetail: "Ayr\u0131nt\u0131",
-  modeVideos: "Videolar",
-  cardFilterLabel: "Kart",
-  allCards: "T\xFCm kartlar",
-  filteredNote: "Kart filtresi a\xE7\u0131k. \xDCstteki say\u0131lar zincirin tamam\u0131na ait.",
-  revLabel: "Yeniden yaz\u0131lan madde",
-  revDiff: "Fark",
-  revBefore: "\xD6nce",
-  revAfter: "Sonra",
-  inThisVideo: "Bu videoda",
-  chapterNoRecording: "Kay\u0131t yok",
-  chaptersNote: "S\xFCreler yakla\u015F\u0131kt\u0131r ve okumak i\xE7indir: burada t\u0131klan\u0131nca atlamaz.",
-  chaptersNoteJump: "S\xFCreler yakla\u015F\u0131kt\u0131r. Bir s\xFCreye t\u0131klay\u0131nca video 5 saniye \xF6ncesinden oynar.",
-  cardSummaries: "Kartlar\u0131n \xF6zet videolar\u0131",
-  cardSummaryTitle: "\xF6zet videosu",
-  fullRecordings: "Tam kay\u0131tlar",
-  fullRecordingsAt: (n) => `${n} \xE7al\u0131\u015Ft\u0131rman\u0131n tam ekran kayd\u0131 var: kart\u0131n b\xF6l\xFCm\xFCnde, her \xE7al\u0131\u015Ft\u0131rman\u0131n i\xE7inde, Ayr\u0131nt\u0131 modunda.`,
-  cards: "Kartlar",
-  videoAt: (at) => `video ${at}`,
   videoRemoved: (on) => `Video kay\u0131t kural\u0131yla silindi${on ? ` (${on})` : ""}.`,
   videoMissing: "Video art\u0131k diskte yok.",
   videoLeftOut: "Video bu dosyada yok, kartta duruyor.",
   videoUnreadable: "Video okunamad\u0131.",
-  recordingMp4: (size) => `Bu \xE7al\u0131\u015Ft\u0131rman\u0131n ekran kayd\u0131 \xB7 MP4 \xB7 bo\u015F k\u0131s\u0131mlar kesildi \xB7 ${size}.`,
   recordingWebm: (size) => `Bu \xE7al\u0131\u015Ft\u0131rman\u0131n ekran kayd\u0131 \xB7 WebM \xB7 ${size}. WebM oynatamayan bir telefon yine de ekran g\xF6r\xFCnt\xFClerini g\xF6sterir.`,
-  noChecklist: "Checklist yok.",
-  itemCol: "Madde",
-  tickedByCol: "\u0130\u015Faretleyen",
-  newestRunCol: "En son \xE7al\u0131\u015Ft\u0131rma",
-  notTicked: "i\u015Faretlenmedi",
-  unknown: "bilinmiyor",
-  noRunNamed: "hi\xE7bir \xE7al\u0131\u015Ft\u0131rma bunu anmad\u0131",
-  fixesUnreadable: "Autopilot'\u0131n kendi ba\u015F\u0131na d\xFCzelttikleri burada okunam\u0131yor: bu kart\u0131n git ge\xE7mi\u015Fi yok.",
-  fixedHeading: (n) => `Autopilot'\u0131n kendi ba\u015F\u0131na d\xFCzelttikleri (${n})`,
-  failedNewest: (n) => `En son \xE7al\u0131\u015Ft\u0131rmada ba\u015Far\u0131s\u0131z olanlar (${n})`,
-  manualNotTicked: (n) => `[manual], i\u015Faretlenmemi\u015F (${n})`,
-  reworded: (n) => `Yeniden yaz\u0131lanlar (${n})`,
-  noChecklistNoRuns: "Checklist yok. Bu kartta Test Report \xE7al\u0131\u015Ft\u0131rmas\u0131 yok.",
-  fullChecklist: (runs) => `Tam checklist ve ${runs} \xE7al\u0131\u015Ft\u0131rma`,
-  noRuns: "Bu kartta Test Report \xE7al\u0131\u015Ft\u0131rmas\u0131 yok.",
-  runCounts: (passed, failed, manual) => [passed ? `${passed} ge\xE7ti` : "", failed ? `${failed} ba\u015Far\u0131s\u0131z` : "", manual ? `${manual} elle` : ""].filter(Boolean).join(", "),
-  run: (n) => `\xC7al\u0131\u015Ft\u0131rma #${n}`,
-  ticksNotApplied: "Bu \xE7al\u0131\u015Ft\u0131rman\u0131n i\u015Faretleri uygulanmad\u0131: checklist'i reddedildi.",
-  timeCost: "S\xFCre ve maliyet",
-  noRunOnRecord: "Kay\u0131tl\u0131 \xE7al\u0131\u015Ft\u0131rma yok.",
-  runsCol: "\xC7al\u0131\u015Ft\u0131rma",
-  aiTimeCol: "AI s\xFCresi",
-  costCol: "Bildirilen maliyet",
-  byCard: "Karta g\xF6re",
-  byPhase: "A\u015Famaya g\xF6re",
-  phaseCol: "A\u015Fama",
-  all: "Toplam",
-  costNotReported: "bildirilmedi",
-  costNote: "Maliyet, AI CLI'\u0131n bildirdi\u011Fi tutar. Abonelikte faturana yans\u0131yan bu de\u011Fil. Hi\xE7bir \u015Fey bildirmeyen bir sa\u011Flay\u0131c\u0131 yaln\u0131zca s\xFCreyi g\xF6sterir.",
-  notInFile: "Bu dosyada olmayanlar",
-  infoVideoLeftOut: (n) => `${n} \xE7al\u0131\u015Ft\u0131rma kayd\u0131, dosya payla\u015F\u0131labilir bir boyutta kals\u0131n diye bu dosyada yok. Ideafy'da ${n === 1 ? "kendi kart\u0131nda" : "her biri kendi kart\u0131nda"} duruyor.`,
-  infoVideoRemoved: (n) => `${n} \xE7al\u0131\u015Ft\u0131rma kayd\u0131 kay\u0131t kural\u0131yla silindi.`,
-  infoShotMissing: (n) => `${n} ekran g\xF6r\xFCnt\xFCs\xFC art\u0131k diskte yok.`
+  noRunOnRecord: "Kay\u0131tl\u0131 \xE7al\u0131\u015Ft\u0131rma yok."
+};
+var card2 = {
+  title: "Test raporu",
+  allPassed: (n) => n === 1 ? "Tek kontrol ge\xE7ti" : `${n} kontrol\xFCn tamam\u0131 ge\xE7ti`,
+  somePassed: (passed, total) => `${total} kontrolden ${passed} tanesi ge\xE7ti`,
+  noChecks: "Hen\xFCz hi\xE7bir \u015Fey denenmedi",
+  stillFail: (n) => `${n} hata hala a\xE7\u0131k`,
+  fixed: (n) => `${n} hata bulundu ve d\xFCzeltildi`,
+  stale: (n) => `${n} kontrole son kod de\u011Fi\u015Fikli\u011Finden \xF6nce bak\u0131ld\u0131`,
+  staleMark: "son kod de\u011Fi\u015Fikli\u011Finden \xF6nce bak\u0131ld\u0131",
+  before: "\xD6nceden",
+  now: "\u015Eimdi",
+  yourTurn: "S\u0131ra sende",
+  whatNext: "S\u0131rada ne var",
+  pressMerge: ["Kart\u0131 a\xE7\u0131p ", " d\xFC\u011Fmesine bas; de\u011Fi\u015Fiklik \xFCr\xFCne eklenir."],
+  pressComplete: ["De\u011Fi\u015Fiklik \xFCr\xFCne eklendi. Kapatmak i\xE7in kart\u0131 a\xE7\u0131p ", " d\xFC\u011Fmesine bas."],
+  mergeButton: "Merge & Complete",
+  completeButton: "Complete",
+  landed: "De\u011Fi\u015Fiklik \xFCr\xFCne eklendi. Sana kalan bir \u015Fey yok.",
+  tryFirst: (n) => `\u015Eu ${n === 1 ? "kontrol\xFC" : `${n} kontrol\xFC`} kendin dene ve kartta i\u015Faretle. Sonra de\u011Fi\u015Fiklik \xFCr\xFCne eklenebilir.`,
+  tryLanded: (n) => `De\u011Fi\u015Fiklik \xFCr\xFCne eklendi. \u015Eu ${n === 1 ? "kontrol\xFC" : `${n} kontrol\xFC`} kendin dene ve kartta i\u015Faretle.`,
+  fixFirst: (n) => `De\u011Fi\u015Fiklik \xFCr\xFCne eklenmeden \xF6nce a\u015Fa\u011F\u0131daki ${n === 1 ? "hatan\u0131n" : `${n} hatan\u0131n`} d\xFCzelmesi gerekiyor.`,
+  fixLanded: (n) => `De\u011Fi\u015Fiklik \xFCr\xFCne eklendi ama a\u015Fa\u011F\u0131daki ${n === 1 ? "hata" : `${n} hata`} hala a\xE7\u0131k. Kart\u0131 a\xE7\u0131p d\xFCzelttir.`,
+  stopped: (step) => `Autopilot durdu ve seni bekliyor. ${step}`,
+  stillWorking: "Ideafy bunun \xFCzerinde hala \xE7al\u0131\u015F\u0131yor. \u015Eimdilik yapman gereken bir \u015Fey yok.",
+  notReady: "De\u011Fi\u015Fiklik hen\xFCz \xFCr\xFCne eklenmeye haz\u0131r de\u011Fil.",
+  later: (n) => `Bundan sonra denenecek ${n} kontrol var`,
+  leftBecause: "Sana kalma nedeni:",
+  open: "Hala a\xE7\u0131k hatalar",
+  openNote: "de\u011Fi\u015Fiklik bunlar\u0131 bekliyor",
+  needed: "Olmas\u0131 gereken",
+  happened: "Olan",
+  video: "\xD6zet video",
+  pickNumber: "Bir numaraya bas\u0131nca o kontrole gider.",
+  goTo: (n) => `${n}. kontrole git`,
+  playVideo: "\xD6zet videoyu oynat",
+  replay: "Bu kontrol\xFC yeniden oynat",
+  watch: "Videoda izle",
+  checked: "Neler denendi",
+  checkedNote: (n, fixed) => `${n} kontrol${fixed === 0 ? "" : fixed === 1 ? ", d\xFCzeltilen hata en \xFCstte" : ", d\xFCzeltilen hatalar en \xFCstte"}`,
+  moreChecks: (n) => `Di\u011Fer ${n} kontrol`,
+  allOfThemPassed: "hepsi ge\xE7ti",
+  passed: "Ge\xE7ti",
+  failed: "\xC7al\u0131\u015Fm\u0131yor",
+  tickedByYou: "Sen denedin ve i\u015Faretledin",
+  fixedBefore: "\xD6nce",
+  fixedAfter: "D\xFCzeltmeden sonra",
+  foundAndFixed: "Ideafy hatay\u0131 buldu, d\xFCzeltti ve yeniden denedi",
+  enlarge: "G\xF6r\xFCnt\xFCy\xFC b\xFCy\xFCt",
+  pictureLeftOut: "G\xF6r\xFCnt\xFC bu dosyaya s\u0131\u011Fmad\u0131, Ideafy'deki kartta duruyor.",
+  decided: "Ideafy'nin senin yerine verdi\u011Fi kararlar",
+  decidedNote: "g\xF6z at, kat\u0131lm\u0131yorsan kartta de\u011Fi\u015Ftir",
+  took: "Se\xE7ilen:",
+  sawThen: "G\xF6r\xFClen:",
+  rewordedTitle: "Bir kontrol\xFCn metni, yap\u0131lan i\u015Fe g\xF6re de\u011Fi\u015Ftirildi",
+  because: "Neden:",
+  know: "Bilmen gerekenler",
+  knowNote: "de\u011Fi\u015Fikli\u011Fin eklenmesine engel de\u011Fil",
+  details: "Teknik ayr\u0131nt\u0131lar",
+  detailsNote: "dosyalar, s\xFCre, testler",
+  detailsNoteCost: "dosyalar, s\xFCre, maliyet, testler",
+  files: "De\u011Fi\u015Fen dosyalar",
+  filesUnread: "Burada okunamad\u0131",
+  time: "S\xFCre",
+  cost: "Maliyet",
+  selfFixes: "Kendi d\xFCzelttikleri",
+  steppedIn: "Senin pay\u0131n",
+  setUp: "Testler i\xE7in haz\u0131rlananlar",
+  rounds: "Test turlar\u0131",
+  events: "Ba\u015Ftan sona olanlar",
+  round: (n) => `${n}. tur`,
+  reason: { first: "ilk kontrol", fix: "d\xFCzeltmeden sonra", again: "yeniden bak\u0131ld\u0131" },
+  roundCounts: (passed, failed, manual) => [passed > 0 ? `${passed} ge\xE7ti` : null, failed > 0 ? `${failed} ba\u015Far\u0131s\u0131z` : null, manual > 0 ? `${manual} sana kald\u0131` : null].filter(Boolean).join(", "),
+  recordingOnCard: (cards) => `Tam ekran kay\u0131tlar\u0131 bu dosyada yok, Ideafy'deki ${cards === 1 ? "kartta" : "kartlarda"} duruyor.`,
+  cards: (n, landed) => `${n} kart${landed ? ", hepsi \xFCr\xFCne eklendi" : ""}`,
+  checkedInCards: (checks, cards) => `${checks} kontrol, ${cards} kart`,
+  cardPassed: (passed, total) => `${passed}/${total} ge\xE7ti`,
+  cardFailed: (n) => `${n} hata a\xE7\u0131k`,
+  cardFixed: (n) => `${n} hata d\xFCzeltildi`,
+  cardYours: (n) => `${n} kontrol sana kald\u0131`,
+  cardLater: (n) => `${n} kontrol sonraya kald\u0131`,
+  cardUnchecked: "kontrol\xFC yok",
+  tickOn: (name, code) => `"${name}" kart\u0131nda (${code}) i\u015Faretle.`,
+  optional: (n) => `\u0130stersen deneyebilece\u011Fin ${n} kontrol daha var, de\u011Fi\u015Fiklik ${n === 1 ? "bunu" : "bunlar\u0131"} beklemiyor`,
+  pressMergeChain: (code) => [`Ana kart\u0131 (${code}) a\xE7\u0131p `, " d\xFC\u011Fmesine bas; b\xFCt\xFCn kartlar birlikte \xFCr\xFCne eklenir."],
+  pressCompleteChain: (code) => [`De\u011Fi\u015Fiklik \xFCr\xFCne eklendi. Kapatmak i\xE7in ana kart\u0131 (${code}) a\xE7\u0131p `, " d\xFC\u011Fmesine bas."],
+  tooLarge: "Bu dosya 25 MB'\u0131 a\u015Faca\u011F\u0131 i\xE7in i\xE7inde g\xF6r\xFCnt\xFC ve video yok, Ideafy'deki kartta duruyorlar.",
+  cardList: "Kartlar",
+  recordingsInside: "Tam ekran kay\u0131tlar\u0131 Teknik ayr\u0131nt\u0131lar alt\u0131nda, kendi test turunda duruyor.",
+  someRecordings: "Baz\u0131 tam ekran kay\u0131tlar\u0131 bu dosyaya s\u0131\u011Fmad\u0131, Ideafy'deki kartta duruyor.",
+  careful: "G\xF6r\xFCnt\xFClerde ve videolarda \xF6zel bilgi olabilir; dosyay\u0131 payla\u015Fmadan \xF6nce g\xF6z at."
 };
 var video2 = {
   // "Decides" is "VEZİR", "ılık" is "ILIK": the Turkish rule, not the default one.
   upper: (text5) => text5.toLocaleUpperCase("tr"),
-  bannerAi: "Ideafy \xFCzerinde \xE7al\u0131\u015F\u0131yor",
-  bannerYou: "S\u0131ra sende",
-  vezirRun: "Autopilot \xE7al\u0131\u015Ft\u0131rmas\u0131",
-  testRun: "Test \xE7al\u0131\u015Ft\u0131rmas\u0131",
-  noRecordingLeft: "Bu kart i\xE7in kay\u0131t kalmad\u0131.",
   result: "Sonu\xE7",
-  wholeChain: "Zincirin tamam\u0131 u\xE7tan uca test edildi",
-  cardsInChain: "Zincirdeki kartlar",
   moreInReport: (n) => `ve raporda ${n} kart daha`,
-  testing: "Test ediliyor",
-  ideafySaw: "Ideafy'\u0131n g\xF6rd\xFC\u011F\xFC",
   noRecordingRun: (run2) => `#${run2} \xB7 kay\u0131t yok`,
   noRecording: "Kay\u0131t yok",
-  whoYou: "sen",
-  whoIdeafy: "Ideafy",
   status: { passed: "Ge\xE7ti", failed: "Ba\u015Far\u0131s\u0131z", manual: "Elle" },
   statusIn: (status, run2) => `#${run2} \xE7al\u0131\u015Ft\u0131rmas\u0131nda ${{ passed: "ge\xE7ti", failed: "ba\u015Far\u0131s\u0131z", manual: "elle" }[status]}`,
   passedIn: (run2) => `#${run2} \xE7al\u0131\u015Ft\u0131rmas\u0131nda ge\xE7ti`,
   rewordedPassedIn: (run2) => `madde yeniden yaz\u0131ld\u0131, #${run2} \xE7al\u0131\u015Ft\u0131rmas\u0131nda ge\xE7ti`,
   checklistItem: "Bir checklist maddesi",
-  cardsWaitForYou: (n) => `${n} kart seni bekliyor`,
-  cardsOnVezir: (n) => `${n} kart Autopilot'ta`,
-  checked: (ticked, total) => `${ticked}/${total} i\u015Faretli`,
-  runs: (n) => `${n} \xE7al\u0131\u015Ft\u0131rma`,
-  stops: (n) => `${n} duru\u015F`
+  testSummary: "Test \xF6zeti",
+  check: (n, total) => `Kontrol ${n}/${total}`,
+  triedAgain: "yeniden denendi",
+  fixedRetry: "Hata d\xFCzeltildi, ayn\u0131 kontrol yeniden denendi.",
+  rewordedRetry: "Kontrol\xFCn metni de\u011Fi\u015Fti ve yeniden denendi.",
+  fixedPassed: "D\xFCzeltildi, ge\xE7ti",
+  rewordedPassed: "Yeni metniyle ge\xE7ti",
+  leftToYou: "Sana kald\u0131",
+  measured: "Bu, \xF6l\xE7\xFClerek bulundu: g\xF6r\xFCnt\xFCde belli olmuyor.",
+  testSummaryOf: (cards) => `Test \xF6zeti \xB7 ${cards} kart`,
+  cardOf: (n, total) => `${n}. kart / ${total}`,
+  coverYours: () => "kontrol sana kald\u0131",
+  resultPassed: (n) => `${n} kontrol ge\xE7ti.`,
+  noChecks: "kontrol yok",
+  openYours: (n) => `Sana kalan ${n} kontrol`,
+  openFailed: (n) => `${n} kontrol hala ba\u015Far\u0131s\u0131z`,
+  coverChecks: () => "kontrol",
+  coverRuns: () => "\xE7al\u0131\u015Ft\u0131rma",
+  coverFixed: () => "hata bulundu, d\xFCzeltildi",
+  coverFailed: () => "hata hala a\xE7\u0131k",
+  checksPassed: "kontrol ge\xE7ti",
+  resultFixed: (n) => `${n} hata bulundu ve d\xFCzeltildi.`,
+  resultFailed: (n) => `${n} kontrol hala ba\u015Far\u0131s\u0131z.`,
+  resultYours: (n) => `${n} kontrol sana kald\u0131.`,
+  resultAfterMerge: (n) => `${n} kontrol birle\u015Ftirmeden sonraya kald\u0131.`,
+  resultOffScreen: (n) => `${n} kontrol ekrans\u0131z yap\u0131ld\u0131.`,
+  moreChecks: (n) => `ve raporda ${n} kontrol daha`,
+  failedBefore: "\xF6nce hatal\u0131yd\u0131"
 };
 var tr = {
   locale: "tr-TR",
@@ -39124,6 +38843,7 @@ var tr = {
   exec: exec2,
   collect: collect2,
   html: html2,
+  card: card2,
   video: video2
 };
 
@@ -39178,6 +38898,48 @@ function isTestReportScope(value) {
   return value === "run" || value === "reverify" || value === "single" || value === "retest" || value === "text";
 }
 var SHA = /^[0-9a-f]{40}$/;
+var toldItems = /* @__PURE__ */ new WeakMap();
+function toldItem(item) {
+  const { told } = item;
+  if (!told || item.own) return item;
+  const known = toldItems.get(item);
+  if (known) return known;
+  const { caveat, ...rest } = item;
+  const keptCaveat = told.caveat === void 0 ? caveat : told.caveat;
+  const out = {
+    ...rest,
+    ...told.situation ? { plainSituation: told.situation } : {},
+    ...told.question ? { plainItem: told.question } : {},
+    ...told.answer ? { plainObserved: told.answer } : {},
+    ...told.expected ? { plainExpected: told.expected } : {},
+    ...keptCaveat ? { caveat: keptCaveat } : {},
+    own: item
+  };
+  toldItems.set(item, out);
+  return out;
+}
+var toldRuns = /* @__PURE__ */ new WeakMap();
+function toldRun(run2) {
+  if (!run2.items.some((item) => item.told && !item.own)) return run2;
+  const known = toldRuns.get(run2) ?? { ...run2, items: run2.items.map(toldItem) };
+  toldRuns.set(run2, known);
+  return known;
+}
+function normalizeWords(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const record2 = value;
+  const out = {};
+  for (const key2 of ["situation", "question", "answer", "expected"]) {
+    const text5 = str(record2[key2], MAX_PLAIN);
+    if (text5) out[key2] = text5;
+  }
+  if (record2.caveat === null) out.caveat = null;
+  else {
+    const caveat = str(record2.caveat, MAX_PLAIN);
+    if (caveat) out.caveat = caveat;
+  }
+  return out;
+}
 function normalizeCodeStamp(value) {
   if (!value || typeof value !== "object") return void 0;
   const record2 = value;
@@ -39391,8 +39153,8 @@ function normalizeTestReportCause(value, status, legacyImpact) {
   if (kind === "later_card") {
     const sha2 = typeof record2.sha === "string" ? record2.sha.trim() : "";
     if (!SHA_PATTERN.test(sha2)) return null;
-    const card = str(record2.card, 40);
-    return { kind, why, ...card ? { card } : {}, sha: sha2.toLowerCase() };
+    const card3 = str(record2.card, 40);
+    return { kind, why, ...card3 ? { card: card3 } : {}, sha: sha2.toLowerCase() };
   }
   if (kind === "this_card") {
     const file2 = str(record2.file, 400);
@@ -39410,7 +39172,8 @@ function normalizeArtifacts(value) {
     const file2 = str(record2.file ?? record2.path ?? record2.name, 400);
     if (!file2) continue;
     const step = typeof record2.step === "number" && Number.isInteger(record2.step) && record2.step > 0 ? record2.step : null;
-    artifacts.push({ file: file2, step, caption: str(record2.caption, 300) });
+    const proof = record2.proof === true && !artifacts.some((a) => a.proof);
+    artifacts.push({ file: file2, step, caption: str(record2.caption, 300), ...proof ? { proof: true } : {} });
     if (artifacts.length === MAX_ARTIFACTS_PER_ITEM) break;
   }
   return artifacts;
@@ -39429,8 +39192,10 @@ function normalizeTestReportItem(value) {
     status = "manual";
     note = MISSING_EVIDENCE_NOTE;
   }
+  const plainSituation = str(record2.plainSituation, MAX_PLAIN);
   const plainItem = str(record2.plainItem, MAX_PLAIN);
   const plainObserved = str(record2.plainObserved, MAX_PLAIN);
+  const plainExpected = status === "failed" ? str(record2.plainExpected, MAX_PLAIN) : null;
   const impact = status === "failed" ? normalizeImpact(record2.impact) : null;
   const cause = normalizeTestReportCause(record2.cause, status, record2.impact);
   const caveat = status === "passed" ? str(record2.caveat, MAX_PLAIN) : null;
@@ -39441,8 +39206,10 @@ function normalizeTestReportItem(value) {
     steps,
     expected: str(record2.expected),
     observed,
+    ...plainSituation ? { plainSituation } : {},
     ...plainItem ? { plainItem } : {},
     ...plainObserved ? { plainObserved } : {},
+    ...plainExpected ? { plainExpected } : {},
     ...impact ? { impact } : {},
     ...cause ? { cause } : {},
     ...caveat ? { caveat } : {},
@@ -39507,6 +39274,8 @@ function normalizeRun(value) {
     const normalized = normalizeTestReportItem(item);
     if (normalized && item && typeof item === "object") {
       normalized.note = str(item.note) ?? normalized.note;
+      const told = normalizeWords(item.told);
+      if (told) normalized.told = told;
       const stored = item.artifacts;
       if (Array.isArray(stored)) {
         normalized.artifacts.forEach((artifact, index) => {
@@ -39654,7 +39423,7 @@ var TICKED_BY_YOU = reportCopy("en").tally.tickedByYou;
 function noted(item) {
   return item.status === "passed" && Boolean(item.caveat || item.codeCaveat);
 }
-function checkTally(members, merged2, opts = {}) {
+function checkTally(members, merged, opts = {}) {
   const tally3 = {
     total: 0,
     passed: 0,
@@ -39666,7 +39435,7 @@ function checkTally(members, merged2, opts = {}) {
     afterMerge: 0,
     notedChecks: 0,
     proven: 0,
-    merged: merged2,
+    merged,
     yoursGroups: [],
     afterMergeLines: []
   };
@@ -39678,7 +39447,7 @@ function checkTally(members, merged2, opts = {}) {
     const line = (item) => ({ displayId: member.displayId, cardId: member.cardId, item });
     tally3.failed += state.problems.length;
     for (const item of state.needsYou) (member.holdsMerge ? holds : outside).push(line(item));
-    for (const item of state.afterMerge) (merged2 ? afterMergeNow : tally3.afterMergeLines).push(line(item));
+    for (const item of state.afterMerge) (merged ? afterMergeNow : tally3.afterMergeLines).push(line(item));
     for (const item of [...state.worked, ...state.passedBut]) {
       tally3.passed += 1;
       if (item.status === "passed") {
@@ -39698,7 +39467,7 @@ function checkTally(members, merged2, opts = {}) {
   if (holds.length > 0) {
     tally3.yoursGroups.push({
       key: "holds",
-      title: words.holdsTitle(merged2, Boolean(opts.chain)),
+      title: words.holdsTitle(merged, Boolean(opts.chain)),
       note: null,
       lines: holds
     });
@@ -39711,7 +39480,7 @@ function checkTally(members, merged2, opts = {}) {
     tally3.yoursGroups.push({
       key: "outside",
       title: words.outsideTitle(byHand),
-      note: merged2 ? null : words.notHoldingNote,
+      note: merged ? null : words.notHoldingNote,
       lines: outside
     });
   }
@@ -39757,9 +39526,6 @@ function tallyCountLine(tally3) {
 function notesTitle(notedChecks) {
   return rc().tally.notesTitle(notedChecks);
 }
-function chainScopeLine(cards) {
-  return rc().tally.chainScope(cards);
-}
 function memberCountLine(tally3) {
   const words = rc().tally;
   if (tally3.total === 0) return words.noChecklist;
@@ -39783,10 +39549,10 @@ var PASSED_WITH_NOTES = reportCopy("en").cardState.passedWithNotes;
 var PASSED_TITLE = reportCopy("en").cardState.passedTitle;
 var BEFORE_MERGE_TITLE = reportCopy("en").cardState.beforeMergeTitle;
 var AFTER_MERGE_TITLE = reportCopy("en").cardState.afterMergeTitle;
-function isLanded(card) {
-  if (!card) return false;
-  if (card.gitBranchStatus === "merged") return true;
-  return card.status === "completed" && !card.gitBranchName;
+function isLanded(card3) {
+  if (!card3) return false;
+  if (card3.gitBranchStatus === "merged") return true;
+  return card3.status === "completed" && !card3.gitBranchName;
 }
 function afterMergeText(n) {
   return rc().cardState.afterMergeText(n);
@@ -39845,9 +39611,9 @@ function runCodeStampLine(run2) {
   return dirty > 0 ? words.stampDirty(commit.slice(0, 7), dirty) : commit.slice(0, 7);
 }
 function cardTestReportState(allRuns, checklistHtml, asOf = 0, codeChanges, opts) {
-  const merged2 = !!opts?.merged;
+  const merged = !!opts?.merged;
   const html3 = checklistHtml ?? "";
-  const runsAll = allRuns ?? [];
+  const runsAll = opts?.ownWords ? allRuns ?? [] : (allRuns ?? []).map(toldRun);
   const offset = Math.max(0, Math.min(asOf, runsAll.length));
   const runs = runsAll.slice(offset);
   const numberOf = (index) => runsAll.length - (index + offset);
@@ -39897,15 +39663,18 @@ function cardTestReportState(allRuns, checklistHtml, asOf = 0, codeChanges, opts
       continue;
     }
     const { item, run: run2, runIndex } = newest;
-    const history = [];
+    const results = [];
     runs.forEach((r, index) => {
       const hit = r.items.find((_2, itemIndex) => runKeys[index][itemIndex] === task.normalized);
-      if (hit) history.push({ run: numberOf(index), status: hit.status });
+      if (hit) results.push({ runIndex: index + offset, runNumber: numberOf(index), item: hit });
     });
-    history.reverse();
+    results.reverse();
+    const history = results.map((r) => ({ run: r.runNumber, status: r.item.status }));
+    const lastFailure = results.map((r) => r.item.status).lastIndexOf("failed");
+    const passedAfter2 = lastFailure < 0 ? void 0 : results.slice(lastFailure + 1).find((r) => r.item.status === "passed");
     const unseen = item.status === "passed" && run2.evidence !== "visual" && isUiItem(text5);
     const caveat = item.status === "passed" ? item.caveat ?? (unseen ? NOT_SEEN_ON_SCREEN : null) : null;
-    const change = item.status === "passed" && !merged2 ? codeChanges?.[run2.id] : void 0;
+    const change = item.status === "passed" && !merged ? codeChanges?.[run2.id] : void 0;
     const codeCaveat = change ? runCodeCaveat(change, numberOf(runIndex)) : null;
     const codeChange = !codeCaveat || !change ? null : change.state === "changed" ? "changed" : "uncommitted";
     const codeFiles = !codeChange || !change || change.state === "unknown" ? null : change.state === "changed" ? change.files.length : change.uncommitted.length;
@@ -39928,23 +39697,26 @@ function cardTestReportState(allRuns, checklistHtml, asOf = 0, codeChanges, opts
       codeFiles,
       runNumber: numberOf(runIndex),
       runIndex: runIndex + offset,
+      runAt: run2.runAt,
       videoAt: run2.video ? testReportItemVideoAt(item) : null,
-      textOnly: run2.evidence !== "visual",
+      // A visual run checks some items with a command alone (IDE-995).
+      textOnly: run2.evidence !== "visual" || item.artifacts.length === 0 && Boolean(item.command),
       history,
-      result: item
+      result: item,
+      ...item.status === "passed" && passedAfter2 ? { fix: { failed: results[lastFailure], passed: passedAfter2 } } : {}
     };
     ({ problem: problems, needsYou, afterMerge, passedBut, worked })[kind].push(state);
   }
   const passedStates = [...needsYou, ...afterMerge, ...passedBut, ...worked].filter((s) => s.status === "passed");
   const passed = passedStates.length;
   const unseenCount = passedStates.filter((s) => s.caveat === NOT_SEEN_ON_SCREEN).length;
-  const left = itemsLeft(progress, { merged: merged2 });
-  const tally3 = cardTally({ problems, needsYou, afterMerge, passedBut, worked, merged: merged2 });
+  const left = itemsLeft(progress, { merged });
+  const tally3 = cardTally({ problems, needsYou, afterMerge, passedBut, worked, merged });
   const counts = tallyCountLine(tally3);
   const detail = tallyDetailParts(tally3);
   const words = rc().cardState;
-  if (!merged2 && ready.failed > 0) detail.push(words.failedInLastReport(ready.failed));
-  if (!merged2 && ready.unseen > 0) detail.push(words.noShotDetail(ready.unseen));
+  if (!merged && ready.failed > 0) detail.push(words.failedInLastReport(ready.failed));
+  if (!merged && ready.unseen > 0) detail.push(words.noShotDetail(ready.unseen));
   if (!progress) detail.push(rc().tally.noChecklist);
   const runNotes = [];
   const newestRun = runs[0];
@@ -39956,8 +39728,8 @@ function cardTestReportState(allRuns, checklistHtml, asOf = 0, codeChanges, opts
   }
   const headlineNote = ready.ok && problems.length > 0 ? words.failingTicked(problems.length) : null;
   return {
-    headline: merged2 ? "Merged" : opts?.inChain ? "In the chain" : opts?.intoChain ? CHAIN_HEADLINE[chainChildReadiness(html3, runs).state] : ready.ok ? "Ready to merge" : "Not ready to merge",
-    merged: merged2,
+    headline: merged ? "Merged" : opts?.inChain ? "In the chain" : opts?.intoChain ? CHAIN_HEADLINE[chainChildReadiness(html3, runs).state] : ready.ok ? "Ready to merge" : "Not ready to merge",
+    merged,
     ready,
     left,
     headlineDetail: detail.join(" \xB7 "),
@@ -39994,8 +39766,13 @@ function whyParts(state) {
       parts.push({ text: rc().cardState.beforeLaterChanges(stale, state.passed), tone: "muted" });
       last.text = `${last.text},`;
     }
+    const fixed = fixedChecks(state);
+    if (fixed > 0) parts.push({ text: rc().cardState.brokenThenFixed(fixed), tone: "muted" });
   }
   return parts;
+}
+function fixedChecks(state) {
+  return [...state.needsYou, ...state.afterMerge, ...state.passedBut, ...state.worked].filter((s) => s.fix).length;
 }
 function stalePasses(state) {
   return [...state.needsYou, ...state.afterMerge, ...state.passedBut, ...state.worked].filter(
@@ -40083,8 +39860,8 @@ function waitBannerDetail(label2) {
 }
 
 // ../lib/card-turn.ts
-function hasOpenBranch(card) {
-  return !!card.gitBranchName && card.gitBranchStatus === "active";
+function hasOpenBranch(card3) {
+  return !!card3.gitBranchName && card3.gitBranchStatus === "active";
 }
 function runMinutes(startedAt, now) {
   if (!startedAt) return null;
@@ -40092,7 +39869,7 @@ function runMinutes(startedAt, now) {
   if (Number.isNaN(started)) return null;
   return Math.max(0, Math.floor((now - started) / 6e4));
 }
-function cardTurn(card, ctx) {
+function cardTurn(card3, ctx) {
   if (ctx.running) {
     if (ctx.waitLabel) return { who: "ai", label: waitTurnLabel(ctx.waitLabel) };
     if (ctx.starting) return { who: "ai", label: "STARTING" };
@@ -40105,22 +39882,22 @@ function cardTurn(card, ctx) {
   if (ctx.session?.phase === "running") return { who: "ai", label: ctx.session.label };
   if (ctx.session?.phase === "waiting") return { who: "you", label: ctx.session.label };
   if (ctx.session?.phase === "quiet") return null;
-  if (ctx.chatting && card.status !== "completed" && card.status !== "withdrawn") {
+  if (ctx.chatting && card3.status !== "completed" && card3.status !== "withdrawn") {
     return { who: "ai", label: "IDEAFY IS REPLYING" };
   }
   if (ctx.heldByCard) return null;
-  if (card.status === "test" && card.gitBranchStatus === "in_chain" && !ctx.chainParentMerge) return null;
-  if (card.status === "ideation" && card.aiVerdict) {
+  if (card3.status === "test" && card3.gitBranchStatus === "in_chain" && !ctx.chainParentMerge) return null;
+  if (card3.status === "ideation" && card3.aiVerdict) {
     return { who: "you", label: "YOUR DECISION" };
   }
-  if (card.status === "test" && ctx.testProgress) {
+  if (card3.status === "test" && ctx.testProgress) {
     if (ctx.testProgress.total === 0) return null;
     if (ctx.chainChild) return { who: "you", label: ctx.chainChild.label };
-    const left = itemsLeft(ctx.testProgress, { merged: isLanded(card) });
+    const left = itemsLeft(ctx.testProgress, { merged: isLanded(card3) });
     const onlyManualLeft = !!ctx.ready && ctx.ready.manualLeft > 0 && left === ctx.ready.manualLeft;
     if (left > 0 && !onlyManualLeft) return { who: "you", label: `YOUR TEST \xB7 ${left} LEFT` };
     if (ctx.ready && !ctx.ready.ok) return { who: "you", label: `YOUR TEST \xB7 ${ctx.ready.missing[0].toUpperCase()}` };
-    return { who: "you", label: hasOpenBranch(card) ? "READY TO MERGE" : "READY TO COMPLETE" };
+    return { who: "you", label: hasOpenBranch(card3) ? "READY TO MERGE" : "READY TO COMPLETE" };
   }
   return null;
 }
@@ -40157,20 +39934,20 @@ function deriveFeature(feature, phase, cards, groups) {
   if (!feature.cardId && !feature.groupId) return base;
   let linked;
   if (feature.cardId) {
-    linked = cards.filter((card) => card.id === feature.cardId);
+    linked = cards.filter((card3) => card3.id === feature.cardId);
     if (linked.length === 0) return { ...base, missing: "card" };
   } else {
     const group = groups?.get(feature.groupId);
     const gone = groups ? !group || !!group.archivedAt : false;
-    linked = gone ? [] : cards.filter((card) => card.groupId === feature.groupId);
+    linked = gone ? [] : cards.filter((card3) => card3.groupId === feature.groupId);
     if (linked.length === 0) return { ...base, missing: "chain" };
   }
-  const live = linked.filter((card) => card.status !== "withdrawn");
+  const live = linked.filter((card3) => card3.status !== "withdrawn");
   if (live.length === 0) return { ...base, state: "dropped" };
-  const done = live.filter((card) => card.status === "completed").length;
-  const running = live.filter((card) => card.status === "progress").length;
+  const done = live.filter((card3) => card3.status === "completed").length;
+  const running = live.filter((card3) => card3.status === "progress").length;
   const yourTurn = live.filter(
-    (card) => card.status === "test" || cardTurn(card, { running: false })?.who === "you"
+    (card3) => card3.status === "test" || cardTurn(card3, { running: false })?.who === "you"
   ).length;
   return {
     ...base,
@@ -40318,11 +40095,11 @@ function parseStoredPlacement(raw) {
     return null;
   }
 }
-function placementOf(roadmap, card) {
+function placementOf(roadmap, card3) {
   const all = [...roadmap.phases.flatMap((phase) => phase.features), ...roadmap.later];
   const phaseName = (id) => roadmap.phases.find((phase) => phase.id === id)?.name ?? null;
   const linked = all.find(
-    (feature2) => feature2.cardId === card.id || !!card.groupId && feature2.groupId === card.groupId
+    (feature2) => feature2.cardId === card3.id || !!card3.groupId && feature2.groupId === card3.groupId
   );
   if (linked) {
     return {
@@ -40335,7 +40112,7 @@ function placementOf(roadmap, card) {
       at: null
     };
   }
-  const stored = parseStoredPlacement(card.roadmapPlacement);
+  const stored = parseStoredPlacement(card3.roadmapPlacement);
   if (!stored || stored.kind === "product_idea") {
     return { kind: "not_checked", phaseId: null, phaseName: null, featureId: null, featureName: null, note: null, at: null };
   }
@@ -40693,8 +40470,8 @@ function normalizePhaseProposal(raw, phaseId, phaseFeatures) {
     const givenId = text(feature.featureId);
     const prerequisite = feature.prerequisite === true;
     const featureId = prerequisite ? null : byId.get(givenId)?.id ?? byName.get(key(name))?.id ?? (givenId || null);
-    const cards = list(feature.cards).map((card) => {
-      const value = card && typeof card === "object" ? card : {};
+    const cards = list(feature.cards).map((card3) => {
+      const value = card3 && typeof card3 === "object" ? card3 : {};
       return { title: text(value.title), scope: text(value.scope) };
     });
     const kind = feature.kind === "chain" || feature.kind !== "card" && cards.length > 1 ? "chain" : "card";
@@ -40759,7 +40536,7 @@ function validatePhaseProposal(proposal, phaseFeatures) {
     if (names.has(key(feature.name))) return `Two features are named "${feature.name}"; names must differ.`;
     names.add(key(feature.name));
     if (feature.cards.length === 0) return `Feature "${feature.name}" has no cards.`;
-    if (feature.cards.some((card) => !card.title)) return `A card of feature "${feature.name}" has no title.`;
+    if (feature.cards.some((card3) => !card3.title)) return `A card of feature "${feature.name}" has no title.`;
     if (feature.kind === "card" && feature.cards.length !== 1) {
       return `Feature "${feature.name}" is a single card but lists ${feature.cards.length} cards; make it a chain or one card.`;
     }
@@ -40776,8 +40553,8 @@ function validatePhaseProposal(proposal, phaseFeatures) {
     } else if (!feature.prerequisite) {
       return `Feature "${feature.name}" is not on the roadmap. Use the roadmap's feature name, or mark a shared piece you pulled out with "prerequisite": true.`;
     }
-    for (const merged2 of feature.mergedFrom ?? []) {
-      const broken = cover(merged2, `merged into "${feature.name}"`);
+    for (const merged of feature.mergedFrom ?? []) {
+      const broken = cover(merged, `merged into "${feature.name}"`);
       if (broken) return broken;
     }
   }
@@ -40803,7 +40580,7 @@ function validatePhaseProposal(proposal, phaseFeatures) {
 }
 function makeSingleCard(feature) {
   if (feature.kind !== "chain") return feature;
-  const parts = feature.cards.map((card) => card.scope ? `${card.title}: ${card.scope}` : card.title);
+  const parts = feature.cards.map((card3) => card3.scope ? `${card3.title}: ${card3.scope}` : card3.title);
   const { chainCode: _chainCode, ...rest } = feature;
   void _chainCode;
   return {
@@ -41024,16 +40801,16 @@ function markerQuestions(text5, re2) {
   }
   return questions;
 }
-function hasOpenPlanDecision(card) {
-  if (card.status !== "backlog" && card.status !== "bugs") return false;
-  return findPlanDecisions(card.solutionSummary).length > 0;
+function hasOpenPlanDecision(card3) {
+  if (card3.status !== "backlog" && card3.status !== "bugs") return false;
+  return findPlanDecisions(card3.solutionSummary).length > 0;
 }
-function openPlanDecisionDetails(card) {
-  return openPlanDecisions(card).map(parseDecision);
+function openPlanDecisionDetails(card3) {
+  return openPlanDecisions(card3).map(parseDecision);
 }
-function openPlanDecisions(card) {
-  if (card.status !== "backlog" && card.status !== "bugs") return [];
-  return findPlanDecisions(card.solutionSummary);
+function openPlanDecisions(card3) {
+  if (card3.status !== "backlog" && card3.status !== "bugs") return [];
+  return findPlanDecisions(card3.solutionSummary);
 }
 
 // ../lib/card-links.ts
@@ -41051,10 +40828,10 @@ function escapeText(value) {
 function escapeAttr(value) {
   return escapeText(value).replace(/"/g, "&quot;");
 }
-function cardMentionHtml(card) {
-  const title = decodeHtmlEntities(card.title).trim();
-  const label2 = title ? `${card.displayId} \xB7 ${title}` : card.displayId;
-  return `<span data-type="cardMention" data-id="${escapeAttr(card.id)}" data-display-id="${escapeAttr(card.displayId)}" data-title="${escapeAttr(title)}" class="mention card-mention">[[${escapeText(label2)}]]</span>`;
+function cardMentionHtml(card3) {
+  const title = decodeHtmlEntities(card3.title).trim();
+  const label2 = title ? `${card3.displayId} \xB7 ${title}` : card3.displayId;
+  return `<span data-type="cardMention" data-id="${escapeAttr(card3.id)}" data-display-id="${escapeAttr(card3.displayId)}" data-title="${escapeAttr(title)}" class="mention card-mention">[[${escapeText(label2)}]]</span>`;
 }
 function linkCardReferences(html3, resolve9) {
   if (!html3 || !/[A-Z]-\d/.test(html3)) return html3;
@@ -41092,10 +40869,10 @@ function linkSection(html3, resolve9) {
     parts[i] = part.replace(REFERENCE, (match, bracketed, bare) => {
       const displayId = bracketed ?? bare;
       if (linked.has(displayId)) return bracketed ? displayId : match;
-      const card = resolve9(displayId);
-      if (!card) return match;
+      const card3 = resolve9(displayId);
+      if (!card3) return match;
       linked.add(displayId);
-      return cardMentionHtml(card);
+      return cardMentionHtml(card3);
     });
   }
   return parts.join("");
@@ -41278,17 +41055,17 @@ var OUTPUT_LANGUAGE_OPTIONS = [
 var VOICE_OPTIONS = [
   {
     value: "entrepreneur",
-    label: "Entrepreneur",
+    label: "Plain language",
     description: "Product-first language. No file paths or code references. Focuses on user impact and trade-offs."
   },
   {
     value: "builder",
-    label: "Builder",
-    description: "Plain-language technical. Names files and changes but skips spec bullets. Best for solo founders who code."
+    label: "Balanced",
+    description: "Everyday words with the technical ones that matter. Names files and changes but skips spec bullets. Best for solo founders who code."
   },
   {
     value: "engineer",
-    label: "Engineer",
+    label: "Technical",
     description: "Terse, spec-style. Includes file:line, snippets, and trade-offs. Optimized for SWE workflow."
   }
 ];
@@ -41324,8 +41101,8 @@ var RUN_MODE_LABELS = {
 function formatDisplayId(idPrefix, taskNumber) {
   return idPrefix && taskNumber != null ? `${idPrefix}-${taskNumber}` : null;
 }
-function getDisplayId(card, project) {
-  return formatDisplayId(project?.idPrefix, card.taskNumber);
+function getDisplayId(card3, project) {
+  return formatDisplayId(project?.idPrefix, card3.taskNumber);
 }
 var COLUMNS = [
   { id: "ideation", title: "Ideation" },
@@ -41462,8 +41239,8 @@ var PRIORITY_OPTIONS = [
 // ../lib/open-work.ts
 var MAX_OPEN_WORK_FILES = 40;
 function findOverlap(cardFiles, callerFiles) {
-  const card = cardFiles.map(normalizePath);
-  return callerFiles.filter((f) => card.some((c) => pathsOverlap(c, f)));
+  const card3 = cardFiles.map(normalizePath);
+  return callerFiles.filter((f) => card3.some((c) => pathsOverlap(c, f)));
 }
 var OPEN_STATUSES = ["backlog", "bugs", "progress", "test"];
 var PLAN_STATUSES = /* @__PURE__ */ new Set(["backlog", "bugs", "progress"]);
@@ -41549,10 +41326,10 @@ function parseCardNumberQuery(query) {
   if (bare) return { prefix: null, taskNumber: Number(bare[1]) };
   return null;
 }
-function matchesCardNumber(parsed, card) {
-  if (!parsed || card.taskNumber == null || card.taskNumber !== parsed.taskNumber) return false;
+function matchesCardNumber(parsed, card3) {
+  if (!parsed || card3.taskNumber == null || card3.taskNumber !== parsed.taskNumber) return false;
   if (parsed.prefix === null) return true;
-  return !!card.idPrefix && card.idPrefix.toUpperCase() === parsed.prefix;
+  return !!card3.idPrefix && card3.idPrefix.toUpperCase() === parsed.prefix;
 }
 
 // ../lib/card-ops/index.ts
@@ -41790,6 +41567,7 @@ __export(card_ops_exports, {
   savePhaseProposal: () => savePhaseProposal,
   savePlan: () => savePlan,
   savePlanAndTests: () => savePlanAndTests,
+  saveReportWords: () => saveReportWords,
   saveRoadmapDraft: () => saveRoadmapDraft,
   saveSplitProposal: () => saveSplitProposal,
   saveTestReport: () => saveTestReport,
@@ -41966,9 +41744,9 @@ function parseBlockedBy(value) {
     if (typeof item === "string") {
       if (item.trim()) entries.push({ card: item.trim() });
     } else if (item && typeof item === "object") {
-      const { card, note } = item;
-      if (typeof card === "string" && card.trim()) {
-        entries.push({ card: card.trim(), note: typeof note === "string" ? note : null });
+      const { card: card3, note } = item;
+      if (typeof card3 === "string" && card3.trim()) {
+        entries.push({ card: card3.trim(), note: typeof note === "string" ? note : null });
       }
     }
   }
@@ -42021,11 +41799,11 @@ function waitPath(db2, from, to) {
   return null;
 }
 function linkOne(db2, cardId, entry, now) {
-  const card = cardRow(db2, cardId);
-  if (!card) throw new CardDependencyError("not-found", `Card not found: ${cardId}`);
+  const card3 = cardRow(db2, cardId);
+  if (!card3) throw new CardDependencyError("not-found", `Card not found: ${cardId}`);
   const predecessor = resolvePredecessor(db2, cardId, entry.card);
   if (predecessor.id === cardId) {
-    throw new CardDependencyError("self", `${label(card)} cannot wait on itself.`);
+    throw new CardDependencyError("self", `${label(card3)} cannot wait on itself.`);
   }
   const path25 = waitPath(db2, predecessor.id, cardId);
   if (path25) {
@@ -42035,7 +41813,7 @@ function linkOne(db2, cardId, entry, now) {
     });
     throw new CardDependencyError(
       "cycle",
-      `${label(predecessor)} already waits on ${label(card)} (${names.join(" \u2192 ")}); linking back would make a cycle. Nothing was written.`
+      `${label(predecessor)} already waits on ${label(card3)} (${names.join(" \u2192 ")}); linking back would make a cycle. Nothing was written.`
     );
   }
   if (hasSuggestionTable(db2)) {
@@ -42107,15 +41885,15 @@ function waiterOf(db2, id) {
   );
   return { groupId: row?.groupId ?? null, status: row?.status ?? null };
 }
-function suggestionBlocker({ card, predecessor }, db2) {
-  if (predecessor.id === card.id) return "self";
-  if (card.groupId && card.groupId === predecessor.groupId) return "same-chain";
-  if (getRow(db2, "SELECT 1 FROM card_dependencies WHERE card_id = ? AND blocked_by_card_id = ?", card.id, predecessor.id)) {
+function suggestionBlocker({ card: card3, predecessor }, db2) {
+  if (predecessor.id === card3.id) return "self";
+  if (card3.groupId && card3.groupId === predecessor.groupId) return "same-chain";
+  if (getRow(db2, "SELECT 1 FROM card_dependencies WHERE card_id = ? AND blocked_by_card_id = ?", card3.id, predecessor.id)) {
     return "linked";
   }
   const state = linkState(predecessor);
   if (state !== "open") return state;
-  if (waitPath(db2, predecessor.id, card.id)) return "cycle";
+  if (waitPath(db2, predecessor.id, card3.id)) return "cycle";
   return null;
 }
 function toSuggestion(row) {
@@ -42190,12 +41968,12 @@ function suggestDependencies(db2, args) {
 }
 function listDependencySuggestions(db2, cardId) {
   if (!hasSuggestionTable(db2) || !hasDependencyTable(db2)) return [];
-  const card = getRow(
+  const card3 = getRow(
     db2,
     "SELECT status, group_id AS groupId FROM cards WHERE id = ?",
     cardId
   );
-  if (!card || card.status === "completed" || card.status === "withdrawn") return [];
+  if (!card3 || card3.status === "completed" || card3.status === "withdrawn") return [];
   const rows = allRows(
     db2,
     `SELECT c.id, c.title, c.status, c.task_number AS taskNumber, p.id_prefix AS idPrefix,
@@ -42207,7 +41985,7 @@ function listDependencySuggestions(db2, cardId) {
      ORDER BY s.created_at, c.task_number`,
     cardId
   );
-  return rows.filter((predecessor) => !suggestionBlocker({ card: { id: cardId, groupId: card.groupId }, predecessor }, db2)).map(toSuggestion);
+  return rows.filter((predecessor) => !suggestionBlocker({ card: { id: cardId, groupId: card3.groupId }, predecessor }, db2)).map(toSuggestion);
 }
 function pendingDependencySuggestionCounts(db2) {
   const counts = /* @__PURE__ */ new Map();
@@ -42299,17 +42077,17 @@ function listDependencyEdges(db2) {
 }
 function waitingOnLine(db2, cardId) {
   try {
-    const card = getRow(db2, "SELECT status FROM cards WHERE id = ?", cardId);
-    if (!card || card.status === "completed" || card.status === "withdrawn") return null;
+    const card3 = getRow(db2, "SELECT status FROM cards WHERE id = ?", cardId);
+    if (!card3 || card3.status === "completed" || card3.status === "withdrawn") return null;
     const rows = blockerRows(db2, cardId);
     const name = (row) => sanitizeForReminder(label(row), 80);
     const groupId = groupOf(db2, cardId);
-    const open = rows.filter((row) => linkState(row, cardId, groupId, card.status) === "open");
-    const withdrawn = rows.filter((row) => linkState(row, cardId, groupId, card.status) === "withdrawn");
+    const open = rows.filter((row) => linkState(row, cardId, groupId, card3.status) === "open");
+    const withdrawn = rows.filter((row) => linkState(row, cardId, groupId, card3.status) === "withdrawn");
     const lines2 = [];
     if (open.length > 0) {
       const parts = open.map((row) => {
-        const why = openLinkReason(row, cardId, card.status) ?? `in ${row.status}`;
+        const why = openLinkReason(row, cardId, card3.status) ?? `in ${row.status}`;
         return `${name(row)} (${why})`;
       });
       lines2.push(`This card waits on ${parts.join(", ")}. Starting it now builds without that work; say so before writing code.`);
@@ -42655,12 +42433,12 @@ function moveCardInChain(db2, cardId, afterCardId, expectedGroupId, opts = {}) {
     throw new CardGroupError("afterCardId cannot be the card itself.");
   }
   return transaction(db2, () => {
-    const card = getRow(db2, `SELECT group_id AS groupId FROM cards WHERE id = ?`, cardId);
-    if (!card) throw new CardGroupError(`Card not found: ${cardId}`, "not_found");
-    if (expectedGroupId !== void 0 && card.groupId !== expectedGroupId) {
+    const card3 = getRow(db2, `SELECT group_id AS groupId FROM cards WHERE id = ?`, cardId);
+    if (!card3) throw new CardGroupError(`Card not found: ${cardId}`, "not_found");
+    if (expectedGroupId !== void 0 && card3.groupId !== expectedGroupId) {
       throw new CardGroupError("Card is not in this chain.");
     }
-    if (!card.groupId) {
+    if (!card3.groupId) {
       throw new CardGroupError(
         "This card is in no chain, so it has nothing to order. Pass groupId in the same call to add it to one."
       );
@@ -42674,7 +42452,7 @@ function moveCardInChain(db2, cardId, afterCardId, expectedGroupId, opts = {}) {
               ${optional2("c.git_branch_status", "gitBranchStatus")}, ${optional2("c.autopilot_stage", "autopilotStage")},
               ${optional2("c.split_from_card_id", "splitFromCardId")}, ${optional2("c.queue_position", "queuePosition")}
        FROM cards c WHERE c.group_id = ?`,
-      card.groupId
+      card3.groupId
     );
     if (afterCardId !== null && !members.some((member) => member.id === afterCardId)) {
       throw new CardGroupError("afterCardId is not in this card's chain. Call list_groups to see the chain.");
@@ -42701,7 +42479,7 @@ function moveCardInChain(db2, cardId, afterCardId, expectedGroupId, opts = {}) {
     const position = ids.indexOf(cardId) + 1;
     if (ids.every((id, index) => id === current2[index].id)) {
       return {
-        groupId: card.groupId,
+        groupId: card3.groupId,
         position,
         total: ids.length,
         order: current2.map((member) => ({ id: member.id, groupOrder: member.groupOrder ?? null })),
@@ -42712,7 +42490,7 @@ function moveCardInChain(db2, cardId, afterCardId, expectedGroupId, opts = {}) {
     ids.forEach((id, index) => write.run(index + 1, id));
     reorderQueuedChainMembers(db2, ids, members);
     return {
-      groupId: card.groupId,
+      groupId: card3.groupId,
       position,
       total: ids.length,
       order: ids.map((id, index) => ({ id, groupOrder: index + 1 })),
@@ -42828,66 +42606,66 @@ function decisionStopQuestion(reason) {
 }
 var DECISION_STOP_HEADLINE = DECISION_STOP_PREFIX.replace(/:\s*$/, "");
 var CHAIN_CONFLICT_STOP_PREFIX = "main did not merge into ";
-function nothingLeftToRun(card) {
-  if (card.status !== "test") return false;
-  const progress = parseTestProgress(card.testScenarios ?? "");
+function nothingLeftToRun(card3) {
+  if (card3.status !== "test") return false;
+  const progress = parseTestProgress(card3.testScenarios ?? "");
   return !!progress && progress.total > 0 && nothingToVerifyReason(progress) !== null;
 }
-function autopilotResume(card) {
-  if (card.autopilotStage !== "stopped") return null;
-  if (findPlanDecisions(card.solutionSummary).length > 0) return "decision-open";
-  if ((card.autopilotStopReason ?? "").startsWith(CHAIN_CONFLICT_STOP_PREFIX)) return "chain-conflict";
-  if (nothingLeftToRun(card)) return "nothing-left";
-  if ((card.autopilotStopReason ?? "").startsWith(DECISION_STOP_PREFIX)) return "decision-answered";
+function autopilotResume(card3) {
+  if (card3.autopilotStage !== "stopped") return null;
+  if (findPlanDecisions(card3.solutionSummary).length > 0) return "decision-open";
+  if ((card3.autopilotStopReason ?? "").startsWith(CHAIN_CONFLICT_STOP_PREFIX)) return "chain-conflict";
+  if (nothingLeftToRun(card3)) return "nothing-left";
+  if ((card3.autopilotStopReason ?? "").startsWith(DECISION_STOP_PREFIX)) return "decision-answered";
   return "stopped";
 }
 function plural3(n, word) {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
 var CHECKLIST_STOP = /^(\d+ items? (blocked|still unticked|left unticked)\b|not ready to merge:|(?:Autopilot|Vezir|Ralph) finished · \d+ (core )?items? needs? you\b)/;
-function stopReasonOutdated(card) {
-  if (!nothingLeftToRun(card)) return false;
-  const reason = card.autopilotStopReason ?? "";
+function stopReasonOutdated(card3) {
+  if (!nothingLeftToRun(card3)) return false;
+  const reason = card3.autopilotStopReason ?? "";
   return reason.startsWith(DECISION_STOP_PREFIX) || CHECKLIST_STOP.test(reason);
 }
-function autopilotReadyOnContinue(card) {
-  return autopilotResume(card) === "nothing-left" && stopReasonOutdated(card) && landsAtReady(readyToMerge({ testScenarios: card.testScenarios, testReports: card.testReports }));
+function autopilotReadyOnContinue(card3) {
+  return autopilotResume(card3) === "nothing-left" && stopReasonOutdated(card3) && landsAtReady(readyToMerge({ testScenarios: card3.testScenarios, testReports: card3.testReports }));
 }
-function autopilotNothingToDo(card) {
-  return autopilotResume(card) === "nothing-left" && stopReasonOutdated(card) && manualLeftIn(parseTestProgress(card.testScenarios ?? "")) === 0 && !autopilotReadyOnContinue(card);
+function autopilotNothingToDo(card3) {
+  return autopilotResume(card3) === "nothing-left" && stopReasonOutdated(card3) && manualLeftIn(parseTestProgress(card3.testScenarios ?? "")) === 0 && !autopilotReadyOnContinue(card3);
 }
-function autopilotStopText(card) {
-  if (stopReasonOutdated(card)) {
-    const manual = manualLeftIn(parseTestProgress(card.testScenarios ?? ""));
+function autopilotStopText(card3) {
+  if (stopReasonOutdated(card3)) {
+    const manual = manualLeftIn(parseTestProgress(card3.testScenarios ?? ""));
     return manual > 0 ? manualYoursText(manual) : "checklist done since";
   }
-  const question = decisionStopQuestion(card.autopilotStopReason);
+  const question = decisionStopQuestion(card3.autopilotStopReason);
   if (question) return `${DECISION_STOP_HEADLINE} \xB7 ${question}`;
-  return card.autopilotStopReason ? withCurrentModeName(card.autopilotStopReason) : "no reason given";
+  return card3.autopilotStopReason ? withCurrentModeName(card3.autopilotStopReason) : "no reason given";
 }
 function landsAtReady(ready) {
   return ready.ok || ready.manualLeft > 0 && ready.missing.length === 1;
 }
 var AUTOPILOT_CONFLICT_REASON = "its branch has a rebase conflict \u2014 press Merge to solve it first";
-function autopilotIneligibleReason(card) {
-  if (isActiveAutopilotStage(isAutopilotStage(card.stage) ? card.stage : null)) return "it is already on Autopilot";
-  if (card.projectMode === "work") return "Work projects have no Autopilot";
-  if (card.status === "ideation") return "Ideation cards go to Backlog first";
-  if (card.status === "completed" || card.status === "withdrawn") return `it is in ${card.status}`;
-  if (card.processingType) return "a run is already going on it";
-  if (card.rebaseConflict) return AUTOPILOT_CONFLICT_REASON;
-  if (card.openDecision) return "the plan still has an open decision";
-  if (card.status === "test") {
-    if (!card.hasCoreFlow) return "its checklist has no core-flow group";
-    if (card.readyOnContinue) return null;
-    if (card.nothingToVerify) return card.nothingToVerify;
-    if (!card.activeWorktree && !card.opensWorktree) return "it has no worktree \u2014 a fix round would write to main";
+function autopilotIneligibleReason(card3) {
+  if (isActiveAutopilotStage(isAutopilotStage(card3.stage) ? card3.stage : null)) return "it is already on Autopilot";
+  if (card3.projectMode === "work") return "Work projects have no Autopilot";
+  if (card3.status === "ideation") return "Ideation cards go to Backlog first";
+  if (card3.status === "completed" || card3.status === "withdrawn") return `it is in ${card3.status}`;
+  if (card3.processingType) return "a run is already going on it";
+  if (card3.rebaseConflict) return AUTOPILOT_CONFLICT_REASON;
+  if (card3.openDecision) return "the plan still has an open decision";
+  if (card3.status === "test") {
+    if (!card3.hasCoreFlow) return "its checklist has no core-flow group";
+    if (card3.readyOnContinue) return null;
+    if (card3.nothingToVerify) return card3.nothingToVerify;
+    if (!card3.activeWorktree && !card3.opensWorktree) return "it has no worktree \u2014 a fix round would write to main";
     return null;
   }
-  if (!card.hasPlan && card.status !== "backlog" && card.status !== "bugs") return "no plan yet";
-  if (card.hasChecklist) return "it already has a test checklist";
-  if (card.status === "progress" && !card.activeWorktree && card.useWorktree === false) return "its work is on main";
-  if (card.status === "progress" && card.activeWorktree && card.dirtyWorktree) {
+  if (!card3.hasPlan && card3.status !== "backlog" && card3.status !== "bugs") return "no plan yet";
+  if (card3.hasChecklist) return "it already has a test checklist";
+  if (card3.status === "progress" && !card3.activeWorktree && card3.useWorktree === false) return "its work is on main";
+  if (card3.status === "progress" && card3.activeWorktree && card3.dirtyWorktree) {
     return "its worktree has uncommitted changes \u2014 commit or discard them, then send again";
   }
   return null;
@@ -43022,7 +42800,7 @@ function compareByQueuePosition(a, b2) {
 }
 function queueRanks(cards) {
   const ranks = /* @__PURE__ */ new Map();
-  cards.filter((card) => card.queuePosition !== null).sort(compareByQueuePosition).forEach((card, index) => ranks.set(card.id, index + 1));
+  cards.filter((card3) => card3.queuePosition !== null).sort(compareByQueuePosition).forEach((card3, index) => ranks.set(card3.id, index + 1));
   return ranks;
 }
 function queueIneligibleReason(input) {
@@ -43126,18 +42904,18 @@ function queueRemoveLabel(onAutopilot2, chainCode) {
   return { title: "Remove from queue", desc: "Keep the card, drop its queued run" };
 }
 function queueRemoveLabelFor(cardId, cards, groups) {
-  const card = cards.find((c) => c.id === cardId);
-  const onAutopilot2 = !!card?.autopilotStage;
-  const chainOn = onAutopilot2 && !!card?.groupId && cards.some((c) => c.id !== cardId && c.groupId === card.groupId && !!c.autopilotStage);
-  const code = chainOn ? groups.find((g) => g.id === card.groupId)?.code ?? "the chain" : null;
+  const card3 = cards.find((c) => c.id === cardId);
+  const onAutopilot2 = !!card3?.autopilotStage;
+  const chainOn = onAutopilot2 && !!card3?.groupId && cards.some((c) => c.id !== cardId && c.groupId === card3.groupId && !!c.autopilotStage);
+  const code = chainOn ? groups.find((g) => g.id === card3.groupId)?.code ?? "the chain" : null;
   return queueRemoveLabel(onAutopilot2, code);
 }
 
 // ../lib/prompts/phase.ts
-function detectPhase(card) {
-  const hasSolution = hasRealPlan(card.solutionSummary);
-  const hasTests = hasOwnChecklist(card.testScenarios);
-  if (card.status === "test") return "verify";
+function detectPhase(card3) {
+  const hasSolution = hasRealPlan(card3.solutionSummary);
+  const hasTests = hasOwnChecklist(card3.testScenarios);
+  if (card3.status === "test") return "verify";
   if (!hasSolution) return "planning";
   if (!hasTests) return "implementation";
   return "retest";
@@ -43211,24 +42989,24 @@ function projectModeOf(projectId2, projects) {
 function projectsInWorkspace(projects, workspace) {
   return projects.filter((project) => (project.mode ?? DEFAULT_PROJECT_MODE) === workspace);
 }
-function isCardInWorkspace(card, projects, workspace) {
-  return projectModeOf(card.projectId, projects) === workspace;
+function isCardInWorkspace(card3, projects, workspace) {
+  return projectModeOf(card3.projectId, projects) === workspace;
 }
-function shouldUseWorktree(card, project, opts = {}) {
+function shouldUseWorktree(card3, project, opts = {}) {
   if (project?.mode === "work") return false;
   if (opts.inIntegrationChain) return true;
-  return card.useWorktree ?? project?.useWorktrees ?? true;
+  return card3.useWorktree ?? project?.useWorktrees ?? true;
 }
-function resolveEffectiveWorktree(card, project, opts = {}) {
-  const effective = shouldUseWorktree(card, project, opts);
+function resolveEffectiveWorktree(card3, project, opts = {}) {
+  const effective = shouldUseWorktree(card3, project, opts);
   if (!effective) return { enforced: false, targetBranch: null };
-  if (card.gitBranchName) {
-    return { enforced: true, targetBranch: card.gitBranchName };
+  if (card3.gitBranchName) {
+    return { enforced: true, targetBranch: card3.gitBranchName };
   }
-  if (project && card.taskNumber != null) {
+  if (project && card3.taskNumber != null) {
     return {
       enforced: true,
-      targetBranch: generateBranchName(project.idPrefix, card.taskNumber, card.title)
+      targetBranch: generateBranchName(project.idPrefix, card3.taskNumber, card3.title)
     };
   }
   return { enforced: true, targetBranch: null };
@@ -44225,28 +44003,6 @@ function clickCountsByTab(text5) {
   }
   return counts;
 }
-function parseClickLog(text5, startedAtMs, tab = 0) {
-  if (!Number.isFinite(startedAtMs)) return [];
-  const clicks = [];
-  for (const line of text5.split("\n")) {
-    if (!line.trim()) continue;
-    const note = parseLine(line);
-    if (!note || note.tab !== tab) continue;
-    const at = (note.at - startedAtMs) / 1e3;
-    if (at < 0) continue;
-    const positioned = note.x !== 0 || note.y !== 0;
-    if (!positioned && !note.rect) continue;
-    const x2 = positioned ? note.x : note.rect.x + note.rect.w / 2;
-    const y2 = positioned ? note.y : note.rect.y + note.rect.h / 2;
-    if (x2 < 0 || y2 < 0 || x2 > note.w || y2 > note.h) continue;
-    clicks.push({
-      at: Math.round(at * 100) / 100,
-      x: Math.round(x2 / note.w * 1e3) / 1e3,
-      y: Math.round(y2 / note.h * 1e3) / 1e3
-    });
-  }
-  return clicks.sort((a, b2) => a.at - b2.at);
-}
 
 // ../lib/autonomous-run/browser-video.ts
 var AGY_BROWSER_SERVER = agyRunServer("playwright");
@@ -44839,7 +44595,7 @@ async function getMergeReality(projectPath, branchName, worktreePath) {
   } catch {
     contentIdentical = false;
   }
-  const merged2 = ahead === 0 || contentIdentical;
+  const merged = ahead === 0 || contentIdentical;
   return {
     ...base,
     exists: true,
@@ -44848,7 +44604,7 @@ async function getMergeReality(projectPath, branchName, worktreePath) {
     contentIdentical,
     // Uncommitted work in the worktree is still work: it would be committed
     // and merged, so the branch is not done regardless of what the tips say.
-    state: merged2 && !needsCommit ? "nothing-to-merge" : "ready"
+    state: merged && !needsCommit ? "nothing-to-merge" : "ready"
   };
 }
 async function hasStagedChanges(projectPath) {
@@ -45569,8 +45325,8 @@ function chainMainProbe(db2, groupId) {
   const tips = `${chainTip}:${mainTip}`;
   const cached4 = probeCache.get(groupId);
   if (cached4?.tips === tips) return cached4.probe;
-  const merged2 = mergeProbe(repo, chainTip, mainTip);
-  const probe = merged2.kind === "conflict" ? { state: "conflict", branch, worktreePath: chainWorktreeOf(repo, branch), files: merged2.files } : { state: merged2.kind };
+  const merged = mergeProbe(repo, chainTip, mainTip);
+  const probe = merged.kind === "conflict" ? { state: "conflict", branch, worktreePath: chainWorktreeOf(repo, branch), files: merged.files } : { state: merged.kind };
   probeCache.set(groupId, { tips, probe });
   return probe;
 }
@@ -45604,8 +45360,8 @@ function chainConflictCard(db2, groupId) {
   const members = chainMembersOf(db2, groupId);
   const open = members.filter((m2) => m2.status !== "completed" && m2.status !== "withdrawn");
   const parentIds = new Set(members.map((m2) => m2.splitFromCardId));
-  const card = open.find((m2) => parentIds.has(m2.id)) ?? open[open.length - 1];
-  return card ? { id: card.id, displayId: formatDisplayId(card.idPrefix, card.taskNumber) ?? card.id.slice(0, 8) } : null;
+  const card3 = open.find((m2) => parentIds.has(m2.id)) ?? open[open.length - 1];
+  return card3 ? { id: card3.id, displayId: formatDisplayId(card3.idPrefix, card3.taskNumber) ?? card3.id.slice(0, 8) } : null;
 }
 function inChainMembers(db2, groupId) {
   return allRows(
@@ -45657,13 +45413,13 @@ function isChainParent(db2, cardId, groupId) {
   );
 }
 function chainMergeForCard(db2, cardId) {
-  const card = getRow(
+  const card3 = getRow(
     db2,
     `SELECT status, git_branch_status AS gitBranchStatus, group_id AS groupId FROM cards WHERE id = ?`,
     cardId
   );
-  if (!card?.groupId || card.status !== "test") return null;
-  if (card.gitBranchStatus === "in_chain") return "in-chain";
+  if (!card3?.groupId || card3.status !== "test") return null;
+  if (card3.gitBranchStatus === "in_chain") return "in-chain";
   const group = cardIntegrationGroup(db2, cardId);
   if (!group || isChainParent(db2, cardId, group.id)) return null;
   return "into-chain";
@@ -46042,13 +45798,13 @@ function recordAuthorship(db2, args) {
   }
 }
 function tickItem(db2, args) {
-  const card = getRow(
+  const card3 = getRow(
     db2,
     `SELECT test_scenarios FROM cards WHERE id = ?`,
     args.cardId
   );
-  if (!card) return { ok: false, reason: "not-found" };
-  const labels = extractTaskItems(card.test_scenarios ?? "").map((i) => plainTextLabel(i.rawText));
+  if (!card3) return { ok: false, reason: "not-found" };
+  const labels = extractTaskItems(card3.test_scenarios ?? "").map((i) => plainTextLabel(i.rawText));
   const index = closestTaskText(args.item, labels);
   const item = index >= 0 ? labels[index] : plainTextLabel(args.item);
   if (hasAuthorshipTable(db2)) {
@@ -46085,8 +45841,8 @@ function sourceDisplayIds(db2, rows) {
   return out;
 }
 function cardAuthorship(db2, cardId) {
-  const card = getRow(db2, `SELECT * FROM cards WHERE id = ?`, cardId);
-  if (!card) return null;
+  const card3 = getRow(db2, `SELECT * FROM cards WHERE id = ?`, cardId);
+  if (!card3) return null;
   const conversations = allRows(
     db2,
     `SELECT section_type AS sectionType, role FROM conversations WHERE card_id = ?`,
@@ -46097,13 +45853,13 @@ function cardAuthorship(db2, cardId) {
     rows,
     sourceDisplayIds: sourceDisplayIds(db2, rows),
     fields: {
-      description: card.description,
-      aiOpinion: card.ai_opinion,
-      solutionSummary: card.solution_summary,
-      testScenarios: card.test_scenarios
+      description: card3.description,
+      aiOpinion: card3.ai_opinion,
+      solutionSummary: card3.solution_summary,
+      testScenarios: card3.test_scenarios
     },
     conversations,
-    testReports: parseTestReports(card.test_reports)
+    testReports: parseTestReports(card3.test_reports)
   });
 }
 function authorFromSource(source) {
@@ -47424,15 +47180,15 @@ function appendPlanRefresh(db2, args) {
   );
   if (!row) return { ok: false, reason: "not-found" };
   const existing = row.solution_summary ?? "";
-  const merged2 = mergeHtmlSections(existing, args.html.slice(section2.start));
+  const merged = mergeHtmlSections(existing, args.html.slice(section2.start));
   const base = refreshBase(db2, args.id, section2.sha);
-  if (merged2.added === 0) {
+  if (merged.added === 0) {
     stampBaseCommit(db2, args.id, "plan", base);
     return { ok: true, html: existing, previous: existing, from: row.status, status: row.status, added: 0, base };
   }
-  const saved = savePlan(db2, { id: args.id, html: merged2.html, now: args.now, author: args.author, moveTo: null, base: base ?? false });
+  const saved = savePlan(db2, { id: args.id, html: merged.html, now: args.now, author: args.author, moveTo: null, base: base ?? false });
   if (!saved.ok) return saved;
-  return { ...saved, added: merged2.added, base };
+  return { ...saved, added: merged.added, base };
 }
 function refreshBase(db2, cardId, sha2) {
   if (sha2) {
@@ -47773,14 +47529,14 @@ function plainChainCards(db2, groupId) {
 }
 function chainMergeReview(db2, groupId) {
   if (!hasSplitColumn2(db2)) return [];
-  const plain = plainChainCards(db2, groupId).flatMap((card) => {
-    const items = childUnwalked2(card, /* @__PURE__ */ new Map()).map((item) => ({
+  const plain = plainChainCards(db2, groupId).flatMap((card3) => {
+    const items = childUnwalked2(card3, /* @__PURE__ */ new Map()).map((item) => ({
       text: stripItemTokens(item.text),
       heading: item.heading,
       manual: isManualItem(item.text)
     }));
-    const decisions = [...new Set(foldDecisions(listCardDecisions(db2, card.id)).map(decisionSentence))];
-    return items.length > 0 || decisions.length > 0 ? [{ name: formatDisplayId(card.idPrefix, card.taskNumber) ?? card.title, items, decisions }] : [];
+    const decisions = [...new Set(foldDecisions(listCardDecisions(db2, card3.id)).map(decisionSentence))];
+    return items.length > 0 || decisions.length > 0 ? [{ name: formatDisplayId(card3.idPrefix, card3.taskNumber) ?? card3.title, items, decisions }] : [];
   });
   return allRows(
     db2,
@@ -47789,9 +47545,9 @@ function chainMergeReview(db2, groupId) {
   ).flatMap((row) => mergeReviewFor(db2, row.parentId)).concat(plain);
 }
 function mergeReviewText(review) {
-  const lines2 = review.flatMap((card) => [
-    ...card.items.map((item) => `- ${card.name}: ${item.text}${item.manual ? " [manual]" : ""}`),
-    ...card.decisions.map((decision) => `- ${card.name}, Autopilot decided: ${decision}`)
+  const lines2 = review.flatMap((card3) => [
+    ...card3.items.map((item) => `- ${card3.name}: ${item.text}${item.manual ? " [manual]" : ""}`),
+    ...card3.decisions.map((decision) => `- ${card3.name}, Autopilot decided: ${decision}`)
   ]);
   return lines2.length > 0 ? lines2.join("\n") : null;
 }
@@ -48485,16 +48241,16 @@ function decodeEntities4(text5) {
 function hasMockupArtifact(html3) {
   return listMockupArtifacts(html3).length > 0;
 }
-function cardMockups(card) {
-  const all = [card.aiOpinion, card.solutionSummary, card.description].flatMap(listMockupArtifacts);
+function cardMockups(card3) {
+  const all = [card3.aiOpinion, card3.solutionSummary, card3.description].flatMap(listMockupArtifacts);
   return [...new Set(all)];
 }
-function cardMockupsWithSource(card) {
+function cardMockupsWithSource(card3) {
   const sourceOf = /* @__PURE__ */ new Map();
   for (const [source, html3] of [
-    ["solution", card.solutionSummary],
-    ["opinion", card.aiOpinion],
-    ["description", card.description]
+    ["solution", card3.solutionSummary],
+    ["opinion", card3.aiOpinion],
+    ["description", card3.description]
   ]) {
     for (const path25 of listMockupArtifacts(html3)) {
       if (!sourceOf.has(path25)) sourceOf.set(path25, source);
@@ -48502,7 +48258,7 @@ function cardMockupsWithSource(card) {
   }
   const planHasOne = [...sourceOf.values()].includes("solution");
   if (!planHasOne) {
-    return cardMockups(card).map((path25) => ({ path: path25, source: sourceOf.get(path25), dimmed: false }));
+    return cardMockups(card3).map((path25) => ({ path: path25, source: sourceOf.get(path25), dimmed: false }));
   }
   return [...sourceOf].map(([path25, source]) => ({ path: path25, source, dimmed: source !== "solution" }));
 }
@@ -48542,17 +48298,17 @@ function parseSplitInto(value) {
   const cards = [];
   raw.cards.forEach((item, index) => {
     if (!item || typeof item !== "object") return;
-    const card = item;
-    const title = text2(card.title, 200);
+    const card3 = item;
+    const title = text2(card3.title, 200);
     if (!title) return;
-    const refs2 = Array.isArray(card.blockedBy) ? card.blockedBy : card.blockedBy === void 0 ? [] : [card.blockedBy];
+    const refs2 = Array.isArray(card3.blockedBy) ? card3.blockedBy : card3.blockedBy === void 0 ? [] : [card3.blockedBy];
     const blockedBy = [...new Set(refs2.map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= index))];
     cards.push({
       title,
-      scope: text2(card.scope, 1e3),
-      carries: text2(card.carries, 2e3),
+      scope: text2(card3.scope, 1e3),
+      carries: text2(card3.carries, 2e3),
       blockedBy,
-      reason: text2(card.reason, 500)
+      reason: text2(card3.reason, 500)
     });
   });
   if (cards.length < SPLIT_MIN_CARDS) {
@@ -48570,20 +48326,20 @@ function isSplitWithdrawal(value) {
   return raw.withdraw === true && raw.cards === void 0;
 }
 function splitLinkCount(proposal) {
-  return proposal.cards.reduce((sum, card) => sum + card.blockedBy.length, 0);
+  return proposal.cards.reduce((sum, card3) => sum + card3.blockedBy.length, 0);
 }
 function splitDepths(proposal) {
   const depths = [];
-  proposal.cards.forEach((card, index) => {
-    const deps = card.blockedBy.filter((n) => n - 1 < index).map((n) => depths[n - 1] ?? 0);
+  proposal.cards.forEach((card3, index) => {
+    const deps = card3.blockedBy.filter((n) => n - 1 < index).map((n) => depths[n - 1] ?? 0);
     depths.push(deps.length ? Math.max(...deps) + 1 : 0);
   });
   return depths;
 }
 function integrationSuggestion(cards) {
   const linked = /* @__PURE__ */ new Set();
-  cards.forEach((card, index) => {
-    const refs2 = (card.blockedBy ?? []).filter((ref) => ref >= 1 && ref <= cards.length && ref !== index + 1);
+  cards.forEach((card3, index) => {
+    const refs2 = (card3.blockedBy ?? []).filter((ref) => ref >= 1 && ref <= cards.length && ref !== index + 1);
     if (refs2.length > 0) linked.add(index + 1);
     refs2.forEach((ref) => linked.add(ref));
   });
@@ -48593,8 +48349,8 @@ function integrationSuggestion(cards) {
 }
 function integrationReason(cards) {
   const byTarget = /* @__PURE__ */ new Map();
-  cards.forEach((card, index) => {
-    for (const ref of card.blockedBy ?? []) {
+  cards.forEach((card3, index) => {
+    for (const ref of card3.blockedBy ?? []) {
       if (ref < 1 || ref > cards.length || ref === index + 1) continue;
       byTarget.set(ref, [...byTarget.get(ref) ?? [], index + 1]);
     }
@@ -48612,9 +48368,9 @@ function splitProposalAsk(suggestion) {
   const standalone = suggestion.standalone.length > 0 ? ` Card${one ? "" : "s"} ${suggestion.standalone.join(", ")} (integrationBranch.standalone) wait${one ? "s" : ""} on nothing: say that ${one ? "it" : "they"} could go in a chain of ${one ? "its" : "their"} own and merge as usual.` : "";
   return "Ask the user in one sentence whether to break the card into these cards: on yes call split_card, on no call split_card with keepAsOne. Do not ask about an integration branch: the new chain builds on one, and the cards reach main together with the parent's Merge & Complete." + standalone;
 }
-function canStillBreakUp(card) {
-  if (card.status === "ideation" || card.status === "backlog" || card.status === "bugs") return true;
-  return card.status === "progress" && !card.gitBranchName && !hasOwnChecklist(card.testScenarios);
+function canStillBreakUp(card3) {
+  if (card3.status === "ideation" || card3.status === "backlog" || card3.status === "bugs") return true;
+  return card3.status === "progress" && !card3.gitBranchName && !hasOwnChecklist(card3.testScenarios);
 }
 
 // ../lib/card-ops/split-proposals.ts
@@ -49021,8 +48777,8 @@ function verifyFailureCauses(repo, plan, displayId, items) {
       if (!files.some((file2) => mine.has(file2))) return drop();
       const cards = commitCards(gitRead(repo, ["log", "-1", "--format=%B", full]) ?? "");
       if (own && cards.includes(own)) return drop();
-      const card = cards[0] ?? cause.card;
-      return { ...item, cause: { ...cause, sha: full, ...card ? { card } : {} } };
+      const card3 = cards[0] ?? cause.card;
+      return { ...item, cause: { ...cause, sha: full, ...card3 ? { card: card3 } : {} } };
     } catch {
       return drop();
     }
@@ -49501,7 +49257,6 @@ var card_story_exports = {};
 __export(card_story_exports, {
   EMPTY_STORY_INPUTS: () => EMPTY_STORY_INPUTS,
   buildCardStory: () => buildCardStory,
-  builtStepNeedsGit: () => builtStepNeedsGit,
   chainTurnLine: () => chainTurnLine
 });
 
@@ -49533,14 +49288,14 @@ __export(card_phase_exports, {
   terminalStartRefusal: () => terminalStartRefusal,
   verifyRunBlurb: () => verifyRunBlurb
 });
-function detectBoardPhase(card, solutionText, testText) {
-  const hasTests = hasOwnChecklist(card.testScenarios);
-  if (card.status === "progress") {
-    if (isFinalTestNote(card.solutionSummary)) return "planning";
+function detectBoardPhase(card3, solutionText, testText) {
+  const hasTests = hasOwnChecklist(card3.testScenarios);
+  if (card3.status === "progress") {
+    if (isFinalTestNote(card3.solutionSummary)) return "planning";
     return hasTests ? "retest" : "implementation";
   }
-  if (card.status === "test" && !!testText) return "verify";
-  const hasSolution = !!solutionText && hasRealPlan(card.solutionSummary);
+  if (card3.status === "test" && !!testText) return "verify";
+  const hasSolution = !!solutionText && hasRealPlan(card3.solutionSummary);
   if (!hasSolution) return "planning";
   if (!hasTests) return "implementation";
   return "retest";
@@ -49584,25 +49339,25 @@ function phaseLabels(phase, mode, verifyGroup, shotsMissing = false) {
       };
   }
 }
-function canPreVerify(card, testProgress) {
-  return card.status === "test" && !!nextVerifyGroup(testProgress);
+function canPreVerify(card3, testProgress) {
+  return card3.status === "test" && !!nextVerifyGroup(testProgress);
 }
-function canRecheckOnScreen(card, testProgress, mode = "development") {
-  return mode !== "work" && card.status === "test" && ((testProgress?.groups.find((g) => g.core)?.checked ?? 0) > 0 || missingScreenshots(card) > 0);
+function canRecheckOnScreen(card3, testProgress, mode = "development") {
+  return mode !== "work" && card3.status === "test" && ((testProgress?.groups.find((g) => g.core)?.checked ?? 0) > 0 || missingScreenshots(card3) > 0);
 }
-function missingScreenshots(card) {
-  if (card.status !== "test") return 0;
-  const runs = Array.isArray(card.testReports) ? card.testReports : typeof card.testReports === "string" ? parseTestReports(card.testReports) : null;
-  return tickedShotlessUiItems(card.testScenarios, runs).length;
+function missingScreenshots(card3) {
+  if (card3.status !== "test") return 0;
+  const runs = Array.isArray(card3.testReports) ? card3.testReports : typeof card3.testReports === "string" ? parseTestReports(card3.testReports) : null;
+  return tickedShotlessUiItems(card3.testScenarios, runs).length;
 }
-function canStartCard(card) {
-  return !!(card.description && (card.projectId || card.projectFolder) && card.status !== "completed" && card.status !== "ideation");
+function canStartCard(card3) {
+  return !!(card3.description && (card3.projectId || card3.projectFolder) && card3.status !== "completed" && card3.status !== "ideation");
 }
-function canRunAutonomousFor(card, testProgress, mode = "development") {
-  return canStartCard(card) && (card.status !== "test" || canPreVerify(card, testProgress) || canRecheckOnScreen(card, testProgress, mode));
+function canRunAutonomousFor(card3, testProgress, mode = "development") {
+  return canStartCard(card3) && (card3.status !== "test" || canPreVerify(card3, testProgress) || canRecheckOnScreen(card3, testProgress, mode));
 }
-function canTestTogetherFor(card, testScenariosText) {
-  return card.status === "test" && !!(card.testScenarios && testScenariosText !== "" && (card.projectId || card.projectFolder));
+function canTestTogetherFor(card3, testScenariosText) {
+  return card3.status === "test" && !!(card3.testScenarios && testScenariosText !== "" && (card3.projectId || card3.projectFolder));
 }
 function verifyRunBlurb(scope, group) {
   if (scope === "all" && group) {
@@ -49614,20 +49369,20 @@ function verifyRunBlurb(scope, group) {
   return "The agent runs the core flow only and ticks the steps that pass. Later groups and your own ticks stay untouched.";
 }
 var QUICK_FIX_STATUSES = ["bugs", "backlog"];
-function canQuickFixFor(card) {
-  return QUICK_FIX_STATUSES.includes(card.status) && !!(card.description && (card.projectId || card.projectFolder));
+function canQuickFixFor(card3) {
+  return QUICK_FIX_STATUSES.includes(card3.status) && !!(card3.description && (card3.projectId || card3.projectFolder));
 }
-function canGenerateFor(card, mode) {
-  return mode === "work" && canStartCard(card) && (card.status === "backlog" || card.status === "bugs" || card.status === "progress");
+function canGenerateFor(card3, mode) {
+  return mode === "work" && canStartCard(card3) && (card3.status === "backlog" || card3.status === "bugs" || card3.status === "progress");
 }
-function canEvaluateFor(card) {
-  return card.status === "ideation" && !!(card.description && (card.projectId || card.projectFolder));
+function canEvaluateFor(card3) {
+  return card3.status === "ideation" && !!(card3.description && (card3.projectId || card3.projectFolder));
 }
 function isAutonomousAction(action) {
   return action === "play" || action === "quick-fix" || action === "evaluate" || action === "generate";
 }
-function getPhaseActionFlags(card, solutionText, testText, testProgress, mode = "development") {
-  const phase = detectBoardPhase(card, solutionText, testText);
+function getPhaseActionFlags(card3, solutionText, testText, testProgress, mode = "development") {
+  const phase = detectBoardPhase(card3, solutionText, testText);
   const isWork = mode === "work";
   return {
     phase,
@@ -49635,23 +49390,23 @@ function getPhaseActionFlags(card, solutionText, testText, testProgress, mode = 
       phase,
       mode,
       phase === "verify" ? nextVerifyGroup(testProgress) : null,
-      phase === "verify" && !isWork && missingScreenshots(card) > 0
+      phase === "verify" && !isWork && missingScreenshots(card3) > 0
     ),
-    canStart: canStartCard(card),
+    canStart: canStartCard(card3),
     // Autonomous implement writes code on a branch; a Work card has neither.
     // Planning and pre-verify stay: both read and write the card, not a repo.
-    canRunAutonomous: canRunAutonomousFor(card, testProgress, mode) && !(isWork && phase === "implementation"),
-    canQuickFix: !isWork && canQuickFixFor(card),
-    canEvaluate: canEvaluateFor(card),
-    canTestTogether: !isWork && canTestTogetherFor(card, testText),
-    canGenerate: canGenerateFor(card, mode),
-    showDevControls: !isWork || card.gitWorktreeStatus === "active"
+    canRunAutonomous: canRunAutonomousFor(card3, testProgress, mode) && !(isWork && phase === "implementation"),
+    canQuickFix: !isWork && canQuickFixFor(card3),
+    canEvaluate: canEvaluateFor(card3),
+    canTestTogether: !isWork && canTestTogetherFor(card3, testText),
+    canGenerate: canGenerateFor(card3, mode),
+    showDevControls: !isWork || card3.gitWorktreeStatus === "active"
   };
 }
-function terminalStartRefusal(card, solutionText, testText, testProgress, mode = "development") {
-  const full = card;
-  if (card.status === "withdrawn" || !canStartCard(full)) {
-    return card.description ? `the board offers no Start on a card in ${card.status}` : "the card has no description to use as prompt";
+function terminalStartRefusal(card3, solutionText, testText, testProgress, mode = "development") {
+  const full = card3;
+  if (card3.status === "withdrawn" || !canStartCard(full)) {
+    return card3.description ? `the board offers no Start on a card in ${card3.status}` : "the card has no description to use as prompt";
   }
   const flags = getPhaseActionFlags(full, solutionText, testText, testProgress, mode);
   if (flags.phase === "retest") {
@@ -49660,13 +49415,13 @@ function terminalStartRefusal(card, solutionText, testText, testProgress, mode =
   if (mode === "work" && flags.phase === "implementation") {
     return "a Work card's implementation is done in a session, not an autonomous run \u2014 use open_card_session";
   }
-  if (card.status === "test" && !canPreVerify(full, testProgress) && missingScreenshots(full) === 0) {
+  if (card3.status === "test" && !canPreVerify(full, testProgress) && missingScreenshots(full) === 0) {
     return "nothing is left to pre-verify: every group is ticked, or the checklist has no Core flow / Temel ak\u0131\u015F group";
   }
   return null;
 }
-function chainLandingFor(card, group, cards, nameOf4) {
-  if (!isInChain(card) || !group?.integrationBranch || group.mergedCommit || group.id !== card.groupId) return null;
+function chainLandingFor(card3, group, cards, nameOf4) {
+  if (!isInChain(card3) || !group?.integrationBranch || group.mergedCommit || group.id !== card3.groupId) return null;
   const members = cards.filter((member) => member.groupId === group.id);
   if (liveSplitParent(members)) return null;
   const open = members.filter((member) => !isFinished(member));
@@ -49677,11 +49432,11 @@ function chainLandingFor(card, group, cards, nameOf4) {
     waitsFor: outside.length === 0 ? null : `${nameOf4(outside[0])}${outside.length > 1 ? ` and ${outside.length - 1} more` : ""}`
   };
 }
-function chainSendFor(card, group, cards, nameOf4) {
-  if (!card.groupId || !group || group.id !== card.groupId || group.mergedCommit) return null;
-  const members = cards.filter((c) => c.groupId === card.groupId && c.status !== "withdrawn");
+function chainSendFor(card3, group, cards, nameOf4) {
+  if (!card3.groupId || !group || group.id !== card3.groupId || group.mergedCommit) return null;
+  const members = cards.filter((c) => c.groupId === card3.groupId && c.status !== "withdrawn");
   const open = members.filter((c) => c.status !== "completed" && c.gitBranchStatus !== "in_chain");
-  if (open.length < 2 || !open.some((c) => c.id === card.id)) return null;
+  if (open.length < 2 || !open.some((c) => c.id === card3.id)) return null;
   if (members.some((c) => isActiveAutopilotStage(c.autopilotStage ?? null))) return null;
   const parentIds = new Set(members.map((c) => c.splitFromCardId).filter(Boolean));
   const ordered = [...open].sort(
@@ -49712,10 +49467,10 @@ function chainSendFor(card, group, cards, nameOf4) {
     closed: lasting ? `${lasting.text}, so ${group.code} can no longer take an integration branch` : null
   };
 }
-function chainAcceptIds(card, cards) {
-  if (!card.groupId || card.status !== "ideation") return null;
-  const ids = cards.filter((c) => c.groupId === card.groupId && c.status === "ideation").map((c) => c.id);
-  return ids.length > 1 && ids.includes(card.id) ? ids : null;
+function chainAcceptIds(card3, cards) {
+  if (!card3.groupId || card3.status !== "ideation") return null;
+  const ids = cards.filter((c) => c.groupId === card3.groupId && c.status === "ideation").map((c) => c.id);
+  return ids.length > 1 && ids.includes(card3.id) ? ids : null;
 }
 var STEP_DESC = {
   stop: "Kill the run and release the card",
@@ -49791,7 +49546,7 @@ function autopilotPanelFor(args) {
   const { chain, stopped, finalTest } = args;
   const name = args.cardName ?? "This card";
   const cardReason = args.hold ?? args.cardReason;
-  const card = {
+  const card3 = {
     id: "card",
     label: "This card",
     desc: chain ? `${name} only. The rest of ${chain.code} is not sent.` : `${name} only.`,
@@ -49801,7 +49556,7 @@ function autopilotPanelFor(args) {
   const whole = chain && !stopped && !finalTest ? chainTarget(chain, args.hold ?? chain.closed ?? chain.blocked ?? void 0) : null;
   return {
     title: stopped ? "Continue on Autopilot" : "Send to Autopilot",
-    targets: whole ? [whole, card] : [card],
+    targets: whole ? [whole, card3] : [card3],
     initial: whole && !whole.disabledReason ? "chain" : "card",
     modeDesc: finalTest ? { default: `${FINAL_TEST_AUTOPILOT_DESC}.`, ralph: `${FINAL_TEST_RALPH_DESC}.` } : AUTOPILOT_MODE_DESC,
     ...args.startsLater ? { note: "Starts when this turn ends." } : {},
@@ -49823,35 +49578,35 @@ var TERMINAL_DESC = {
 var FINAL_TEST_AUTOPILOT_DESC = "Test and fix, stop at Ready to merge";
 var FINAL_TEST_RALPH_DESC = "Prove it in the browser, fix";
 var CHANGE_AUTOPILOT = "Change how Autopilot runs";
-function chainMergeReason(card, ctx) {
+function chainMergeReason(card3, ctx) {
   if (ctx.chainMerge !== "into-chain") return void 0;
-  const reason = chainMergeBlocker(card.testScenarios);
+  const reason = chainMergeBlocker(card3.testScenarios);
   return reason ? `Tick the Core flow first: ${reason}` : void 0;
 }
-function phasePrimary(card, flags, ctx, rows) {
+function phasePrimary(card3, flags, ctx, rows) {
   const has = (id) => rows.has(id);
   if (flags.canGenerate) return "generate";
-  if (card.autopilotStage === "stopped" && has("decide")) return "decide";
-  if (card.autopilotStage === "stopped" && has("ralph") && card.autopilotMode === "ralph" && !rows.get("ralph")?.disabledReason) return "ralph";
-  if (card.autopilotStage === "stopped" && has("autopilot") && !rows.get("autopilot")?.disabledReason) return "autopilot";
-  if (card.finalTestReady && has("autopilot")) return "autopilot";
-  if (card.status === "ideation") {
+  if (card3.autopilotStage === "stopped" && has("decide")) return "decide";
+  if (card3.autopilotStage === "stopped" && has("ralph") && card3.autopilotMode === "ralph" && !rows.get("ralph")?.disabledReason) return "ralph";
+  if (card3.autopilotStage === "stopped" && has("autopilot") && !rows.get("autopilot")?.disabledReason) return "autopilot";
+  if (card3.finalTestReady && has("autopilot")) return "autopilot";
+  if (card3.status === "ideation") {
     if (!ctx.hasOpinion) return has("evaluate") ? "evaluate" : "accept";
     if (has("break-up")) return "break-up";
-    if (card.aiVerdict === "maybe") return "talk";
-    if (card.aiVerdict === "negative") return "withdraw";
+    if (card3.aiVerdict === "maybe") return "talk";
+    if (card3.aiVerdict === "negative") return "withdraw";
     return "accept";
   }
-  if (card.status === "bugs" && has("quick-fix")) return "quick-fix";
-  if (card.status === "test") {
-    if (card.rebaseConflict && ctx.hasBranch && has("merge") && !rows.get("merge")?.disabledReason) return "merge";
+  if (card3.status === "bugs" && has("quick-fix")) return "quick-fix";
+  if (card3.status === "test") {
+    if (card3.rebaseConflict && ctx.hasBranch && has("merge") && !rows.get("merge")?.disabledReason) return "merge";
     if (ctx.chainParentMerge && (ctx.hasBranch || ctx.chainMerge === "in-chain") && has("merge")) return "merge";
     if (flags.phase === "verify" && nextVerifyGroup(ctx.testProgress)) return "play";
     const progress = ctx.testProgress;
     const allTicked = !!progress && progress.total > 0 && progress.checked === progress.total;
     if (ctx.chainMerge === "in-chain") return null;
     if (ctx.chainMerge === "into-chain") {
-      return chainMergeBlocker(card.testScenarios) && has("test-together") ? "test-together" : "merge";
+      return chainMergeBlocker(card3.testScenarios) && has("test-together") ? "test-together" : "merge";
     }
     if (!allTicked && has("test-together")) return "test-together";
     return ctx.hasBranch ? "merge" : "complete";
@@ -49860,9 +49615,9 @@ function phasePrimary(card, flags, ctx, rows) {
   if (flags.canRunAutonomous && flags.phase !== "verify") return "play";
   return has("terminal") ? "terminal" : null;
 }
-function nextStepFor(card, flags, ctx) {
+function nextStepFor(card3, flags, ctx) {
   const { phase, labels } = flags;
-  const open = card.status !== "completed" && card.status !== "withdrawn";
+  const open = card3.status !== "completed" && card3.status !== "withdrawn";
   if (!open) return { primary: null, ideafy: [], together: [] };
   const verifyGroup = phase === "verify" ? nextVerifyGroup(ctx.testProgress) : null;
   const interactiveBlock = ctx.running ? "A run is going" : ctx.chatting ? "Chat running" : ctx.locked ? ctx.terminalHold ?? "Session open" : ctx.surface === "mobile" ? "Works at your Mac" : void 0;
@@ -49892,7 +49647,7 @@ function nextStepFor(card, flags, ctx) {
     row(ideafy, { id: "generate", title: "Generate", kind: "ai", disabledReason: autonomousBlock });
   }
   const playOffered = flags.canStart && phase !== "retest" && !(ctx.mode === "work" && phase === "implementation");
-  const finalTest = !!card.finalTestReady && ctx.mode !== "work" && flags.canStart;
+  const finalTest = !!card3.finalTestReady && ctx.mode !== "work" && flags.canStart;
   if (playOffered && phase !== "verify" && !finalTest) {
     row(ideafy, {
       id: "play",
@@ -49905,7 +49660,7 @@ function nextStepFor(card, flags, ctx) {
   if (flags.canQuickFix && !finalTest) {
     row(ideafy, {
       id: "quick-fix",
-      title: card.status === "bugs" ? "Fix" : "Quick fix, no plan",
+      title: card3.status === "bugs" ? "Fix" : "Quick fix, no plan",
       kind: "ai",
       disabledReason: autonomousBlock
     });
@@ -49926,12 +49681,12 @@ function nextStepFor(card, flags, ctx) {
         disabledReason: autonomousBlock ?? (canVerifyAllGroups(ctx.testProgress) ? void 0 : "Only one group left")
       });
     }
-    const shotsMissing = missingScreenshots(card) > 0;
+    const shotsMissing = missingScreenshots(card3) > 0;
     row(ideafy, {
       id: "recheck",
       title: shotsMissing ? "Take missing screenshots" : "Re-check core flow on screen",
       kind: "ai",
-      disabledReason: autonomousBlock ?? (shotsMissing ? void 0 : verifyGroup ? "Once every group is ticked" : canRecheckOnScreen(card, ctx.testProgress, ctx.mode) ? void 0 : "No ticked core flow step yet")
+      disabledReason: autonomousBlock ?? (shotsMissing ? void 0 : verifyGroup ? "Once every group is ticked" : canRecheckOnScreen(card3, ctx.testProgress, ctx.mode) ? void 0 : "No ticked core flow step yet")
     });
   } else if (phase === "verify" && verifyGroup) {
     row(ideafy, {
@@ -49952,30 +49707,30 @@ function nextStepFor(card, flags, ctx) {
       disabledReason: ctx.running ? "A run is going" : ctx.queueRank > 0 ? `Already queued #${ctx.queueRank}` : ctx.canQueue ? void 0 : phase === "planning" ? "Needs a plan first" : phase === "verify" ? "Nothing left to pre-verify" : "Not available in this column"
     });
   }
-  if (isActiveAutopilotStage(card.autopilotStage ?? null)) {
+  if (isActiveAutopilotStage(card3.autopilotStage ?? null)) {
     row(ideafy, { id: "stop-autopilot", title: "Stop Autopilot", kind: "ai" });
   } else if (flags.canStart && ctx.mode !== "work") {
-    const html3 = card.testScenarios ?? "";
+    const html3 = card3.testScenarios ?? "";
     const refusal = autopilotIneligibleReason({
-      status: card.status,
-      hasPlan: hasRealPlan(card.solutionSummary),
+      status: card3.status,
+      hasPlan: hasRealPlan(card3.solutionSummary),
       hasChecklist: hasOwnChecklist(html3),
       hasCoreFlow: !!ctx.testProgress?.core,
       nothingToVerify: nothingToVerifyReason(ctx.testProgress),
       // A stop the checklist answered since: Continue takes it to Ready (IDE-801).
-      readyOnContinue: autopilotReadyOnContinue(card),
+      readyOnContinue: autopilotReadyOnContinue(card3),
       projectMode: ctx.mode,
-      useWorktree: card.useWorktree,
-      activeWorktree: !!card.gitWorktreePath && card.gitWorktreeStatus === "active",
+      useWorktree: card3.useWorktree,
+      activeWorktree: !!card3.gitWorktreePath && card3.gitWorktreeStatus === "active",
       // A split parent's final test (IDE-765) or a card whose code is on main (IDE-967).
-      opensWorktree: flowsOnlyChecklist(html3) && !card.gitBranchStatus || mainFixOpensWorktree({ ...card, projectMode: ctx.mode }),
-      stage: card.autopilotStage ?? null,
-      processingType: card.processingType,
-      openDecision: findPlanDecisions(card.solutionSummary).length > 0,
-      rebaseConflict: !!card.rebaseConflict
+      opensWorktree: flowsOnlyChecklist(html3) && !card3.gitBranchStatus || mainFixOpensWorktree({ ...card3, projectMode: ctx.mode }),
+      stage: card3.autopilotStage ?? null,
+      processingType: card3.processingType,
+      openDecision: findPlanDecisions(card3.solutionSummary).length > 0,
+      rebaseConflict: !!card3.rebaseConflict
     });
     const disabledReason = autopilotBlock ?? (refusal ? refusal.charAt(0).toUpperCase() + refusal.slice(1) : void 0);
-    const stoppedOn = card.autopilotStage === "stopped" ? card.autopilotMode === "ralph" ? "ralph" : "autopilot" : null;
+    const stoppedOn = card3.autopilotStage === "stopped" ? card3.autopilotMode === "ralph" ? "ralph" : "autopilot" : null;
     const chain = !stoppedOn && !finalTest ? ctx.chainSend ?? null : null;
     const settings = ctx.autopilotSettings ? autopilotSettingsText(ctx.autopilotSettings.mode, ctx.autopilotSettings.maxRounds) : null;
     panel = autopilotPanelFor({
@@ -50031,32 +49786,32 @@ function nextStepFor(card, flags, ctx) {
       });
     }
   }
-  const stoppedOnDecision = card.autopilotStage === "stopped" && findPlanDecisions(card.solutionSummary).length > 0;
+  const stoppedOnDecision = card3.autopilotStage === "stopped" && findPlanDecisions(card3.solutionSummary).length > 0;
   if (stoppedOnDecision) row(together, { id: "decide", title: "Decide", kind: "you" });
-  if (card.autopilotStage === "stopped" && !autopilotNothingToDo(card)) {
+  if (card3.autopilotStage === "stopped" && !autopilotNothingToDo(card3)) {
     row(ideafy, {
       id: "leave-autopilot",
       title: "Take off Autopilot",
       kind: "neutral"
     });
   }
-  if (flags.canStart && ctx.mode !== "work" && finalTestPlanOpen(card)) {
+  if (flags.canStart && ctx.mode !== "work" && finalTestPlanOpen(card3)) {
     row(ideafy, {
       id: "plan-after-test",
       title: "Write plan",
       kind: "ai",
-      disabledReason: autonomousBlock ?? (isActiveAutopilotStage(card.autopilotStage ?? null) ? "On Autopilot" : void 0)
+      disabledReason: autonomousBlock ?? (isActiveAutopilotStage(card3.autopilotStage ?? null) ? "On Autopilot" : void 0)
     });
   }
   if (flags.canEvaluate) {
     row(together, { id: "discuss", title: "Discuss the idea", kind: "you", disabledReason: interactiveBlock, meta: mobileMeta });
   }
-  if (card.status === "ideation" && ctx.hasOpinion) {
-    if (card.aiVerdict === "maybe") row(together, { id: "talk", title: "Talk it through", kind: "you" });
+  if (card3.status === "ideation" && ctx.hasOpinion) {
+    if (card3.aiVerdict === "maybe") row(together, { id: "talk", title: "Talk it through", kind: "you" });
     else row(together, { id: "argue", title: "Argue back", kind: "you" });
   }
   if (flags.canStart) {
-    const terminalTitle = card.status === "bugs" && phase !== "retest" && ctx.mode !== "work" ? "Fix together" : labels.terminal;
+    const terminalTitle = card3.status === "bugs" && phase !== "retest" && ctx.mode !== "work" ? "Fix together" : labels.terminal;
     row(together, {
       id: "terminal",
       title: terminalTitle,
@@ -50069,15 +49824,15 @@ function nextStepFor(card, flags, ctx) {
   if (flags.canTestTogether) {
     row(together, { id: "test-together", title: "Test together", kind: "you", disabledReason: interactiveBlock, meta: mobileMeta });
   }
-  if (card.status === "ideation" && ctx.hasOpinion && (card.pendingSplitCards ?? 0) > 0) {
+  if (card3.status === "ideation" && ctx.hasOpinion && (card3.pendingSplitCards ?? 0) > 0) {
     row(together, {
       id: "break-up",
-      title: `Break into ${card.pendingSplitCards} cards`,
+      title: `Break into ${card3.pendingSplitCards} cards`,
       kind: "you",
       disabledReason: ctx.running ? "A run is going" : void 0
     });
   }
-  if (card.status === "ideation") {
+  if (card3.status === "ideation") {
     row(together, {
       id: "accept",
       title: ctx.chainAccept ? "Accept chain to backlog" : "Accept to backlog",
@@ -50086,20 +49841,20 @@ function nextStepFor(card, flags, ctx) {
       disabledReason: ctx.running ? "A run is going" : void 0
     });
   }
-  if (card.parkedAt) {
+  if (card3.parkedAt) {
     row(together, { id: "unpark", title: "Unpark", kind: "you" });
-  } else if (isParkableStatus(card.status)) {
+  } else if (isParkableStatus(card3.status)) {
     row(together, {
       id: "park",
       title: "Park",
       kind: "you",
-      disabledReason: isActiveAutopilotStage(card.autopilotStage ?? null) ? "On Autopilot" : void 0
+      disabledReason: isActiveAutopilotStage(card3.autopilotStage ?? null) ? "On Autopilot" : void 0
     });
   }
-  if (card.status === "ideation") {
+  if (card3.status === "ideation") {
     row(together, { id: "withdraw", title: "Withdraw", kind: "you" });
   }
-  if (card.status === "test" && ctx.chainMerge === "in-chain" && ctx.chainParentMerge) {
+  if (card3.status === "test" && ctx.chainMerge === "in-chain" && ctx.chainParentMerge) {
     row(together, {
       id: "merge",
       title: "Merge & Complete",
@@ -50109,14 +49864,14 @@ function nextStepFor(card, flags, ctx) {
     });
     if (ctx.hasReport !== false) row(together, { id: "report", title: "Open the test report", kind: "you" });
   }
-  if (card.status === "test" && ctx.chainMerge !== "in-chain") {
+  if (card3.status === "test" && ctx.chainMerge !== "in-chain") {
     row(together, {
       id: ctx.hasBranch ? "merge" : "complete",
       title: ctx.chainMerge === "into-chain" ? "Merge into chain" : !ctx.hasBranch ? "Complete" : ctx.chainParentMerge ? "Merge & Complete" : "Merge",
       ...ctx.chainMerge !== "into-chain" && ctx.hasBranch && ctx.chainParentMerge ? { desc: "Land the chain on main" } : {},
       ...ctx.chainMerge === "into-chain" ? { desc: "Goes into the chain's branch; lands on main with the chain" } : {},
       kind: "you",
-      disabledReason: ctx.running ? "A run is going" : chainMergeReason(card, ctx)
+      disabledReason: ctx.running ? "A run is going" : chainMergeReason(card3, ctx)
     });
     if (!ctx.hasBranch) {
       row(together, {
@@ -50154,7 +49909,7 @@ function nextStepFor(card, flags, ctx) {
   } else if (ctx.queueRank > 0) {
     primary = { id: "queued", title: `Queued #${ctx.queueRank}`, desc: STEP_DESC.queued, kind: "neutral", disabledReason: STEP_DESC.queued };
   } else {
-    const id = phasePrimary(card, flags, ctx, rows);
+    const id = phasePrimary(card3, flags, ctx, rows);
     const base = id ? rows.get(id) : void 0;
     primary = base ? { ...base } : null;
     const chain = rows.get("chain-autopilot");
@@ -50193,8 +49948,8 @@ function formatAgeShort(days) {
   if (days < 365) return `${Math.floor(days / 30)}mo`;
   return `${Math.floor(days / 365)}y`;
 }
-function cardLastActivityAt(card) {
-  return card.updatedAt || card.createdAt;
+function cardLastActivityAt(card3) {
+  return card3.updatedAt || card3.createdAt;
 }
 
 // ../lib/board-focus.ts
@@ -50211,14 +49966,14 @@ function isYourTurn(state) {
   return YOUR_TURN_ORDER.includes(state);
 }
 var isFinished2 = (status) => status === "completed" || status === "withdrawn";
-function getFocusState(card) {
-  if (isFinished2(card.status)) return "waiting";
-  if (card.processingType) return "agent-running";
-  if (card.rebaseConflict) return "blocked";
-  if (card.status === "progress") return "your-review";
-  if (card.status === "test" && card.gitBranchStatus === "in_chain") return "waiting";
-  if (card.status === "test") return "your-test";
-  if (card.status === "ideation" && card.aiVerdict) return "your-decision";
+function getFocusState(card3) {
+  if (isFinished2(card3.status)) return "waiting";
+  if (card3.processingType) return "agent-running";
+  if (card3.rebaseConflict) return "blocked";
+  if (card3.status === "progress") return "your-review";
+  if (card3.status === "test" && card3.gitBranchStatus === "in_chain") return "waiting";
+  if (card3.status === "test") return "your-test";
+  if (card3.status === "ideation" && card3.aiVerdict) return "your-decision";
   return "waiting";
 }
 var PROCESSING_LABELS = {
@@ -50236,57 +49991,57 @@ function formatSince(iso, now = Date.now()) {
   if (hours < 24) return `${hours}h ago`;
   return `${formatAgeShort(Math.floor(hours / 24))} ago`;
 }
-function latestReportFailed(card) {
-  const run2 = card.testReports?.[0];
+function latestReportFailed(card3) {
+  const run2 = card3.testReports?.[0];
   return run2 ? run2.items.filter((item) => item.status === "failed").length : 0;
 }
 function failedOnScreenLabel(failed) {
   return `${failed} failed on screen`;
 }
-function yourTestLine(card, now) {
-  const progress = parseTestProgress(card.testScenarios);
-  if (!progress) return `no checklist yet \xB7 ${formatSince(cardLastActivityAt(card), now)}`;
-  const merged2 = card.gitBranchStatus === "merged";
-  const left = itemsLeft(progress, { merged: merged2 });
+function yourTestLine(card3, now) {
+  const progress = parseTestProgress(card3.testScenarios);
+  if (!progress) return `no checklist yet \xB7 ${formatSince(cardLastActivityAt(card3), now)}`;
+  const merged = card3.gitBranchStatus === "merged";
+  const left = itemsLeft(progress, { merged });
   if (progress.core) {
     const core = progress.core.checked === progress.core.total ? "core flow done" : "core flow open";
     return left > 0 ? `${leftForYouText(left)} \xB7 ${core}` : core;
   }
-  const ratio = progressRatio(progress, { merged: merged2 });
+  const ratio = progressRatio(progress, { merged });
   return left > 0 ? `${ratio.checked}/${ratio.total} checked \xB7 ${leftForYouText(left)}` : `${ratio.checked}/${ratio.total} checked`;
 }
-function focusDetail(card, now = Date.now(), state = getFocusState(card), reply, runStartedAt, intoChain = false) {
+function focusDetail(card3, now = Date.now(), state = getFocusState(card3), reply, runStartedAt, intoChain = false) {
   switch (state) {
     case "blocked": {
-      const files = card.conflictFiles?.length ?? 0;
+      const files = card3.conflictFiles?.length ?? 0;
       return files > 0 ? `rebase conflict \xB7 ${files} file${files === 1 ? "" : "s"}` : "rebase conflict";
     }
     case "your-review": {
-      const agentRan = card.gitWorktreeStatus === "active";
+      const agentRan = card3.gitWorktreeStatus === "active";
       return `${agentRan ? "agent done" : "in progress"} \xB7 ${formatSince(
-        cardLastActivityAt(card),
+        cardLastActivityAt(card3),
         now
       )}`;
     }
     case "your-test": {
-      const failed = latestReportFailed(card);
-      const chain = intoChain ? chainChildReadiness(card.testScenarios, card.testReports) : null;
-      const line = chain ? failed > 0 ? chain.lineAfterFailed : chain.line : yourTestLine(card, now);
+      const failed = latestReportFailed(card3);
+      const chain = intoChain ? chainChildReadiness(card3.testScenarios, card3.testReports) : null;
+      const line = chain ? failed > 0 ? chain.lineAfterFailed : chain.line : yourTestLine(card3, now);
       return failed > 0 ? `${failedOnScreenLabel(failed)} \xB7 ${line}` : line;
     }
     case "your-reply":
-      return reply ? replyLine(reply, now) : `new reply \xB7 ${formatSince(cardLastActivityAt(card), now)}`;
+      return reply ? replyLine(reply, now) : `new reply \xB7 ${formatSince(cardLastActivityAt(card3), now)}`;
     case "your-decision":
-      if ((card.pendingSplitCards ?? 0) > 0) return `proposed as ${card.pendingSplitCards} cards \xB7 break it up?`;
-      if (card.aiVerdict === "positive") return "verdict: yes \xB7 move to backlog?";
-      if (card.aiVerdict === "maybe") return "verdict: maybe \xB7 discuss?";
+      if ((card3.pendingSplitCards ?? 0) > 0) return `proposed as ${card3.pendingSplitCards} cards \xB7 break it up?`;
+      if (card3.aiVerdict === "positive") return "verdict: yes \xB7 move to backlog?";
+      if (card3.aiVerdict === "maybe") return "verdict: maybe \xB7 discuss?";
       return "verdict: no \xB7 withdraw?";
     case "agent-running": {
-      const label2 = PROCESSING_LABELS[card.processingType ?? ""] ?? "running";
+      const label2 = PROCESSING_LABELS[card3.processingType ?? ""] ?? "running";
       return runStartedAt ? `${label2} \xB7 started ${formatSince(runStartedAt, now)}` : label2;
     }
     default:
-      return formatSince(cardLastActivityAt(card), now);
+      return formatSince(cardLastActivityAt(card3), now);
   }
 }
 function replyLine(reply, now = Date.now()) {
@@ -50302,26 +50057,26 @@ var NEUTRAL_STEP_WHO = {
   // A chat writing its reply is Ideafy's turn, as Focus and the board card read it (IDE-599, IDE-651).
   "chat-running": "ai"
 };
-function nextTurnFor(card, ctx = {}) {
-  if (isFinished2(card.status)) return null;
+function nextTurnFor(card3, ctx = {}) {
+  if (isFinished2(card3.status)) return null;
   const mode = ctx.mode ?? "development";
-  const testProgress = ctx.testProgress === void 0 ? parseTestProgress(card.testScenarios) : ctx.testProgress;
-  const solutionText = stripHtml((card.solutionSummary || "").replace(/&nbsp;/g, " "));
-  const testText = stripHtml((card.testScenarios || "").replace(/&nbsp;/g, " "));
-  const flags = getPhaseActionFlags(card, solutionText, testText, testProgress, mode);
-  const { primary } = nextStepFor(card, flags, {
+  const testProgress = ctx.testProgress === void 0 ? parseTestProgress(card3.testScenarios) : ctx.testProgress;
+  const solutionText = stripHtml((card3.solutionSummary || "").replace(/&nbsp;/g, " "));
+  const testText = stripHtml((card3.testScenarios || "").replace(/&nbsp;/g, " "));
+  const flags = getPhaseActionFlags(card3, solutionText, testText, testProgress, mode);
+  const { primary } = nextStepFor(card3, flags, {
     mode,
-    running: ctx.running ?? !!card.processingType,
+    running: ctx.running ?? !!card3.processingType,
     chatting: ctx.chatting ?? false,
     locked: ctx.locked ?? false,
     terminalLive: ctx.terminalLive ?? null,
     queueRank: ctx.queueRank ?? 0,
     canQueue: false,
     blocker: ctx.blocker ?? null,
-    hasOpinion: !!stripHtml(card.aiOpinion || ""),
+    hasOpinion: !!stripHtml(card3.aiOpinion || ""),
     testProgress,
     // A merged branch keeps its name on the card; only an active one is Merge (IDE-705).
-    hasBranch: ctx.hasBranch ?? (hasOpenBranch(card) || card.gitWorktreeStatus === "active"),
+    hasBranch: ctx.hasBranch ?? (hasOpenBranch(card3) || card3.gitWorktreeStatus === "active"),
     surface: "desktop"
   });
   if (!primary) return null;
@@ -50338,10 +50093,10 @@ function shortDate(iso) {
   if (Number.isNaN(date4.getTime())) return "";
   return date4.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
-function verdictStep(card) {
-  const happened = hasText(card.aiOpinion);
-  const concerns = countOpinionConcerns(card.aiOpinion);
-  const score = card.aiScore != null ? `${card.aiScore}/10` : "verdict";
+function verdictStep(card3) {
+  const happened = hasText(card3.aiOpinion);
+  const concerns = countOpinionConcerns(card3.aiOpinion);
+  const score = card3.aiScore != null ? `${card3.aiScore}/10` : "verdict";
   return {
     id: "verdict",
     who: "ai",
@@ -50363,9 +50118,9 @@ function arguedStep(inputs) {
     tab: "opinion"
   };
 }
-function planStep(card) {
-  const happened = hasRealPlan(card.solutionSummary);
-  const steps = countPlanSteps(card.solutionSummary);
+function planStep(card3) {
+  const happened = hasRealPlan(card3.solutionSummary);
+  const steps = countPlanSteps(card3.solutionSummary);
   return {
     id: "plan",
     who: "ai",
@@ -50375,22 +50130,18 @@ function planStep(card) {
     tab: "solution"
   };
 }
-function builtStepNeedsGit(card) {
-  const settled = card.gitBranchStatus === "merged" || card.gitBranchStatus === "rolled_back" || isLanded(card);
-  return !settled && (!!card.finalTestReady || isFinalTestNote(card.solutionSummary));
-}
-function builtStep(card, inputs) {
-  const merged2 = card.gitBranchStatus === "merged";
-  const onMain = !merged2 && isLanded(card);
-  const rolledBack = card.gitBranchStatus === "rolled_back";
+function builtStep(card3, inputs) {
+  const merged = card3.gitBranchStatus === "merged";
+  const onMain = !merged && isLanded(card3);
+  const rolledBack = card3.gitBranchStatus === "rolled_back";
   const git3 = inputs.git;
-  const viaFinalTest = !!card.finalTestReady || isFinalTestNote(card.solutionSummary);
+  const viaFinalTest = !!card3.finalTestReady || isFinalTestNote(card3.solutionSummary);
   let sub = "";
   if (git3?.exists) sub = `${plural5(git3.ahead, "commit")} \xB7 ${plural5(git3.files, "file")}`;
-  else if (merged2) sub = "merged";
+  else if (merged) sub = "merged";
   else if (onMain) sub = "on main";
   else if (rolledBack) sub = "rolled back";
-  else if (card.gitBranchName && !git3) sub = "\u2026";
+  else if (card3.gitBranchName && !git3) sub = "\u2026";
   return {
     id: "built",
     who: "ai",
@@ -50398,67 +50149,67 @@ function builtStep(card, inputs) {
     sub,
     // On the final test's road a worktree alone built nothing: the step
     // happened only if a fix round left a commit (IDE-765).
-    happened: merged2 || onMain || rolledBack || (viaFinalTest ? !!git3?.exists && git3.ahead > 0 : (git3?.exists ?? false) || !!card.gitBranchName || card.gitWorktreeStatus != null),
+    happened: merged || onMain || rolledBack || (viaFinalTest ? !!git3?.exists && git3.ahead > 0 : (git3?.exists ?? false) || !!card3.gitBranchName || card3.gitWorktreeStatus != null),
     tab: "solution"
   };
 }
-function storyTally(card, chainTally) {
+function storyTally(card3, chainTally) {
   if (chainTally) return chainTally;
-  if (!card.testScenarios) return null;
-  const state = cardTestReportState(card.testReports, card.testScenarios, 0, null, { merged: isLanded(card) });
+  if (!card3.testScenarios) return null;
+  const state = cardTestReportState(card3.testReports, card3.testScenarios, 0, null, { merged: isLanded(card3) });
   return cardTally(state);
 }
-function proofStep(card, tally3) {
-  const run2 = card.testReports?.[0];
+function proofStep(card3, tally3) {
+  const run2 = card3.testReports?.[0];
   const ran = !!run2 || !!tally3 && tally3.passed + tally3.failed > 0;
   let sub = "";
   if (ran && tally3 && tally3.total > 0) sub = `${tally3.proven}/${tally3.total} passed`;
   else if (run2) sub = `${run2.items.filter((item) => item.status === "passed").length}/${run2.items.length} passed`;
   return { id: "proof", who: "ai", label: "Proof", sub, happened: ran, tab: "report" };
 }
-function yourTestStep(card, id, label2, tally3) {
-  const progress = parseTestProgress(card.testScenarios);
-  const merged2 = isLanded(card);
-  const left = tally3 ? tally3.yours : itemsLeft(progress, { merged: merged2 });
-  const waiting = tally3 ? tally3.afterMerge : merged2 ? 0 : afterMergeLeftIn(progress);
+function yourTestStep(card3, id, label2, tally3) {
+  const progress = parseTestProgress(card3.testScenarios);
+  const merged = isLanded(card3);
+  const left = tally3 ? tally3.yours : itemsLeft(progress, { merged });
+  const waiting = tally3 ? tally3.afterMerge : merged ? 0 : afterMergeLeftIn(progress);
   return {
     id,
     who: "you",
     label: label2,
     sub: progress || tally3 ? left > 0 ? `${left} ${tally3 ? "yours" : "left"}` : waiting > 0 ? `${waiting} after merge` : "all ticked" : "",
-    happened: !!progress && progress.checked > 0 || card.status === "completed",
+    happened: !!progress && progress.checked > 0 || card3.status === "completed",
     tab: "tests"
   };
 }
-function developmentSteps(card, inputs, chainTally) {
-  const tally3 = storyTally(card, chainTally);
-  const merged2 = card.gitBranchStatus === "merged";
-  const inChain = card.gitBranchStatus === "in_chain";
+function developmentSteps(card3, inputs, chainTally) {
+  const tally3 = storyTally(card3, chainTally);
+  const merged = card3.gitBranchStatus === "merged";
+  const inChain = card3.gitBranchStatus === "in_chain";
   return [
-    { id: "idea", who: "you", label: "Idea", sub: shortDate(card.createdAt), happened: true, tab: "detail" },
-    verdictStep(card),
+    { id: "idea", who: "you", label: "Idea", sub: shortDate(card3.createdAt), happened: true, tab: "detail" },
+    verdictStep(card3),
     arguedStep(inputs),
-    planStep(card),
-    builtStep(card, inputs),
-    proofStep(card, tally3),
-    yourTestStep(card, "your-test", "Your test", tally3),
+    planStep(card3),
+    builtStep(card3, inputs),
+    proofStep(card3, tally3),
+    yourTestStep(card3, "your-test", "Your test", tally3),
     {
       id: "merge",
       who: "you",
       label: "Merge",
-      sub: merged2 ? "merged" : inChain ? "in chain" : card.status === "completed" ? "completed" : "",
-      happened: merged2 || inChain || card.status === "completed",
+      sub: merged ? "merged" : inChain ? "in chain" : card3.status === "completed" ? "completed" : "",
+      happened: merged || inChain || card3.status === "completed",
       tab: "tests"
     }
   ];
 }
-function workSteps(card, inputs) {
-  const outputs = card.outputPaths?.length ?? 0;
+function workSteps(card3, inputs) {
+  const outputs = card3.outputPaths?.length ?? 0;
   return [
-    { id: "idea", who: "you", label: "Idea", sub: shortDate(card.createdAt), happened: true, tab: "detail" },
-    verdictStep(card),
+    { id: "idea", who: "you", label: "Idea", sub: shortDate(card3.createdAt), happened: true, tab: "detail" },
+    verdictStep(card3),
     arguedStep(inputs),
-    planStep(card),
+    planStep(card3),
     {
       id: "draft",
       who: "ai",
@@ -50467,31 +50218,31 @@ function workSteps(card, inputs) {
       happened: outputs > 0,
       tab: "detail"
     },
-    yourTestStep(card, "review", "Review", null),
+    yourTestStep(card3, "review", "Review", null),
     {
       id: "done",
       who: "you",
       label: "Done",
-      sub: card.status === "completed" ? "completed" : "",
-      happened: card.status === "completed",
+      sub: card3.status === "completed" ? "completed" : "",
+      happened: card3.status === "completed",
       tab: "tests"
     }
   ];
 }
-function nowStepId(card, work, running, chainMerge) {
-  switch (card.status) {
+function nowStepId(card3, work, running, chainMerge) {
+  switch (card3.status) {
     case "ideation":
-      return hasText(card.aiOpinion) ? "argued" : "verdict";
+      return hasText(card3.aiOpinion) ? "argued" : "verdict";
     case "backlog":
     case "bugs":
-      return card.finalTestReady && !work ? "proof" : "plan";
+      return card3.finalTestReady && !work ? "proof" : "plan";
     case "progress":
       return work ? "draft" : "built";
     case "test":
       if (work) return "review";
-      if (card.gitBranchStatus === "in_chain" && !running) return null;
+      if (card3.gitBranchStatus === "in_chain" && !running) return null;
       if (running) return "proof";
-      return chainMerge === "into-chain" && !chainMergeBlocker(card.testScenarios) ? "merge" : "your-test";
+      return chainMerge === "into-chain" && !chainMergeBlocker(card3.testScenarios) ? "merge" : "your-test";
     default:
       return null;
   }
@@ -50501,32 +50252,32 @@ function chainTurnLine(tally3) {
   if (tally3.afterMerge > 0) return `${tally3.afterMerge} after merge`;
   return null;
 }
-function bannerFor(card, ctx, now) {
-  if (card.status === "completed" || card.status === "withdrawn") return null;
-  const running = ctx.running ?? !!card.processingType;
+function bannerFor(card3, ctx, now) {
+  if (card3.status === "completed" || card3.status === "withdrawn") return null;
+  const running = ctx.running ?? !!card3.processingType;
   if (running && ctx.waitLabel) return { kind: "ai", detail: waitBannerDetail(ctx.waitLabel) };
-  if (running) return { kind: "ai", detail: focusDetail(card, now, "agent-running", void 0, ctx.runStartedAt) };
+  if (running) return { kind: "ai", detail: focusDetail(card3, now, "agent-running", void 0, ctx.runStartedAt) };
   if (ctx.chatting) return { kind: "ai", detail: "replying in chat" };
   if (ctx.session?.phase === "running") return { kind: "ai", detail: ctx.session.label };
   if (ctx.session?.phase === "waiting") return { kind: "you", detail: ctx.session.label, failed: null, since: null };
   if (ctx.session?.phase === "quiet") return null;
-  const settledInChain = card.status === "test" && card.gitBranchStatus === "in_chain" && card.autopilotStage !== "stopped";
-  const turn = settledInChain ? ctx.chainLanding ?? null : nextTurnFor(card, ctx);
+  const settledInChain = card3.status === "test" && card3.gitBranchStatus === "in_chain" && card3.autopilotStage !== "stopped";
+  const turn = settledInChain ? ctx.chainLanding ?? null : nextTurnFor(card3, ctx);
   if ((ctx.queueRank ?? 0) > 0) {
     return { kind: "queued", rank: ctx.queueRank ?? 0, detail: turn?.label ?? "waiting in the queue" };
   }
-  const state = getFocusState(card);
+  const state = getFocusState(card3);
   const unread = ctx.unread;
-  const stillAsks = state === "blocked" || !!unread || card.autopilotStage === "stopped" || openPlanDecisions(card).length > 0;
+  const stillAsks = state === "blocked" || !!unread || card3.autopilotStage === "stopped" || openPlanDecisions(card3).length > 0;
   if (ctx.heldByCard && !stillAsks) return null;
   if (!isYourTurn(state) && !unread && turn?.who !== "you") return null;
   const replied = unread?.kind === "chat" || unread?.kind === "opinion";
   if (settledInChain && !turn && !isYourTurn(state) && !replied) return null;
   const intoChain = ctx.chainMerge === "into-chain";
-  let detail = isYourTurn(state) ? focusDetail(card, now, state, void 0, void 0, intoChain) : turn?.label ?? (settledInChain ? "new reply" : "");
+  let detail = isYourTurn(state) ? focusDetail(card3, now, state, void 0, void 0, intoChain) : turn?.label ?? (settledInChain ? "new reply" : "");
   let failed = null;
   if (state === "your-test") {
-    const count = latestReportFailed(card);
+    const count = latestReportFailed(card3);
     if (count > 0) {
       failed = failedOnScreenLabel(count);
       detail = detail.startsWith(`${failed} \xB7 `) ? detail.slice(failed.length + 3) : detail;
@@ -50536,20 +50287,20 @@ function bannerFor(card, ctx, now) {
   }
   return { kind: "you", detail, failed, since: unread ? replyLine(unread, now) : null };
 }
-function buildCardStory(card, inputs = EMPTY_STORY_INPUTS, ctx = {}) {
+function buildCardStory(card3, inputs = EMPTY_STORY_INPUTS, ctx = {}) {
   const now = ctx.now ?? Date.now();
   const work = (ctx.mode ?? "development") === "work";
-  const running = ctx.running ?? !!card.processingType;
-  const drafts = work ? workSteps(card, inputs) : developmentSteps(card, inputs, ctx.chainTally);
-  const nowId = nowStepId(card, work, running, ctx.chainMerge);
-  const testedWithChain = card.gitBranchStatus === "in_chain" || ctx.chainMerge === "into-chain";
+  const running = ctx.running ?? !!card3.processingType;
+  const drafts = work ? workSteps(card3, inputs) : developmentSteps(card3, inputs, ctx.chainTally);
+  const nowId = nowStepId(card3, work, running, ctx.chainMerge);
+  const testedWithChain = card3.gitBranchStatus === "in_chain" || ctx.chainMerge === "into-chain";
   const nowIndex = nowId ? drafts.findIndex((d2) => d2.id === nowId) : drafts.length;
   const steps = drafts.map((draft, index) => {
     let state;
     if (index === nowIndex) state = "now";
     else if (index < nowIndex) state = draft.happened ? "done" : "skipped";
-    else state = card.status === "withdrawn" ? "skipped" : "todo";
-    if (draft.id === "merge" && card.gitBranchStatus === "rolled_back" && state !== "now") state = "skipped";
+    else state = card3.status === "withdrawn" ? "skipped" : "todo";
+    if (draft.id === "merge" && card3.gitBranchStatus === "rolled_back" && state !== "now") state = "skipped";
     if (draft.id === "your-test" && testedWithChain && state !== "now") state = "skipped";
     return {
       id: draft.id,
@@ -50560,7 +50311,7 @@ function buildCardStory(card, inputs = EMPTY_STORY_INPUTS, ctx = {}) {
       tab: draft.tab
     };
   });
-  return { steps, now: nowId, banner: bannerFor(card, ctx, now) };
+  return { steps, now: nowId, banner: bannerFor(card3, ctx, now) };
 }
 
 // ../lib/chain-test-report-state.ts
@@ -50570,6 +50321,7 @@ __export(chain_test_report_state_exports, {
   chainCardsHint: () => chainCardsHint,
   chainDecisionText: () => chainDecisionText,
   chainNextSteps: () => chainNextSteps,
+  chainNoteKey: () => chainNoteKey,
   chainTestReportState: () => chainTestReportState,
   chainWatchOutGroups: () => chainWatchOutGroups,
   stopCause: () => stopCause,
@@ -50612,9 +50364,9 @@ function chainTestReportState(members, opts = {}) {
   const problems = [];
   const tallyMembers = [];
   let waiting = 0;
-  const merged2 = isLanded(parent);
+  const merged = isLanded(parent);
   const parentProgress = parent && parent.testScenarios !== void 0 ? parseTestProgress(parent.testScenarios ?? "") : null;
-  const parentLeft = itemsLeft(parentProgress, { merged: merged2 });
+  const parentLeft = itemsLeft(parentProgress, { merged });
   const cards = [...children, ...parent ? [parent] : []].map((member) => {
     const isParent = member === parent;
     if (member.testScenarios === void 0) {
@@ -50632,13 +50384,13 @@ function chainTestReportState(members, opts = {}) {
         state: null
       };
     }
-    const state = cardTestReportState(member.testReports, member.testScenarios, 0, member.codeChanges, { merged: merged2 });
+    const state = cardTestReportState(member.testReports, member.testScenarios, 0, member.codeChanges, { merged, ownWords: opts.ownWords });
     tallyMembers.push({ state, displayId: member.displayId, cardId: member.id, holdsMerge: isParent });
     const progress = parseTestProgress(member.testScenarios ?? "");
     const total = progress?.total ?? 0;
     for (const item of state.problems) problems.push({ displayId: member.displayId, cardId: member.id, sentence: item.sentence, item });
     const ready2 = isParent ? state.ready.ok && total > 0 && parentLeft === 0 : isReadyForParent(member);
-    const memberTally = checkTally([{ state, displayId: member.displayId, cardId: member.id, holdsMerge: isParent }], merged2, { chain: true });
+    const memberTally = checkTally([{ state, displayId: member.displayId, cardId: member.id, holdsMerge: isParent }], merged, { chain: true });
     return {
       id: member.id,
       displayId: member.displayId,
@@ -50652,7 +50404,7 @@ function chainTestReportState(members, opts = {}) {
       state
     };
   });
-  const tally3 = checkTally(tallyMembers, merged2, { chain: true });
+  const tally3 = checkTally(tallyMembers, merged, { chain: true });
   const counts = tallyCountLine(tally3);
   const childrenReady = children.length > 0 && cards.filter((row) => !row.isParent).every((row) => row.ready);
   const parentRow = cards.find((row) => row.isParent);
@@ -50668,8 +50420,8 @@ function chainTestReportState(members, opts = {}) {
     decisions
   } : null;
   return {
-    headline: merged2 ? "Merged" : ready ? "Ready to merge" : "Not ready to merge",
-    merged: merged2,
+    headline: merged ? "Merged" : ready ? "Ready to merge" : "Not ready to merge",
+    merged,
     headlineDetail: tallyDetailParts(tally3).join(" \xB7 "),
     counts,
     problems,
@@ -50711,13 +50463,13 @@ function chainNextSteps(state) {
   }
   const stopped = state.ralph?.stopped ?? null;
   if (stopped) {
-    const card = state.cards.find((row) => row.displayId === stopped.displayId);
+    const card3 = state.cards.find((row) => row.displayId === stopped.displayId);
     add({
       key: "stop",
       title: words.solveStop(stopped.displayId),
       detail: [words.stopped(stopped.reason.replace(/[.\s]+$/, "")), stopped.next].filter(Boolean).join(" "),
       lines: [],
-      card: { displayId: stopped.displayId, cardId: card?.id ?? null }
+      card: { displayId: stopped.displayId, cardId: card3?.id ?? null }
     });
     if (stopNextStepKey(stopped.reason) !== "conflict") add({ key: "continue", title: words.pressContinue, detail: words.continueDetail, lines: [] });
   }
@@ -50757,7 +50509,23 @@ function chainNextSteps(state) {
 function problemLines(state) {
   return state.problems.filter((line) => line.item).map((line) => ({ displayId: line.displayId, cardId: line.cardId, item: line.item }));
 }
-function chainWatchOutGroups(state) {
+function sameCheckKey(text5) {
+  return stripItemTokens(text5).replace(/^[A-Z][A-Z0-9]*-\d+:\s*/, "").replace(/\s+/g, " ").trim().toLowerCase();
+}
+function chainNoteKey(cardId, checklistText) {
+  return `${cardId}:${sameCheckKey(checklistText)}`;
+}
+function chainWatchOutGroups(state, settled = []) {
+  const lastNote = /* @__PURE__ */ new Map();
+  for (const row of state.cards) {
+    for (const item of row.state ? row.state.passedBut : []) {
+      if (!item.caveat || item.caveat === NOT_SEEN_ON_SCREEN) continue;
+      const key2 = sameCheckKey(item.checklistText);
+      const at = item.runAt ?? "";
+      const known = lastNote.get(key2);
+      if (!known || at >= known.at) lastNote.set(key2, { cardId: row.id, at });
+    }
+  }
   const cards = { stale: [], uncommitted: [], text: [], unseen: [] };
   const byCard = [];
   for (const row of state.cards) {
@@ -50769,13 +50537,18 @@ function chainWatchOutGroups(state) {
       if (entry.kind === "stale" || entry.kind === "uncommitted") cards[entry.kind].push({ ...ref, count: entry.lines.length });
       else if (entry.kind === "unseen") {
         if (!row.state.textOnly) cards.unseen.push({ ...ref, count: entry.lines.length });
-      } else if (entry.kind === "note") for (const line of entry.lines) notes.push({ sentence: line.sentence, note: entry.title });
-      else if (entry.detail) notes.push({ sentence: null, note: entry.detail });
+      } else if (entry.kind === "note") {
+        for (const line of entry.lines) {
+          const key2 = chainNoteKey(row.id, line.item.checklistText);
+          if (settled && (lastNote.get(sameCheckKey(line.item.checklistText))?.cardId !== row.id || settled.includes(key2))) continue;
+          notes.push({ sentence: line.sentence, note: entry.title, key: key2, at: line.item.runAt });
+        }
+      } else if (entry.detail) notes.push({ sentence: null, note: entry.detail });
     }
     if (notes.length > 0) byCard.push({ ...ref, notes });
   }
   const words = rc().chainState;
-  const sum = (list2) => list2.reduce((total, card) => total + card.count, 0);
+  const sum = (list2) => list2.reduce((total, card3) => total + card3.count, 0);
   const groups = [];
   const stale = sum(cards.stale);
   if (stale > 0) {
@@ -50798,13 +50571,13 @@ function chainWatchOutGroups(state) {
   }
   const unseen = sum(cards.unseen);
   if (unseen > 0) groups.push({ key: "unseen", title: words.watchUnseen(unseen), detail: null, cards: cards.unseen });
-  const noted2 = byCard.reduce((total, card) => total + card.notes.length, 0);
+  const noted2 = byCard.reduce((total, card3) => total + card3.notes.length, 0);
   if (noted2 > 0) {
     groups.push({
       key: "notes",
       title: words.watchNotes(noted2),
       detail: words.watchNotesDetail(byCard.length),
-      cards: byCard.map((card) => ({ displayId: card.displayId, cardId: card.cardId, count: card.notes.length })),
+      cards: byCard.map((card3) => ({ displayId: card3.displayId, cardId: card3.cardId, count: card3.notes.length })),
       byCard
     });
   }
@@ -50849,7 +50622,7 @@ function branchStoryCounts(repo, branch, against) {
   gitCache.set(key2, { at: Date.now(), value });
   return value;
 }
-function loadStoryInputs(db2, cardId, opts = {}) {
+function loadStoryInputs(db2, cardId) {
   try {
     const row = getRow(
       db2,
@@ -50867,38 +50640,11 @@ function loadStoryInputs(db2, cardId, opts = {}) {
     const against = repo && row.branch && row.branchStatus !== "in_chain" ? chainTipFor(db2, cardId, repo)?.ref : null;
     return {
       opinionUserMessages: messages ? Number(messages.n) : null,
-      git: opts.git !== false && row.branch && repo ? branchStoryCounts(repo, row.branch, against) : null
+      git: row.branch && repo ? branchStoryCounts(repo, row.branch, against) : null
     };
   } catch {
     return { opinionUserMessages: null, git: null };
   }
-}
-function loadCardStory(db2, cardId, opts = {}) {
-  const row = getRow(
-    db2,
-    `SELECT c.title, c.description, c.status, c.ai_opinion AS aiOpinion, c.ai_score AS aiScore, c.ai_verdict AS aiVerdict,
-            c.solution_summary AS solutionSummary, c.test_scenarios AS testScenarios, c.test_reports AS testReports,
-            c.git_branch_name AS gitBranchName, c.git_branch_status AS gitBranchStatus,
-            c.git_worktree_path AS gitWorktreePath, c.git_worktree_status AS gitWorktreeStatus,
-            c.processing_type AS processingType, c.rebase_conflict AS rebaseConflict, c.output_paths AS outputPaths,
-            c.autopilot_stage AS autopilotStage, c.autopilot_mode AS autopilotMode, c.use_worktree AS useWorktree,
-            c.project_folder AS projectFolder, c.project_id AS projectId, c.created_at AS createdAt, c.id, c.group_id AS groupId, p.mode AS mode
-     FROM cards c LEFT JOIN projects p ON p.id = c.project_id WHERE c.id = ?`,
-    cardId
-  );
-  if (!row) return null;
-  const card = {
-    ...row,
-    rebaseConflict: !!row.rebaseConflict,
-    testReports: parseTestReports(row.testReports) ?? []
-  };
-  const git3 = !opts.stepsOnly || builtStepNeedsGit(card);
-  return buildCardStory(card, loadStoryInputs(db2, cardId, { git: git3 }), {
-    mode: row.mode === "work" ? "work" : "development",
-    chainMerge: chainMergeForCard(db2, cardId),
-    chainLanding: card.groupId && isChainParent(db2, cardId, card.groupId) ? { who: "you", label: "Merge & Complete" } : null,
-    chainTally: chainTallyForCard(db2, card)
-  });
 }
 function chainTallyForCard(db2, parent) {
   let children;
@@ -51044,6 +50790,29 @@ function saveTestReportBrief(db2, args) {
     return { ok: true };
   });
 }
+function saveReportWords(db2, args) {
+  return transaction(db2, () => {
+    const row = getRow(db2, `SELECT test_reports FROM cards WHERE id = ?`, args.id);
+    const runs = parseTestReports(row?.test_reports) ?? [];
+    let changed = false;
+    const next = runs.map((run2) => {
+      const words = args.words.filter((entry) => entry.runId === run2.id);
+      if (words.length === 0) return run2;
+      return {
+        ...run2,
+        items: run2.items.map((item) => {
+          const hit = item.told ? void 0 : words.find((entry) => entry.item === item.item);
+          if (!hit) return item;
+          changed = true;
+          return { ...item, told: hit.told };
+        })
+      };
+    });
+    if (!changed) return { ok: false };
+    runChanges(db2, `UPDATE cards SET test_reports = ?, updated_at = ? WHERE id = ?`, JSON.stringify(next), args.now, args.id);
+    return { ok: true };
+  });
+}
 
 // ../lib/platform/legacy-platform.ts
 var KNOWN_AI_PLATFORMS = ["claude", "antigravity", "codex", "opencode"];
@@ -51186,12 +50955,12 @@ function splitParentOf(members) {
 }
 function joinSplitChain(db2, cardId, groupId, now, keepPlace) {
   if (!hasSplitColumn(db2) || !hasDependencyTable(db2)) return;
-  const card = getRow(
+  const card3 = getRow(
     db2,
     "SELECT split_from_card_id AS splitFromCardId FROM cards WHERE id = ?",
     cardId
   );
-  if (!card || card.splitFromCardId) return;
+  if (!card3 || card3.splitFromCardId) return;
   if (getRow(db2, "SELECT 1 AS found FROM cards WHERE split_from_card_id = ? LIMIT 1", cardId)) return;
   const members = allRows(
     db2,
@@ -51216,16 +50985,16 @@ function joinSplitChain(db2, cardId, groupId, now, keepPlace) {
 }
 function leaveSplitChain(db2, cardId) {
   if (!hasSplitColumn(db2) || !hasDependencyTable(db2)) return;
-  const card = getRow(
+  const card3 = getRow(
     db2,
     "SELECT split_from_card_id AS parentId FROM cards WHERE id = ?",
     cardId
   );
-  if (!card?.parentId) return;
+  if (!card3?.parentId) return;
   const { changes } = runChanges(
     db2,
     "DELETE FROM card_dependencies WHERE card_id = ? AND blocked_by_card_id = ? AND note = ?",
-    card.parentId,
+    card3.parentId,
     cardId,
     JOINED_NOTE
   );
@@ -51276,27 +51045,27 @@ function lockedReason(parent) {
 function hasChildren2(db2, cardId) {
   return !!getRow(db2, "SELECT 1 AS found FROM cards WHERE split_from_card_id = ? LIMIT 1", cardId);
 }
-function attachBlocker(db2, card, parent) {
-  if (card.id === parent.id) return { code: "same-card", message: `${nameOf(card)} cannot be its own parent.` };
+function attachBlocker(db2, card3, parent) {
+  if (card3.id === parent.id) return { code: "same-card", message: `${nameOf(card3)} cannot be its own parent.` };
   const locked = lockedReason(parent);
   if (locked) return { code: "parent-locked", message: locked };
-  if (card.splitFromCardId && card.splitFromCardId !== parent.id) {
-    const other = splitRow(db2, card.splitFromCardId);
+  if (card3.splitFromCardId && card3.splitFromCardId !== parent.id) {
+    const other = splitRow(db2, card3.splitFromCardId);
     return {
       code: "has-parent",
-      message: `${nameOf(card)} is already a child of ${other ? nameOf(other) : "another card"}; detach it first.`
+      message: `${nameOf(card3)} is already a child of ${other ? nameOf(other) : "another card"}; detach it first.`
     };
   }
-  if (!parent.groupId || card.groupId !== parent.groupId) {
-    return { code: "not-in-chain", message: `${nameOf(card)} is not in ${nameOf(parent)}'s chain; add it to that chain first.` };
+  if (!parent.groupId || card3.groupId !== parent.groupId) {
+    return { code: "not-in-chain", message: `${nameOf(card3)} is not in ${nameOf(parent)}'s chain; add it to that chain first.` };
   }
-  if (hasChildren2(db2, card.id)) {
-    return { code: "has-children", message: `${nameOf(card)} has children of its own, so it cannot be a child.` };
+  if (hasChildren2(db2, card3.id)) {
+    return { code: "has-children", message: `${nameOf(card3)} has children of its own, so it cannot be a child.` };
   }
-  if (getRow(db2, "SELECT 1 AS found FROM card_dependencies WHERE card_id = ? AND blocked_by_card_id = ?", card.id, parent.id)) {
+  if (getRow(db2, "SELECT 1 AS found FROM card_dependencies WHERE card_id = ? AND blocked_by_card_id = ?", card3.id, parent.id)) {
     return {
       code: "cycle",
-      message: `${nameOf(card)} waits on ${nameOf(parent)}, so it is follow-up work, not a child. Remove that link first.`
+      message: `${nameOf(card3)} waits on ${nameOf(parent)}, so it is follow-up work, not a child. Remove that link first.`
     };
   }
   return null;
@@ -51316,17 +51085,17 @@ function chainSplitParent(db2, groupId, exceptId) {
 }
 function splitParentOptions(db2, cardId) {
   if (!hasSplitColumn(db2) || !hasDependencyTable(db2)) return null;
-  const card = splitRow(db2, cardId);
-  if (!card) return null;
-  if (card.splitFromCardId) {
-    const parent2 = splitRow(db2, card.splitFromCardId);
+  const card3 = splitRow(db2, cardId);
+  if (!card3) return null;
+  if (card3.splitFromCardId) {
+    const parent2 = splitRow(db2, card3.splitFromCardId);
     const reason = parent2 ? lockedReason(parent2) : null;
-    return { parentId: card.splitFromCardId, canDetach: !reason, attachTo: null, canAttach: false, reason };
+    return { parentId: card3.splitFromCardId, canDetach: !reason, attachTo: null, canAttach: false, reason };
   }
-  if (!card.groupId || hasChildren2(db2, card.id)) return null;
-  const parent = chainSplitParent(db2, card.groupId, card.id);
+  if (!card3.groupId || hasChildren2(db2, card3.id)) return null;
+  const parent = chainSplitParent(db2, card3.groupId, card3.id);
   if (!parent) return null;
-  const blocker = attachBlocker(db2, card, parent);
+  const blocker = attachBlocker(db2, card3, parent);
   if (blocker && blocker.code !== "parent-locked") return null;
   return {
     parentId: null,
@@ -51343,45 +51112,45 @@ function setSplitParent(db2, args) {
       "This Ideafy database cannot store split parents yet. Update the Ideafy app, then try again. Nothing was written."
     );
   }
-  const card = splitRow(db2, args.cardId);
-  if (!card) throw new SplitParentError("not-found", `Card not found: ${args.cardId}`);
-  const previousParentId = card.splitFromCardId;
+  const card3 = splitRow(db2, args.cardId);
+  if (!card3) throw new SplitParentError("not-found", `Card not found: ${args.cardId}`);
+  const previousParentId = card3.splitFromCardId;
   if (args.parentId === null) {
     if (!previousParentId) {
-      return { changed: false, previousParentId, parentId: null, message: `${nameOf(card)} has no parent; nothing changed.` };
+      return { changed: false, previousParentId, parentId: null, message: `${nameOf(card3)} has no parent; nothing changed.` };
     }
     const parent2 = splitRow(db2, previousParentId);
     const locked = parent2 ? lockedReason(parent2) : null;
     if (locked) throw new SplitParentError("parent-locked", locked);
-    runChanges(db2, "DELETE FROM card_dependencies WHERE card_id = ? AND blocked_by_card_id = ?", previousParentId, card.id);
-    runChanges(db2, "UPDATE cards SET split_from_card_id = NULL WHERE id = ?", card.id);
+    runChanges(db2, "DELETE FROM card_dependencies WHERE card_id = ? AND blocked_by_card_id = ?", previousParentId, card3.id);
+    runChanges(db2, "UPDATE cards SET split_from_card_id = NULL WHERE id = ?", card3.id);
     const parentName = parent2 ? nameOf(parent2) : "its deleted parent";
     return {
       changed: true,
       previousParentId,
       parentId: null,
-      message: parent2 ? `${nameOf(card)} detached from ${parentName}; ${parentName} no longer waits on it.` : `${nameOf(card)} detached from ${parentName}.`
+      message: parent2 ? `${nameOf(card3)} detached from ${parentName}; ${parentName} no longer waits on it.` : `${nameOf(card3)} detached from ${parentName}.`
     };
   }
   const parent = splitRow(db2, args.parentId);
   if (!parent) throw new SplitParentError("not-found", `Card not found: ${args.parentId}`);
   if (previousParentId === parent.id) {
-    return { changed: false, previousParentId, parentId: parent.id, message: `${nameOf(card)} is already a child of ${nameOf(parent)}.` };
+    return { changed: false, previousParentId, parentId: parent.id, message: `${nameOf(card3)} is already a child of ${nameOf(parent)}.` };
   }
-  const blocker = attachBlocker(db2, card, parent);
+  const blocker = attachBlocker(db2, card3, parent);
   if (blocker) throw new SplitParentError(blocker.code, blocker.message);
   try {
-    setBlockedBy(db2, parent.id, [{ card: card.id, note: ATTACHED_NOTE }], args.now, "add");
+    setBlockedBy(db2, parent.id, [{ card: card3.id, note: ATTACHED_NOTE }], args.now, "add");
   } catch (error2) {
     if (error2 instanceof CardDependencyError && error2.code === "cycle") throw new SplitParentError("cycle", error2.message);
     throw error2;
   }
-  runChanges(db2, "UPDATE cards SET split_from_card_id = ? WHERE id = ?", parent.id, card.id);
+  runChanges(db2, "UPDATE cards SET split_from_card_id = ? WHERE id = ?", parent.id, card3.id);
   return {
     changed: true,
     previousParentId,
     parentId: parent.id,
-    message: `${nameOf(card)} is now a child of ${nameOf(parent)}; ${nameOf(parent)} waits on it.`
+    message: `${nameOf(card3)} is now a child of ${nameOf(parent)}; ${nameOf(parent)} waits on it.`
   };
 }
 
@@ -51659,7 +51428,7 @@ function laterHolders(db2, projectId2) {
 function heldLaterLines(db2, projectId2) {
   const out = /* @__PURE__ */ new Map();
   for (const [featureId, holders] of laterHolders(db2, projectId2)) {
-    const chain = holders.find((card) => card.groupId);
+    const chain = holders.find((card3) => card3.groupId);
     out.set(featureId, chain ? { cardId: null, groupId: chain.groupId } : { cardId: holders[0].id, groupId: null });
   }
   return out;
@@ -51672,27 +51441,27 @@ function roadmapPlacementForCard(db2, cardId) {
   return roadmapContextForCard(db2, cardId)?.placement ?? null;
 }
 function roadmapContextForCard(db2, cardId) {
-  const card = getRow(
+  const card3 = getRow(
     db2,
     `SELECT id, project_id AS projectId, group_id AS groupId, roadmap_placement AS roadmapPlacement FROM cards WHERE id = ?`,
     cardId
   );
-  if (!card?.projectId) return null;
-  const roadmap = getRoadmap(db2, card.projectId);
+  if (!card3?.projectId) return null;
+  const roadmap = getRoadmap(db2, card3.projectId);
   if (!roadmap || roadmap.status !== "approved") return null;
-  const placement = placementOf(roadmap, card);
+  const placement = placementOf(roadmap, card3);
   return { placement, section: roadmapPromptSection(roadmap, placement) };
 }
 function cardRoadmapNote(db2, cardId) {
-  const card = getRow(
+  const card3 = getRow(
     db2,
     `SELECT id, project_id AS projectId, group_id AS groupId, roadmap_placement AS roadmapPlacement FROM cards WHERE id = ?`,
     cardId
   );
-  if (!card?.projectId) return null;
-  const roadmap = getRoadmap(db2, card.projectId);
+  if (!card3?.projectId) return null;
+  const roadmap = getRoadmap(db2, card3.projectId);
   if (!roadmap || roadmap.status !== "approved") {
-    const stored = parseStoredPlacement(card.roadmapPlacement);
+    const stored = parseStoredPlacement(card3.roadmapPlacement);
     if (stored?.kind !== "product_idea") return { placement: null, productIdea: null, phases: [], maxFeatures: ROADMAP_MAX_FEATURES };
     return {
       placement: null,
@@ -51706,7 +51475,7 @@ function cardRoadmapNote(db2, cardId) {
     };
   }
   return {
-    placement: placementOf(roadmap, card),
+    placement: placementOf(roadmap, card3),
     productIdea: null,
     phases: roadmap.phases.filter((phase) => phase.state !== "done" && !isValidationPhase(phase)).map((phase) => ({ id: phase.id, name: phase.name, features: phase.total, full: phase.total >= ROADMAP_MAX_FEATURES })),
     maxFeatures: ROADMAP_MAX_FEATURES
@@ -51926,22 +51695,22 @@ function carryLink(db2, rows, feature, toPhaseId, now) {
     if (!feature.cardId && !feature.groupId) return;
     const cards = feature.cardId ? allRows(db2, `SELECT id FROM cards WHERE id = ?`, feature.cardId) : allRows(db2, `SELECT id FROM cards WHERE group_id = ? AND project_id = ? AND status != 'withdrawn'`, feature.groupId, rows.roadmap.projectId);
     db2.prepare(`UPDATE roadmap_features SET card_id = NULL, group_id = NULL WHERE id = ?`).run(feature.id);
-    for (const card of cards) pointCardAtLater(db2, card.id, feature.id, feature.name, now);
+    for (const card3 of cards) pointCardAtLater(db2, card3.id, feature.id, feature.name, now);
     return;
   }
   const holders = laterHolders(db2, rows.roadmap.projectId).get(feature.id) ?? [];
   if (holders.length === 0) return;
-  const chain = holders.find((card) => card.groupId)?.groupId ?? null;
+  const chain = holders.find((card3) => card3.groupId)?.groupId ?? null;
   db2.prepare(`UPDATE roadmap_features SET card_id = ?, group_id = ? WHERE id = ?`).run(chain ? null : holders[0].id, chain, feature.id);
-  for (const card of holders) db2.prepare(`UPDATE cards SET roadmap_placement = NULL WHERE id = ?`).run(card.id);
+  for (const card3 of holders) db2.prepare(`UPDATE cards SET roadmap_placement = NULL WHERE id = ?`).run(card3.id);
 }
 function pointCardAtLater(db2, cardId, featureId, name, now) {
   const stored = storedPlacementOf(db2, cardId);
   setCardPlacement(db2, cardId, { kind: "later", featureId, note: stored?.note ?? "", target: name, holds: true, now });
 }
 function clearLaterHolders(db2, rows, featureId) {
-  for (const card of laterHolders(db2, rows.roadmap.projectId).get(featureId) ?? []) {
-    db2.prepare(`UPDATE cards SET roadmap_placement = NULL WHERE id = ?`).run(card.id);
+  for (const card3 of laterHolders(db2, rows.roadmap.projectId).get(featureId) ?? []) {
+    db2.prepare(`UPDATE cards SET roadmap_placement = NULL WHERE id = ?`).run(card3.id);
   }
 }
 function removeFeature(db2, projectId2, featureId, opts = {}) {
@@ -52059,11 +51828,11 @@ function storedPlacementOf(db2, cardId) {
   return parseStoredPlacement(row?.raw);
 }
 function placeCardFromMarker(db2, cardId, marker, now) {
-  const card = getRow(db2, `SELECT project_id AS projectId FROM cards WHERE id = ?`, cardId);
-  if (!card?.projectId) return null;
+  const card3 = getRow(db2, `SELECT project_id AS projectId FROM cards WHERE id = ?`, cardId);
+  if (!card3?.projectId) return null;
   if (!ROADMAP_PLACEMENT_KINDS.includes(marker.kind)) return null;
   const kind = marker.kind;
-  const roadmap = getRoadmap(db2, card.projectId);
+  const roadmap = getRoadmap(db2, card3.projectId);
   const approved = roadmap?.status === "approved" ? roadmap : null;
   if (kind === "product_idea" === !!approved) return null;
   const current2 = storedPlacementOf(db2, cardId);
@@ -52097,7 +51866,7 @@ function featureHolding(db2, rows, target2) {
   );
   if (direct) return direct;
   for (const [featureId, holders] of laterHolders(db2, rows.roadmap.projectId)) {
-    if (holders.some((card) => !!target2.cardId && card.id === target2.cardId || !!target2.groupId && card.groupId === target2.groupId)) {
+    if (holders.some((card3) => !!target2.cardId && card3.id === target2.cardId || !!target2.groupId && card3.groupId === target2.groupId)) {
       const line = rows.features.find((feature) => feature.id === featureId);
       if (line) return line;
     }
@@ -52115,22 +51884,22 @@ function addCardAsFeature(db2, projectId2, input, opts = {}) {
     return addChainAsFeature(db2, projectId2, { groupId: member.groupId, phaseId: input.phaseId }, opts);
   }
   return edit(db2, projectId2, opts, (rows, now) => {
-    const card = getRow(
+    const card3 = getRow(
       db2,
       `SELECT id, title, group_id AS groupId FROM cards WHERE id = ? AND project_id = ?`,
       input.cardId,
       projectId2
     );
-    if (!card) throw new RoadmapError(`Card not found in this project: ${input.cardId}`);
-    const taken = featureHolding(db2, rows, { cardId: card.id, groupId: card.groupId });
+    if (!card3) throw new RoadmapError(`Card not found in this project: ${input.cardId}`);
+    const taken = featureHolding(db2, rows, { cardId: card3.id, groupId: card3.groupId });
     if (taken) throw new RoadmapError(`That card is already feature "${taken.name}".`);
     const phaseId = input.phaseId ?? null;
     if (phaseId) mustPhase(rows, phaseId);
     const id = newId();
     db2.prepare(
       `INSERT INTO roadmap_features (id, roadmap_id, phase_id, position, name, scope, card_id, prerequisite) VALUES (?, ?, ?, ?, ?, '', ?, 0)`
-    ).run(id, rows.roadmap.id, phaseId, nextPosition(rows, phaseId), plainTitle(card.title), phaseId ? card.id : null);
-    if (!phaseId) pointCardAtLater(db2, card.id, id, plainTitle(card.title), now);
+    ).run(id, rows.roadmap.id, phaseId, nextPosition(rows, phaseId), plainTitle(card3.title), phaseId ? card3.id : null);
+    if (!phaseId) pointCardAtLater(db2, card3.id, id, plainTitle(card3.title), now);
   });
 }
 function addChainAsFeature(db2, projectId2, input, opts = {}) {
@@ -52150,7 +51919,7 @@ function addChainAsFeature(db2, projectId2, input, opts = {}) {
     if (group.projectId && group.projectId !== projectId2 || members.length === 0) {
       throw new RoadmapError(`That chain is not in this project.`);
     }
-    const taken = featureHolding(db2, rows, { groupId: group.id }) ?? members.map((card) => featureHolding(db2, rows, { cardId: card.id })).find(Boolean);
+    const taken = featureHolding(db2, rows, { groupId: group.id }) ?? members.map((card3) => featureHolding(db2, rows, { cardId: card3.id })).find(Boolean);
     if (taken) throw new RoadmapError(`That chain is already feature "${taken.name}".`);
     const phaseId = input.phaseId ?? null;
     if (phaseId) mustPhase(rows, phaseId);
@@ -52160,7 +51929,7 @@ function addChainAsFeature(db2, projectId2, input, opts = {}) {
       `INSERT INTO roadmap_features (id, roadmap_id, phase_id, position, name, scope, group_id, prerequisite) VALUES (?, ?, ?, ?, ?, '', ?, 0)`
     ).run(id, rows.roadmap.id, phaseId, nextPosition(rows, phaseId), name, phaseId ? group.id : null);
     if (!phaseId) {
-      for (const card of members.filter((item) => item.status !== "withdrawn")) pointCardAtLater(db2, card.id, id, name, now);
+      for (const card3 of members.filter((item) => item.status !== "withdrawn")) pointCardAtLater(db2, card3.id, id, name, now);
     }
   });
 }
@@ -52187,7 +51956,7 @@ function cardDescription(scope, featureName, phaseName) {
   ].join("");
 }
 function openFeatureAsCard(db2, projectId2, featureId, author, opts = {}) {
-  let card = null;
+  let card3 = null;
   const roadmap = edit(db2, projectId2, opts, (rows, now) => {
     if (rows.roadmap.status !== "approved") throw new RoadmapError("Approve the roadmap first.");
     const feature = mustFeature(rows, featureId);
@@ -52206,9 +51975,9 @@ function openFeatureAsCard(db2, projectId2, featureId, author, opts = {}) {
     if (!created.ok) throw new RoadmapError(`Could not open "${feature.name}": ${created.reason}`);
     db2.prepare(`UPDATE roadmap_features SET card_id = ?, group_id = NULL WHERE id = ?`).run(id, feature.id);
     const prefix = getRow(db2, `SELECT id_prefix AS idPrefix FROM projects WHERE id = ?`, projectId2)?.idPrefix;
-    card = { id, displayId: prefix ? formatDisplayId(prefix, created.taskNumber) : null, title: feature.name };
+    card3 = { id, displayId: prefix ? formatDisplayId(prefix, created.taskNumber) : null, title: feature.name };
   });
-  return { roadmap, card };
+  return { roadmap, card: card3 };
 }
 function deleteRoadmap(db2, projectId2) {
   return transaction(db2, () => {
@@ -52452,10 +52221,10 @@ function updateCard(db2, args) {
       for (const [key2, column] of APPENDABLE_FIELDS) {
         const incoming = fields2[key2];
         if (typeof incoming !== "string") continue;
-        const merged2 = mergeHtmlSections(existing[column] ?? "", incoming);
-        appended[key2] = merged2.added;
-        if (merged2.added === 0) delete set2[key2];
-        else set2[key2] = merged2.html;
+        const merged = mergeHtmlSections(existing[column] ?? "", incoming);
+        appended[key2] = merged.added;
+        if (merged.added === 0) delete set2[key2];
+        else set2[key2] = merged.html;
       }
     }
     if (fields2.testScenarios !== void 0 && existing.test_scenarios) {
@@ -52717,11 +52486,11 @@ function planDecisionRefusal(reason) {
 
 // ../lib/card-ops/chain.ts
 function chainMembers(db2, cardId) {
-  const card = getRow(db2, "SELECT group_id AS groupId FROM cards WHERE id = ?", cardId);
-  if (!card?.groupId) return [];
+  const card3 = getRow(db2, "SELECT group_id AS groupId FROM cards WHERE id = ?", cardId);
+  if (!card3?.groupId) return [];
   const split = hasSplitColumn(db2) ? `c.split_from_card_id AS splitFromCardId,
             CASE WHEN c.split_from_card_id = ? THEN c.test_scenarios END AS testScenarios` : "NULL AS splitFromCardId, NULL AS testScenarios";
-  const params = hasSplitColumn(db2) ? [cardId, card.groupId] : [card.groupId];
+  const params = hasSplitColumn(db2) ? [cardId, card3.groupId] : [card3.groupId];
   return allRows(
     db2,
     `SELECT c.id, c.title, c.status, c.task_number AS taskNumber, c.group_order AS groupOrder,
@@ -52784,12 +52553,12 @@ function chainAckId(cardId) {
 var BUILDING_STATUSES = /* @__PURE__ */ new Set(["backlog", "progress", "bugs"]);
 function chainWriteConflictFor(db2, cardId) {
   try {
-    const card = getRow(
+    const card3 = getRow(
       db2,
       "SELECT status, solution_summary AS solutionSummary FROM cards WHERE id = ?",
       cardId
     );
-    if (!card || !BUILDING_STATUSES.has(card.status) || !stripHtml(card.solutionSummary ?? "")) return null;
+    if (!card3 || !BUILDING_STATUSES.has(card3.status) || !stripHtml(card3.solutionSummary ?? "")) return null;
     const warning = chainOrderWarningFor(db2, cardId);
     if (!warning) return null;
     return {
@@ -52979,13 +52748,13 @@ function createCardResolver(db2, projectId2) {
       const owners = projects.filter((p) => p.idPrefix === prefix);
       const owner = owners.find((p) => p.id === projectId2) ?? (owners.length === 1 ? owners[0] : null);
       if (owner) {
-        const card = getRow(
+        const card3 = getRow(
           db2,
           `SELECT id, title FROM cards WHERE project_id = ? AND task_number = ?`,
           owner.id,
           Number(number3)
         );
-        if (card) found = { id: card.id, displayId, title: card.title };
+        if (card3) found = { id: card3.id, displayId, title: card3.title };
       }
     }
     cache2.set(displayId, found);
@@ -53156,13 +52925,13 @@ function findMockupSection(html3) {
 // ../lib/mockup-guard.ts
 var MOCKUP_HEADING_RE2 = /<h[1-6]\b[^>]*>\s*mockups?\b/i;
 var REMOTE_ARTIFACT_RE = /https?:\/\/claude\.ai\/(?:code\/)?artifact\/[A-Za-z0-9_-]+/gi;
-function fields(card) {
-  return [card.aiOpinion, card.solutionSummary, card.description].filter((v2) => Boolean(v2));
+function fields(card3) {
+  return [card3.aiOpinion, card3.solutionSummary, card3.description].filter((v2) => Boolean(v2));
 }
-function unlinkedMockup(card, exists) {
-  const linked = cardMockups(card);
+function unlinkedMockup(card3, exists) {
+  const linked = cardMockups(card3);
   if (linked.some(exists)) return null;
-  const html3 = fields(card);
+  const html3 = fields(card3);
   const heading = html3.some((h) => MOCKUP_HEADING_RE2.test(h));
   const remoteLinks = [...new Set(html3.flatMap((h) => h.match(REMOTE_ARTIFACT_RE) ?? []))];
   const missingFiles = linked;
@@ -53194,12 +52963,12 @@ var SplitCardError = class extends Error {
 function escapeHtml7(text5) {
   return text5.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
-function childDescription(card, parentLabel) {
+function childDescription(card3, parentLabel) {
   const parts = [];
-  if (card.scope) parts.push(`<p>${escapeHtml7(card.scope)}</p>`);
-  if (card.reason) parts.push(`<p><em>${escapeHtml7(card.reason)}</em></p>`);
-  if (card.carries) {
-    parts.push(`<h3>Carried from ${escapeHtml7(parentLabel)}</h3>`, `<p>${escapeHtml7(card.carries)}</p>`);
+  if (card3.scope) parts.push(`<p>${escapeHtml7(card3.scope)}</p>`);
+  if (card3.reason) parts.push(`<p><em>${escapeHtml7(card3.reason)}</em></p>`);
+  if (card3.carries) {
+    parts.push(`<h3>Carried from ${escapeHtml7(parentLabel)}</h3>`, `<p>${escapeHtml7(card3.carries)}</p>`);
   }
   return parts.join("");
 }
@@ -53310,7 +53079,7 @@ function splitInTransaction(db2, cardId, choices, now, author, madeFolders) {
     });
     if (!parsed.ok) throw new SplitCardError(parsed.error, "invalid");
     const proposal = parsed.proposal;
-    const statuses = (choices.cards ?? []).map((card) => card.status);
+    const statuses = (choices.cards ?? []).map((card3) => card3.status);
     const parentLabel = formatDisplayId(parent.idPrefix, parent.taskNumber) ?? "the parent card";
     const mockupHtml = parentMockupHtml(parent, parentLabel);
     if (!mockupHtml && choices.noMockup !== true) {
@@ -53334,7 +53103,7 @@ function splitInTransaction(db2, cardId, choices, now, author, madeFolders) {
     }
     const parentFolder = cardArtifactDir(parent.id);
     const children = [];
-    proposal.cards.forEach((card, index) => {
+    proposal.cards.forEach((card3, index) => {
       const id = globalThis.crypto.randomUUID();
       const status = statuses[index] === "ideation" ? "ideation" : "backlog";
       let mockup = "";
@@ -53346,20 +53115,20 @@ function splitInTransaction(db2, cardId, choices, now, author, madeFolders) {
         db2,
         {
           id,
-          title: card.title,
-          description: childDescription(card, parentLabel) + mockup,
+          title: card3.title,
+          description: childDescription(card3, parentLabel) + mockup,
           status,
           projectId: parent.projectId,
           groupId,
-          blockedBy: card.blockedBy.map((n) => ({ card: children[n - 1].id, note: null })),
+          blockedBy: card3.blockedBy.map((n) => ({ card: children[n - 1].id, note: null })),
           splitFromCardId: parent.id
         },
         now,
         author
       );
-      if (!created.ok) throw new SplitCardError(`Could not open "${card.title}": ${created.reason}`, "invalid");
+      if (!created.ok) throw new SplitCardError(`Could not open "${card3.title}": ${created.reason}`, "invalid");
       const mockups = listMockupArtifacts(mockup).map((p) => p.split("/").pop() ?? p);
-      children.push({ id, displayId: formatDisplayId(parent.idPrefix, created.taskNumber), title: card.title, status, mockups });
+      children.push({ id, displayId: formatDisplayId(parent.idPrefix, created.taskNumber), title: card3.title, status, mockups });
     });
     const moved = updateCard(db2, {
       id: parent.id,
@@ -53620,7 +53389,7 @@ async function mergeCard(db2, cardId, opts = {}) {
   const log = opts.log ?? (() => {
   });
   const now = opts.now ?? (() => (/* @__PURE__ */ new Date()).toISOString());
-  const card = getRow(
+  const card3 = getRow(
     db2,
     `SELECT id, title, status, task_number AS taskNumber, project_id AS projectId,
        project_folder AS projectFolder, git_branch_name AS gitBranchName,
@@ -53629,19 +53398,19 @@ async function mergeCard(db2, cardId, opts = {}) {
      FROM cards WHERE id = ?`,
     cardId
   );
-  if (!card) return { kind: "notFound" };
-  if (card.status !== "test") return { kind: "wrongStatus", status: card.status };
-  const branchName = card.gitBranchName;
+  if (!card3) return { kind: "notFound" };
+  if (card3.status !== "test") return { kind: "wrongStatus", status: card3.status };
+  const branchName = card3.gitBranchName;
   if (!branchName) return { kind: "noBranch" };
-  if (card.gitWorktreePath && isCwdInsideWorktree(card.gitWorktreePath, opts.cwd)) {
-    return { kind: "ranFromWorktree", worktreePath: card.gitWorktreePath };
+  if (card3.gitWorktreePath && isCwdInsideWorktree(card3.gitWorktreePath, opts.cwd)) {
+    return { kind: "ranFromWorktree", worktreePath: card3.gitWorktreePath };
   }
-  const project = card.projectId ? getRow(
+  const project = card3.projectId ? getRow(
     db2,
     `SELECT folder_path AS folderPath, id_prefix AS idPrefix FROM projects WHERE id = ?`,
-    card.projectId
+    card3.projectId
   ) : void 0;
-  const workingDir = project?.folderPath || card.projectFolder || opts.cwd || process.cwd();
+  const workingDir = project?.folderPath || card3.projectFolder || opts.cwd || process.cwd();
   if (!await isGitRepo(workingDir)) return { kind: "notRepo", workingDir };
   const chainGroup = opts.mode === "squash" ? null : cardIntegrationGroup(db2, cardId);
   if (opts.mode === "into-chain" && !chainGroup) return { kind: "notIntegration" };
@@ -53671,13 +53440,13 @@ async function mergeCard(db2, cardId, opts = {}) {
   log(`[Merge] Starting ${intoChain ? "merge into chain" : "squash merge"} for card ${cardId}`);
   log(`[Merge] Branch: ${branchName} \u2192 ${targetBranch}`);
   log(`[Merge] Working dir: ${mergeDir}`);
-  if (card.devServerPid && opts.stopProcess) {
-    log(`[Merge] Stopping dev server with PID ${card.devServerPid}`);
-    await opts.stopProcess(card.devServerPid);
+  if (card3.devServerPid && opts.stopProcess) {
+    log(`[Merge] Stopping dev server with PID ${card3.devServerPid}`);
+    await opts.stopProcess(card3.devServerPid);
   }
-  const displayId = formatDisplayId(project?.idPrefix, card.taskNumber) ?? `TASK-${card.taskNumber || "X"}`;
-  const commitMessage = intoChain ? chainMergeCommitMessage(displayId, card.title, branchName) : mergeCommitMessage(displayId, card.title, branchName);
-  const worktreePath = card.gitWorktreePath && existsSync15(card.gitWorktreePath) ? card.gitWorktreePath : null;
+  const displayId = formatDisplayId(project?.idPrefix, card3.taskNumber) ?? `TASK-${card3.taskNumber || "X"}`;
+  const commitMessage = intoChain ? chainMergeCommitMessage(displayId, card3.title, branchName) : mergeCommitMessage(displayId, card3.title, branchName);
+  const worktreePath = card3.gitWorktreePath && existsSync15(card3.gitWorktreePath) ? card3.gitWorktreePath : null;
   const markConflict = (conflictFiles) => setCardRuntime(db2, cardId, { rebaseConflict: true, conflictFiles }, now());
   let stashSha = null;
   const stashMessage = `kanban-merge-stash-${cardId}-${Date.now()}`;
@@ -53695,8 +53464,8 @@ async function mergeCard(db2, cardId, opts = {}) {
     }
   };
   const closeEmpty = async () => {
-    if (card.gitWorktreePath) {
-      const removed = await removeWorktree(workingDir, card.gitWorktreePath, log);
+    if (card3.gitWorktreePath) {
+      const removed = await removeWorktree(workingDir, card3.gitWorktreePath, log);
       if (!removed.success) log(`[Merge] Failed to remove worktree: ${removed.error}`);
     }
     if (!intoChain) {
@@ -53760,7 +53529,7 @@ async function mergeCard(db2, cardId, opts = {}) {
       if (existsSync15(`${gitDir}/rebase-merge`) || existsSync15(`${gitDir}/rebase-apply`) || existsSync15(`${gitDir}/MERGE_HEAD`)) {
         log(`[Merge] Ongoing rebase or merge detected in worktree`);
         const conflictFiles = await unmergedFiles(worktreePath);
-        if (!card.rebaseConflict) markConflict(conflictFiles);
+        if (!card3.rebaseConflict) markConflict(conflictFiles);
         return { kind: "rebaseConflict", conflictFiles, worktreePath, branchName, cardId, displayId };
       }
     }
@@ -53838,8 +53607,8 @@ async function mergeCard(db2, cardId, opts = {}) {
         const stashRestoreWarning3 = await restoreStash();
         return { kind: "failed", error: `Merge failed: ${errorText(mergeError)}`, stashRestoreWarning: stashRestoreWarning3 };
       }
-      if (card.gitWorktreePath) {
-        const removed = await removeWorktree(workingDir, card.gitWorktreePath, log);
+      if (card3.gitWorktreePath) {
+        const removed = await removeWorktree(workingDir, card3.gitWorktreePath, log);
         if (!removed.success) log(`[Merge] Failed to remove worktree: ${removed.error}`);
       }
       await pruneWorktrees(workingDir, log);
@@ -53888,8 +53657,8 @@ async function mergeCard(db2, cardId, opts = {}) {
       const stashRestoreWarning2 = await restoreStash();
       return { kind: "failed", error: `Merge failed: ${result.error}`, stashRestoreWarning: stashRestoreWarning2 };
     }
-    if (card.gitWorktreePath) {
-      const removed = await removeWorktree(workingDir, card.gitWorktreePath, log);
+    if (card3.gitWorktreePath) {
+      const removed = await removeWorktree(workingDir, card3.gitWorktreePath, log);
       if (!removed.success) log(`[Merge] Failed to remove worktree: ${removed.error}`);
     }
     try {
@@ -54310,12 +54079,12 @@ function chainAutopilotLine(db2, groupId) {
   }
 }
 function chainSendForCard(db2, cardId) {
-  const card = getRow(db2, `SELECT id, group_id AS groupId FROM cards WHERE id = ?`, cardId);
-  if (!card?.groupId) return null;
+  const card3 = getRow(db2, `SELECT id, group_id AS groupId FROM cards WHERE id = ?`, cardId);
+  if (!card3?.groupId) return null;
   const group = getRow(
     db2,
     `SELECT id, code, integration_branch AS integrationBranch, merged_commit AS mergedCommit FROM card_groups WHERE id = ?`,
-    card.groupId
+    card3.groupId
   );
   const members = allRows(
     db2,
@@ -54325,9 +54094,9 @@ function chainSendForCard(db2, cardId) {
             c.processing_type AS processingType, c.task_number AS taskNumber, c.group_order AS groupOrder,
             p.id_prefix AS idPrefix
      FROM cards c LEFT JOIN projects p ON p.id = c.project_id WHERE c.group_id = ?`,
-    card.groupId
+    card3.groupId
   );
-  return chainSendFor(card, group, members, (m2) => formatDisplayId(m2.idPrefix, m2.taskNumber) ?? "a card");
+  return chainSendFor(card3, group, members, (m2) => formatDisplayId(m2.idPrefix, m2.taskNumber) ?? "a card");
 }
 
 // ../lib/card-ops/queue-leave.ts
@@ -54383,8 +54152,8 @@ function clearQueueLeavingAutopilot(db2, keep = /* @__PURE__ */ new Set(), works
   return transaction(db2, () => {
     const cleared = clearQueue(db2, keep, workspace);
     const touched = /* @__PURE__ */ new Set();
-    for (const card of cleared) {
-      const chain = autopilotChainOf(db2, card.cardId);
+    for (const card3 of cleared) {
+      const chain = autopilotChainOf(db2, card3.cardId);
       if (chain) {
         for (const row of allRows(
           db2,
@@ -54393,8 +54162,8 @@ function clearQueueLeavingAutopilot(db2, keep = /* @__PURE__ */ new Set(), works
         )) {
           touched.add(row.id);
         }
-      } else if (onAutopilot(db2, card.cardId)) {
-        touched.add(card.cardId);
+      } else if (onAutopilot(db2, card3.cardId)) {
+        touched.add(card3.cardId);
       }
     }
     for (const cardId of keep) touched.delete(cardId);
@@ -54440,12 +54209,12 @@ function sessionRow(db2, sessionId) {
   );
 }
 function cardInProject(db2, cardId, projectId2) {
-  const card = getRow(
+  const card3 = getRow(
     db2,
     `SELECT id, project_id FROM cards WHERE id = ?`,
     cardId
   );
-  return card && card.project_id === projectId2 ? card.id : null;
+  return card3 && card3.project_id === projectId2 ? card3.id : null;
 }
 function recordCodexTurn(db2, input) {
   const existing = sessionRow(db2, input.sessionId);
@@ -54687,8 +54456,8 @@ function linkedFeatureLabels(db2, projectId2, phase) {
       const code = getRow(db2, `SELECT code FROM card_groups WHERE id = ?`, feature.groupId)?.code;
       labels[feature.id] = code ? `chain ${code}` : "a chain";
     } else if (feature.cardId) {
-      const card = getRow(db2, `SELECT task_number AS taskNumber FROM cards WHERE id = ?`, feature.cardId);
-      const displayId = card?.taskNumber != null ? formatDisplayId(idPrefix, card.taskNumber) : null;
+      const card3 = getRow(db2, `SELECT task_number AS taskNumber FROM cards WHERE id = ?`, feature.cardId);
+      const displayId = card3?.taskNumber != null ? formatDisplayId(idPrefix, card3.taskNumber) : null;
       if (displayId) labels[feature.id] = displayId;
     }
   }
@@ -54814,10 +54583,10 @@ function applyInTransaction(db2, args, madeCards) {
         kind: feature.groupId ? "chain" : "card",
         groupId: feature.groupId,
         groupCode: null,
-        cards: linkedCards(db2, feature).map((card) => ({
-          id: card.id,
-          displayId: card.taskNumber != null ? formatDisplayId(idPrefix, card.taskNumber) : null,
-          title: card.title
+        cards: linkedCards(db2, feature).map((card3) => ({
+          id: card3.id,
+          displayId: card3.taskNumber != null ? formatDisplayId(idPrefix, card3.taskNumber) : null,
+          title: card3.title
         })),
         waitsFor: []
       };
@@ -54827,7 +54596,7 @@ function applyInTransaction(db2, args, madeCards) {
     for (const feature of proposalBuildOrder(proposal.features)) {
       const group = feature.kind === "chain" ? openFeatureChain(db2, projectId2, feature, now) : null;
       const cards = [];
-      feature.cards.forEach((card, index) => {
+      feature.cards.forEach((card3, index) => {
         const id = globalThis.crypto.randomUUID();
         madeCards.push(id);
         const blockedBy = index === 0 ? feature.waitsFor.flatMap((waited) => {
@@ -54839,8 +54608,8 @@ function applyInTransaction(db2, args, madeCards) {
           db2,
           {
             id,
-            title: card.title,
-            description: cardDescription(card.scope || feature.scope, feature.name, phase.name),
+            title: card3.title,
+            description: cardDescription(card3.scope || feature.scope, feature.name, phase.name),
             status: "backlog",
             projectId: projectId2,
             groupId: group?.id ?? null,
@@ -54849,8 +54618,8 @@ function applyInTransaction(db2, args, madeCards) {
           now,
           author
         );
-        if (!created.ok) throw new RoadmapError(`Could not open "${card.title}": ${created.reason}`);
-        cards.push({ id, displayId: formatDisplayId(idPrefix, created.taskNumber), title: card.title });
+        if (!created.ok) throw new RoadmapError(`Could not open "${card3.title}": ${created.reason}`);
+        cards.push({ id, displayId: formatDisplayId(idPrefix, created.taskNumber), title: card3.title });
       });
       opened.set(lower(feature.name), {
         featureId: featureIdByName.get(lower(feature.name)),
@@ -54956,11 +54725,11 @@ A fifth marker, [ROADMAP: \u2026], is written only when the roadmap rule asks fo
 
 The four bracketed markers \u2014 [VERDICT: \u2026], [PRIORITY: \u2026], [COMPLEXITY: \u2026], [SCORE: X/10] \u2014 each hold exactly one value and stay in English whatever language the rest is written in. The card's verdict, score, priority and complexity are read from them.`;
 var EVALUATION_HEADINGS_RULE = "Markdown with exactly these sections (Related Cards is the only optional one). Keep every `##` heading exactly as written, in English, even when you write the content in another language: the app reads the verdict and the scores from them.";
-function buildPriorDecisionsSection(card) {
-  if (!card.projectId) return "";
+function buildPriorDecisionsSection(card3) {
+  if (!card3.projectId) return "";
   return `
 ## Earlier Decisions
-Card id: ${card.id} \xB7 projectId: ${card.projectId}
+Card id: ${card3.id} \xB7 projectId: ${card3.projectId}
 
 ${PRIOR_DECISIONS_EVALUATION_RULE}
 `;
@@ -55556,7 +55325,8 @@ function itemText(item, number3, full, clip) {
   }
   field("Expected", item.expected);
   field("Observed", item.observed);
-  field("In plain words", [item.plainItem, item.plainObserved].filter(Boolean).join(" ") || null);
+  field("In plain words", [item.plainSituation, item.plainItem, item.plainObserved].filter(Boolean).join(" ") || null);
+  field("Should have been", item.plainExpected ?? null);
   field("Impact (the run's own reading)", item.impact ?? null);
   field("Cause (the run's own reading; a later card's sha checked with git)", testReportCauseText(item.cause));
   field(PASSED_WITH_NOTES, item.caveat ?? null);
@@ -55587,18 +55357,19 @@ function videoLines(video3, videoPath) {
   return lines2;
 }
 function formatTestReport(input) {
-  const { displayId, runs, index, status, checklistHtml, screenshotsAttached, videoPath, summaryLine, codeChanges, merged: merged2, chainMerge } = input;
+  const { displayId, runs, index, status, checklistHtml, screenshotsAttached, videoPath, summaryLine, codeChanges, merged, chainMerge } = input;
   const run2 = runs[index];
   const total = runs.length;
   const out = [];
   out.push(`Test Report \xB7 ${displayId} \xB7 ${total} run${total === 1 ? "" : "s"}, newest first`);
   if (checklistHtml) {
     const state = cardTestReportState(runs, checklistHtml, 0, codeChanges, {
-      merged: merged2,
+      merged,
       intoChain: chainMerge === "into-chain",
-      inChain: chainMerge === "in-chain"
+      inChain: chainMerge === "in-chain",
+      ownWords: true
     });
-    const briefState = briefStateFor(runs, checklistHtml, { merged: !!merged2, chainMerge: chainMerge ?? null });
+    const briefState = briefStateFor(runs, checklistHtml, { merged: !!merged, chainMerge: chainMerge ?? null });
     out.push("", ...cardStateLines(state, runs[0]?.brief, briefState), "");
   }
   runs.forEach((r, i) => out.push(`${i === index ? "\u2192" : " "} ${runLine(r, i, total)}`));
@@ -55707,10 +55478,10 @@ function cardStateLines(state, brief, briefState = state) {
   section2(PASSED_TITLE, state.worked);
   return out;
 }
-function testReportCardSummary(runs, checklistHtml, merged2 = false, intoChain = false) {
+function testReportCardSummary(runs, checklistHtml, merged = false, intoChain = false) {
   if (!runs?.length) return null;
   const latest = runs[0];
-  const state = checklistHtml ? cardTestReportState(runs, checklistHtml, 0, null, { merged: merged2, intoChain }) : null;
+  const state = checklistHtml ? cardTestReportState(runs, checklistHtml, 0, null, { merged, intoChain }) : null;
   const failures = testReportFailureLine(latest.items);
   return {
     runs: runs.length,
@@ -55747,14 +55518,14 @@ function formatChainState(state) {
       out.push(`${index + 1}. ${step.title}${step.detail ? ` \xB7 ${step.detail}` : ""}${step.open ? "" : " (not yet)"}`);
     });
   }
-  const groups = chainWatchOutGroups(state);
+  const groups = chainWatchOutGroups(state, null);
   if (groups.length > 0) {
     out.push("", `${WATCH_OUT_TITLE} \xB7 ${groups.length} (does not hold the merge)`);
     for (const group of groups) {
-      const cards = group.cards.map((card) => `${card.displayId}${card.count > 1 ? ` \xB7 ${card.count}` : ""}`).join(", ");
+      const cards = group.cards.map((card3) => `${card3.displayId}${card3.count > 1 ? ` \xB7 ${card3.count}` : ""}`).join(", ");
       out.push(`- ${group.title}${group.detail ? ` ${group.detail}` : ""}${group.byCard ? "" : ` (${cards})`}`);
-      for (const card of group.byCard ?? []) {
-        for (const note of card.notes) out.push(`  - ${card.displayId}: ${note.sentence ? `${note.sentence} \u2014 ` : ""}${note.note}`);
+      for (const card3 of group.byCard ?? []) {
+        for (const note of card3.notes) out.push(`  - ${card3.displayId}: ${note.sentence ? `${note.sentence} \u2014 ` : ""}${note.note}`);
       }
     }
   }
@@ -55778,6 +55549,7 @@ __export(write_exports, {
   SHAREABLE_MAX_BYTES: () => SHAREABLE_MAX_BYTES,
   budgetMedia: () => budgetMedia,
   buildRunReport: () => buildRunReport,
+  cardProofPlaces: () => cardProofPlaces,
   cardSummaryDir: () => cardSummaryDir,
   cardSummarySourceKey: () => cardSummarySourceKey,
   cardSummaryState: () => cardSummaryState,
@@ -55790,7 +55562,6 @@ __export(write_exports, {
   summaryLocation: () => summaryLocation,
   summaryRunNumbers: () => summaryRunNumbers,
   summarySourceKey: () => summarySourceKey,
-  summarySpecOf: () => summarySpecOf,
   writeRunReport: () => writeRunReport
 });
 import { mkdirSync as mkdirSync8, readFileSync as readFileSync10, statSync as statSync10, writeFileSync as writeFileSync6 } from "fs";
@@ -55819,428 +55590,78 @@ function renderSourceKey(file2, bytes, clips) {
   return JSON.stringify([RUN_VIDEO_VERSION, file2, bytes, clips]);
 }
 
-// ../lib/run-video/summary.ts
-var SUMMARY_VERSION = 14;
-var SUMMARY_FILE = "summary.mp4";
-var SUMMARY_NOTE = "summary.json";
-var CARD_SUMMARY_FILE = "card-summary.mp4";
-var CARD_SUMMARY_NOTE = "card-summary.json";
-var CARD_SUMMARY_DAYS = 7;
-var SUMMARY_MAX_SECONDS = 180;
-var SUMMARY_CARD_SECONDS = 30;
-var EARLIER_PASSES_SECONDS = 20;
-var SUMMARY_COVER_SECONDS = 5;
-var SUMMARY_TITLE_SECONDS = 4;
-var SUMMARY_RESULT_SECONDS = 6;
-var MOMENT_LEAD = 8;
-var MOMENT_TAIL = 2;
-var MIN_PIECE = 2;
-var SUMMARY_SLOW_SECONDS = 2.5;
-var SUMMARY_HOLD_SECONDS = 3;
-var SUMMARY_HOLD_READING_SECONDS = 5;
-var MOMENT_EXTRA = SUMMARY_SLOW_SECONDS + SUMMARY_HOLD_READING_SECONDS;
-function summaryHoldSeconds(moment) {
-  return moment.observed ? SUMMARY_HOLD_READING_SECONDS : SUMMARY_HOLD_SECONDS;
+// ../lib/run-video/proof.ts
+var PROOF_NOTE = "proof.json";
+function isElementShot(file2) {
+  return /^element-/.test(file2);
 }
-var ITEM_TEXT_MAX = 320;
-var OBSERVED_TEXT_MAX = 180;
-var TECHNICAL = /\b[a-z]+_[a-z_]+\b|\blucide-|\b\w+=\S|\b(?:DB|DOM|SQL|API|HTTP|JSON|PID|SSIM|localhost)\b|\b(?:curl|ffprobe|sqlite3?|npm|npx|verify-server|querySelector|currentTime)\b|\/api\/|127\.0\.0\.1|:\d{4}\b|\w+\.(?:tsx?|json|sql|mjs)\b|=>|[{}]|\b\w+\(\)/i;
-var CAMEL_CASE = /\b[a-z]+[A-Z][a-zA-Z]+\b/;
-function isTechnical(text5) {
-  return TECHNICAL.test(text5) || CAMEL_CASE.test(text5);
+function proofArtifactOf(item) {
+  const marked = item.artifacts.find((artifact) => artifact.proof);
+  if (marked) return marked;
+  let latest = null;
+  for (const artifact of item.artifacts) {
+    if (!latest || (artifact.videoAt ?? -1) >= (latest.videoAt ?? -1)) latest = artifact;
+  }
+  return latest;
 }
-var SETUP_PREFIX = /^(?:[A-Z]+-\d+:\s*)?(?:(?:ayn\u0131\s+)?kopyada\s+|(?:in|on)\s+the\s+copy,?\s+)?/i;
-function momentStatusParts(moment, words = rc().video) {
-  if (moment.run === void 0) return [{ text: words.status[moment.status], status: moment.status }];
-  const head = { text: words.statusIn(moment.status, moment.run), status: moment.status };
-  if (moment.status === "failed" && moment.passedIn != null) return [head, moment.reworded ? { text: words.rewordedPassedIn(moment.passedIn), status: "reworded" } : { text: words.passedIn(moment.passedIn), status: "passed" }];
-  return [head];
-}
-function merged(segments2) {
+
+// ../lib/run-report/interventions.ts
+function interventionsOf(events, authorship, window2) {
   const out = [];
-  for (const [from, to] of [...segments2].sort((a, b2) => a[0] - b2[0])) {
-    const last = out[out.length - 1];
-    if (last && from <= last[1]) last[1] = Math.max(last[1], to);
-    else out.push([from, to]);
-  }
-  return out;
-}
-var lengthOf = (segments2) => segments2.reduce((sum, [from, to]) => sum + (to - from), 0);
-function playable(run2) {
-  return run2.video?.state === "embedded" || run2.video?.state === "left-out";
-}
-function windowOf(at, run2) {
-  const duration5 = run2.video?.durationSec ?? Infinity;
-  const from = Math.max(0, at - MOMENT_LEAD);
-  const to = Math.min(duration5, at + MOMENT_TAIL);
-  if (to <= from) return [];
-  const intervals = run2.video?.intervals ?? [];
-  const busy = intervals.map(([start, end]) => [Math.max(start, from), Math.min(end, to)]).filter(([start, end]) => end - start >= MIN_PIECE || start <= at && at <= end);
-  return busy.length > 0 ? busy : [[from, to]];
-}
-function momentSecond(item) {
-  return item.resultAt ?? item.videoAt;
-}
-function timedItems(run2) {
-  return run2.items.filter((item) => {
-    const at = momentSecond(item);
-    if (at === null) return false;
-    item.resultAt = at;
-    return true;
-  });
-}
-function endsOf(run2) {
-  const items = timedItems(run2);
-  if (items.length > 0) {
-    const sorted = [...items].sort((a, b2) => a.resultAt - b2.resultAt);
-    const earliest = sorted[0];
-    const latest = sorted[sorted.length - 1];
-    return {
-      first: { run: run2, item: earliest, segments: windowOf(earliest.resultAt, run2) },
-      last: { run: run2, item: latest, segments: windowOf(latest.resultAt, run2) }
-    };
-  }
-  const intervals = run2.video?.intervals ?? [];
-  if (intervals.length > 0) {
-    const [firstFrom, firstTo] = intervals[0];
-    const [lastFrom, lastTo] = intervals[intervals.length - 1];
-    const span = MOMENT_LEAD + MOMENT_TAIL;
-    return {
-      first: { run: run2, segments: [[firstFrom, Math.min(firstTo, firstFrom + span)]] },
-      last: { run: run2, segments: [[Math.max(lastFrom, lastTo - span), lastTo]] }
-    };
-  }
-  return { first: { run: run2, segments: [[0, Math.min(run2.video?.durationSec ?? MOMENT_LEAD, MOMENT_LEAD)]] }, last: { run: run2, segments: [] } };
-}
-function failedMoments(run2) {
-  return timedItems(run2).filter((item) => item.status === "failed").sort((a, b2) => b2.resultAt - a.resultAt).map((item) => ({ run: run2, item, segments: windowOf(item.resultAt, run2) }));
-}
-function nearestFirst(segments2, at) {
-  if (at === void 0) return segments2;
-  const distance = ([from, to]) => Math.max(0, from - at, at - to);
-  return [...segments2].sort((a, b2) => distance(a) - distance(b2));
-}
-function otherMoments(run2, taken) {
-  const items = new Set(taken.map((wanted) => wanted.item));
-  return timedItems(run2).filter((item) => !items.has(item)).sort((a, b2) => a.resultAt - b2.resultAt).map((item) => ({ run: run2, item, segments: windowOf(item.resultAt, run2) }));
-}
-function earlierPasses(older, all, rewordings) {
-  const passes = [];
-  for (const run2 of older) {
-    const later = all.filter((other) => other.runAt > run2.runAt).flatMap((other) => other.items.map((item) => item.item));
-    for (const { from, to } of [...rewordings].reverse()) {
-      if (closestTaskText(to, later) >= 0) later.push(from);
-    }
-    passes.push(...otherMoments(run2, []).filter(({ item }) => item.status === "passed" && closestTaskText(item.item, later) < 0));
-  }
-  return passes;
-}
-function sentencesOf(text5) {
-  const sentences = [];
-  let current2 = "";
-  let quoted2 = false;
-  let single = false;
-  let depth2 = 0;
-  const isLetter = (char) => !!char && /[\p{L}\p{N}]/u.test(char);
-  for (let index = 0; index < text5.length; index++) {
-    const char = text5[index];
-    current2 += char;
-    if (char === '"') quoted2 = !quoted2;
-    else if (char === "(") depth2 += 1;
-    else if (char === ")") depth2 = Math.max(0, depth2 - 1);
-    else if (char === "'") {
-      if (!single && !isLetter(text5[index - 1]) && isLetter(text5[index + 1])) single = true;
-      else if (single && !isLetter(text5[index + 1])) single = false;
-    }
-    const closes = char === "." || char === "!" || char === "?" || char === "\u2026";
-    const next = text5[index + 1];
-    const after = text5[index + 2];
-    if (closes && !quoted2 && !single && depth2 === 0 && next === " " && after !== void 0 && !/[a-z\u00e7\u011f\u0131\u00f6\u015f\u00fc]/.test(after)) {
-      sentences.push(current2.trim());
-      current2 = "";
-    }
-  }
-  if (current2.trim()) sentences.push(current2.trim());
-  return sentences;
-}
-function upperFirst(text5, locale) {
-  return text5.charAt(0).toLocaleUpperCase(locale) + text5.slice(1);
-}
-function fitSentence(sentence, max) {
-  if (sentence.length <= max) return sentence;
-  const head = sentence.slice(0, max - 1);
-  const pause = Math.max(head.lastIndexOf(", "), head.lastIndexOf("; "), head.lastIndexOf(": "));
-  const kept = pause > max * 0.4 ? head.slice(0, pause) : head.slice(0, head.lastIndexOf(" ")).trimEnd();
-  return /[.!?…]$/.test(kept) ? kept : `${kept}\u2026`;
-}
-function readableText(text5, max, redact, sentences = Infinity) {
-  let clean = text5.replace(/\s*\[(?:ui|manual)\]/gi, "").replace(/\*\*|`/g, "").replace(/\s*\([^()]{30,}\)/g, "").replace(/\s*\(([^()]*)\)/g, (aside, inner) => isTechnical(inner) ? "" : aside).replace(/\s+/g, " ").trim();
-  for (const [folder, stand] of redact) clean = clean.split(folder).join(stand);
-  const locale = /[\u00e7\u011f\u0131\u00f6\u015f\u00fc]/i.test(clean) ? "tr" : "en";
-  const kept = sentencesOf(clean).filter((sentence) => !isTechnical(sentence)).map((sentence) => upperFirst(sentence.replace(SETUP_PREFIX, ""), locale));
-  if (kept.length === 0) return null;
-  let out = fitSentence(kept[0], max);
-  for (const sentence of kept.slice(1, sentences)) {
-    if (out.length + 1 + sentence.length > max) break;
-    out += ` ${sentence}`;
-  }
-  return out;
-}
-var isStill = (want) => "still" in want;
-function passedAfter(failed, all, rewordings = []) {
-  const names = [failed.item.item];
-  for (const { from, to } of rewordings) {
-    if (closestTaskText(from, names) >= 0 && closestTaskText(to, names) < 0) names.push(to);
-  }
-  let passed = null;
-  for (const later of all) {
-    if (later.runAt <= failed.run.runAt) continue;
-    const texts = later.items.map((item) => item.item);
-    const name = names.findIndex((candidate) => closestTaskText(candidate, texts) >= 0);
-    if (name < 0) continue;
-    const match = later.items[closestTaskText(names[name], texts)];
-    if (match.status === "failed") passed = null;
-    else if (match.status === "passed" && !passed) passed = { run: later, item: match, reworded: name > 0 };
-  }
-  return passed;
-}
-function pickCardClips(card, budget, redact = [], videoRoom = Infinity, rewordings = []) {
-  const runs = card.runs.filter(playable).sort((a, b2) => b2.runAt.localeCompare(a.runAt));
-  if (runs.length === 0) return [];
-  const inOrder = [...card.runs].sort((a, b2) => a.runAt.localeCompare(b2.runAt));
-  const [newest, ...older] = runs;
-  const ends = endsOf(newest);
-  const fixes = /* @__PURE__ */ new Map();
-  const fixGroup = (failed) => {
-    const passed = passedAfter(failed, inOrder, rewordings);
-    fixes.set(failed, {
-      failed: { run: failed.run.number, passedIn: passed ? passed.run.number : null, ...passed?.reworded ? { reworded: true } : {} },
-      passed: passed ? { run: passed.run.number } : null,
-      passedItem: passed?.item ?? null
-    });
-    if (!passed) return [failed];
-    const { run: run2, item } = passed;
-    const at = momentSecond(item);
-    if (playable(run2) && at !== null) return [failed, { run: run2, item: Object.assign(item, { resultAt: at }), segments: windowOf(at, run2) }];
-    return [failed, { run: run2, item, still: true }];
-  };
-  const [opening, ...earlier] = earlierPasses(older, inOrder, rewordings);
-  const head = [ends.last, ...opening ? [opening] : [], ends.first, ...failedMoments(newest)];
-  const groups = [
-    ...head.map((wanted) => [wanted]),
-    ...older.flatMap(failedMoments).map((wanted) => fixGroup(wanted))
-  ];
-  groups.push(...otherMoments(newest, groups.flat().filter((want) => !isStill(want))).map((wanted) => [wanted]));
-  groups.push(...earlier.map((wanted) => [wanted]));
-  let picked = /* @__PURE__ */ new Map();
-  let shown = /* @__PURE__ */ new Map();
-  let stills = [];
-  const labels = /* @__PURE__ */ new Map();
-  let left = budget + (opening ? EARLIER_PASSES_SECONDS : 0);
-  let room = videoRoom;
-  const take = (want) => {
-    if (isStill(want)) {
-      if (stills.some((still) => still.item === want.item)) return "in";
-      if (room < SUMMARY_HOLD_READING_SECONDS) return "full";
-      room -= SUMMARY_HOLD_READING_SECONDS;
-      stills = [...stills, want];
-      return "in";
-    }
-    const { run: run2, segments: segments2, item } = want;
-    const isNew = !!item && !shown.get(run2)?.includes(item);
-    const extra = isNew ? MOMENT_EXTRA : 0;
-    if (Math.min(left, room - extra) < MIN_PIECE) return "full";
-    let added = false;
-    for (const segment of nearestFirst(segments2, item?.resultAt)) {
-      const allowed = Math.min(left, room - extra);
-      if (allowed < MIN_PIECE) break;
-      const had = picked.get(run2) ?? [];
-      const whole = merged([...had, segment]);
-      const gain = lengthOf(whole) - lengthOf(had);
-      if (gain <= 0) {
-        added = true;
-        continue;
+  const openStop = /* @__PURE__ */ new Map();
+  const continuedAt = /* @__PURE__ */ new Set();
+  for (const event of events) {
+    switch (event.kind) {
+      case "stopped":
+        if (event.detail.byPerson) out.push({ kind: "took-off", at: event.at });
+        openStop.set(event.cardId, event);
+        break;
+      case "continued": {
+        const stop = openStop.get(event.cardId);
+        openStop.delete(event.cardId);
+        if (!stop || continuedAt.has(event.at)) break;
+        continuedAt.add(event.at);
+        out.push({ kind: "continue", at: event.at, cause: stopCause(stop.detail.reason ?? "", Boolean(stop.detail.byPerson)) });
+        break;
       }
-      const fitted = gain > allowed ? [segment[1] - allowed, segment[1]] : segment;
-      const next = merged([...had, fitted]);
-      const used = lengthOf(next) - lengthOf(had);
-      left -= used;
-      room -= used;
-      picked = new Map(picked).set(run2, next);
-      added = true;
-    }
-    if (added && isNew && item) {
-      room -= extra;
-      shown = new Map(shown).set(run2, [...shown.get(run2) ?? [], item]);
-    }
-    return added ? "in" : "skipped";
-  };
-  for (const group of groups) {
-    if (group.length === 1) {
-      const [want] = group;
-      const result = take(want);
-      if (result === "full") break;
-      const fix = !isStill(want) ? fixes.get(want) : void 0;
-      if (result === "in" && fix && want.item) labels.set(want.item, fix.failed);
-      continue;
-    }
-    const before = { picked, shown, stills, left, room };
-    if (group.every((want) => take(want) === "in")) {
-      const fix = fixes.get(group[0]);
-      labels.set(group[0].item, fix.failed);
-      if (fix.passed && fix.passedItem) labels.set(fix.passedItem, fix.passed);
-    } else {
-      ({ picked, shown, stills, left, room } = before);
+      case "in_chain":
+        if (event.detail.by === "you") out.push({ kind: "hand-merge", at: event.at });
+        openStop.delete(event.cardId);
+        break;
+      case "sent":
+      case "run":
+      case "ready":
+      case "merged":
+        openStop.delete(event.cardId);
+        break;
     }
   }
-  const momentOf = (item, at) => ({
-    at,
-    // The run's plain sentence first (IDE-759). An agent can ignore the
-    // rule, so it gets the same check, and a technical one falls back.
-    // A step with nothing readable left still says it was a checklist item.
-    item: (item.plainItem ? readableText(item.plainItem, ITEM_TEXT_MAX, redact, 1) : null) ?? readableText(item.item, ITEM_TEXT_MAX, redact, 1) ?? rc().video.checklistItem,
-    status: item.status,
-    observed: (item.plainObserved ? readableText(item.plainObserved, OBSERVED_TEXT_MAX, redact) : null) ?? (item.observed ? readableText(item.observed, OBSERVED_TEXT_MAX, redact) : null),
-    ...labelFields(labels.get(item))
-  });
-  const pieces = [
-    ...[...picked.entries()].flatMap(
-      ([run2, segments2]) => segments2.map(([from, to]) => {
-        const start = Math.round(from * 10) / 10;
-        const end = Math.round(to * 10) / 10;
-        const clip = {
-          cardId: card.id,
-          runId: run2.id,
-          file: run2.video?.recordingFile ?? "",
-          from: start,
-          to: end,
-          moments: (shown.get(run2) ?? []).filter((item) => {
-            const at = momentSecond(item);
-            return at !== null && at >= start && at <= end;
-          }).sort((a, b2) => momentSecond(a) - momentSecond(b2)).map((item) => momentOf(item, momentSecond(item))),
-          ...run2.video?.clicks ? { clicks: run2.video.clicks.filter((click) => click.at >= start && click.at <= end) } : {}
-        };
-        return { run: run2, clip };
-      })
-    ),
-    ...stills.map(({ run: run2, item }) => ({
-      run: run2,
-      clip: { cardId: card.id, runId: run2.id, file: "", from: 0, to: 0, moments: [momentOf(item, 0)], still: true }
-    }))
-  ];
-  return pieces.sort((a, b2) => a.run.runAt.localeCompare(b2.run.runAt)).map(({ clip }) => clip);
-}
-function labelFields(label2) {
-  if (!label2 || typeof label2.run !== "number") return {};
-  if (label2.passedIn === void 0) return { run: label2.run };
-  return { run: label2.run, passedIn: label2.passedIn, ...label2.reworded ? { reworded: true } : {} };
-}
-function rewordingsOf(displayId, decisions) {
-  return (decisions ?? []).filter((decision) => decision.kind === "revision" && decision.displayId === displayId && decision.originalText && decision.newText).sort((a, b2) => a.at.localeCompare(b2.at)).map((decision) => ({ from: decision.originalText, to: decision.newText }));
-}
-function toneOf(card, banner) {
-  if (card.status === "completed") return "done";
-  const newest = [...card.runs].sort((a, b2) => b2.runAt.localeCompare(a.runAt))[0];
-  if (newest && newest.counts.failed > 0) return "failed";
-  return banner?.kind ?? "neutral";
-}
-function bannerOf(story) {
-  const banner = story?.banner;
-  if (!banner || banner.kind === "queued") return null;
-  return { kind: banner.kind, detail: banner.detail, failed: banner.kind === "you" ? banner.failed : null };
-}
-function coverBanner(cards, banners) {
-  if (cards.length === 1) return banners[0];
-  const yours = banners.filter((banner) => banner?.kind === "you").length;
-  if (yours > 0) return { kind: "you", detail: rc().video.cardsWaitForYou(yours), failed: null };
-  const running = banners.filter((banner) => banner?.kind === "ai").length;
-  if (running > 0) return { kind: "ai", detail: rc().video.cardsOnVezir(running), failed: null };
-  return null;
-}
-function buildSummarySpec(data, stories = /* @__PURE__ */ new Map()) {
-  const lang = data.lang && data.lang !== "en" ? data.lang : null;
-  const spec = withReportLang(lang, () => buildSummarySpecIn(data, stories));
-  return lang ? { ...spec, lang } : spec;
-}
-function buildSummarySpecIn(data, stories) {
-  const shown = data.cards.filter((card) => !card.isParent || card.runs.some(playable));
-  const withVideo = shown.filter((card) => card.runs.some(playable));
-  const titled = shown.length > 1;
-  const titleTime = titled ? shown.length * SUMMARY_TITLE_SECONDS : 0;
-  const room = SUMMARY_MAX_SECONDS - SUMMARY_COVER_SECONDS - SUMMARY_RESULT_SECONDS - titleTime;
-  const cardRoom = withVideo.length > 0 ? (room - 2) / withVideo.length : 0;
-  const date4 = data.lastAt ?? data.firstAt;
-  const day = date4 ? new Intl.DateTimeFormat(rc().locale, { timeZone: data.timeZone, day: "numeric", month: "short", year: "numeric" }).format(new Date(date4)) : null;
-  const ticked = data.cards.reduce((sum, card) => sum + card.ticked, 0);
-  const total = data.cards.reduce((sum, card) => sum + card.total, 0);
-  const storyOf2 = (card) => stories.get(card.id) ?? void 0;
-  const banners = data.cards.map((card) => bannerOf(storyOf2(card)));
-  return {
-    code: data.chain?.code ?? data.cards[0]?.displayId ?? data.code,
-    ralph: !!data.ralph,
-    title: data.chain?.name ?? data.cards[0]?.title ?? data.title,
-    banner: coverBanner(data.cards, banners),
-    meta: [data.projectName, day].filter(Boolean).join(" \xB7 "),
-    // Runs and stops count Decides mode's events: a zero there says nothing about the card.
-    outcome: [
-      rc().video.checked(ticked, total),
-      ...data.totals.runs > 0 ? [rc().video.runs(data.totals.runs)] : [],
-      ...data.totals.stops > 0 ? [rc().video.stops(data.totals.stops)] : []
-    ].join(" \xB7 "),
-    titled,
-    cards: shown.map((card) => ({
-      displayId: card.displayId,
-      title: card.title,
-      clips: pickCardClips(card, SUMMARY_CARD_SECONDS, data.redact, cardRoom, rewordingsOf(card.displayId, data.decisions)),
-      steps: (storyOf2(card)?.steps ?? []).map(({ label: label2, who, state }) => ({ label: label2, who, state })),
-      banner: bannerOf(storyOf2(card))
-    })),
-    rows: data.cards.map((card, index) => ({
-      displayId: card.displayId,
-      title: card.title,
-      where: card.where,
-      tests: `${card.ticked}/${card.total}`,
-      tone: toneOf(card, banners[index]),
-      ...card.isParent ? { parent: true } : {}
-    }))
-  };
-}
-function summaryHasClips(spec) {
-  return spec.cards.some((card) => card.clips.length > 0);
-}
-function summaryWalk(spec) {
-  const chapters = [];
-  const words = reportCopy(spec.lang).video;
-  let titles = 0;
-  let clips = 0;
-  for (const card of spec.cards) {
-    if (spec.titled) titles += SUMMARY_TITLE_SECONDS;
-    for (const clip of card.clips) {
-      let extra = 0;
-      let reached = clip.from;
-      for (const moment of clip.moments) {
-        extra += Math.max(0, moment.at - Math.max(reached, moment.at - SUMMARY_SLOW_SECONDS));
-        chapters.push({
-          at: SUMMARY_COVER_SECONDS + titles + clips + Math.max(0, moment.at - clip.from) + extra,
-          displayId: card.displayId,
-          item: moment.item,
-          status: moment.status,
-          parts: momentStatusParts(moment, words),
-          still: clip.still === true
-        });
-        extra += summaryHoldSeconds(moment);
-        reached = moment.at;
+  if (window2.from && window2.to) {
+    const inside = (at) => at >= window2.from && at <= window2.to;
+    for (const row of authorship) {
+      if (row.actor !== "you" || !inside(row.at)) continue;
+      if (row.action === "tick" || row.action === "untick") out.push({ kind: "hand-tick", at: row.at });
+      else if (row.action === "edit" && (row.field === "solutionSummary" || row.field === "testScenarios")) {
+        out.push({ kind: "hand-edit", at: row.at });
       }
-      clips += clip.to - clip.from + extra;
     }
   }
-  return { duration: SUMMARY_COVER_SECONDS + titles + clips + SUMMARY_RESULT_SECONDS, chapters };
+  return out.sort((a, b2) => a.at.localeCompare(b2.at));
 }
-function summaryDuration(spec) {
-  return summaryWalk(spec).duration;
-}
-function summaryChapters(spec) {
-  return summaryWalk(spec).chapters;
+function summarizeInterventions(list2) {
+  const counts = /* @__PURE__ */ new Map();
+  for (const entry of list2) {
+    const key2 = entry.kind === "continue" ? `continue\0${entry.cause ?? "ralph"}` : entry.kind;
+    counts.set(key2, (counts.get(key2) ?? 0) + 1);
+  }
+  const reasons = [...counts.entries()].map(([key2, count]) => {
+    if (key2.startsWith("continue\0")) {
+      const cause = key2.slice(9);
+      return { text: rc().exec.continueAfter(count, cause), count };
+    }
+    return { text: rc().exec.handCount(count, key2), count };
+  }).sort((a, b2) => b2.count - a.count);
+  return { count: list2.length, reasons };
 }
 
 // ../lib/run-report/footprint.ts
@@ -56334,263 +55755,11 @@ function renamedTo(path25) {
   return plain ? plain[2] : path25;
 }
 
-// ../lib/run-report/interventions.ts
-function interventionsOf(events, authorship, window2) {
-  const out = [];
-  const openStop = /* @__PURE__ */ new Map();
-  const continuedAt = /* @__PURE__ */ new Set();
-  for (const event of events) {
-    switch (event.kind) {
-      case "stopped":
-        if (event.detail.byPerson) out.push({ kind: "took-off", at: event.at });
-        openStop.set(event.cardId, event);
-        break;
-      case "continued": {
-        const stop = openStop.get(event.cardId);
-        openStop.delete(event.cardId);
-        if (!stop || continuedAt.has(event.at)) break;
-        continuedAt.add(event.at);
-        out.push({ kind: "continue", at: event.at, cause: stopCause(stop.detail.reason ?? "", Boolean(stop.detail.byPerson)) });
-        break;
-      }
-      case "in_chain":
-        if (event.detail.by === "you") out.push({ kind: "hand-merge", at: event.at });
-        openStop.delete(event.cardId);
-        break;
-      case "sent":
-      case "run":
-      case "ready":
-      case "merged":
-        openStop.delete(event.cardId);
-        break;
-    }
-  }
-  if (window2.from && window2.to) {
-    const inside = (at) => at >= window2.from && at <= window2.to;
-    for (const row of authorship) {
-      if (row.actor !== "you" || !inside(row.at)) continue;
-      if (row.action === "tick" || row.action === "untick") out.push({ kind: "hand-tick", at: row.at });
-      else if (row.action === "edit" && (row.field === "solutionSummary" || row.field === "testScenarios")) {
-        out.push({ kind: "hand-edit", at: row.at });
-      }
-    }
-  }
-  return out.sort((a, b2) => a.at.localeCompare(b2.at));
-}
-function summarizeInterventions(list2) {
-  const counts = /* @__PURE__ */ new Map();
-  for (const entry of list2) {
-    const key2 = entry.kind === "continue" ? `continue\0${entry.cause ?? "ralph"}` : entry.kind;
-    counts.set(key2, (counts.get(key2) ?? 0) + 1);
-  }
-  const reasons = [...counts.entries()].map(([key2, count]) => {
-    if (key2.startsWith("continue\0")) {
-      const cause = key2.slice(9);
-      return { text: rc().exec.continueAfter(count, cause), count };
-    }
-    return { text: rc().exec.handCount(count, key2), count };
-  }).sort((a, b2) => b2.count - a.count);
-  return { count: list2.length, reasons };
-}
-
-// ../lib/run-report/claims.ts
-function claimItemId(displayId, index) {
-  return `${displayId}#${index}`;
-}
-function hasEvidence(evidence) {
-  return evidence.shots.length > 0 || evidence.video !== null || evidence.command !== null || evidence.output !== null;
-}
-function videoRefOf(run2, item) {
-  const video3 = run2.video;
-  if (!video3 || video3.state !== "embedded" && video3.state !== "left-out") return null;
-  return { cardId: video3.cardId, runId: video3.runId, file: video3.file, at: item.videoAt, state: video3.state };
-}
-function newestByIndex(card) {
-  const texts = card.checklist.map((entry) => entry.text);
-  const out = /* @__PURE__ */ new Map();
-  for (const run2 of card.runs) {
-    for (const item of run2.items) {
-      const index = closestTaskText(item.item, texts);
-      if (index >= 0 && !out.has(index)) out.set(index, { run: run2, item });
-    }
-  }
-  return out;
-}
-function seenOf(entry) {
-  if (entry.lastStatus === "passed" || entry.lastStatus === "failed") return entry.lastEvidence === "visual" ? "screen" : "terminal";
-  if (entry.checked && entry.tickedBy !== "ideafy") return "you";
-  return "not-run";
-}
-function claimItemsOf(data) {
-  return data.cards.flatMap((card) => {
-    const newest = newestByIndex(card);
-    return card.checklist.map((entry, position) => {
-      const id = claimItemId(card.displayId, position + 1);
-      const hit = newest.get(position);
-      const evidence = hit ? {
-        itemId: id,
-        cardId: card.id,
-        displayId: card.displayId,
-        runId: hit.run.id,
-        runNumber: hit.run.number,
-        shots: hit.item.shots.filter((shot) => shot.present),
-        video: videoRefOf(hit.run, hit.item),
-        command: hit.item.command,
-        output: hit.item.output
-      } : null;
-      return {
-        id,
-        cardId: card.id,
-        displayId: card.displayId,
-        index: position + 1,
-        text: entry.text,
-        heading: entry.heading,
-        core: entry.core,
-        checked: entry.checked,
-        status: entry.lastStatus,
-        seen: seenOf(entry),
-        evidence: evidence && hasEvidence(evidence) ? evidence : null
-      };
-    });
-  });
-}
-function itemProven(item) {
-  return item.status === "passed" || item.checked && item.status !== "failed";
-}
-function claimStatusOf(items) {
-  if (items.some((item) => item.status === "failed")) return "failed";
-  return items.length > 0 && items.every(itemProven) ? "proven" : "open";
-}
-function idsOf(list2) {
-  if (!Array.isArray(list2)) return [];
-  return [...new Set(list2.filter((id) => typeof id === "string").map((id) => id.trim()).filter(Boolean))];
-}
-function claimsOf(items, proposals) {
-  const byId = new Map(items.map((item) => [item.id, item]));
-  const claims = [];
-  const covered = /* @__PURE__ */ new Set();
-  let dropped = 0;
-  let unknownIds = 0;
-  for (const proposal of proposals ?? []) {
-    const title = typeof proposal?.title === "string" ? proposal.title.replace(/\s+/g, " ").trim() : "";
-    const ids = idsOf(proposal?.itemIds);
-    const own = ids.flatMap((id) => byId.get(id) ?? []);
-    unknownIds += ids.length - own.length;
-    if (!title || own.length === 0) {
-      dropped++;
-      continue;
-    }
-    for (const item of own) covered.add(item.id);
-    claims.push({
-      title,
-      status: claimStatusOf(own),
-      items: own,
-      evidence: own.flatMap((item) => item.evidence ?? []),
-      cards: [...new Set(own.map((item) => item.displayId))]
-    });
-  }
-  return { claims, unclaimed: items.filter((item) => !covered.has(item.id)), dropped, unknownIds };
-}
-function reportNotesOf(data) {
-  const notes = [];
-  const add = (note) => {
-    if (note.text.trim()) notes.push({ ...note, text: note.text.trim(), id: `N${notes.length + 1}` });
-  };
-  for (const card of data.cards) {
-    const texts = card.checklist.map((entry) => entry.text);
-    for (const run2 of card.runs) {
-      const base = { cardId: card.id, displayId: card.displayId, runId: run2.id, runNumber: run2.number };
-      for (const item of run2.items) {
-        const index = closestTaskText(item.item, texts);
-        const itemId = index >= 0 ? claimItemId(card.displayId, index + 1) : null;
-        const videoAt = videoRefOf(run2, item)?.at ?? null;
-        if (item.caveat) add({ ...base, kind: "caveat", text: item.caveat, itemId, videoAt });
-        if (item.note) add({ ...base, kind: "parser", text: item.note, itemId, videoAt });
-      }
-      for (const warning of run2.warnings) add({ ...base, kind: "warning", text: warning, itemId: null, videoAt: null });
-    }
-  }
-  return notes;
-}
-function noteKey(text5) {
-  return text5.trim().replace(/[.!]+$/, "").toLowerCase();
-}
-function findingOf(text5, notes, proposed) {
-  return {
-    text: text5,
-    notes,
-    cards: new Set(notes.map((note) => note.cardId)).size,
-    runs: new Set(notes.map((note) => `${note.cardId}\0${note.runId}`)).size,
-    displayIds: [...new Set(notes.map((note) => note.displayId))],
-    proposed
-  };
-}
-function findingsOf(notes, proposals) {
-  const byId = new Map(notes.map((note) => [note.id, note]));
-  const taken = /* @__PURE__ */ new Set();
-  const findings = [];
-  let dropped = 0;
-  let unknownIds = 0;
-  for (const proposal of proposals ?? []) {
-    const text5 = typeof proposal?.text === "string" ? proposal.text.replace(/\s+/g, " ").trim() : "";
-    const ids = idsOf(proposal?.noteIds);
-    const known = ids.flatMap((id) => byId.get(id) ?? []);
-    unknownIds += ids.length - known.length;
-    const own = text5 ? known.filter((note) => !taken.has(note.id)) : [];
-    if (own.length === 0) {
-      dropped++;
-      continue;
-    }
-    for (const note of own) taken.add(note.id);
-    findings.push(findingOf(text5, own, true));
-  }
-  const rest = /* @__PURE__ */ new Map();
-  for (const note of notes) {
-    if (taken.has(note.id)) continue;
-    const key2 = noteKey(note.text);
-    rest.set(key2, [...rest.get(key2) ?? [], note]);
-  }
-  for (const group of rest.values()) findings.push(findingOf(group[0].text, group, false));
-  return { findings, dropped, unknownIds };
-}
-function autopilotActsOf(data) {
-  const decisions = data.decisions ?? [];
-  const fixes = data.cards.flatMap((card) => (card.selfFixes ?? []).map((fix) => ({ kind: fix.kind, displayId: card.displayId })));
-  const commits = fixes.filter((fix) => fix.kind === "commit");
-  const revisions = decisions.filter((decision) => decision.kind === "revision");
-  return {
-    fixCommits: commits.length,
-    fixCommitsByCard: [...new Set(commits.map((fix) => fix.displayId))].map((displayId) => ({
-      displayId,
-      count: commits.filter((fix) => fix.displayId === displayId).length
-    })),
-    conflictsSolved: fixes.filter((fix) => fix.kind === "chain-conflict").length,
-    reworded: revisions.length,
-    rewordedCore: revisions.filter((decision) => decision.source === RALPH_CORE_REVISION_SOURCE).length,
-    accepted: decisions.filter((decision) => decision.kind === "acceptance").length,
-    unreadable: data.cards.filter((card) => card.selfFixes === null).map((card) => card.displayId),
-    cards: data.cards.length
-  };
-}
-function verdictOf(claims, findings) {
-  const count = (status) => claims.claims.filter((claim) => claim.status === status).length;
-  const proven = count("proven");
-  const failed = count("failed");
-  const open = count("open");
-  const unclaimedFailed = claims.unclaimed.filter((item) => item.status === "failed").length;
-  const total = claims.claims.length;
-  const kind = total === 0 ? "none" : failed > 0 || unclaimedFailed > 0 ? "failed" : proven === total ? "held" : "partly";
-  return { kind, claims: total, proven, failed, open, findings: findings.findings.length, unclaimed: claims.unclaimed.length, unclaimedFailed };
-}
-
 // ../lib/run-report/executive-summary.ts
 var SUMMARY_FILE_NAME = "exec-summary.json";
-var SUMMARY_PARAGRAPH_MIN = 20;
-var SUMMARY_PARAGRAPH_MAX = 1200;
 function joinSegments(segments2) {
   return segments2.map((segment) => segment.text).join("");
 }
-var SUMMARY_RULES_VERSION = "exec-5";
 function formatMs(ms) {
   const words = rc().duration;
   const seconds = Math.round(ms / 1e3);
@@ -56602,50 +55771,10 @@ function formatMs(ms) {
 function segments(parts) {
   return parts.map(([text5, tone]) => ({ text: text5, tone }));
 }
-function sureLine(decisions, tally3) {
-  return joinSegments(sureSegments(decisions, tally3));
-}
-function sureSegments(decisions, tally3) {
-  return [...tallySureSegments(tally3), ...decisionSegments(decisions)];
-}
-function tallySureSegments(tally3) {
-  const words = rc().exec;
-  const where = rc().tally;
-  const out = [];
-  const add = (text5, tone = null) => out.push({ text: text5, tone });
-  if (tally3.total === 0) add(words.noChecklist);
-  else {
-    add(words.passedOf(tally3.passed, tally3.total), tally3.passed > 0 ? "ai" : null);
-    const kinds = [
-      [tally3.onScreen, where.onScreen],
-      [tally3.inTerminal, where.inTerminal],
-      [tally3.byYou, where.tickedByYou]
-    ];
-    const present5 = kinds.filter(([n]) => n > 0);
-    if (present5.length === 1) add(words.tallyAll(present5[0][1]));
-    else if (present5.length > 1) add(words.tallyList(present5.map(([n, place]) => where.countWhere(n, place))));
-  }
-  const rest = [];
-  if (tally3.failed > 0) rest.push({ text: words.failed(tally3.failed), tone: "bad" });
-  if (tally3.yours > 0) rest.push({ text: words.yours(tally3.yours), tone: "you" });
-  if (tally3.afterMerge > 0) rest.push({ text: words.afterMerge(tally3.afterMerge), tone: null });
-  rest.forEach((segment, index) => {
-    add(index === 0 ? words.restFirst : words.restNext);
-    out.push(segment);
-  });
-  add(words.end);
-  return out;
-}
-function decisionSegments(decisions) {
-  const accepted = decisions.filter((decision) => decision.kind === "acceptance").length;
-  const reworded = decisions.filter((decision) => decision.kind === "revision").length;
-  const text5 = rc().exec.vezirTook(accepted, reworded);
-  return text5 ? [{ text: text5, tone: null }] : [];
-}
 function touchedSegments(cards) {
-  const read = cards.filter((card) => card.footprint);
+  const read = cards.filter((card3) => card3.footprint);
   if (read.length === 0) return [];
-  const prints = read.map((card) => card.footprint);
+  const prints = read.map((card3) => card3.footprint);
   const commits = prints.reduce((sum, print) => sum + print.commits, 0);
   const words = rc().exec;
   if (commits === 0) return [{ text: words.noCommitNames, tone: null }];
@@ -56661,298 +55790,664 @@ function touchedSegments(cards) {
   if (unread > 0) out.push({ text: words.notReadableFor(unread), tone: null });
   return out;
 }
-function selfFixLine(cards, decisions = []) {
-  return joinSegments(selfFixSegments(cards, decisions));
-}
-function selfFixSegments(cards, decisions = []) {
-  const acts = autopilotActsOf({ cards, decisions });
-  const perCard = acts.fixCommitsByCard.map((entry) => `${entry.displayId}: ${entry.count}`);
-  const words = rc().exec;
-  const out = [];
-  const add = (text5, tone = null) => out.push({ text: text5, tone });
-  if (acts.fixCommits > 0) out.push(...segments(words.fixed(acts.fixCommits, acts.cards > 1 ? perCard.join(", ") : null)));
-  if (acts.conflictsSolved > 0) out.push(...segments(words.solved(acts.conflictsSolved, acts.fixCommits > 0)));
-  if (acts.reworded > 0) {
-    const lead = out.length > 0 ? "after" : acts.unreadable.length > 0 ? "only" : "alone";
-    out.push(...segments(words.reworded(acts.reworded, acts.rewordedCore, lead)));
-  }
-  if (out.length > 0) add(words.end);
-  else if (acts.unreadable.length !== acts.cards) add(words.nothingToFix);
-  if (acts.unreadable.length > 0) {
-    add(words.fixesUnreadable(out.length > 0, acts.unreadable.length === acts.cards ? null : acts.unreadable.join(", ")));
-  }
-  return out;
-}
-function costLine(data) {
-  const words = rc().exec;
-  if (data.totals.recorded === "none") return words.costNotRecorded;
-  const unreported = data.totals.unreported ?? 0;
-  const cost = data.totals.cost === null ? words.costNotReported : data.totals.recorded === "partial" && unreported > 0 ? words.costPartial(`$${data.totals.cost.toFixed(2)}`, unreported) : `$${data.totals.cost.toFixed(2)}`;
-  const span = data.firstAt && data.lastAt ? words.span(formatMs(Date.parse(data.lastAt) - Date.parse(data.firstAt))) : "";
-  return words.costLine(data.totals.runs, formatMs(data.totals.ms), cost, span);
-}
 function interventionLine(list2) {
   const summary = summarizeInterventions(list2);
   const words = rc().exec;
   if (summary.count === 0) return words.noIntervention;
   return words.intervened(summary.count, summary.reasons.map((reason) => reason.text).join(", "));
 }
-function interventionsNote() {
-  return rc().exec.interventionsNote;
-}
 function stateOf2(data, cardId) {
   if (data.state.kind === "card") return data.state.card;
   return data.state.chain.cards.find((entry) => entry.id === cardId)?.state ?? null;
 }
-function summaryInput(data) {
-  const lines2 = [];
-  const anyVisual = data.cards.some((card) => card.checklist.some((item) => item.lastEvidence === "visual"));
-  lines2.push(
-    anyVisual ? "Evidence: visual \u2014 at least one run recorded the screen." : "Evidence: text only \u2014 no run recorded the screen. Nothing on screen was seen; whether it works on screen is unknown."
-  );
-  const clean = (text5) => withoutNumbers(text5);
-  for (const card of data.cards) {
-    lines2.push("", `Card: ${clean(card.title)}${card.isParent ? " (joins the others; its test is end to end)" : ""}`);
-    if (card.about) lines2.push(`About: ${clean(card.about)}`);
-    const ticked = card.checklist.filter((item) => item.checked);
-    if (ticked.length > 0) {
-      lines2.push("Ticked on the card:");
-      for (const item of ticked) lines2.push(`- ${clean(stripItemTokens(item.text))}`);
-    }
-    const state = stateOf2(data, card.id);
-    if (!state) {
-      lines2.push("No test result yet.");
-      continue;
-    }
-    const section2 = (title, rows) => {
-      if (rows.length === 0) return;
-      lines2.push(`${title}:`);
-      for (const row of rows) lines2.push(`- ${row}`);
-    };
-    const stale = [...state.worked, ...state.passedBut].filter((item) => item.codeCaveat);
-    section2("Passed", state.worked.filter((item) => !item.codeCaveat).map((item) => clean(item.sentence)));
-    section2("Failed", state.problems.map((item) => `${clean(item.sentence)}${item.observed ? ` \u2014 seen: ${clean(item.observed)}` : ""}`));
-    section2("Left to the person (manual)", state.needsYou.map((item) => clean(item.sentence)));
-    section2(
-      "Passed with a caveat",
-      state.passedBut.filter((item) => !item.codeCaveat).map((item) => `${clean(item.sentence)}${item.caveat ? ` \u2014 caveat: ${clean(item.caveat)}` : ""}`)
-    );
-    section2("Passed before the code changed again", stale.map((item) => clean(item.sentence)));
-  }
-  const accepted = data.decisions.filter((decision) => decision.kind === "acceptance");
-  if (accepted.length > 0) {
-    lines2.push("", "Questions Autopilot answered on its own (the person never chose):");
-    for (const decision of accepted) {
-      lines2.push(`- ${clean(decision.question)}${decision.recommended ? ` \u2014 took: ${clean(decision.recommended)}` : ""}`);
-    }
-  }
-  return lines2.join("\n");
+var OPENING_RULES_VERSION = "opening-1";
+var clean = (text5) => withoutNumbers(text5).replace(/\s+/g, " ").trim();
+function openingCard(card3, state) {
+  const row = (item) => {
+    const own = item.result?.own ?? item.result;
+    const seen = own ? own.plainObserved ?? own.observed : null;
+    return [
+      `- ${own?.plainSituation ? `${clean(own.plainSituation)} ` : ""}${clean(own?.plainItem ?? stripItemTokens(own?.item ?? item.sentence))}`,
+      seen ? ` \u2014 seen: ${clean(seen)}` : ""
+    ].join("");
+  };
+  const lines2 = [`Card: ${clean(card3.title)}`];
+  if (card3.about) lines2.push(`Need: ${clean(card3.about)}`);
+  if (!state) return lines2;
+  const order = new Map(card3.checklist.map((item, index) => [item.text, index]));
+  const place = (item) => order.get(item.checklistText) ?? order.size;
+  const section2 = (title, items) => {
+    if (items.length > 0) lines2.push(`${title}:`, ...[...items].sort((a, b2) => place(a) - place(b2)).map(row));
+  };
+  section2("Checked and works", [...state.worked, ...state.passedBut]);
+  section2("Checked and does not work", state.problems);
+  section2("Not settled, left to the person", [...state.needsYou, ...state.afterMerge]);
+  return lines2;
 }
-function summaryBasis(input) {
-  return djb2(`${SUMMARY_RULES_VERSION}${input}`);
+function openingInput(data) {
+  if (data.state.kind === "card") return data.cards[0] ? openingCard(data.cards[0], data.state.card).join("\n") : "";
+  const cards = data.cards.map((card3) => openingCard(card3, stateOf2(data, card3.id)).join("\n"));
+  return [`Whole change: ${clean(data.chain?.name ?? "")}, built as the cards below, one on top of the other.`, ...cards].join("\n\n");
 }
-function normalizeParagraph(text5) {
-  const out = text5.replace(/\s+/g, " ").trim();
+function openingBasis(input) {
+  return djb2(`${OPENING_RULES_VERSION}${input}`);
+}
+var LINE_MIN = 20;
+var GRADING = /(?<![\p{L}])(successful(?:ly)?|solid|robust|well done|flawless(?:ly)?|perfect(?:ly)?|başarılı|başarıyla|sağlam|kusursuz|mükemmel)(?![\p{L}])/iu;
+function normalize3(text5) {
+  const out = text5.replace(/\s+/g, " ").replace(/â/g, "a").replace(/Â/g, "A").trim();
   const quotes = /^["'“”«»„](.*)["'“”«»]$/s.exec(out);
   return quotes ? quotes[1].trim() : out;
 }
-function paragraphProblem(text5) {
+function wordingProblem(text5) {
   if (!text5 || !text5.trim()) return "it is empty";
-  const out = normalizeParagraph(text5);
+  const out = normalize3(text5);
   if (/\d/.test(out)) return "it has a digit";
   if (/\[card\]/i.test(out)) return "it writes [card]";
   if (/[*`#>|]|\]\(|^\s*[-•]\s|(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}])/u.test(out)) return "it has markdown";
-  if (out.length < SUMMARY_PARAGRAPH_MIN) return "it is too short";
-  if (out.length > SUMMARY_PARAGRAPH_MAX) return "it is too long";
+  if (GRADING.test(out)) return "it grades the work";
   return null;
 }
-function cleanParagraph(text5) {
-  return paragraphProblem(text5) ? null : normalizeParagraph(text5);
+var OPENING_MAX = { result: 160, before: 260, now: 420 };
+function openingProblem(key2, text5) {
+  const problem = wordingProblem(text5);
+  if (problem) return problem;
+  const out = normalize3(text5);
+  if (out.length < LINE_MIN) return "it is too short";
+  if (out.length > OPENING_MAX[key2]) return `it is longer than ${OPENING_MAX[key2]} characters`;
+  if (key2 === "result" && /[.!?…]\s+\S/.test(out)) return "it is more than one sentence";
+  return null;
 }
-function currentSummary(stored, basis) {
-  if (!stored || stored.basis !== basis) return null;
-  const delivered = cleanParagraph(stored.delivered);
-  const watch = cleanParagraph(stored.watch);
-  return delivered || watch ? { delivered, watch } : null;
+function currentOpening(stored, basis) {
+  const kept = stored?.opening;
+  if (!kept || kept.basis !== basis) return null;
+  const line = (key2) => typeof kept[key2] === "string" && !openingProblem(key2, kept[key2]) ? normalize3(kept[key2]) : null;
+  const opening = { result: line("result"), before: line("before"), now: line("now") };
+  return opening.result || opening.before || opening.now ? opening : null;
 }
-function tallyOfState(state) {
-  return state.kind === "chain" ? state.chain.tally : state.card.tally;
+var NAMES_RULES_VERSION = "names-1";
+var NAME_MAX = 48;
+var NAME_LINE_MAX = 150;
+function cardNameBasis(card3) {
+  return djb2([NAMES_RULES_VERSION, card3.title, card3.about ?? ""].join(""));
+}
+function nameProblem(name, line) {
+  const problem = wordingProblem(name) ?? wordingProblem(line);
+  if (problem) return problem;
+  if (normalize3(name).length > NAME_MAX) return `its name is longer than ${NAME_MAX} characters`;
+  if (normalize3(line).length < LINE_MIN) return "its sentence is too short";
+  if (normalize3(line).length > NAME_LINE_MAX) return `its sentence is longer than ${NAME_LINE_MAX} characters`;
+  return null;
+}
+function currentCardNames(stored, cards) {
+  const out = {};
+  for (const card3 of cards) {
+    const kept = stored?.names?.[card3.id];
+    if (kept && kept.basis === cardNameBasis(card3) && typeof kept.name === "string" && typeof kept.line === "string" && !nameProblem(kept.name, kept.line)) {
+      out[card3.id] = { name: kept.name, line: kept.line };
+    }
+  }
+  return out;
+}
+function settledInput(data) {
+  if (data.state.kind !== "chain") return null;
+  const last = data.state.chain.cards.at(-1);
+  const later = [...last?.state?.passedBut ?? [], ...last?.state?.worked ?? []].filter((item) => item.result);
+  const since = later.map((item) => item.runAt ?? "").sort()[0] ?? "";
+  const notes = chainWatchOutGroups(data.state.chain).flatMap(
+    (group) => (group.byCard ?? []).flatMap((card3) => card3.cardId === last?.id ? [] : card3.notes.filter((note) => note.key && (note.at ?? "") < since))
+  );
+  if (later.length === 0 || notes.length === 0) return null;
+  return {
+    input: [
+      "Notes:",
+      ...notes.map((note, index) => `n${index + 1}: ${note.note}`),
+      "",
+      "Later checks:",
+      ...later.map((item) => `- ${item.sentence} ${item.observed ?? ""}`)
+    ].join("\n"),
+    keys: notes.map((note) => note.key)
+  };
+}
+function settledBasis(input) {
+  return djb2(`settled-1${input}`);
+}
+function settledNotes(data, stored) {
+  const kept = stored?.settled;
+  if (!kept || !Array.isArray(kept.keys)) return [];
+  const asked = settledInput(data);
+  return asked && settledBasis(asked.input) === kept.basis ? kept.keys : [];
 }
 function executiveOf(data, interventions, stored) {
   return {
-    sure: sureLine(data.decisions, tallyOfState(data.state)),
-    sureParts: sureSegments(data.decisions, tallyOfState(data.state)),
-    selfFixes: selfFixLine(data.cards, data.decisions),
-    selfFixParts: selfFixSegments(data.cards, data.decisions),
-    touched: joinSegments(touchedSegments(data.cards)),
     touchedParts: touchedSegments(data.cards),
-    cost: costLine(data),
     interventions: interventionLine(interventions),
-    ai: currentSummary(stored, summaryBasis(summaryInput(data)))
+    opening: currentOpening(stored, openingBasis(openingInput(data))),
+    names: data.chain ? currentCardNames(stored, data.cards) : {},
+    settled: settledNotes(data, stored)
   };
 }
-var STORY_RULES_VERSION = "story-1";
-var STORY_TITLE_MAX = 90;
-var STORY_FINDING_MAX = 300;
-var STORY_GOAL_MAX = 280;
-function storyStatus(item) {
-  if (item.status === "passed" || item.status === "failed") return `${item.status}, seen ${item.seen === "screen" ? "on screen" : "in a terminal"}`;
-  if (item.seen === "you") return "ticked by the person, no run saw it";
-  return item.checked ? "ticked, no run saw it" : "not run";
+
+// ../lib/run-video/summary.ts
+var SUMMARY_VERSION = 16;
+var SUMMARY_FILE = "summary.mp4";
+var SUMMARY_NOTE = "summary.json";
+var CARD_SUMMARY_FILE = "card-summary.mp4";
+var CARD_SUMMARY_NOTE = "card-summary.json";
+var CARD_SUMMARY_DAYS = 7;
+var SUMMARY_MAX_SECONDS = 180;
+var SUMMARY_ONE_CARD_SECONDS = 120;
+var SUMMARY_OPEN_ITEMS = 2;
+var SUMMARY_CARD_SECONDS = 30;
+var EARLIER_PASSES_SECONDS = 20;
+var SUMMARY_COVER_SECONDS = 4;
+var SUMMARY_TITLE_SECONDS = 4;
+var SUMMARY_RESULT_SECONDS = 8;
+var MOMENT_LEAD = 6;
+var SHOT_LEAD = 0.4;
+var MIN_PIECE = 1.5;
+var LOOSE_STRETCH = 10;
+var SUMMARY_WATCH_SPEED = 1.35;
+var READ_CHARS = 22;
+var readSeconds = (chars, least) => Math.max(least, chars / READ_CHARS + 0.4);
+var RETRY_SECONDS = 3.2;
+function summaryAskSeconds(moment) {
+  if (moment.fixed === "code") return RETRY_SECONDS;
+  return readSeconds((moment.situation?.length ?? 0) + moment.item.length, 3.4) + 0.3;
 }
-function storyInput(data, items = claimItemsOf(data), notes = reportNotesOf(data)) {
-  const lines2 = [];
-  for (const card of data.cards) {
-    if (lines2.length > 0) lines2.push("");
-    lines2.push(`Card ${card.displayId}: ${card.title}${card.isParent ? " (joins the others; its test is end to end)" : ""}`);
-    if (card.about) lines2.push(`About: ${card.about}`);
-    const own = items.filter((item) => item.cardId === card.id);
-    if (own.length === 0) {
-      lines2.push("No checklist.");
-      continue;
-    }
-    lines2.push("Items:");
-    for (const item of own) lines2.push(`- ${item.id} [${storyStatus(item)}] ${stripItemTokens(item.text)}`);
-  }
-  if (notes.length > 0) {
-    lines2.push("", "Notes the runs left:");
-    for (const note of notes) {
-      lines2.push(`- ${note.id} [${note.displayId}, run ${note.runNumber}${note.itemId ? `, on ${note.itemId}` : ""}] ${note.text.replace(/\s+/g, " ")}`);
-    }
-  }
-  return lines2.join("\n");
+function summarySeeSeconds(moment) {
+  return readSeconds(moment.observed?.length ?? 0, 3) + 1.5;
 }
-function storyBasis(input) {
-  return djb2(`${STORY_RULES_VERSION}${input}`);
+function summaryWatchSeconds(clip) {
+  return (clip.to - clip.from) / SUMMARY_WATCH_SPEED;
 }
-function stringsOf(list2) {
-  return Array.isArray(list2) ? list2.filter((id) => typeof id === "string") : [];
+var ITEM_TEXT_MAX = 220;
+var SITUATION_TEXT_MAX = 160;
+var OBSERVED_TEXT_MAX = 180;
+var TECHNICAL = /\b[a-z]+_[a-z_]+\b|\blucide-|\b\w+=\S|\b(?:DB|DOM|SQL|API|HTTP|JSON|PID|SSIM|localhost)\b|\b(?:curl|ffprobe|sqlite3?|npm|npx|verify-server|querySelector|currentTime)\b|\/api\/|127\.0\.0\.1|:\d{4}\b|\w+\.(?:tsx?|json|sql|mjs)\b|=>|[{}]|\b\w+\(\)/i;
+var CAMEL_CASE = /\b[a-z]+[A-Z][a-zA-Z]+\b/;
+function isTechnical(text5) {
+  return TECHNICAL.test(text5) || CAMEL_CASE.test(text5);
 }
-var STORY_MARKDOWN = /[*`#>|]|\]\(|^\s*[-•]\s|(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}])/u;
-var STORY_CARD_CODE = /\b[A-Z][A-Z0-9]*-\d+\b|\[card\]|(?<![\p{L}\p{N}])N\d+(?![\p{L}\p{N}])/u;
-var STORY_GRADING = /(?<![\p{L}])(successful(?:ly)?|solid|robust|well done|flawless(?:ly)?|perfect(?:ly)?|başarılı|başarıyla|sağlam|kusursuz|mükemmel)(?![\p{L}])/iu;
-var STORY_VERDICT_WORD = /(?<![\p{L}])(held|proven|proved|succeeded|tuttu|tutmadı|kanıtlandı|kanıtlanmadı|başarısız)(?![\p{L}])/iu;
-function escapeRegExp4(text5) {
-  return text5.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+var SETUP_PREFIX = /^(?:[A-Z]+-\d+:\s*)?(?:(?:ayn\u0131\s+)?kopyada\s+|(?:in|on)\s+the\s+copy,?\s+)?/i;
+function momentStatusParts(moment, words = rc().video) {
+  if (moment.run === void 0) return [{ text: words.status[moment.status], status: moment.status }];
+  const head = { text: words.statusIn(moment.status, moment.run), status: moment.status };
+  if (moment.status === "failed" && moment.passedIn != null) return [head, moment.reworded ? { text: words.rewordedPassedIn(moment.passedIn), status: "reworded" } : { text: words.passedIn(moment.passedIn), status: "passed" }];
+  return [head];
 }
-function storyTextProblem(text5, sources, min, max) {
-  if (!text5) return "it is empty";
-  if (STORY_CARD_CODE.test(text5)) return "it writes a card code or an id";
-  if (STORY_MARKDOWN.test(text5)) return "it has markdown";
-  if (STORY_GRADING.test(text5)) return "it grades the work";
-  if (text5.length < min) return "it is too short";
-  if (text5.length > max) return "it is too long";
-  const hay = sources.join("\n").toLowerCase();
-  for (const token of text5.match(/[\p{L}\p{N}._-]*\d[\p{L}\p{N}._-]*/gu) ?? []) {
-    const bare = token.replace(/^[._-]+|[._-]+$/g, "").toLowerCase();
-    if (!new RegExp(`(?<!\\d)${escapeRegExp4(bare)}(?!\\d)`).test(hay)) return `it writes "${bare}", which the texts it stands on do not`;
-  }
-  return null;
+function playable(run2) {
+  return run2.video?.state === "embedded" || run2.video?.state === "left-out";
 }
-function goalProblem(text5) {
-  const out = normalizeParagraph(text5 ?? "");
-  if (!out) return "it is empty";
-  if (/\d/.test(out)) return "it has a digit";
-  if (/[.!?…]\s+\S/.test(out)) return "it is more than one sentence";
-  if (STORY_VERDICT_WORD.test(out)) return "it says how the work came out";
-  return storyTextProblem(out, [], SUMMARY_PARAGRAPH_MIN, STORY_GOAL_MAX);
+var tenth = (sec) => Math.round(sec * 10) / 10;
+function windowOf(at, run2) {
+  const to = tenth(Math.max(0, Math.min(run2.video?.durationSec ?? Infinity, at - SHOT_LEAD)));
+  const from = Math.max(0, to - MOMENT_LEAD);
+  const busy = (run2.video?.intervals ?? []).find(([start, end]) => start <= to && to <= end);
+  return [tenth(busy ? Math.max(from, Math.min(busy[0], Math.max(0, to - MIN_PIECE))) : from), to];
 }
-function uniqueIds(list2) {
-  return [...new Set(stringsOf(list2).map((id) => id.trim()).filter(Boolean))];
+function momentSecond(item) {
+  return item.resultAt ?? item.videoAt;
 }
-function checkStoryProposals(raw, items, notes) {
-  const counts = {
-    claims: raw.claims.length,
-    findings: raw.findings.length,
-    itemIds: 0,
-    noteIds: 0,
-    unknownItemIds: 0,
-    unknownNoteIds: 0,
-    rejectedTitles: 0,
-    rejectedFindings: 0,
-    singleNote: 0,
-    repeatedItems: 0,
-    goal: "absent"
-  };
-  const problems = [];
-  const quote = (text5) => `"${text5.length > 60 ? `${text5.slice(0, 60)}\u2026` : text5}"`;
-  const itemById = new Map(items.map((item) => [item.id, item]));
-  const takenItems = /* @__PURE__ */ new Set();
-  const claimProposals = [];
-  for (const proposal of raw.claims) {
-    const title = normalizeParagraph(proposal.title ?? "");
-    const ids = uniqueIds(proposal.itemIds);
-    const known = ids.flatMap((id) => itemById.get(id) ?? []);
-    counts.itemIds += ids.length;
-    counts.unknownItemIds += ids.length - known.length;
-    const problem = storyTextProblem(title, known.map((item) => item.text), 3, STORY_TITLE_MAX);
-    if (problem) {
-      counts.rejectedTitles++;
-      problems.push(`the claim ${quote(title)} was dropped because ${problem}`);
-      continue;
-    }
-    const own = ids.filter((id) => !takenItems.has(id));
-    counts.repeatedItems += ids.length - own.length;
-    for (const item of known) takenItems.add(item.id);
-    claimProposals.push({ title, itemIds: own });
-  }
-  const noteById = new Map(notes.map((note) => [note.id, note]));
-  const takenNotes = /* @__PURE__ */ new Set();
-  const findingProposals = [];
-  for (const proposal of raw.findings) {
-    const text5 = normalizeParagraph(proposal.text ?? "");
-    const ids = uniqueIds(proposal.noteIds);
-    const known = ids.flatMap((id) => noteById.get(id) ?? []);
-    counts.noteIds += ids.length;
-    counts.unknownNoteIds += ids.length - known.length;
-    const own = known.filter((note) => !takenNotes.has(note.id));
-    if (own.length < 2) {
-      counts.singleNote++;
-      problems.push(`the finding ${quote(text5)} was dropped because it gathers fewer than two notes of the list`);
-      continue;
-    }
-    const problem = storyTextProblem(text5, own.map((note) => note.text), SUMMARY_PARAGRAPH_MIN / 2, STORY_FINDING_MAX);
-    if (problem) {
-      counts.rejectedFindings++;
-      problems.push(`the finding ${quote(text5)} was dropped because ${problem}`);
-      continue;
-    }
-    for (const note of own) takenNotes.add(note.id);
-    findingProposals.push({ text: text5, noteIds: own.map((note) => note.id) });
-  }
-  if (counts.unknownItemIds + counts.unknownNoteIds > 0) problems.push("some ids are not in the lists; use only ids written there");
-  let goal = null;
-  if (raw.goal) {
-    const problem = goalProblem(raw.goal);
-    counts.goal = problem ? "rejected" : "kept";
-    if (problem) problems.push(`goal was dropped because ${problem}`);
-    else goal = normalizeParagraph(raw.goal);
-  }
-  return { goal, claims: claimsOf(items, claimProposals), findings: findingsOf(notes, findingProposals), counts, problems };
+function wantedOf(run2, item) {
+  const at = momentSecond(item);
+  return { run: run2, item, segment: playable(run2) && at !== null ? windowOf(at, run2) : null };
 }
-function verdictLine(verdict) {
-  return verdict.kind === "none" ? null : rc().exec.verdict({ ...verdict, kind: verdict.kind });
+function timedItems(run2) {
+  return run2.items.filter((item) => momentSecond(item) !== null).sort((a, b2) => momentSecond(a) - momentSecond(b2));
 }
-function storyOf(data, stored) {
-  const items = claimItemsOf(data);
-  const notes = reportNotesOf(data);
-  const kept = stored?.story;
-  const current2 = kept && typeof kept.basis === "string" && kept.basis === storyBasis(storyInput(data, items, notes));
-  const checked = current2 ? checkStoryProposals(
-    { goal: typeof kept.goal === "string" ? kept.goal : null, claims: Array.isArray(kept.claims) ? kept.claims : [], findings: Array.isArray(kept.findings) ? kept.findings : [] },
-    items,
-    notes
-  ) : null;
-  const claims = checked?.claims ?? claimsOf(items, null);
-  const findings = checked?.findings ?? findingsOf(notes, null);
-  const verdict = verdictOf(claims, findings);
+function endsOf(run2) {
+  const items = timedItems(run2);
+  if (items.length > 0) return { last: wantedOf(run2, items[items.length - 1]), first: wantedOf(run2, items[0]) };
+  const intervals = run2.video?.intervals ?? [];
+  if (intervals.length === 0) return { last: { run: run2, segment: [0, Math.min(run2.video?.durationSec ?? LOOSE_STRETCH, LOOSE_STRETCH)] }, first: null };
+  const [firstFrom, firstTo] = intervals[0];
+  const [lastFrom, lastTo] = intervals[intervals.length - 1];
   return {
-    goal: checked?.goal ?? null,
-    verdict,
-    verdictLine: verdictLine(verdict),
-    claims,
-    findings,
-    ai: !!checked && (claims.claims.length > 0 || findings.findings.some((finding) => finding.proposed) || checked.goal !== null)
+    last: { run: run2, segment: [Math.max(lastFrom, lastTo - LOOSE_STRETCH), lastTo] },
+    first: intervals.length > 1 ? { run: run2, segment: [firstFrom, Math.min(firstTo, firstFrom + LOOSE_STRETCH)] } : null
+  };
+}
+function failedMoments(run2) {
+  return timedItems(run2).filter((item) => item.status === "failed").reverse().map((item) => wantedOf(run2, item));
+}
+function otherMoments(run2, taken) {
+  const items = new Set(taken.map((wanted) => wanted.item));
+  return timedItems(run2).filter((item) => !items.has(item)).map((item) => wantedOf(run2, item));
+}
+function earlierPasses(older, all, rewordings) {
+  const passes = [];
+  for (const run2 of older) {
+    const later = all.filter((other) => other.runAt > run2.runAt).flatMap((other) => other.items.map((item) => item.item));
+    for (const { from, to } of [...rewordings].reverse()) {
+      if (closestTaskText(to, later) >= 0) later.push(from);
+    }
+    passes.push(...otherMoments(run2, []).filter(({ item }) => item.status === "passed" && closestTaskText(item.item, later) < 0));
+  }
+  return passes;
+}
+function sentencesOf(text5) {
+  const sentences = [];
+  let current2 = "";
+  let quoted2 = false;
+  let single = false;
+  let depth2 = 0;
+  const isLetter = (char) => !!char && /[\p{L}\p{N}]/u.test(char);
+  for (let index = 0; index < text5.length; index++) {
+    const char = text5[index];
+    current2 += char;
+    if (char === '"') quoted2 = !quoted2;
+    else if (char === "(") depth2 += 1;
+    else if (char === ")") depth2 = Math.max(0, depth2 - 1);
+    else if (char === "'") {
+      if (!single && !isLetter(text5[index - 1]) && isLetter(text5[index + 1])) single = true;
+      else if (single && !isLetter(text5[index + 1])) single = false;
+    }
+    const closes = char === "." || char === "!" || char === "?" || char === "\u2026";
+    const next = text5[index + 1];
+    const after = text5[index + 2];
+    if (closes && !quoted2 && !single && depth2 === 0 && next === " " && after !== void 0 && !/[a-z\u00e7\u011f\u0131\u00f6\u015f\u00fc]/.test(after)) {
+      sentences.push(current2.trim());
+      current2 = "";
+    }
+  }
+  if (current2.trim()) sentences.push(current2.trim());
+  return sentences;
+}
+function upperFirst(text5, locale) {
+  return text5.charAt(0).toLocaleUpperCase(locale) + text5.slice(1);
+}
+function fitSentence(sentence, max) {
+  if (sentence.length <= max) return sentence;
+  const head = sentence.slice(0, max - 1);
+  const pause = Math.max(head.lastIndexOf(", "), head.lastIndexOf("; "), head.lastIndexOf(": "));
+  const kept = pause > max * 0.4 ? head.slice(0, pause) : head.slice(0, head.lastIndexOf(" ")).trimEnd();
+  return /[.!?…]$/.test(kept) ? kept : `${kept}\u2026`;
+}
+function readableText(text5, max, redact, sentences = Infinity) {
+  let clean2 = text5.replace(/\s*\[(?:ui|manual)\]/gi, "").replace(/\*\*|`/g, "").replace(/\s*\([^()]{30,}\)/g, "").replace(/\s*\(([^()]*)\)/g, (aside, inner) => isTechnical(inner) ? "" : aside).replace(/\s+/g, " ").trim();
+  for (const [folder, stand] of redact) clean2 = clean2.split(folder).join(stand);
+  const locale = /[\u00e7\u011f\u0131\u00f6\u015f\u00fc]/i.test(clean2) ? "tr" : "en";
+  const kept = sentencesOf(clean2).filter((sentence) => !isTechnical(sentence)).map((sentence) => upperFirst(sentence.replace(SETUP_PREFIX, ""), locale));
+  if (kept.length === 0) return null;
+  let out = fitSentence(kept[0], max);
+  for (const sentence of kept.slice(1, sentences)) {
+    if (out.length + 1 + sentence.length > max) break;
+    out += ` ${sentence}`;
+  }
+  return out;
+}
+function asTold(text5, redact) {
+  return text5 ? redact.reduce((clean2, [folder, stand]) => clean2.split(folder).join(stand), text5) : null;
+}
+function passedAfter(failed, all, rewordings = []) {
+  const names = [failed.item.item];
+  for (const { from, to } of rewordings) {
+    if (closestTaskText(from, names) >= 0 && closestTaskText(to, names) < 0) names.push(to);
+  }
+  let passed = null;
+  for (const later of all) {
+    if (later.runAt <= failed.run.runAt) continue;
+    const texts = later.items.map((item) => item.item);
+    const name = names.findIndex((candidate) => closestTaskText(candidate, texts) >= 0);
+    if (name < 0) continue;
+    const match = later.items[closestTaskText(names[name], texts)];
+    if (match.status === "failed") passed = null;
+    else if (match.status === "passed" && !passed) passed = { run: later, item: match, reworded: name > 0 };
+  }
+  return passed;
+}
+function sameCheck(a, b2) {
+  if (!a.item || !b2.item) return false;
+  if (a.run === b2.run) return a.item === b2.item;
+  const closest = (item, run2) => run2.items[closestTaskText(item.item, run2.items.map((other) => other.item))];
+  return closest(a.item, b2.run) === b2.item && closest(b2.item, a.run) === a.item;
+}
+function pickCardClips(card3, budget, redact = [], videoRoom = Infinity, rewordings = []) {
+  const picker = cardPicker(card3, budget, redact, rewordings);
+  if (!picker) return [];
+  let room = videoRoom;
+  for (const group of picker.all) room -= picker.take(group, room) ?? 0;
+  return picker.clips();
+}
+function cardPicker(card3, budget, redact, rewordings) {
+  const runs = card3.runs.filter(playable).sort((a, b2) => b2.runAt.localeCompare(a.runAt));
+  if (runs.length === 0) return null;
+  const inOrder = [...card3.runs].sort((a, b2) => a.runAt.localeCompare(b2.runAt));
+  const [newest, ...older] = runs;
+  const labels = /* @__PURE__ */ new Map();
+  const fixedBy = /* @__PURE__ */ new Map();
+  const fixGroup = (failed) => {
+    const passed = passedAfter({ run: failed.run, item: failed.item }, inOrder, rewordings);
+    const label2 = { run: failed.run.number, passedIn: passed?.run.number ?? null, ...passed?.reworded ? { reworded: true } : {} };
+    if (!passed) return [{ want: failed, label: label2 }];
+    return [
+      { want: failed, label: label2 },
+      { want: wantedOf(passed.run, passed.item), label: { run: passed.run.number, fixed: passed.reworded ? "wording" : "code" } }
+    ];
+  };
+  const ends = endsOf(newest);
+  const [opening, ...earlier] = earlierPasses(older, inOrder, rewordings);
+  const failing = failedMoments(newest);
+  const head = [ends.last, ...opening ? [opening] : [], ...ends.first ? [ends.first] : [], ...failing];
+  const single = (want) => [{ want }];
+  const met = [...failing];
+  const olderFailures = older.flatMap(failedMoments).map(fixGroup).filter((group) => {
+    if (group.length > 1) return true;
+    if (met.some((want) => sameCheck(want, group[0].want))) return false;
+    met.push(group[0].want);
+    return true;
+  });
+  const others = otherMoments(newest, [...head, ...olderFailures.flat().map(({ want }) => want)]);
+  const reworded = olderFailures.filter(([failed]) => failed.label?.reworded);
+  const momentOf = (item, label2) => {
+    const plain = asTold(item.told?.question, redact) ?? (item.plainItem ? readableText(item.plainItem, ITEM_TEXT_MAX, redact, 1) : null);
+    const situation = plain ? asTold(item.told?.situation, redact) ?? (item.plainSituation ? readableText(item.plainSituation, SITUATION_TEXT_MAX, redact) : null) : null;
+    return {
+      at: momentSecond(item) ?? 0,
+      check: 0,
+      ...situation ? { situation } : {},
+      item: plain ?? readableText(item.item, ITEM_TEXT_MAX, redact, 1) ?? rc().video.checklistItem,
+      status: item.status,
+      observed: asTold(item.told?.answer, redact) ?? (item.plainObserved ? readableText(item.plainObserved, OBSERVED_TEXT_MAX, redact) : null) ?? (item.observed ? readableText(item.observed, OBSERVED_TEXT_MAX, redact) : null),
+      ...labelFields(label2),
+      ...item.proof ? { proof: item.proof } : {}
+    };
+  };
+  let picked = [];
+  const fixTold = /* @__PURE__ */ new Set();
+  let left = budget + (opening ? EARLIER_PASSES_SECONDS : 0);
+  let room = 0;
+  let used = 0;
+  const takeOne = ({ want, label: label2 }) => {
+    if (want.item && picked.some((entry) => entry.want.item === want.item)) return true;
+    const moment = want.item ? momentOf(want.item, label2) : null;
+    const reading = moment ? summaryAskSeconds(moment) + summarySeeSeconds(moment) : 0;
+    let segment = want.segment;
+    if (segment) {
+      const length = segment[1] - segment[0];
+      const allowed = Math.min(left, (room - reading) * SUMMARY_WATCH_SPEED);
+      if (allowed < Math.min(length, MIN_PIECE)) return false;
+      if (length > allowed) segment = [Math.ceil((segment[1] - allowed) * 10) / 10, segment[1]];
+    } else if (reading > room) {
+      return false;
+    }
+    const played = segment ? segment[1] - segment[0] : 0;
+    left -= played;
+    const seconds = reading + played / SUMMARY_WATCH_SPEED;
+    room -= seconds;
+    used += seconds;
+    picked = [...picked, { want, segment, seconds }];
+    return true;
+  };
+  const take = (group, given) => {
+    const before = { picked, left };
+    room = given;
+    used = 0;
+    if (group.length === 1) {
+      if (picked.some((entry) => entry.want.item !== group[0].want.item && fixTold.has(entry.want) && sameCheck(entry.want, group[0].want))) return null;
+    } else {
+      const again = picked.filter((entry) => !fixTold.has(entry.want) && entry.want.item?.status !== "failed" && entry.want.item !== group[1].want.item && sameCheck(entry.want, group[1].want));
+      for (const entry of again) {
+        left += entry.segment ? entry.segment[1] - entry.segment[0] : 0;
+        room += entry.seconds;
+        used -= entry.seconds;
+      }
+      picked = picked.filter((entry) => !again.includes(entry));
+    }
+    if (!group.every(takeOne)) {
+      ({ picked, left } = before);
+      return null;
+    }
+    for (const { want, label: label2 } of group) if (want.item && label2) labels.set(want.item, label2);
+    if (group.length === 2) {
+      fixedBy.set(group[0].want.item, group[1].want.item);
+      const pair = new Set(group.map(({ want }) => want.item));
+      for (const { want } of picked) if (pair.has(want.item)) fixTold.add(want);
+    }
+    return used;
+  };
+  return {
+    all: [...head.map(single), ...olderFailures, ...[...others, ...earlier].map(single)],
+    broken: [...failing.map(single), ...olderFailures.filter((group) => !reworded.includes(group))],
+    calm: [...[...opening ? [opening] : [], ...ends.first ? [ends.first] : [], ends.last, ...others, ...earlier].map(single), ...reworded],
+    take,
+    clips: () => clipsOf(card3.id, picked, fixedBy, (item) => momentOf(item, labels.get(item)))
+  };
+}
+function clipsOf(cardId, chosen, fixedBy, momentOf) {
+  let picked = [...chosen];
+  const order = ({ segment }) => segment?.[1] ?? Infinity;
+  picked.sort((a, b2) => a.want.run.runAt.localeCompare(b2.want.run.runAt) || (order(a) === order(b2) ? 0 : order(a) - order(b2)));
+  picked = picked.map((entry, index) => {
+    const previous = picked[index - 1];
+    if (!entry.segment || !previous?.segment || previous.want.run !== entry.want.run) return entry;
+    const [from, to] = entry.segment;
+    return { ...entry, segment: [tenth(Math.max(from, Math.min(previous.segment[1], to - MIN_PIECE))), to] };
+  });
+  for (const passed of new Set(fixedBy.values())) {
+    const [fix] = picked.splice(picked.findIndex((entry) => entry.want.item === passed), 1);
+    picked.splice(picked.map(({ want }) => want.item ? fixedBy.get(want.item) : null).lastIndexOf(passed) + 1, 0, fix);
+  }
+  const numbers = /* @__PURE__ */ new Map();
+  const checkOf = (item) => {
+    const key2 = fixedBy.get(item) ?? item;
+    if (!numbers.has(key2)) numbers.set(key2, numbers.size + 1);
+    return numbers.get(key2);
+  };
+  return picked.map(({ want: { run: run2, item }, segment }) => {
+    const moments = item ? [{ ...momentOf(item), source: item.item, check: checkOf(item) }] : [];
+    return segment ? { cardId, runId: run2.id, file: run2.video?.recordingFile ?? "", from: segment[0], to: segment[1], moments } : { cardId, runId: run2.id, file: "", from: 0, to: 0, moments, still: true };
+  });
+}
+function labelFields(label2) {
+  if (!label2) return {};
+  const { run: run2, ...rest } = label2;
+  return typeof run2 === "number" ? label2 : rest.fixed ? { fixed: rest.fixed } : {};
+}
+function fixedCount(card3, rewordings) {
+  const inOrder = [...card3.runs].sort((a, b2) => a.runAt.localeCompare(b2.runAt));
+  const fixed = [];
+  for (const run2 of inOrder) {
+    for (const item of run2.items) {
+      if (item.status !== "failed" || closestTaskText(item.item, fixed) >= 0) continue;
+      const passed = passedAfter({ run: run2, item }, inOrder, rewordings);
+      if (passed && !passed.reworded) fixed.push(item.item);
+    }
+  }
+  return fixed.length;
+}
+function countsOf(card3, state, decisions) {
+  const counts = { ...NO_COUNTS, runs: card3.runs.length, fixed: fixedCount(card3, rewordingsOf(card3.displayId, decisions)) };
+  if (!state) return { ...counts, checks: card3.checklist.length, yours: card3.checklist.length };
+  const { total, passed, failed, yours, afterMerge, inTerminal } = state.tally;
+  return { ...counts, checks: total, passed, failed, yours, afterMerge, offScreen: inTerminal };
+}
+var NO_COUNTS = { checks: 0, passed: 0, failed: 0, yours: 0, afterMerge: 0, offScreen: 0, runs: 0, fixed: 0 };
+function questionOf(card3, text5, redact) {
+  const newestFirst = [...card3.runs].sort((a, b2) => b2.runAt.localeCompare(a.runAt)).flatMap((run2) => run2.items);
+  const asked = newestFirst.find((item) => item.plainItem && closestTaskText(item.item, [text5]) >= 0);
+  const plain = asked?.plainItem;
+  return asTold(asked?.told?.question, redact) ?? readableText(plain ?? text5, ITEM_TEXT_MAX, redact, 1) ?? rc().video.checklistItem;
+}
+function openOf(chain, cards, redact) {
+  const failed = chain.problems.map(({ cardId, item }) => ({ cardId, item }));
+  const lines2 = failed.length > 0 ? failed : chain.tally.yoursGroups.flatMap((group) => group.lines);
+  if (lines2.length === 0) return null;
+  const items = lines2.slice(0, SUMMARY_OPEN_ITEMS).flatMap(({ cardId, item }) => {
+    const card3 = cards.find((entry) => entry.id === cardId);
+    return card3 && item ? [questionOf(card3, item.checklistText, redact)] : [];
+  });
+  return { kind: failed.length > 0 ? "failed" : "yours", count: lines2.length, items };
+}
+function rewordingsOf(displayId, decisions) {
+  return (decisions ?? []).filter((decision) => decision.kind === "revision" && decision.displayId === displayId && decision.originalText && decision.newText).sort((a, b2) => a.at.localeCompare(b2.at)).map((decision) => ({ from: decision.originalText, to: decision.newText }));
+}
+function pickChainClips(data, cards) {
+  const pickers = cards.flatMap((card3) => {
+    const picker = cardPicker(card3, SUMMARY_CARD_SECONDS, data.redact, rewordingsOf(card3.displayId, data.decisions));
+    return picker ? [{ card: card3, picker }] : [];
+  });
+  const inTurn = [...pickers].sort((a, b2) => Number(b2.card.isParent) - Number(a.card.isParent));
+  let room = SUMMARY_MAX_SECONDS - SUMMARY_COVER_SECONDS - SUMMARY_RESULT_SECONDS;
+  const started = /* @__PURE__ */ new Set();
+  for (const kind of ["broken", "calm"]) {
+    const rounds = Math.max(0, ...pickers.map(({ picker }) => picker[kind].length));
+    for (let round = 0; round < rounds; round++) {
+      for (const { card: card3, picker } of inTurn) {
+        const group = picker[kind][round];
+        if (!group) continue;
+        const title = started.has(card3.id) ? 0 : SUMMARY_TITLE_SECONDS;
+        const used = picker.take(group, room - title);
+        if (used === null) continue;
+        started.add(card3.id);
+        room -= title + used;
+      }
+    }
+  }
+  return new Map(pickers.filter(({ card: card3 }) => started.has(card3.id)).map(({ card: card3, picker }) => [card3.id, picker.clips()]));
+}
+function numberedThrough(cards) {
+  let before = 0;
+  return cards.map((card3) => {
+    const start = before;
+    const clips = card3.clips.map((clip) => ({ ...clip, moments: clip.moments.map((moment) => ({ ...moment, check: moment.check + start })) }));
+    before = Math.max(start, ...clips.flatMap((clip) => clip.moments.map((moment) => moment.check)));
+    return { ...card3, clips };
+  });
+}
+function buildSummarySpec(data) {
+  const lang = data.lang && data.lang !== "en" ? data.lang : null;
+  const spec = withReportLang(lang, () => buildSummarySpecIn(data));
+  return lang ? { ...spec, lang } : spec;
+}
+function buildSummarySpecIn(data) {
+  const shown = data.cards.filter((card3) => !card3.isParent || card3.checklist.length > 0 || card3.runs.some(playable));
+  const titled = shown.length > 1;
+  const clips = titled ? pickChainClips(data, shown) : null;
+  const clipsFor = (card3) => clips ? clips.get(card3.id) ?? [] : pickCardClips(
+    card3,
+    SUMMARY_CARD_SECONDS,
+    data.redact,
+    SUMMARY_ONE_CARD_SECONDS - SUMMARY_COVER_SECONDS - SUMMARY_RESULT_SECONDS,
+    rewordingsOf(card3.displayId, data.decisions)
+  );
+  const date4 = data.lastAt ?? data.firstAt;
+  const day = date4 ? new Intl.DateTimeFormat(rc().locale, { timeZone: data.timeZone, day: "numeric", month: "short", year: "numeric" }).format(new Date(date4)) : null;
+  const each = shown.map((card3) => ({ card: card3, counts: countsOf(card3, stateOf2(data, card3.id), data.decisions) }));
+  const counts = { ...NO_COUNTS };
+  for (const key2 of Object.keys(counts)) counts[key2] = each.reduce((sum, entry) => sum + entry.counts[key2], 0);
+  const names = titled ? data.executive?.names : void 0;
+  const result = data.executive?.opening?.result;
+  return {
+    code: data.chain?.code ?? data.cards[0]?.displayId ?? data.code,
+    title: result ?? data.chain?.name ?? data.cards[0]?.title ?? data.title,
+    meta: [result ? data.chain?.name : null, data.projectName, day].filter(Boolean).join(" \xB7 "),
+    counts,
+    titled,
+    cards: numberedThrough(
+      each.map(({ card: card3, counts: own }) => ({
+        displayId: card3.displayId,
+        title: names?.[card3.id]?.name ?? card3.title,
+        ...names?.[card3.id] ? { line: names[card3.id].line } : {},
+        checks: own.checks,
+        passed: own.passed,
+        failed: own.failed,
+        yours: own.yours,
+        clips: clipsFor(card3)
+      }))
+    ),
+    open: titled && data.state.kind === "chain" ? openOf(data.state.chain, shown, data.redact) : null
+  };
+}
+function summaryHasClips(spec) {
+  return spec.cards.some((card3) => card3.clips.length > 0);
+}
+function clipSeconds(clip) {
+  const reading = clip.moments.reduce((sum, moment) => sum + summaryAskSeconds(moment) + summarySeeSeconds(moment), 0);
+  return reading + summaryWatchSeconds(clip);
+}
+function summaryWalk(spec) {
+  const chapters = [];
+  const words = reportCopy(spec.lang).video;
+  let at = SUMMARY_COVER_SECONDS;
+  for (const card3 of spec.cards) {
+    if (card3.clips.length === 0) continue;
+    if (spec.titled) at += SUMMARY_TITLE_SECONDS;
+    for (const clip of card3.clips) {
+      for (const moment of clip.moments) {
+        chapters.push({
+          at,
+          displayId: card3.displayId,
+          check: moment.check,
+          item: moment.item,
+          ...moment.source ? { source: moment.source } : {},
+          status: moment.status,
+          parts: momentStatusParts(moment, words),
+          still: clip.still === true
+        });
+      }
+      at += clipSeconds(clip);
+    }
+  }
+  return { duration: at + SUMMARY_RESULT_SECONDS, chapters };
+}
+function summaryDuration(spec) {
+  return summaryWalk(spec).duration;
+}
+function summaryChapters(spec) {
+  return summaryWalk(spec).chapters;
+}
+
+// ../lib/test-report-checks.ts
+function withoutYesNo(answer) {
+  const rest = answer.replace(/^(?:yes|no|evet|hayır)\s*[.,:;!]\s*/i, "").trim();
+  return rest ? rest[0].toLocaleUpperCase(/^(?:evet|hayır)/i.test(answer) ? "tr" : "en") + rest.slice(1) : answer;
+}
+function checkedRows(state, checklist, video3 = []) {
+  const texts = typeof checklist === "string" ? extractTaskItems(checklist).map((task) => plainTaskText(task.rawText)) : checklist;
+  const order = new Map(texts.map((text5, index) => [text5, index]));
+  const place = (s) => {
+    const shown = video3.findIndex((check2) => check2 === videoCheckOf(video3, s));
+    return shown >= 0 ? shown - video3.length : order.get(s.checklistText) ?? order.size;
+  };
+  return [...state.passedBut, ...state.worked].sort((a, b2) => Number(!!b2.fix) - Number(!!a.fix) || place(a) - place(b2));
+}
+function seenFirst(rows) {
+  return [...rows].sort((a, b2) => Number(!!b2.fix) - Number(!!a.fix) || Number(a.textOnly) - Number(b2.textOnly));
+}
+function videoChecks(chapters) {
+  const checks = /* @__PURE__ */ new Map();
+  for (const chapter of chapters ?? []) {
+    const source = chapter.source ? [chapter.source] : [];
+    const known = checks.get(chapter.check);
+    if (known) checks.set(chapter.check, { ...known, status: chapter.status, sources: [...known.sources, ...source] });
+    else checks.set(chapter.check, { check: chapter.check, displayId: chapter.displayId, at: chapter.at, question: chapter.item, status: chapter.status, sources: source });
+  }
+  return [...checks.values()].sort((a, b2) => a.at - b2.at);
+}
+var textKey = (text5) => stripItemTokens(text5).replace(/\s+/g, " ").trim().toLowerCase();
+function videoCheckOf(checks, s) {
+  const names = new Set([s.checklistText, s.result?.item, s.fix?.failed.item.item, s.fix?.passed.item.item].flatMap((t) => t ? [textKey(t)] : []));
+  return checks.find((check2) => check2.sources.some((source) => names.has(textKey(source)))) ?? null;
+}
+function runReason(rows, runIndex, total) {
+  if (rows.some((s) => s.fix?.passed.runIndex === runIndex)) return "after the fix";
+  return total > 1 && runIndex === total - 1 ? "first check" : null;
+}
+var MOST_ZOOM = 1.7;
+function proofFrame(box, page, stage, whole = false) {
+  const fitW = Math.min(1, page / stage);
+  const fitH = Math.min(1, stage / page);
+  const zoom = whole ? 1 : Math.max(1, Math.min(MOST_ZOOM, 0.94 / (box.w * fitW), 0.8 / (box.h * fitH)));
+  const width = fitW * zoom;
+  const height = fitH * zoom;
+  const start = (size, centre) => size <= 1 ? (1 - size) / 2 : Math.min(0, Math.max(1 - size, 0.5 - centre * size));
+  const left = start(width, box.x + box.w / 2);
+  const top = start(height, box.y + box.h / 2);
+  return {
+    page: { left, top, width, height },
+    mark: { left: left + box.x * width, top: top + box.y * height, width: box.w * width, height: box.h * height }
   };
 }
 
@@ -56969,7 +56464,7 @@ function shotsOf(cardId, runId, artifacts, fileSize) {
     present: fileSize({ cardId, runId, file: artifact.file }) !== null
   }));
 }
-function runOf(cardId, run2, index, total, fileSize, readyClipBytes2, readClicks2) {
+function runOf(cardId, run2, index, total, fileSize, readyClipBytes2, readPlaces2) {
   const video3 = run2.video ? (() => {
     const ref = { cardId, runId: run2.id, file: run2.video.file };
     const bytes = run2.video.removedAt ? null : fileSize(ref);
@@ -56983,10 +56478,16 @@ function runOf(cardId, run2, index, total, fileSize, readyClipBytes2, readClicks
       removedAt: run2.video.removedAt,
       clips: clipBytes !== null ? clipsFromIntervals(run2.video.intervals) : null,
       recordingFile: ref.file,
-      intervals: run2.video.intervals,
-      clicks: bytes !== null ? readClicks2?.(ref, run2.video) ?? null : null
+      intervals: run2.video.intervals
     };
   })() : null;
+  const places = run2.video ? readPlaces2?.(cardId, run2.id) ?? [] : [];
+  const proofOf = (item) => {
+    const file2 = proofArtifactOf(item)?.file;
+    if (!file2 || fileSize({ cardId, runId: run2.id, file: file2 }) === null) return null;
+    const place = isElementShot(file2) ? places.find((entry) => entry.file === file2) : void 0;
+    return place ? { file: file2, page: place.page, box: place.box } : { file: file2 };
+  };
   return {
     id: run2.id,
     number: testReportRunNumber(index, total),
@@ -56999,26 +56500,32 @@ function runOf(cardId, run2, index, total, fileSize, readyClipBytes2, readClicks
     failureLine: testReportFailureLine(run2.items),
     warnings: run2.warnings ?? [],
     video: video3,
-    items: run2.items.map((item) => ({
-      item: item.item,
-      status: item.status,
-      approach: item.approach,
-      steps: item.steps,
-      expected: item.expected,
-      observed: item.observed,
-      ...item.plainItem ? { plainItem: item.plainItem } : {},
-      ...item.plainObserved ? { plainObserved: item.plainObserved } : {},
-      impact: item.impact ?? null,
-      cause: item.cause ?? null,
-      error: item.error,
-      command: item.command,
-      output: item.output,
-      note: item.note,
-      caveat: item.caveat ?? null,
-      videoAt: testReportItemVideoAt(item),
-      resultAt: testReportItemResultAt(item),
-      shots: shotsOf(cardId, run2.id, item.artifacts, fileSize)
-    }))
+    items: run2.items.map(toldItem).map((item) => {
+      const proof = proofOf(item);
+      return {
+        item: item.item,
+        status: item.status,
+        approach: item.approach,
+        steps: item.steps,
+        expected: item.expected,
+        observed: item.observed,
+        ...item.plainSituation ? { plainSituation: item.plainSituation } : {},
+        ...item.plainItem ? { plainItem: item.plainItem } : {},
+        ...item.plainObserved ? { plainObserved: item.plainObserved } : {},
+        ...item.told ? { told: item.told } : {},
+        impact: item.impact ?? null,
+        cause: item.cause ?? null,
+        error: item.error,
+        command: item.command,
+        output: item.output,
+        note: item.note,
+        caveat: item.caveat ?? null,
+        videoAt: testReportItemVideoAt(item),
+        resultAt: proofArtifactOf(item)?.videoAt ?? testReportItemResultAt(item),
+        ...proof ? { proof } : {},
+        shots: shotsOf(cardId, run2.id, item.artifacts, fileSize)
+      };
+    })
   };
 }
 function resultsOf(runs, checklistHtml) {
@@ -57058,7 +56565,7 @@ function short(commit) {
   return commit ? commit.slice(0, 7) : null;
 }
 function capVideos(cards, capBytes) {
-  const videos = cards.flatMap((card) => card.runs.map((run2) => ({ video: run2.video, runAt: run2.runAt }))).filter((entry) => entry.video?.state === "embedded").sort((a, b2) => b2.runAt.localeCompare(a.runAt));
+  const videos = cards.flatMap((card3) => card3.runs.map((run2) => ({ video: run2.video, runAt: run2.runAt }))).filter((entry) => entry.video?.state === "embedded").sort((a, b2) => b2.runAt.localeCompare(a.runAt));
   let embedded = 0;
   let leftOut = 0;
   let embeddedBytes = 0;
@@ -57228,7 +56735,7 @@ function collectRunReportIn(db2, cardId, opts) {
   const cards = ordered.map((row) => {
     const displayId = displayIdOf2(row);
     const stored2 = parseTestReports(row.test_reports) ?? [];
-    const runs = stored2.map((run2, index) => runOf(row.id, run2, index, stored2.length, opts.fileSize, opts.readyClipBytes, opts.readClicks));
+    const runs = stored2.map((run2, index) => runOf(row.id, run2, index, stored2.length, opts.fileSize, opts.readyClipBytes, opts.readPlaces));
     for (const run2 of runs) reportRuns.set(`${row.id}\0${run2.id}`, run2);
     const ticks = cardAuthorship(db2, row.id)?.ticks ?? [];
     const tickerOf = (text5) => {
@@ -57297,10 +56804,10 @@ function collectRunReportIn(db2, cardId, opts) {
     };
   });
   const videos = capVideos(cards, opts.videoCapBytes);
-  for (const card of cards) {
-    for (const run2 of card.runs) {
+  for (const card3 of cards) {
+    for (const run2 of card3.runs) {
       if (run2.video?.state === "left-out") {
-        gaps.push({ kind: "video-left-out", group: "info", displayId: card.displayId, text: `Run #${run2.number} (${run2.label})` });
+        gaps.push({ kind: "video-left-out", group: "info", displayId: card3.displayId, text: `Run #${run2.number} (${run2.label})` });
       }
     }
   }
@@ -57366,7 +56873,7 @@ function collectRunReportIn(db2, cardId, opts) {
     phases.set(phase, entry);
   }
   const unreported = runEvents.length - costs.length;
-  const recorded = runEvents.length === 0 ? cards.some((card) => card.runs.length > 0) ? "none" : "full" : unreported > 0 ? "partial" : "full";
+  const recorded = runEvents.length === 0 ? cards.some((card3) => card3.runs.length > 0) ? "none" : "full" : unreported > 0 ? "partial" : "full";
   const code = group?.code ?? plain?.code ?? displayIdOf2(own);
   const name = group?.name ?? plain?.name ?? own.title;
   const redact = new Map(opts.redactFolders ?? []);
@@ -57415,10 +56922,10 @@ function collectRunReportIn(db2, cardId, opts) {
     }
     state = { kind: "chain", chain, aiSummary };
   } else {
-    const card = cardTestReportState(parsedRuns.get(own.id) ?? [], own.test_scenarios, 0, codeChangesOf(own), {
+    const card3 = cardTestReportState(parsedRuns.get(own.id) ?? [], own.test_scenarios, 0, codeChangesOf(own), {
       merged: landedRow(own)
     });
-    state = { kind: "card", displayId: displayIdOf2(own), card, aiSummary: briefOf(own) };
+    state = { kind: "card", displayId: displayIdOf2(own), card: card3, aiSummary: briefOf(own) };
   }
   const data = {
     title: `${code} \xB7 ${name}`,
@@ -57457,15 +56964,14 @@ function collectRunReportIn(db2, cardId, opts) {
     state
   };
   const next = reportNextStep(data);
-  if (opts.cardOnly) return { ...data, next, executive: null, story: null };
-  const anchor = (cards.find((card) => card.isParent) ?? cards[0])?.id;
+  const anchor = (cards.find((card3) => card3.isParent) ?? cards[0])?.id;
   const stored = anchor ? opts.readSummary?.(anchor) ?? null : null;
   const executive = executiveOf(
     data,
     interventionsOf(events, authorshipOf(db2, ordered.map((row) => row.id)), { from: data.firstAt, to: data.lastAt }),
     stored
   );
-  return { ...data, next, executive, story: storyOf(data, stored) };
+  return { ...data, next, executive };
 }
 function aboutOf(html3) {
   if (!html3) return null;
@@ -57488,18 +56994,18 @@ function reportNextStep(data) {
   const holds = tally3.yoursGroups.find((group) => group.key === "holds")?.lines.length ?? 0;
   const words = rc().collect;
   const landed = data.chain?.mergedCommit ?? (!data.chain && cards[0]?.status === "completed" ? cards[0].commit : null);
-  if (landed || cards.length > 0 && cards.every((card) => card.status === "completed")) {
+  if (landed || cards.length > 0 && cards.every((card3) => card3.status === "completed")) {
     const where = data.chain?.landedOn ?? "main";
     const head = words.nextLanded(where, landed ? landed.slice(0, 7) : null);
     if (tally3.yours > 0) return { text: words.nextYourTurnOn(head, tally3.yours, where), yourTurn: true };
     return { text: words.nextNothingLeft(head), yourTurn: false };
   }
-  const stopped = cards.find((card) => card.stopReason);
+  const stopped = cards.find((card3) => card3.stopReason);
   if (stopped?.stopReason) {
     const step = stopNextStep(stopped.stopReason);
     return { text: words.nextStopped(stopped.displayId, step ?? words.nextReadThenContinue(stopped.stopReason)), yourTurn: true };
   }
-  const mergeCard3 = cards.find((card) => card.isParent) ?? cards[cards.length - 1];
+  const mergeCard3 = cards.find((card3) => card3.isParent) ?? cards[cards.length - 1];
   const headline = data.state.kind === "chain" ? data.state.chain.headline : data.state.card.headline;
   if (headline === "Ready to merge") {
     return { text: words.nextReady(mergeCard3?.displayId ?? null), yourTurn: true };
@@ -57507,7 +57013,7 @@ function reportNextStep(data) {
   if (holds > 0) {
     return { text: words.nextHolds(holds, mergeCard3?.displayId ?? null), yourTurn: true };
   }
-  const onRalph = cards.find((card) => card.onVezir === true) ?? cards.find((card) => card.status !== "completed" && !card.isParent);
+  const onRalph = cards.find((card3) => card3.onVezir === true) ?? cards.find((card3) => card3.status !== "completed" && !card3.isParent);
   return { text: onRalph ? words.nextStillOn(onRalph.displayId) : words.headline[headline], yourTurn: false };
 }
 var SELF_FIX_PHASES = /* @__PURE__ */ new Set(["verify-fix", "chain-resolve"]);
@@ -57554,16 +57060,27 @@ function footprintOfCard(row, displayId) {
   return null;
 }
 
-// ../lib/item-chip-svg.ts
-var SVG_OPEN = '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
-var MONITOR_SVG = `${SVG_OPEN}<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>`;
-var HAND_SVG = `${SVG_OPEN}<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>`;
-var GIT_MERGE_SVG = `${SVG_OPEN}<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></svg>`;
-var ITEM_CHIPS = {
-  ui: { title: "Checked on screen: Autopilot takes a screenshot of this item", svg: MONITOR_SVG },
-  manual: { title: "Yours to run: pre-verify and Autopilot leave this item to you", svg: HAND_SVG },
-  "after-merge": { title: "After merge: check once this lands on main; Ready to merge does not wait on it", svg: GIT_MERGE_SVG }
-};
+// ../lib/run-report/image-size.ts
+function imageSize(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const sized = (width, height) => width > 0 && height > 0 ? { width, height } : null;
+  if (bytes.length >= 24 && view.getUint32(0) === 2303741511) return sized(view.getUint32(16), view.getUint32(20));
+  if (bytes.length < 4 || view.getUint16(0) !== 65496) return null;
+  let at = 2;
+  while (at + 9 <= bytes.length) {
+    if (bytes[at] !== 255) return null;
+    const marker = bytes[at + 1];
+    if (marker === 255) {
+      at += 1;
+      continue;
+    }
+    if (marker >= 192 && marker <= 207 && marker !== 196 && marker !== 200 && marker !== 204) {
+      return sized(view.getUint16(at + 7), view.getUint16(at + 5));
+    }
+    at += 2 + view.getUint16(at + 2);
+  }
+  return null;
+}
 
 // ../lib/run-report/fonts.ts
 var REPORT_FONT_FACES = [
@@ -57596,226 +57113,31 @@ var REPORT_FONT_CSS = REPORT_FONT_FACES.map(
   (face) => `@font-face{font-family:'${face.family}';font-style:normal;font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,${face.data}) format('woff2');unicode-range:${face.range}}`
 ).join("");
 
-// ../lib/run-report/render.ts
-function causeLabel(cause) {
-  const words = rc().html.cause;
-  if (cause.kind === "later_card") return words.later_card(cause.card ?? null, (cause.sha ?? "").slice(0, 7));
-  const label2 = words[cause.kind];
-  return cause.kind === "this_card" && cause.file ? `${label2} (${cause.file})` : label2;
-}
-var CHAPTER_JUMP_JS = 'document.documentElement.classList.add("js");for(const b of document.querySelectorAll("button.at"))b.disabled=false;document.addEventListener("click",(e)=>{const b=e.target.closest("button.at");if(!b)return;const id=b.dataset.v;const v=id?document.getElementById(id):b.closest("section").querySelector("video");if(!v)return;if(id){const m=document.getElementById(b.dataset.m||"mode-ayrinti");if(m)m.checked=true;for(let p=v.parentElement;p;p=p.parentElement)if(p.tagName==="DETAILS")p.open=true}v.currentTime=Math.max(0,Number(b.dataset.t)-5);v.play();v.scrollIntoView({block:"nearest"})});document.addEventListener("keydown",(e)=>{if(e.key==="Escape")for(const z of document.querySelectorAll(".zoom>input:checked"))z.checked=false});';
-var CHAPTER_JUMP_HASH = "sha256-bl3gLUBVb2yJZObTRmlp97j9m3Y6j4hzsYZ+DUMLI9I=";
-var CLAIM_SHOTS = 2;
-var claimShots = (claim) => claim.evidence.flatMap((evidence) => evidence.shots).filter((shot) => /\.(png|jpe?g|webp|gif)$/i.test(shot.file)).slice(0, CLAIM_SHOTS);
-var CLAIM_OUTPUT_LINES = 12;
-function markdownDump(text5) {
-  const rows = text5.split("\n").filter((row) => row.trim());
-  if (rows.length < 2) return false;
-  const shaped = rows.filter((row) => /^\s*\|.*\|\s*$/.test(row) || /^\s*#{1,6}\s/.test(row) || /\*\*[^*]+\*\*/.test(row)).length;
-  return shaped * 2 >= rows.length;
-}
-function setupBanner(text5) {
-  const first = text5.split("\n").find((row) => row.trim()) ?? "";
-  return /^verify server \S+ is up\b/.test(first.trim()) || /^\s*(▲ Next\.js|✓ Ready in|ready - started server|Listening on|Server (is )?(running|listening))/i.test(first);
-}
-var CSS = `
-:root{color-scheme:dark;--bg:#16140F;--sidebar:#12100C;--card:#1F1C18;--fg:#F6F4EE;--muted:#9A9286;--line:#322E2A;--ink:246,244,238;--ai:#47A3BD;--ai-soft:rgba(71,163,189,.13);--you:#E8B67A;--you-soft:rgba(232,182,122,.12);--you-line:rgba(232,182,122,.42);--bugs:#D8775C;--done:#8FBF9F}
+// ../lib/run-report/html.ts
+var REPORT_THEME_CSS = `:root{color-scheme:dark;--bg:#16140F;--sidebar:#12100C;--card:#1F1C18;--fg:#F6F4EE;--muted:#9A9286;--line:#322E2A;--ink:246,244,238;--ai:#47A3BD;--ai-soft:rgba(71,163,189,.13);--you:#E8B67A;--you-soft:rgba(232,182,122,.12);--you-line:rgba(232,182,122,.42);--bugs:#D8775C;--done:#8FBF9F}
 @media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#F7F6F3;--sidebar:#EFECE5;--card:#FCFAF4;--fg:#221F1C;--muted:#6B645A;--line:#E5DFD3;--ink:10,10,10;--ai:#24627B;--ai-soft:rgba(36,98,123,.10);--you:#9A5B1E;--you-soft:rgba(154,91,30,.10);--you-line:rgba(154,91,30,.40);--bugs:#B5492F;--done:#3E7A57}}
 /* IDE-805: Auto follows the system; Night or Day is the reader's pick, in CSS alone (no script runs here). */
 :root:has(#theme-night:checked){color-scheme:dark;--bg:#16140F;--sidebar:#12100C;--card:#1F1C18;--fg:#F6F4EE;--muted:#9A9286;--line:#322E2A;--ink:246,244,238;--ai:#47A3BD;--ai-soft:rgba(71,163,189,.13);--you:#E8B67A;--you-soft:rgba(232,182,122,.12);--you-line:rgba(232,182,122,.42);--bugs:#D8775C;--done:#8FBF9F}
 :root:has(#theme-day:checked){color-scheme:light;--bg:#F7F6F3;--sidebar:#EFECE5;--card:#FCFAF4;--fg:#221F1C;--muted:#6B645A;--line:#E5DFD3;--ink:10,10,10;--ai:#24627B;--ai-soft:rgba(36,98,123,.10);--you:#9A5B1E;--you-soft:rgba(154,91,30,.10);--you-line:rgba(154,91,30,.40);--bugs:#B5492F;--done:#3E7A57}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 Geist,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
-main{max-width:760px;margin:0 auto;padding:32px 16px 96px;overflow-wrap:break-word}
-h1{font-size:20px;font-weight:600;line-height:1.3;letter-spacing:-.01em;margin:0 0 6px}
-h2{font-size:15px;font-weight:600;line-height:1.35;margin:36px 0 10px}
-h3{font-size:13px;font-weight:500;letter-spacing:-.01em;margin:24px 0 4px}
-h4{font-size:13.5px;font-weight:600;line-height:1.35;color:var(--fg);margin:18px 0 4px}
-.grp{font:500 10.5px/1.4 "Geist Mono",ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);opacity:.72;margin:12px 0 2px}
-p{margin:6px 0}
-ul{list-style:none;margin:4px 0;padding:0}
-ul>li{padding:7px 0;border-top:1px solid var(--line)}
-ul>li:first-child{border-top:0}
-ol{margin:4px 0;padding-left:1.4em}
-ol>li{margin:2px 0}
-li.r{display:flex;gap:10px;align-items:baseline}
-li.r>.id{flex:none}
-li.r>.body{min-width:0}
-code,.mono{font:12px "Geist Mono",ui-monospace,Menlo,monospace}
-code{background:rgba(var(--ink),.04);border:1px solid rgba(var(--ink),.15);padding:0 4px;border-radius:5px;overflow-wrap:anywhere}
-pre{font:12px/1.5 "Geist Mono",ui-monospace,Menlo,monospace;background:rgba(var(--ink),.04);border:1px solid rgba(var(--ink),.15);border-radius:7px;padding:8px 10px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
-img,video{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
-video{width:100%;background:#000}
-figure{margin:12px 0}figcaption{font-size:12px;color:var(--muted);margin-top:-6px}
-/* A screenshot enlarges on a click (Space on its focus) and closes on another, in CSS alone; Esc closes it where the script runs.
-   The same <img> grows, so no picture is in the file twice. Over a black scrim in both themes, as the app's dialogs. */
-.zoom{display:block;position:relative;cursor:zoom-in}
-.zoom>input{position:absolute;top:0;left:0;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
-.zoom>input:focus-visible+img{outline:2px solid rgba(var(--ink),.5);outline-offset:2px}
-.zoom:has(>input:checked){cursor:zoom-out}
-.zoom:has(>input:checked)::before{content:"";position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.8)}
-.zoom>input:checked+img{position:fixed;inset:0;z-index:11;margin:auto;width:auto;height:auto;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px)}
-html:has(.zoom>input:checked){overflow:hidden}
-@media(prefers-reduced-motion:no-preference){.zoom:has(>input:checked)::before{animation:zoom-scrim .2s ease-out}.zoom>input:checked+img{animation:zoom-in .2s ease-out}}
-@keyframes zoom-scrim{from{opacity:0}}@keyframes zoom-in{from{opacity:0;transform:scale(.96)}}
-.t{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0}
-table{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}
-th,td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-thead th{font:500 10.5px "Geist Mono",ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:6px;padding-bottom:6px}
-tbody th{font:500 10.5px "Geist Mono",ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;padding-top:14px}
-.muted{color:var(--muted)}.small{font-size:12px}
-.num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.ai{color:var(--ai)}.you{color:var(--you)}.bad{color:var(--bugs)}.ok{color:var(--done)}
-.who,.state{font:500 10.5px "Geist Mono",ui-monospace,Menlo,monospace;letter-spacing:.06em;white-space:nowrap}
-.state{text-transform:uppercase}
-p>.who:first-child{margin-right:8px}
-.id{display:inline-block;font:10px/16px "Geist Mono",ui-monospace,Menlo,monospace;padding:0 6px;border-radius:5px;background:var(--sidebar);color:var(--muted);white-space:nowrap;vertical-align:1px}
-.chip{display:inline-flex;align-items:center;height:16px;padding:0 4px;border-radius:4px;vertical-align:-3px;margin:0 1px}
-.chip svg{display:block}
-.chip.ui{background:var(--ai-soft);color:var(--ai)}
-.chip.manual,.chip.after-merge{background:rgba(var(--ink),.08);color:var(--muted)}
-.tok{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.meta{font-size:12px;color:var(--muted);margin:0 0 20px}
-.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 6px}
-.top h1{margin:0;flex:1 1 320px}
-.seg{display:inline-flex;gap:2px;flex:none;background:rgba(var(--ink),.04);border:1px solid rgba(var(--ink),.15);border-radius:6px;padding:2px;margin-top:2px}
-.seg input,.pick input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
-.seg label{font-size:12px;line-height:1;color:var(--muted);padding:5px 10px;border-radius:4px;cursor:pointer;transition:background-color .1s,color .1s}
-.seg label:hover{color:var(--fg)}
-.seg input:checked+label{background:var(--bg);color:var(--fg);box-shadow:0 0 0 1px rgba(var(--ink),.15),0 1px 2px rgba(0,0,0,.05)}
-.seg input:focus-visible+label,.pick input:focus-visible+label{outline:2px solid var(--ai);outline-offset:1px}
-.seg.tiny{margin:0 0 4px}
-.seg.tiny label{font-size:11px;padding:4px 8px}
-.bar{background:var(--bg);border-bottom:1px solid var(--line);margin:10px 0 0;padding:8px 0;display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center}
-.bar .seg{margin-top:0;flex-wrap:wrap}
-.pick{display:inline-flex;gap:4px;flex-wrap:wrap}
-.pick label{font:10px/18px "Geist Mono",ui-monospace,Menlo,monospace;padding:0 7px;border-radius:5px;background:var(--sidebar);color:var(--muted);cursor:pointer;border:1px solid transparent}
-.pick label:hover{color:var(--fg)}
-.pick input:checked+label{color:var(--fg);border-color:rgba(var(--ink),.3)}
-a.id{text-decoration:none}
-a.id:hover{color:var(--fg)}
-.filtered-note{display:none}
-.d-before,.d-after{display:none}
-.rev:has(.t-before:checked) .d-diff,.rev:has(.t-after:checked) .d-diff{display:none}
-.rev:has(.t-before:checked) .d-before,.rev:has(.t-after:checked) .d-after{display:block}
-.rev>p{margin:2px 0 0}
-ol.ch{list-style:none;margin:6px 0 0;padding:0;font-size:13px}
-ol.ch>li{display:flex;gap:10px;margin:0;padding:6px 0;border-top:1px solid var(--line)}
-ol.ch>li:first-child{border-top:0}
-ol.ch .at{flex:none;width:38px;font:12px "Geist Mono",ui-monospace,Menlo,monospace;color:var(--muted)}
-ol.ch .body{min-width:0;flex:1}
-ol.ch button.at{appearance:none;background:none;border:0;padding:0;text-align:left;align-self:flex-start;line-height:inherit}
-.js ol.ch button.at{cursor:pointer;color:var(--ai);text-decoration:underline;text-underline-offset:3px}
-.js ol.ch button.at:hover{color:var(--fg)}
-ol.ch button.at:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
-button.at{appearance:none;background:none;border:0;padding:0;font:12px "Geist Mono",ui-monospace,Menlo,monospace;color:var(--muted)}
-.js button.at{cursor:pointer;color:var(--ai);text-decoration:underline;text-underline-offset:3px}
-.js button.at:hover{color:var(--fg)}
-button.at:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
-.verdict{margin:6px 0 4px}
-.verdict .goal{font-size:13px;color:var(--muted);margin:8px 0 10px}
-.verdict .goal .lbl{font:500 10.5px "Geist Mono",ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);opacity:.72;margin-right:8px}
-.verdict h1{font-size:22px;line-height:1.35;margin:0 0 8px}
-.state-line{font-size:13.5px;margin:0 0 6px}
-.claim{border-top:1px solid var(--line);padding:14px 0 10px}
-.claim .ch{display:flex;gap:10px;align-items:baseline}
-.claim h3{font-size:14.5px;font-weight:600;margin:0 0 4px}
-.claim pre,.claim .ev,.claim .src,.claim details{margin-left:0}
-.ev{display:grid;gap:10px}
-.ev.two{grid-template-columns:1fr 1fr}
-.ev img{margin:6px 0 8px}
-.ev figure{margin:4px 0}
-.src{font-size:12px;color:var(--muted)}
-.finding{border:1px solid var(--line);border-left:3px solid var(--muted);border-radius:8px;padding:4px 14px 10px;margin:10px 0;background:var(--card)}
-.finding h3{margin:8px 0 2px;font-size:14px}
-.mcheck{border:1px solid var(--you-line);border-radius:8px;padding:4px 14px 8px;margin:10px 0}
-.mcheck h3{margin:8px 0 6px;font-size:14px}
-details.minor{border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 0;margin:6px 0 0}
-details.minor ul>li{font-size:13px}
-ul.decide>li{border-color:var(--you-line)}
-.with-js,.js .no-js{display:none}
-.js .with-js{display:inline}
-section.card{scroll-margin-top:64px;border-radius:8px}
-section.card:target{animation:hit 1.6s ease-out}
-@keyframes hit{from{background:var(--ai-soft)}to{background:transparent}}
-@media(prefers-reduced-motion:reduce){section.card:target{animation:none;outline:1px solid var(--ai);outline-offset:4px}}
-@media(min-width:601px){.bar{position:sticky;top:0;z-index:2}}
-/* Reader mode and card filter (IDE-921): radios read with :has(), no script. Every
-   rule hides, none shows: without :has() the whole page stays open. Screen only,
-   so print gets all of it. What holds the merge carries no class. */
-@media screen{
-:root:has(#mode-ozet:checked) :is(.r-merge,.r-ayrinti,.r-video):not(.r-ozet){display:none}
-:root:has(#mode-merge:checked) :is(.r-ozet,.r-ayrinti,.r-video):not(.r-merge){display:none}
-:root:has(#mode-ayrinti:checked) :is(.r-ozet,.r-merge,.r-video):not(.r-ayrinti){display:none}
-:root:has(#mode-video:checked) :is(.r-ozet,.r-merge,.r-ayrinti):not(.r-video){display:none}
-:root:has(.pick input:not(#c-all):checked) .filtered-note{display:block}
-section.card:target{display:block!important}
-}
-@media print{.bar{display:none}}
-.mark{display:inline-block;font:500 10.5px/18px "Geist Mono",ui-monospace,Menlo,monospace;padding:0 6px;border:1px solid var(--line);border-radius:6px;color:var(--fg);white-space:nowrap;margin:0 4px 2px 0}
-section.summary-video{margin:16px 0 12px}
-.cost table{table-layout:fixed}
-.cost+h4{margin-top:32px}
-.cost col:first-child{width:40%}
-tr.total td{font-weight:600;border-top:1px solid rgba(var(--ink),.3)}
-section.summary-video video{margin:6px 0 4px}
-.note{border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--muted);margin:12px 0}
-.kicker{font-size:12px;color:var(--muted);margin:2px 0 0;flex:1 1 320px}
-.lead{font-size:15.5px;line-height:1.6;margin:14px 0 2px}
-.by{font-size:11.5px;color:var(--muted);margin:0 0 4px}
-ol.steps{list-style:none;margin:6px 0 0;padding:0}
-ol.steps>li{display:flex;gap:12px;margin:0;padding:10px 0;border-top:1px solid var(--you-line)}
-ol.steps>li:first-child{border-top:0}
-ol.steps .n{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--you);color:var(--you);font:500 11.5px/19px "Geist Mono",ui-monospace,Menlo,monospace;text-align:center}
-ol.steps .b{min-width:0;flex:1}
-ol.steps .b>p{margin:0}
-ol.steps li.off .n{border-color:rgba(var(--ink),.25);color:var(--muted)}
-ol.steps li.off strong{color:var(--muted)}
-ol.steps strong,.watch strong{font-weight:500}
-details.why{display:inline;border:0;padding:0;margin:0}
-details.why>summary{display:inline-flex;font-size:12px;color:var(--fg)}
-details.why[open]{display:block}
-.caveats details{border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 0;margin:0}
-.caveats details:first-of-type{border-top:0}
-dl.facts{display:grid;grid-template-columns:130px 1fr;margin:20px 0 0;font-size:13.5px}
-dl.facts dt{color:var(--muted);padding:8px 12px 8px 0;border-top:1px solid var(--line)}
-dl.facts dd{margin:0;padding:8px 0;border-top:1px solid var(--line)}
-dl.facts dd p{margin:0}
-.exec{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px 18px 14px;margin:0 0 12px}
-.exec h2{margin:14px 0 2px}
-.next{font-size:14px;font-weight:500;margin:2px 0}
-.turn{background:var(--you-soft);border:1px solid var(--you-line);border-radius:10px;padding:2px 18px 8px;margin:12px 0}
-.turn h2{margin:14px 0 2px}
-.turn ul>li{border-color:var(--you-line)}
-summary{cursor:pointer;font-weight:500;list-style:none;display:flex;align-items:center;gap:6px}
-summary::-webkit-details-marker{display:none}
-summary::before{content:"";width:14px;height:14px;flex:none;background:currentColor;opacity:.7;-webkit-mask:var(--chevron) center/contain no-repeat;mask:var(--chevron) center/contain no-repeat;transition:transform .15s}
-details[open]>summary::before{transform:rotate(90deg)}
-@media(prefers-reduced-motion:reduce){summary::before{transition:none}}
-/* the chevron's namespace is percent-encoded: the file names no URL, not even one */
-:root{--chevron:url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E")}
-details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0}
-details>summary{font-size:13px}
-.item{border-top:1px solid var(--line);padding:8px 0}.item:first-of-type{border-top:0}
-del{color:var(--muted);text-decoration:line-through}ins{text-decoration:none;font-weight:600}
-@media(max-width:600px){
-body{font-size:15px}
-h1{font-size:18px}
-p.num{white-space:normal}
-.exec,.turn{padding-left:14px;padding-right:14px}
-dl.facts{grid-template-columns:1fr}
-dl.facts dd{border-top:0;padding-top:0}
-.ev.two{grid-template-columns:1fr}
-.verdict h1{font-size:19px}
-.rows table,.rows tbody{display:block;min-width:0;width:100%}
-.rows thead{display:none}
-.rows tr,.rows td{display:block;width:100%}
-.rows tr{border-bottom:1px solid var(--line);padding:6px 0}
-.rows td{border:0;padding:2px 0;overflow-wrap:anywhere}
-.rows td[data-label]::before{content:attr(data-label);display:block;font:500 10.5px "Geist Mono",ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-main details{padding:6px 10px}
-}
 `;
+function text3(value) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function themePicker() {
+  const words = rc().html;
+  return `<div class="seg theme" role="radiogroup" aria-label="${words.themeLabel}">` + [
+    ["auto", words.themeAuto],
+    ["night", words.themeNight],
+    ["day", words.themeDay]
+  ].map(([value, label2]) => `<input type="radio" name="theme" id="theme-${value}"${value === "auto" ? " checked" : ""}><label for="theme-${value}">${label2}</label>`).join("") + `</div>`;
+}
+function reportEsc(redact) {
+  return (value) => {
+    let out = plainRefs(String(value ?? ""));
+    for (const [folder, stand] of redact) out = out.split(folder).join(stand);
+    return out.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  };
+}
 function plainRefs(text5) {
   return text5.replace(/\[\[([A-Z][A-Z0-9]*-\d+)([^\]\n]*)\]\]/g, "$1$2").replace(/\[\[(?=[A-Z][A-Z0-9]*-\d+)/g, "");
 }
@@ -57851,851 +57173,608 @@ function wordDiffHtml(before, after) {
   while (j2 < b2.length) push("ins", b2[j2++]);
   return out.join("");
 }
-var STOP_CAUSE_ORDER = ["you", "conflict", "ralph", "environment"];
-var GAP_ORDER = Object.keys(reportCopy("en").html.gapHeading);
-function text3(value) {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function causeLabel(cause) {
+  const words = rc().html.cause;
+  if (cause.kind === "later_card") return words.later_card(cause.card ?? null, (cause.sha ?? "").slice(0, 7));
+  const label2 = words[cause.kind];
+  return cause.kind === "this_card" && cause.file ? `${label2} (${cause.file})` : label2;
 }
-function themePicker() {
-  const words = rc().html;
-  return `<div class="seg theme" role="radiogroup" aria-label="${words.themeLabel}">` + [
-    ["auto", words.themeAuto],
-    ["night", words.themeNight],
-    ["day", words.themeDay]
-  ].map(([value, label2]) => `<input type="radio" name="theme" id="theme-${value}"${value === "auto" ? " checked" : ""}><label for="theme-${value}">${label2}</label>`).join("") + `</div>`;
+
+// ../lib/run-report/page.ts
+var STAGE = 16 / 10;
+var REPORT_JS = 'document.documentElement.classList.add("js");const S=document.getElementById("video"),V=S&&S.querySelector("video");if(V){const N=[...S.querySelectorAll(".st")],R=S.querySelector(".rep"),Q=S.querySelector(".vq"),H=Q.textContent,E=Number(S.dataset.end);let cur=-1,on=false;V.controls=false;const open=()=>{on=true;S.classList.add("open");V.controls=true};const go=(i)=>{open();V.currentTime=i<0?0:Number(N[i].dataset.t)+0.35;const p=V.play();if(p)p.catch(()=>{});S.scrollIntoView({block:"nearest"})};const mark=()=>{if(!on)return;let n=-1;N.forEach((b,i)=>{if(V.currentTime>=Number(b.dataset.t)-0.05)n=i});if(V.currentTime>=E)n=-1;if(n===cur)return;cur=n;N.forEach((b,i)=>{b.classList.toggle("cur",i===n);if(i===n)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")});R.hidden=n<0;Q.textContent=n<0?H:N[n].dataset.q};V.addEventListener("timeupdate",mark);V.addEventListener("seeked",mark);V.addEventListener("play",open);for(const b of document.querySelectorAll("button[data-go]")){b.disabled=false;b.addEventListener("click",()=>go(Number(b.dataset.go)-1))}S.querySelector(".play").addEventListener("click",()=>go(-1));R.addEventListener("click",()=>go(cur))}document.addEventListener("keydown",(e)=>{if(e.key==="Escape")for(const z of document.querySelectorAll(".zoom>input:checked"))z.checked=false});';
+var REPORT_JS_HASH = "sha256-588TyGxA/S+tx4tK7JGTmw9Aqul+/xdN9e+jRwu73cE=";
+var CSS = `
+${REPORT_THEME_CSS}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 Geist,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+main{width:864px;max-width:100%;margin:0 auto;padding:30px 24px 72px;overflow-wrap:break-word}
+p,h1,h2,h3,figure,dl,dd{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0}
+.js button{cursor:pointer}
+button:focus-visible,summary:focus-visible,.zoom>input:focus-visible+.sh,.seg input:focus-visible+label{outline:2px solid var(--ai);outline-offset:2px;border-radius:6px}
+.kick{display:flex;justify-content:space-between;gap:12px 16px;align-items:center;flex-wrap:wrap;color:var(--muted)}
+.seg{display:inline-flex;gap:2px;flex:none;background:rgba(var(--ink),.04);border:1px solid rgba(var(--ink),.15);border-radius:7px;padding:2px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.seg label{font-size:12px;line-height:1;color:var(--muted);padding:6px 10px;border-radius:5px;cursor:pointer}
+.seg label:hover{color:var(--fg)}
+.seg input:checked+label{background:var(--bg);color:var(--fg);box-shadow:0 0 0 1px rgba(var(--ink),.15)}
+h1{font-size:30px;font-weight:600;line-height:1.22;letter-spacing:-.6px;margin:26px 0 12px;max-width:22em;text-wrap:balance}
+h2{font-size:18px;font-weight:600;line-height:1.35;margin-top:44px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+h2 span,summary .n{font-size:14px;font-weight:400;color:var(--muted);margin-left:8px}
+h3{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:3px}
+.count{font-size:15.5px}
+.mu{color:var(--muted)}.ai{color:var(--ai)}.you{color:var(--you)}.bad{color:var(--bugs)}.ok{color:var(--done)}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px;margin-top:26px}
+.ba p{font-size:15.5px}
+.turn{margin-top:26px;border:1px solid var(--you-line);background:var(--you-soft);border-radius:12px;padding:14px 18px}
+.turn.calm{border-color:var(--line);background:var(--card)}
+.turn .t{display:flex;gap:4px 16px;align-items:baseline;flex-wrap:wrap}
+.turn .t b{font-weight:600;color:var(--you)}
+.turn.calm .t b{color:var(--fg)}
+.turn .t span{flex:1 1 300px}
+strong{font-weight:600}
+.turn ul{list-style:none;margin:10px 0 0;padding:0}
+.turn li{padding:10px 0;border-top:1px solid var(--you-line)}
+.turn.calm li{border-color:var(--line)}
+.turn li:last-child{padding-bottom:0}
+.sit{color:var(--muted)}
+.q{font-size:15.5px;font-weight:600;line-height:1.35;margin:2px 0 6px;text-wrap:balance}
+.turn .q{margin-bottom:2px}
+.vid{margin-top:30px}
+.vid .box{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#16140F}
+.vid video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.play{display:none}
+.js .vid:not(.open) .play{display:block;position:absolute;inset:0;width:100%}
+.play i{position:absolute;right:28px;bottom:28px;width:64px;height:64px;border-radius:50%;background:rgba(246,244,238,.94);display:grid;place-items:center}
+.play i::after{content:"";border-left:18px solid #16140F;border-block:11px solid transparent;margin-left:5px}
+.play:hover i{background:#fff}
+.vb{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.vb b{font-weight:600}
+.time{font:12px "Geist Mono",ui-monospace,Menlo,monospace;color:var(--muted)}
+.steps{display:flex;align-items:center;flex-wrap:wrap;gap:6px 0}
+.steps i{width:22px;height:2px;background:var(--line);margin:0 5px}
+.steps .near{width:8px;background:none;margin:0}
+.st{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--done);color:var(--done);font-weight:600;font-size:13px;line-height:1;display:grid;place-items:center}
+.st.f{border-color:var(--bugs);color:var(--bugs)}.st.m{border-color:var(--you);color:var(--you)}
+.js .st:hover{background:rgba(var(--ink),.08)}
+.st.cur,.js .st.cur:hover{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.btn{border:1px solid var(--line);border-radius:7px;padding:4px 11px}
+.btn:hover,.chip:hover{background:rgba(var(--ink),.08)}
+.chip{background:rgba(var(--ink),.05);border-radius:6px;padding:2px 9px;font-size:13px}
+[hidden]{display:none!important}
+html:not(.js) :is(.steps,.vq,.chip){display:none}
+.vq{margin-top:6px;min-height:22px;color:var(--muted)}
+.ck{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px 22px;padding:18px 0;border-bottom:1px solid var(--line)}
+.ck.one{grid-template-columns:minmax(0,1fr)}
+.res{font-size:13px;margin-top:8px;display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
+.pair{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+figcaption{margin-top:9px}figcaption b{display:block;font-weight:400}
+.fail .zoom{max-width:640px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}
+/* One picture, two views: moved in on its proof in the row, the whole page when enlarged. The numbers are the frame's, on the element. */
+.zoom{display:block;position:relative;cursor:zoom-in}
+.zoom>input{position:absolute;top:0;left:0;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.sh{position:relative;display:block;width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:8px;border:1px solid var(--line);background:#16140F}
+.sh img{position:absolute;max-width:none;left:var(--pl);top:var(--pt);width:var(--pw);height:var(--ph)}
+.sh.whole img{left:0;top:0;width:100%;height:100%;object-fit:contain}
+.sh em{position:absolute;border:2px solid #8FBF9F;border-radius:6px;box-shadow:0 0 0 4000px rgba(8,7,5,.58);left:max(1px,calc(var(--ml) - 6px));top:max(1px,calc(var(--mt) - 6px));right:max(1px,calc(var(--mr) - 6px));bottom:max(1px,calc(var(--mb) - 6px))}
+.sh em.f{border-color:#D8775C}
+.zoom:has(>input:checked){cursor:zoom-out}
+.zoom:has(>input:checked)::before{content:"";position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.82)}
+.zoom>input:checked+.sh{position:fixed;inset:0;z-index:11;margin:auto;aspect-ratio:var(--ar,16/10);width:min(calc(100vw - 32px),calc((100vh - 32px)*var(--arn,1.6)));height:auto}
+.zoom>input:checked+.sh:not(.whole) img{left:0;top:0;width:100%;height:100%}
+.zoom>input:checked+.sh em{left:max(1px,calc(var(--fl) - 6px));top:max(1px,calc(var(--ft) - 6px));right:max(1px,calc(var(--fr) - 6px));bottom:max(1px,calc(var(--fb) - 6px))}
+html:has(.zoom>input:checked){overflow:hidden}
+.dec p+p{margin-top:4px}
+.row{padding:12px 0;border-bottom:1px solid var(--line)}
+.row p+p{margin-top:4px}
+details.more{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:12px 0;font-weight:600;font-size:14.5px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"\\203A";display:inline-block;width:18px;color:var(--muted);transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg) translateX(2px)}
+details .ck:first-of-type{border-top:1px solid var(--line)}
+details.more>:last-child{border-bottom:0}
+.tech{margin-top:34px}
+.tech dl{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 16px;padding:0 0 14px 18px}
+.tech dt{color:var(--muted)}
+.tech details{margin-left:18px;border-top:1px solid var(--line)}
+.tech details summary{font-size:14px;font-weight:500;padding:9px 0}
+.raw{padding:10px 0 12px 18px;border-top:1px solid var(--line);font-size:13px}
+.raw p+p,.raw p+ol,.raw ol+p{margin-top:4px}
+.raw ol{margin:4px 0 0;padding-left:1.4em}
+.tech video{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#000;margin:4px 0 12px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.ev{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 14px;padding:6px 0 6px 18px;font-size:13px}
+.ev .num{color:var(--muted);font-variant-numeric:tabular-nums}
+pre{font:12px/1.5 "Geist Mono",ui-monospace,Menlo,monospace;background:rgba(var(--ink),.04);border:1px solid rgba(var(--ink),.15);border-radius:7px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0}
+del{color:var(--muted)}ins{text-decoration:none;font-weight:600}
+.nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:18px}
+.nav a{border:1px solid var(--line);border-radius:10px;padding:11px 14px;color:inherit;text-decoration:none;font-size:14px;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.nav a:hover{background:rgba(var(--ink),.05)}
+.nav a:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.nav b{font-weight:600}
+.part{margin-top:34px;border-top:1px solid var(--line);padding-top:22px;scroll-margin-top:12px}
+.ph{display:flex;gap:6px 14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:4px}
+.ph>div{flex:1 1 260px}
+.ph h3{font-size:18px;color:var(--fg);line-height:1.35;margin:0}
+.ph .no{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:600;flex:none}
+.ph .pc{font-size:14px;padding-top:4px}
+.oks{list-style:none;margin:0;padding:4px 0 12px}
+.oks li{display:flex;gap:10px;padding:7px 0}
+.ft{color:var(--muted);font-size:13px;margin-top:26px;max-width:75ch}
+@media(max-width:720px){main{padding:20px 16px 56px}h1{font-size:24px}.ck,.ba,.pair,.two,.tech dl{grid-template-columns:minmax(0,1fr)}.play i{right:14px;bottom:14px;width:48px;height:48px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.seg,.chip,.steps,.vq,.play{display:none!important}}
+`;
+function pictureOf(run2, item) {
+  if (!run2 || !item?.proof || run2.evidence !== "visual") return null;
+  const { file: file2, page, box } = item.proof;
+  const shot = item.shots[0];
+  if (!shot) return null;
+  const at = { cardId: shot.cardId, runId: run2.id };
+  return page && box ? { ref: { ...at, file: page }, box } : { ref: { ...at, file: file2 }, box: null };
 }
-function idPill(esc2, displayId) {
-  const anchor = cardAnchors?.get(displayId);
-  return anchor ? `<a class="id" href="#${anchor}">${esc2(displayId)}</a>` : `<span class="id">${esc2(displayId)}</span>`;
+function itemAt(card3, runIndex, text5) {
+  const run2 = runIndex === null || runIndex === void 0 ? void 0 : card3.runs[runIndex];
+  return { run: run2, item: run2?.items.find((entry) => entry.item === text5) };
 }
-var cardAnchors = null;
-function cardAttr(displayId) {
-  const anchor = displayId && cardFilterOn ? cardAnchors?.get(displayId) : null;
-  return anchor ? ` data-card="${anchor}"` : "";
+function shownDecision(decision) {
+  if (decision.kind === "acceptance") return true;
+  return decision.kind === "revision" && decision.source !== RALPH_SETUP_SOURCE && !!decision.originalText && !!decision.newText;
 }
-var cardFilterOn = false;
-function cardsAttr(displayIds) {
-  if (!cardFilterOn) return "";
-  const anchors = displayIds.flatMap((id) => cardAnchors?.get(id) ?? []);
-  return anchors.length > 0 ? ` data-card="${anchors.join(" ")}"` : "";
-}
-var revCount = 0;
-function revHtml(esc2, before, after, why) {
-  const words = rc().html;
-  const name = `rev-${revCount++}`;
-  const pick3 = (kind, label2) => `<input type="radio" name="${name}" id="${name}-${kind}" class="t-${kind}"${kind === "diff" ? " checked" : ""}><label for="${name}-${kind}">${label2}</label>`;
-  return `<div class="rev"><div class="seg tiny" role="radiogroup" aria-label="${words.revLabel}">${pick3("diff", words.revDiff)}${pick3("before", words.revBefore)}${pick3("after", words.revAfter)}</div><div class="d-diff">${wordDiffHtml(before, after)}</div><div class="d-before">${before}</div><div class="d-after">${after}</div>${why ? `<p class="small muted">${words.labelWhy} ${esc2(why)}</p>` : ""}</div>`;
-}
-function clock(seconds) {
-  const whole = Math.max(0, Math.floor(seconds));
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
-}
-function idPills(esc2, ids) {
-  return ids.map((id) => idPill(esc2, id)).join(" ");
-}
-function pillRow(esc2, displayId, body, filtered = true) {
-  return `<li class="r"${filtered ? cardAttr(displayId) : ""}>${idPill(esc2, displayId)}<span class="body">${body}</span></li>`;
-}
-function withChips(esc2, text5) {
-  const at = itemTokensStart(text5);
-  if (at >= text5.length) return esc2(text5);
-  const tokens = text5.slice(at).match(/\[(ui|manual|after-merge)\]/gi) ?? [];
-  const chips = tokens.map((token) => {
-    const kind = token.slice(1, -1).toLowerCase();
-    const { svg } = ITEM_CHIPS[kind];
-    const title = rc().html.chip[kind];
-    const inline = svg.replace(/ xmlns="[^"]*"/, "");
-    return `<span class="chip ${kind}" title="${esc2(title)}" aria-hidden="true">${inline}</span><span class="tok">${esc2(token)}</span>`;
-  });
-  return `${esc2(text5.slice(0, at))} ${chips.join("")}`;
-}
-function pillCodes(html3) {
-  return html3.replace(/\b[A-Z][A-Z0-9]*-\d+\b/g, (code) => `<span class="id">${code}</span>`);
-}
-function segmentsHtml(esc2, segments2) {
-  return segments2.map((segment) => segment.tone ? `<span class="${segment.tone}">${pillCodes(esc2(segment.text))}</span>` : pillCodes(esc2(segment.text))).join("");
-}
-function tallyOf(data) {
-  return data.state.kind === "chain" ? data.state.chain.tally : data.state.card.tally;
-}
-var WHY_SHOWN = 140;
-function whyHtml(esc2, reason) {
-  const words = rc().html;
-  if (reason.length <= WHY_SHOWN) return ` <span class="small muted">\u2014 ${words.why}: ${esc2(reason)}</span>`;
-  const head = reason.slice(0, WHY_SHOWN);
-  const cut = Math.max(head.lastIndexOf(": "), head.lastIndexOf(". "));
-  const at = cut > 20 ? cut : head.lastIndexOf(" ");
-  return ` <span class="small muted">\u2014 ${words.why}: ${esc2(reason.slice(0, at).replace(/[:.]$/, ""))}.</span> <details class="why"><summary>${words.whatRunSaid}</summary><p class="small muted">${esc2(reason.slice(at + 1).trim())}</p></details>`;
-}
-function checkRowHtml(esc2, line, single, why, note) {
-  const reason = why(line);
-  const raw = line.item.checklistText;
-  const tokens = raw ? raw.slice(itemTokensStart(raw)).trim() : "";
-  const body = `${withChips(esc2, tokens ? `${line.item.sentence} ${tokens}` : line.item.sentence)}${reason ? whyHtml(esc2, reason) : ""}${note ? `<br><span class="small muted">${esc2(note)}</span>` : ""}`;
-  return pillRow(esc2, line.displayId ?? single ?? "", body, false);
-}
-function stepsHtml(next, esc2, why) {
-  const out = [`<ol class="steps">`];
-  next.steps.forEach((step, index) => {
-    out.push(
-      `<li${step.open ? "" : ' class="off"'}><span class="n">${index + 1}</span><div class="b"><p><strong>${pillCodes(esc2(step.title))}</strong>${step.detail ? ` <span class="muted">\xB7 ${pillCodes(esc2(step.detail))}</span>` : ""}</p>${step.lines.length > 0 ? `<ul>${step.lines.map((line) => checkRowHtml(esc2, line, null, why, null)).join("")}</ul>` : ""}</div></li>`
-    );
-  });
-  out.push(`</ol>`);
-  if (next.optional) {
-    out.push(`<p class="grp">${esc2(next.optional.title)} \xB7 ${next.optional.lines.length}</p>`, `<ul>`);
-    out.push(...next.optional.lines.map((line) => checkRowHtml(esc2, line, null, why, null)), `</ul>`);
-  }
-  return out;
-}
-function yoursSectionHtml(tally3, esc2, single, why) {
-  const out = [];
-  const row = (line, note) => checkRowHtml(esc2, line, single, why, note);
-  const titled = showYoursGroupTitles(tally3);
-  for (const group of tally3.yoursGroups) {
-    if (titled) out.push(`<p class="grp">${esc2(group.title)} \xB7 ${group.lines.length}</p>`);
-    out.push(`<ul>`, ...group.lines.map((line) => row(line, group.note)), `</ul>`);
-  }
-  if (tally3.afterMergeLines.length > 0) {
-    out.push(
-      `<p class="grp">${esc2(rc().cardState.afterMergeTitle)} \xB7 ${tally3.afterMergeLines.length}</p>`,
-      `<p class="small muted">${esc2(rc().tally.afterMergeWaitNote)}</p>`,
-      `<ul>`,
-      ...tally3.afterMergeLines.map((line) => row(line, null)),
-      `</ul>`
-    );
-  }
-  return out;
-}
-function cardStateHtml(data, esc2) {
-  const words = rc().html;
-  const out = [`<h2>${esc2(words.cardState)}</h2>`];
-  const card = data.state?.kind === "card" ? data.state.card : null;
-  const tally3 = tallyOf(data);
-  const list2 = (title, lines2, cls = "") => {
-    if (lines2.length === 0) return;
-    out.push(`<h4>${esc2(title)} \xB7 ${lines2.length}</h4><ul${cls ? ` class="${cls}"` : ""}>`);
-    for (const line of lines2.slice(0, 8)) out.push(line.startsWith("<li") ? line : `<li>${line}</li>`);
-    out.push(`</ul>`);
-    if (lines2.length > 8) {
-      out.push(`<details><summary>${esc2(words.more(lines2.length - 8))}</summary><ul>`);
-      for (const line of lines2.slice(8)) out.push(line.startsWith("<li") ? line : `<li>${line}</li>`);
-      out.push(`</ul></details>`);
-    }
+var pct = (value) => `${(value * 100).toFixed(2)}%`;
+function reportDrawer(data, embed, summary, extras) {
+  const words = rc().card;
+  const esc2 = reportEsc(data.redact);
+  const full = extras.rawEvidence === true;
+  const day = new Intl.DateTimeFormat(rc().locale, { timeZone: data.timeZone, day: "numeric", month: "long", year: "numeric" });
+  const moment = new Intl.DateTimeFormat(rc().locale, { timeZone: data.timeZone, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const when = (iso, format) => Number.isNaN(Date.parse(iso)) ? esc2(iso) : format.format(new Date(iso));
+  const note = (value) => esc2(value === MISSING_EVIDENCE_NOTE ? rc().cardState.missingEvidenceNote : value);
+  const checks = summary.state === "in-file" ? videoChecks(summary.chapters) : [];
+  const numberOf = (card3, row) => checks.indexOf(videoCheckOf(checks.filter((check2) => check2.displayId === card3.displayId), row)) + 1;
+  const pictureHtml = (run2, item) => {
+    const picture = pictureOf(run2, item);
+    return picture ? drawPicture(picture, item?.plainItem ?? stripItemTokens(item?.item ?? ""), item?.status === "failed") : "";
   };
-  const notes = (title, lines2) => {
-    if (lines2.length === 0) return;
-    out.push(`<details class="caveats"><summary>${esc2(title)}</summary><ul>`);
-    for (const line of lines2) out.push(line.startsWith("<li") ? line : `<li>${line}</li>`);
-    out.push(`</ul></details>`);
+  const drawPicture = (picture, name, failed = false) => {
+    const src = embed(picture.ref);
+    if (!src) return `<p class="mu">${esc2(words.pictureLeftOut)}</p>`;
+    const alt = esc2(name);
+    const size = extras.sizeOf?.(picture.ref) ?? null;
+    const aspect = size && size.width > 0 && size.height > 0 ? size.width / size.height : null;
+    const vars = aspect ? [`--ar:${aspect.toFixed(4)}`, `--arn:${aspect.toFixed(4)}`] : [];
+    let mark = "";
+    if (picture.box && aspect) {
+      const near = proofFrame(picture.box, aspect, STAGE);
+      const whole = proofFrame(picture.box, aspect, aspect, true).mark;
+      const sides = (at, name2) => [
+        `--${name2}l:${pct(at.left)}`,
+        `--${name2}t:${pct(at.top)}`,
+        `--${name2}r:${pct(1 - at.left - at.width)}`,
+        `--${name2}b:${pct(1 - at.top - at.height)}`
+      ];
+      vars.push(`--pl:${pct(near.page.left)}`, `--pt:${pct(near.page.top)}`, `--pw:${pct(near.page.width)}`, `--ph:${pct(near.page.height)}`);
+      vars.push(...sides(near.mark, "m"), ...sides(whole, "f"));
+      mark = `<em${failed ? ' class="f"' : ""}></em>`;
+    }
+    return `<label class="zoom"><input type="checkbox" aria-label="${esc2(words.enlarge)}"><span class="sh${mark ? "" : " whole"}"${vars.length > 0 ? ` style="${vars.join(";")}"` : ""}><img loading="lazy" alt="${alt}" src="${src}">${mark}</span></label>`;
   };
-  const pointer = () => {
-    const parts = [];
-    if (tally3.yours > 0) parts.push(`${rc().tally.yoursTitle} \xB7 ${tally3.yours}`);
-    if (tally3.afterMerge > 0) parts.push(`${rc().cardState.afterMergeTitle} \xB7 ${tally3.afterMerge}`);
-    if (parts.length > 0) out.push(`<p class="small muted">${esc2(words.inYourTurn(parts.join(", ")))}</p>`);
+  const shotsHtml = (run2, item) => {
+    const drawn = pictureOf(run2, item)?.ref.file;
+    const pictures = item.shots.filter((shot) => shot.present && shot.file !== drawn).map((shot) => drawPicture({ ref: shot, box: null }, shot.caption ?? shot.file));
+    const gone = item.shots.filter((shot) => !shot.present).map((shot) => `<p class="mu">${esc2(rc().html.shotGone(shot.file))}</p>`);
+    return `${pictures.length > 0 ? `<div class="shots">${pictures.join("")}</div>` : ""}${gone.join("")}`;
   };
-  const headline = (text5, detail) => (
-    // Rust is for a real failure: "Merged" and "Not ready to merge" are states, not failures.
-    `<p><strong${text5 === "Ready to merge" ? ' class="ok"' : ""}>${esc2(rc().collect.headline[text5])}</strong>${detail ? ` \xB7 ${esc2(detail)}` : ""}</p>`
-  );
-  const aiLine = (text5) => `<p class="small muted"><span class="who ai">${words.aiSummary}</span> ${esc2(text5)}</p>`;
-  let hasAi = false;
-  if (data.state.kind === "chain") {
-    const chain = data.state.chain;
-    out.push(headline(chain.headline, chain.headlineDetail));
-    out.push(`<p class="num">${esc2(chain.counts)}</p>`);
-    out.push(`<p class="small muted">${esc2(chainScopeLine(chain.cards.length))}</p>`);
-    const itemLine = (line) => line.item ? pillRow(esc2, line.displayId, esc2(line.sentence)) : esc2(line.sentence);
-    list2(words.problems, chain.problems.map(itemLine), "bad");
-    pointer();
-    out.push(`<div class="t"><table><thead><tr><th>${words.cardCol}</th><th>${words.checksCol}</th></tr></thead><tbody>`);
-    for (const row of chain.cards) {
-      const ai = data.state.aiSummary[row.id];
-      if (ai) hasAi = true;
-      out.push(
-        `<tr><td>${idPill(esc2, row.displayId)}${row.isParent ? ` <span class="muted small">${words.finalTest}</span>` : ""} ${esc2(row.title)}${ai ? aiLine(ai) : ""}</td><td class="num mono">${esc2(row.counts)}</td></tr>`
-      );
+  const questionHtml = (situation, sentence) => `${situation ? `<p class="sit">${esc2(situation)}</p>` : ""}<p class="q">${esc2(sentence)}</p>`;
+  const watchHtml = (card3, row) => {
+    const number3 = numberOf(card3, row);
+    return number3 > 0 ? `<button type="button" class="chip" disabled data-go="${number3}">\u25B7 ${esc2(words.watch)}</button>` : "";
+  };
+  const checkHtml = (card3, row) => {
+    const result = row.status === null || row.status === "manual" ? `<span class="mu">${esc2(words.tickedByYou)}</span>` : `<span class="ok">${esc2(words.passed)}</span>`;
+    const stale = row.codeChange === "changed" ? `<span class="mu">${esc2(words.staleMark)}</span>` : "";
+    if (row.fix) {
+      const { failed, passed } = row.fix;
+      const side = (at, label2, tone) => {
+        const found2 = itemAt(card3, at.runIndex, at.item.item);
+        const answer = at.item.plainObserved ?? at.item.observed;
+        return `<figure>${pictureHtml(found2.run, found2.item)}<figcaption><b class="${tone}">${esc2(label2)}</b>${answer ? esc2(answer) : ""}</figcaption></figure>`;
+      };
+      return `<div class="ck one"><div>${questionHtml(failed.item.plainSituation, failed.item.plainItem ?? row.sentence)}</div><div class="pair">${side(failed, words.fixedBefore, "bad")}${side(passed, words.fixedAfter, "ok")}</div><div class="res">${result}<span class="mu">${esc2(words.foundAndFixed)}</span>${stale}${watchHtml(card3, row)}</div></div>`;
     }
-    out.push(`</tbody></table></div>`);
-  } else if (card) {
-    out.push(headline(card.headline, card.headlineDetail));
-    if (card.headlineNote) out.push(`<p class="small muted">${esc2(card.headlineNote)}</p>`);
-    out.push(`<p class="num">${esc2(card.counts)}</p>`);
-    if (card.lastRun) out.push(`<p class="small muted">${esc2(words.lastRun(card.lastRun))}</p>`);
-    if (data.state.aiSummary) {
-      hasAi = true;
-      out.push(aiLine(data.state.aiSummary));
+    const found = itemAt(card3, row.runIndex, row.result?.item);
+    const picture = pictureHtml(found.run, found.item);
+    return `<div class="ck${picture ? "" : " one"}">${picture ? `<div>${picture}</div>` : ""}<div>${questionHtml(row.result?.plainSituation, row.sentence)}${row.observed ? `<p>${esc2(row.observed)}</p>` : ""}<div class="res">${result}${stale}${watchHtml(card3, row)}</div></div></div>`;
+  };
+  const problemHtml = (card3, row, name) => {
+    const found = itemAt(card3, row.runIndex, row.result?.item);
+    const needed = row.result?.plainExpected;
+    const pieces = [
+      needed ? `<div><h3>${esc2(words.needed)}</h3><p>${esc2(needed)}</p></div>` : "",
+      row.observed ? `<div><h3 class="bad">${esc2(words.happened)}</h3><p>${esc2(withoutYesNo(row.observed))}</p></div>` : ""
+    ].filter(Boolean);
+    return `<div class="ck one fail"><div>${name ? `<h3>${esc2(name)}</h3>` : ""}${questionHtml(row.result?.plainSituation, row.sentence)}</div>${pictureHtml(found.run, found.item)}${pieces.length > 0 ? `<div class="two">${pieces.join("")}</div>` : ""}<div class="res"><span class="bad">${esc2(words.failed)}</span>${row.impact ? `<span class="mu">${esc2(rc().html.impact[row.impact])}</span>` : ""}${watchHtml(card3, row)}</div></div>`;
+  };
+  const openingHtml = (title, count, fallback) => {
+    const { result, before, now } = data.executive.opening ?? { result: null, before: null, now: null };
+    const sides = [[words.before, before], [words.now, now]].map(([label2, line]) => line ? `<div><h3>${esc2(label2)}</h3><p>${esc2(line)}</p></div>` : "").join("");
+    return [
+      `<header class="kick"><span>${[esc2(data.code), esc2(title), when(data.generatedAt, day)].join(" \xB7 ")}</span>${themePicker()}</header>`,
+      `<h1>${esc2(result ?? fallback)}</h1>`,
+      `<p class="count">${count.map((part) => `<span class="${part.tone}">${esc2(part.text)}</span>`).join('<span class="mu"> \xB7 </span>')}</p>`,
+      sides ? `<div class="ba">${sides}</div>` : ""
+    ];
+  };
+  const videoHtml = () => {
+    if (summary.state === "not-ready") return `<p class="ft">${esc2(rc().html.summaryNotReady)}</p>`;
+    if (summary.state === "left-out") return `<p class="ft">${esc2(rc().html.summaryLeftOut)}</p>`;
+    if (summary.state !== "in-file") return "";
+    const many = checks.some((check2) => check2.displayId !== checks[0].displayId);
+    const steps = checks.map(
+      (check2, index) => `${index === 0 ? "" : many && checks[index - 1].displayId === check2.displayId ? '<i class="near"></i>' : "<i></i>"}<button type="button" class="st${check2.status === "failed" ? " f" : check2.status === "manual" ? " m" : ""}" disabled data-go="${index + 1}" data-t="${check2.at.toFixed(2)}" data-q="${esc2(stripItemTokens(check2.question))}" aria-label="${esc2(words.goTo(index + 1))}">${index + 1}</button>`
+    ).join("");
+    const seconds = Math.round(summary.durationSec);
+    return `<section class="vid" id="video" data-end="${(summary.durationSec - SUMMARY_RESULT_SECONDS).toFixed(2)}"><div class="box"><video controls playsinline muted preload="metadata" src="${summary.src}#t=2.6"></video><button type="button" class="play" aria-label="${esc2(words.playVideo)}"><i></i></button></div><div class="vb"><b>${esc2(words.video)}</b><span class="time">${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}</span>${steps ? `<div class="steps">${steps}</div>` : ""}<button type="button" class="btn rep" hidden>\u21BA ${esc2(words.replay)}</button></div><p class="vq">${steps ? esc2(words.pickNumber) : ""}</p></section>`;
+  };
+  const decidedHtml = () => {
+    const decided = data.decisions.filter(shownDecision).map((decision) => {
+      const shot = decision.shots.find((entry) => entry.present);
+      const picture = shot ? drawPicture({ ref: shot, box: null }, shot.caption ?? decision.seen ?? decision.question) : "";
+      const lines2 = decision.kind === "acceptance" ? [`<p>${esc2(decision.question)}</p>`, decision.recommended ? `<p><span class="mu">${esc2(words.took)}</span> ${esc2(decision.recommended)}</p>` : ""] : [
+        `<p>${esc2(words.rewordedTitle)}</p><p>${wordDiffHtml(esc2(stripItemTokens(decision.originalText)), esc2(stripItemTokens(decision.newText)))}</p>`,
+        decision.recommended ? `<p><span class="mu">${esc2(words.because)}</span> ${esc2(decision.recommended)}</p>` : ""
+      ];
+      if (decision.seen) lines2.push(`<p><span class="mu">${esc2(words.sawThen)}</span> ${esc2(decision.seen)}</p>`);
+      return `<div class="ck${picture ? "" : " one"}">${picture ? `<div>${picture}</div>` : ""}<div class="dec">${lines2.filter(Boolean).join("")}</div></div>`;
+    });
+    return decided.length > 0 ? [`<h2>${esc2(words.decided)}<span>${esc2(words.decidedNote)}</span></h2>`, ...decided] : [];
+  };
+  const knowHtml = (groups) => {
+    const notes = groups.map((group) => `<p class="row">${note(group.title)}${group.detail ? ` <span class="mu">${esc2(group.detail)}</span>` : ""}</p>`);
+    if (notes.length === 0) return [];
+    const shown = notes.length <= SHOWN_NOTES + 1 ? notes.length : SHOWN_NOTES;
+    return [
+      `<h2>${esc2(words.know)}<span>${esc2(words.knowNote)}</span></h2>`,
+      ...notes.slice(0, shown),
+      ...shown < notes.length ? [`<details class="more"><summary>${esc2(rc().html.more(notes.length - shown))}</summary>`, ...notes.slice(shown), `</details>`] : []
+    ];
+  };
+  const factRows = () => {
+    const { totals } = data;
+    const touched = data.executive.touchedParts;
+    const span = data.firstAt && data.lastAt ? formatMs(Date.parse(data.lastAt) - Date.parse(data.firstAt)) : null;
+    const rows = [
+      [words.files, touched.length > 0 ? esc2(joinSegments(touched)) : esc2(words.filesUnread)],
+      [words.time, totals.recorded === "none" ? esc2(rc().html.noRunOnRecord) : esc2(rc().exec.timeLine(totals.runs, formatMs(totals.ms), span))]
+    ];
+    if (full && totals.recorded !== "none") {
+      const { cost, unreported = 0 } = totals;
+      const total = cost === null ? rc().exec.costNotReported : unreported > 0 ? rc().exec.costPartial(dollars(cost), unreported) : dollars(cost);
+      const each = data.cards.length > 1 ? data.cards.flatMap((card3) => card3.cost === null ? [] : [`${card3.displayId} ${dollars(card3.cost)}`]) : [];
+      rows.push([words.cost, `${esc2(total)}${each.length > 0 ? `<br><span class="mu">${esc2(each.join(" \xB7 "))}</span>` : ""}`]);
     }
-    list2(words.problems, card.problems.map((item) => esc2(item.sentence)), "bad");
-    pointer();
-    notes(card.passedButTitle, [
-      // The code check (IDE-788) beside the agent's own caveat, as get_test_report joins them (IDE-771).
-      ...card.passedBut.map((item) => {
-        const note = [item.caveat ? caveatText(item.caveat) : null, item.codeCaveat].filter(Boolean).join(". ");
-        return `${esc2(item.sentence)}${note ? ` <span class="muted">\u2014 ${esc2(note)}</span>` : ""}`;
-      }),
-      ...card.runNotes.map((note) => esc2(note))
-    ]);
-  }
-  out.push(
-    `<p class="small muted">${esc2(words.byRule)}${hasAi ? esc2(words.byRuleAi) : ""}</p>`
-  );
-  return out;
-}
-function executiveHtml(data, esc2, findings = null) {
-  const exec3 = data.executive;
-  if (!exec3) return { lead: [], watch: [], facts: [] };
-  const words = rc().html;
-  const by = `<p class="by"><span class="who ai">${words.writtenByAi}</span></p>`;
-  const lead = exec3.ai?.delivered ? [`<p class="lead">${esc2(exec3.ai.delivered)}</p>`, by] : [`<p class="small muted">${esc2(words.aiNotYet)}</p>`];
-  const lines2 = [];
-  if (data.state?.kind === "chain") {
-    for (const group of chainWatchOutGroups(data.state.chain)) {
-      if (findings && group.key === "notes") continue;
-      const pills = group.cards.map((card) => `<span class="id">${esc2(card.displayId)}${card.count > 1 ? ` \xB7 ${card.count}` : ""}</span>`).join(" ");
-      lines2.push(
-        group.byCard ? `<li><strong>${esc2(group.title)}</strong> <span class="muted">${esc2(group.detail ?? "")} ${esc2(words.listedByCard)}</span></li>` : `<li><strong>${esc2(group.title)}</strong>${group.detail ? ` <span class="muted">${esc2(group.detail)}</span>` : ""} ${pills}</li>`
-      );
+    const fixes = data.cards.flatMap((card3) => card3.selfFixes ?? []);
+    if (fixes.length > 0) {
+      rows.push([words.selfFixes, fixes.map((fix) => `${esc2(fix.text)}${full && fix.commit ? ` <span class="time">${esc2(fix.commit.slice(0, 7))}</span>` : ""}`).join("<br>")]);
     }
-  } else if (data.state?.kind === "card") {
-    for (const group of watchOutGroups(data.state.card)) {
-      lines2.push(`<li><strong>${esc2(group.title)}</strong>${group.detail ? ` <span class="muted">${esc2(group.detail)}</span>` : ""}</li>`);
-    }
-  }
-  const watch = [];
-  if (findings) {
-    const count = data.story?.findings.findings.length ?? 0;
-    if (count + lines2.length > 0) {
-      watch.push(`<section class="watch"><h2>${esc2(words.findings)}${count > 0 ? ` \xB7 ${count}` : ""} <span class="muted small">${esc2(words.holdsNothing)}</span></h2>`, ...findings);
-      if (lines2.length > 0) watch.push(`<ul>`, ...lines2, `</ul>`);
-      watch.push(`</section>`);
-    }
-  } else if (exec3.ai?.watch || lines2.length > 0) {
-    watch.push(`<section class="watch"><h2>${esc2(rc().cardState.watchOutTitle)}${lines2.length > 0 ? ` \xB7 ${lines2.length}` : ""} <span class="muted small">${esc2(words.holdsNothing)}</span></h2>`);
-    if (exec3.ai?.watch) watch.push(`<p>${esc2(exec3.ai.watch)}</p>`, by);
-    if (lines2.length > 0) watch.push(`<ul>`, ...lines2, `</ul>`);
-    watch.push(`</section>`);
-  }
-  const fact = (title, body) => `<dt>${title}</dt><dd>${body}</dd>`;
-  const facts = [
-    `<dl class="facts">`,
-    fact(words.factSure, `<p>${exec3.sureParts ? segmentsHtml(esc2, exec3.sureParts) : esc2(exec3.sure)}</p>`),
-    fact(words.factFixed, `<p>${exec3.selfFixParts ? segmentsHtml(esc2, exec3.selfFixParts) : esc2(exec3.selfFixes)}</p>`),
-    // IDE-805: the code's size and the kinds of change to know of; no diff.
-    exec3.touchedParts && exec3.touchedParts.length > 0 ? fact(words.factTouched, `<p>${segmentsHtml(esc2, exec3.touchedParts)}</p>`) : "",
-    fact(words.factCost, `<p>${esc2(exec3.cost)}</p><p>${esc2(exec3.interventions)}</p><p class="small muted">${esc2(interventionsNote())}</p>`),
-    `</dl>`
+    const setUp = data.gaps.filter((gap) => gap.kind === "ralph-set-up").map((gap) => esc2(stripItemTokens(gap.text)));
+    if (setUp.length > 0) rows.push([words.setUp, setUp.join("<br>")]);
+    if (full) rows.push([words.steppedIn, esc2(data.executive.interventions)]);
+    return rows;
+  };
+  const roundLine = (card3, state, run2, index) => {
+    const rows = state ? [...state.problems, ...state.needsYou, ...state.afterMerge, ...state.passedBut, ...state.worked] : [];
+    const why = runReason(rows, index, card3.runs.length);
+    const reason = why === "after the fix" ? words.reason.fix : why === "first check" || card3.runs.length === 1 ? words.reason.first : words.reason.again;
+    return [words.round(run2.number), reason, words.roundCounts(run2.counts.passed, run2.counts.failed, run2.counts.manual)].filter(Boolean).join(" \xB7 ");
+  };
+  const roundsHtml = (card3, state) => [...card3.runs.entries()].reverse().flatMap(([index, run2]) => [
+    `<details><summary>${esc2(roundLine(card3, state, run2, index))}<span class="n">${when(run2.runAt, moment)}</span></summary>`,
+    recordingHtml(run2, embed, esc2),
+    ...run2.items.map((item) => rawItemHtml(item, run2, esc2, shotsHtml(run2, item))),
+    `</details>`
+  ]);
+  const eventsHtml = () => data.timeline.length === 0 ? [] : [
+    `<details><summary>${esc2(words.events)}</summary>`,
+    ...data.timeline.map(
+      (row) => `<div class="ev"><span class="num">${when(row.at, moment)}</span><span${row.failed ? ' class="bad"' : ""}>${data.cards.length > 1 && row.cards.length > 0 ? `<span class="mu">${esc2(row.cards.join(", "))}</span> ` : ""}${esc2(row.text)}${row.reason ? `<br><span class="mu">${esc2(row.reason)}</span>` : ""}</span></div>`
+    ),
+    `</details>`
   ];
-  return { lead, watch, facts };
+  const detailsHtml = (rows, record2) => [
+    `<details class="more tech"><summary>${esc2(words.details)}<span class="n">${esc2(full ? words.detailsNoteCost : words.detailsNote)}</span></summary>`,
+    `<dl>${rows.map(([label2, body]) => `<dt>${esc2(label2)}</dt><dd>${body}</dd>`).join("")}</dl>`,
+    ...full ? [...record2, ...eventsHtml()] : [],
+    `</details>`
+  ];
+  const footHtml = () => {
+    const recorded = data.cards.flatMap((card3) => card3.runs).filter((run2) => run2.video && (run2.video.state === "embedded" || run2.video.state === "left-out"));
+    const inside = full ? recorded.filter((run2) => run2.video.state === "embedded").length : 0;
+    const recordings = recorded.length === 0 ? "" : inside === 0 ? words.recordingOnCard(data.cards.length) : inside < recorded.length ? words.someRecordings : words.recordingsInside;
+    return `<p class="ft">${[extras.versionNote ? esc2(extras.versionNote) : "", recordings ? text3(recordings) : "", text3(words.careful)].filter(Boolean).join(" ")}</p>`;
+  };
+  const pageHtml = (title, parts) => `<!doctype html><html lang="${data.lang ?? "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; media-src data:; font-src data:; style-src 'unsafe-inline'; script-src '${REPORT_JS_HASH}'"><meta name="referrer" content="no-referrer"><title>${esc2(`${data.code} \xB7 ${title}`)}</title><style>${REPORT_FONT_CSS}${CSS}</style></head><body><main>
+${parts.filter(Boolean).join("\n")}
+</main><script>${REPORT_JS}</script></body></html>`;
+  return { words, esc: esc2, full, checks, numberOf, checkHtml, problemHtml, openingHtml, videoHtml, decidedHtml, knowHtml, factRows, roundLine, roundsHtml, detailsHtml, footHtml, pageHtml };
 }
-function renderRunReport(data, embed, summary = { state: "none" }, extras = {}) {
-  cardAnchors = new Map(data.cards.map((card, index) => [card.displayId, `card-${index}`]));
-  cardFilterOn = !!data.executive && data.cards.length > 1;
-  revCount = 0;
-  try {
-    return withReportLang(data.lang ?? "en", () => renderRunReportIn(data, embed, summary, extras));
-  } finally {
-    cardAnchors = null;
-    cardFilterOn = false;
-  }
+var SHOWN_NOTES = 5;
+var dollars = (cost) => `$${cost.toFixed(2)}`;
+var WHY_MAX = 180;
+function turnHtml(data, turn, esc2) {
+  const words = rc().card;
+  const { failed, mine, optional: optional2, later } = turn;
+  const press = ([head, tail], button) => `${esc2(head)}<strong>${text3(button)}</strong>${esc2(tail)}`;
+  let yours = true;
+  let line;
+  if (turn.landed && failed > 0) line = esc2(words.fixLanded(failed));
+  else if (turn.landed && mine.length > 0) line = esc2(words.tryLanded(mine.length));
+  else if (turn.landed && !turn.completed) line = press(turn.mainCard ? words.pressCompleteChain(turn.mainCard) : words.pressComplete, words.completeButton);
+  else if (turn.landed) [yours, line] = [false, esc2(words.landed)];
+  else if (turn.stopped) line = esc2(words.stopped(turn.stopped));
+  else if (turn.working) [yours, line] = [false, esc2(words.stillWorking)];
+  else if (failed > 0) line = esc2(words.fixFirst(failed));
+  else if (mine.length > 0) line = esc2(words.tryFirst(mine.length));
+  else if (turn.ready) line = press(turn.mainCard ? words.pressMergeChain(turn.mainCard) : words.pressMerge, words.mergeButton);
+  else [yours, line] = [false, esc2(words.notReady)];
+  const whyOf = (row) => {
+    const key2 = stripItemTokens(row.checklistText).toLowerCase();
+    const why = data.gaps.find((gap) => gap.why && gap.group === "yours" && stripItemTokens(gap.text).toLowerCase() === key2)?.why;
+    return why && why.length <= WHY_MAX && readableText(why, WHY_MAX, []) ? why : null;
+  };
+  const rowHtml = (row) => {
+    const why = whyOf(row);
+    const where = turn.whereOf?.(row);
+    return `<li>${row.result?.plainSituation ? `<p class="sit">${esc2(row.result.plainSituation)}</p>` : ""}<p class="q">${esc2(row.sentence)}</p>${why ? `<p class="mu">${esc2(words.leftBecause)} ${esc2(why)}</p>` : ""}${where ? `<p class="mu">${esc2(where)}</p>` : ""}</li>`;
+  };
+  const list2 = (rows) => rows.length > 0 ? `<ul>${rows.map(rowHtml).join("")}</ul>` : "";
+  const more = (label2, rows) => rows.length > 0 ? `<p class="mu" style="margin-top:12px">${esc2(label2)}</p>${list2(rows)}` : "";
+  return `<section class="turn${yours ? "" : " calm"}"><p class="t"><b>${esc2(yours ? words.yourTurn : words.whatNext)}</b><span>${line}</span></p>${list2(mine)}${more(words.optional(optional2.length), optional2)}${more(words.later(later.length), later)}</section>`;
 }
-function renderRunReportIn(data, embed, summary, extras) {
+function recordingHtml(run2, embed, esc2) {
+  const { video: video3 } = run2;
+  if (!video3) return "";
   const words = rc().html;
-  const esc2 = (value) => {
-    let text5 = plainRefs(String(value ?? ""));
-    for (const [folder, stand] of data.redact) text5 = text5.split(folder).join(stand);
-    return text5.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  const missing = video3.state === "removed" ? words.videoRemoved(video3.removedAt ? video3.removedAt.slice(0, 10) : null) : video3.state === "missing" ? words.videoMissing : video3.state === "left-out" ? words.videoLeftOut : null;
+  if (missing) return `<p class="raw mu">${esc2(missing)}</p>`;
+  const src = embed(video3);
+  const webm = /\.webm$/i.test(video3.file) ? `<p class="mu">${esc2(words.recordingWebm(`${(video3.bytes / (1024 * 1024)).toFixed(1)} MB`))}</p>` : "";
+  return src ? `<video controls playsinline preload="none" src="${src}"></video>${webm}` : `<p class="raw mu">${esc2(words.videoUnreadable)}</p>`;
+}
+function rawItemHtml(item, run2, esc2, shots) {
+  const words = rc().html;
+  const clips = run2.video?.state === "embedded" ? run2.video.clips : null;
+  const at = item.videoAt === null ? null : clips ? clipTimeOf(item.videoAt, clips) : item.videoAt;
+  const clock = at === null || !run2.video ? "" : ` <span class="time">${Math.floor(at / 60)}:${String(Math.floor(at % 60)).padStart(2, "0")}</span>`;
+  const line = (label2, value) => value ? `<p><span class="mu">${esc2(label2)}</span> ${esc2(value)}</p>` : "";
+  return `<div class="raw"><p><span class="${item.status === "passed" ? "ok" : item.status === "failed" ? "bad" : "mu"}">${esc2(words.status[item.status])}</span> ${esc2(stripItemTokens(item.item))}${clock}</p>${line(`${words.whose}:`, item.cause ? causeLabel(item.cause) : null)}${item.approach ? `<p>${esc2(item.approach)}</p>` : ""}${item.steps.length > 0 ? `<ol>${item.steps.map((step) => `<li>${esc2(step)}</li>`).join("")}</ol>` : ""}${line(words.labelExpected, item.expected)}${line(words.labelSaw, item.observed)}${item.note ? `<p class="mu">${esc2(item.note === MISSING_EVIDENCE_NOTE ? rc().cardState.missingEvidenceNote : item.note)}</p>` : ""}${item.error ? `<p class="bad">${esc2(item.error)}</p>` : ""}${item.command ? `<pre>${esc2(item.command)}</pre>` : ""}${item.output ? `<pre>${esc2(item.output)}</pre>` : ""}${shots}</div>`;
+}
+
+// ../lib/run-report/render-card.ts
+var SHOWN_CHECKS = 5;
+function pictureList() {
+  const refs2 = [];
+  const has = (ref) => refs2.some((entry) => entry.runId === ref.runId && entry.file === ref.file);
+  const add = (card3, runIndex, text5) => {
+    const { run: run2, item } = itemAt(card3, runIndex, text5);
+    const picture = pictureOf(run2, item);
+    if (picture && !has(picture.ref)) refs2.push(picture.ref);
   };
-  const locale = rc().locale;
-  const time3 = new Intl.DateTimeFormat(locale, { timeZone: data.timeZone, hour: "2-digit", minute: "2-digit" });
-  const day = new Intl.DateTimeFormat(locale, { timeZone: data.timeZone, day: "numeric", month: "short", year: "numeric" });
-  const dayShort = new Intl.DateTimeFormat(locale, { timeZone: data.timeZone, day: "numeric", month: "short" });
-  const validDate = (iso) => {
-    if (!iso) return null;
-    const date4 = new Date(iso);
-    return Number.isNaN(date4.getTime()) ? null : date4;
-  };
-  const atFull = (iso) => {
-    const date4 = validDate(iso);
-    return date4 ? `${day.format(date4)}, ${time3.format(date4)}` : esc2(iso);
-  };
-  const cost = (value) => value === null ? words.costNotReported : `$${value.toFixed(2)}`;
-  const who = (value) => `<span class="who ${value === "ideafy" ? "ai" : "you"}">${words.who[value]}</span>`;
-  const evidenceWord = (value) => value ? words.evidence[value] ?? value : "";
-  const filterCss = cardFilterOn ? `@media screen{${data.cards.map((_2, index) => `:root:has(#c-${index}:checked) [data-card]:not([data-card~="card-${index}"])`).join(",")}{display:none}}` : "";
-  const parts = [];
-  const hasChapters = [summary, ...extras.cardSummaries ?? []].some((video3) => "chapters" in video3 && (video3.chapters?.length ?? 0) > 0);
-  let jumps = 0;
-  let zooms = 0;
-  const headAt = parts.length;
-  parts.push("");
-  const headHtml = (script2) => `<!doctype html><html lang="${data.lang ?? "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; media-src data:; font-src data:; style-src 'unsafe-inline'${script2 ? `; script-src '${CHAPTER_JUMP_HASH}'` : ""}"><meta name="referrer" content="no-referrer"><title>${esc2(words.docTitle(data.code))}</title><style>${REPORT_FONT_CSS}${CSS}${filterCss}</style></head><body><main>`;
-  const scope = data.chain ? words.scopeChain(data.cards.length) : words.scopeSingle;
-  const chainNext = data.state?.kind === "chain" ? chainNextSteps(data.state.chain) : null;
-  const verdict = chainNext ? chainNext.title : data.state?.kind === "card" ? rc().collect.headline[data.state.card.headline] : null;
-  const story = data.executive ? data.story ?? null : null;
-  const storied = !!story && story.verdict.kind !== "none" && !!story.verdictLine;
-  let stateSaysLanded = false;
-  if (story && storied) {
-    const all = [...story.claims.claims.flatMap((claim) => claim.items), ...story.claims.unclaimed];
-    const seen = (kind) => all.filter((item) => item.seen === kind).length;
-    const landedTop = data.chain?.mergedCommit ? words.landed(esc2(data.chain.landedOn ?? "main"), `<code>${esc2(data.chain.mergedCommit.slice(0, 7))}</code>`).trim() : "";
-    parts.push(
-      `<header class="top"><p class="kicker">${esc2(words.kicker(data.title))}</p>${themePicker()}</header>`,
-      `<div class="verdict">${story.goal ? `<p class="goal"><span class="lbl">${esc2(data.chain ? words.goalChain : words.goalCard)}</span>${esc2(story.goal)}</p>` : ""}<h1>${esc2(story.verdictLine)}</h1><p class="by">${esc2(words.verdictBasis(all.length, seen("screen"), seen("terminal")))}${story.ai ? ` \xB7 <span class="who ai">${words.aiWroteGoal}</span>` : ""}</p></div>`
-    );
-    stateSaysLanded = !!landedTop;
-    if (verdict || landedTop) parts.push(`<p class="state-line">${verdict ? `<strong>${pillCodes(esc2(verdict))}</strong>` : ""}${verdict && landedTop ? " \xB7 " : ""}${landedTop}</p>`);
-  } else if (data.executive && verdict) {
-    parts.push(
-      `<header class="top"><p class="kicker">${esc2(words.kicker(data.title))}</p>${themePicker()}</header>`,
-      `<h1>${pillCodes(esc2(verdict))}</h1>`
-    );
-  } else {
-    parts.push(`<header class="top"><h1>${esc2(words.plainTitle(data.title))}</h1>${themePicker()}</header>`);
-  }
-  const nextLine = data.next && !stateSaysLanded ? `<p class="next${data.next.yourTurn ? " you" : ""}">${pillCodes(esc2(data.next.text))}</p>` : "";
-  const diffOf = (gap) => {
-    const decision = data.decisions.find(
-      (entry) => entry.displayId === gap.displayId && entry.newText != null && `${entry.originalText ?? entry.question} \u2192 ${entry.newText}`.trim() === gap.text
-    );
-    if (decision) return revHtml(esc2, esc2(decision.originalText ?? decision.question), esc2(decision.newText), gap.why ?? decision.recommended);
-    const at = gap.text.indexOf(" \u2192 ");
-    return at < 0 ? esc2(gap.text) : revHtml(esc2, esc2(gap.text.slice(0, at)), esc2(gap.text.slice(at + 3)), gap.why);
-  };
-  const beforeMergeGaps = (skip) => {
-    const out = [];
-    for (const kind of GAP_ORDER) {
-      if (skip.includes(kind)) continue;
-      const list2 = data.gaps.filter((gap) => gap.kind === kind && (gap.group ?? "before-merge") === "before-merge");
-      if (list2.length === 0) continue;
-      out.push(`<h4>${esc2(words.gapHeading[kind])} (${list2.length})</h4><ul>`);
-      for (const gap of list2) {
-        const reworded = (kind === "revision" || kind === "core-revision") && gap.text.includes(" \u2192 ");
-        const text5 = reworded ? diffOf(gap) : withChips(esc2, gap.text);
-        const why = gap.why && !reworded ? ` <span class="small muted">\u2014 ${words.why}: ${esc2(gap.why)}</span>` : "";
-        out.push(pillRow(esc2, gap.displayId, `${text5}${why}`));
+  return {
+    refs: refs2,
+    add,
+    /** A check that passed; one that was broken first draws both sides. */
+    addRow: (card3, row) => {
+      if (!row.fix) return add(card3, row.runIndex, row.result?.item);
+      for (const side of [row.fix.failed, row.fix.passed]) add(card3, side.runIndex, side.item.item);
+    },
+    // What was decided without the reader comes last: its text stands without a picture.
+    addDecisions: (data) => {
+      for (const decision of data.decisions) {
+        const shot = shownDecision(decision) ? decision.shots.find((entry) => entry.present) : void 0;
+        if (shot && !has(shot)) refs2.push(shot);
       }
-      out.push(`</ul>`);
     }
+  };
+}
+function cardReportPictures(data) {
+  const card3 = data.cards[0];
+  if (data.state.kind !== "card" || !card3) return [];
+  const state = data.state.card;
+  const list2 = pictureList();
+  for (const row of state.problems) list2.add(card3, row.runIndex, row.result?.item);
+  for (const row of checkedRows(state, card3.checklist.map((item) => item.text))) list2.addRow(card3, row);
+  list2.addDecisions(data);
+  return list2.refs;
+}
+function renderCardReport(data, embed, summary, extras) {
+  const state = data.state.card;
+  const card3 = data.cards[0];
+  const draw = reportDrawer(data, embed, summary, extras);
+  const { words, esc: esc2 } = draw;
+  const parts = [...draw.openingHtml(words.title, countParts(state), card3?.title ?? data.title), turnHtml(data, turnOf(card3, state), esc2)];
+  if (card3 && state.problems.length > 0) {
+    parts.push(`<h2>${esc2(words.open)}${state.merged ? "" : `<span>${esc2(words.openNote)}</span>`}</h2>`, ...state.problems.map((row) => draw.problemHtml(card3, row)));
+  }
+  parts.push(draw.videoHtml());
+  const rows = card3 ? checkedRows(state, card3.checklist.map((item) => item.text), draw.checks) : [];
+  if (card3 && rows.length > 0) {
+    const fixed = rows.filter((row) => row.fix).length;
+    const html3 = rows.map((row) => draw.checkHtml(card3, row));
+    const shown = rows.length <= SHOWN_CHECKS + 1 ? rows.length : SHOWN_CHECKS;
+    parts.push(`<h2>${esc2(words.checked)}<span>${esc2(words.checkedNote(rows.length, fixed))}</span></h2>`, ...html3.slice(0, shown));
+    if (shown < rows.length) {
+      parts.push(
+        `<details class="more"><summary>${esc2(words.moreChecks(rows.length - shown))}<span class="n">${esc2(words.allOfThemPassed)}</span></summary>`,
+        ...html3.slice(shown),
+        `</details>`
+      );
+    }
+  }
+  parts.push(...draw.decidedHtml(), ...draw.knowHtml(watchOutGroups(state)));
+  const facts = draw.factRows();
+  if (!draw.full && card3 && card3.runs.length > 0) {
+    facts.push([words.rounds, card3.runs.map((run2, index) => esc2(draw.roundLine(card3, state, run2, index))).reverse().join("<br>")]);
+  }
+  parts.push(...draw.detailsHtml(facts, card3 ? draw.roundsHtml(card3, state) : []), draw.footHtml());
+  return draw.pageHtml(words.title, parts);
+}
+function countParts(state) {
+  const words = rc().card;
+  const { tally: tally3 } = state;
+  if (tally3.passed + tally3.failed === 0) return [{ text: words.noChecks, tone: "mu" }];
+  const out = [{ text: tally3.passed === tally3.total ? words.allPassed(tally3.total) : words.somePassed(tally3.passed, tally3.total), tone: "ai" }];
+  if (tally3.failed > 0) out.push({ text: words.stillFail(tally3.failed), tone: "bad" });
+  const fixed = fixedChecks(state);
+  if (fixed > 0) out.push({ text: words.fixed(fixed), tone: "mu" });
+  const stale = stalePasses(state);
+  if (stale > 0) out.push({ text: words.stale(stale), tone: "mu" });
+  return out;
+}
+function turnOf(card3, state) {
+  const { tally: tally3 } = state;
+  const completed = card3?.status === "completed";
+  return {
+    failed: tally3.failed,
+    mine: tally3.yoursGroups.flatMap((group) => group.lines.map((line) => line.item)),
+    optional: [],
+    later: tally3.afterMergeLines.map((line) => line.item),
+    landed: state.merged || completed,
+    completed,
+    stopped: card3?.stopReason ? stopNextStep(card3.stopReason) ?? rc().collect.nextReadThenContinue(card3.stopReason) : null,
+    working: !!card3?.onVezir,
+    ready: state.headline === "Ready to merge"
+  };
+}
+
+// ../lib/run-report/render-chain.ts
+var SHOWN_WITHOUT_VIDEO = 2;
+function chainOf(data) {
+  return data.state.chain;
+}
+function partsOf(data, checks) {
+  const chain = chainOf(data);
+  return data.cards.flatMap((card3) => {
+    const state = chain.cards.find((row) => row.id === card3.id)?.state;
+    if (!state || card3.isParent && state.tally.total === 0) return [];
+    const own = checks.filter((check2) => check2.displayId === card3.displayId);
+    const rows = checkedRows(state, card3.checklist.map((item) => item.text), own);
+    const picked = rows.filter((row) => row.fix || videoCheckOf(own, row));
+    const shown = picked.length > 0 ? picked : seenFirst(rows).slice(0, SHOWN_WITHOUT_VIDEO);
+    const named = data.executive.names[card3.id];
+    return [{ card: card3, state, name: named?.name ?? card3.title, line: named?.line ?? null, shown, rest: rows.filter((row) => !shown.includes(row)) }];
+  });
+}
+function chainReportPictures(data, checks) {
+  const parts = partsOf(data, checks);
+  const list2 = pictureList();
+  for (const { card: card3, state } of parts) for (const row of state.problems) list2.add(card3, row.runIndex, row.result?.item);
+  for (const { card: card3, shown } of parts) for (const row of shown) list2.addRow(card3, row);
+  list2.addDecisions(data);
+  return list2.refs;
+}
+function renderChainReport(data, embed, summary, extras) {
+  const chain = chainOf(data);
+  const draw = reportDrawer(data, embed, summary, extras);
+  const { words, esc: esc2 } = draw;
+  const parts = partsOf(data, draw.checks);
+  const { tally: tally3 } = chain;
+  const fixed = parts.reduce((sum, part) => sum + fixedChecks(part.state), 0);
+  const count = tally3.passed + tally3.failed === 0 ? [{ text: words.noChecks, tone: "mu" }] : [{ text: tally3.passed === tally3.total ? words.allPassed(tally3.total) : words.somePassed(tally3.passed, tally3.total), tone: "ai" }];
+  if (tally3.failed > 0) count.push({ text: words.stillFail(tally3.failed), tone: "bad" });
+  if (fixed > 0) count.push({ text: words.fixed(fixed), tone: "mu" });
+  count.push({ text: words.cards(parts.length, chain.merged), tone: "mu" });
+  const page = [...draw.openingHtml(words.title, count, data.chain?.name ?? data.title), turnHtml(data, turnOf2(data, parts), esc2)];
+  if (chain.problems.length > 0) {
+    page.push(
+      `<h2>${esc2(words.open)}${chain.merged ? "" : `<span>${esc2(words.openNote)}</span>`}</h2>`,
+      ...parts.flatMap(({ card: card3, state, name }) => state.problems.map((row) => draw.problemHtml(card3, row, name)))
+    );
+  }
+  page.push(draw.videoHtml());
+  const standing = ({ state }) => {
+    const own = state.tally;
+    if (own.total === 0) return [{ text: words.cardUnchecked, tone: "mu" }];
+    const out = [{ text: words.cardPassed(own.passed, own.total), tone: own.passed === own.total ? "ok" : "mu" }];
+    if (own.failed > 0) out.push({ text: words.cardFailed(own.failed), tone: "bad" });
+    if (own.yours > 0) out.push({ text: words.cardYours(own.yours), tone: "you" });
+    if (own.afterMerge > 0) out.push({ text: words.cardLater(own.afterMerge), tone: "mu" });
     return out;
   };
-  const tally3 = tallyOf(data);
-  const reasonOf = (line) => {
-    const key2 = stripItemTokens(line.item.checklistText).toLowerCase();
-    const gap = data.gaps.find(
-      (candidate) => candidate.why && candidate.group === "yours" && stripItemTokens(candidate.text).toLowerCase() === key2
-    );
-    return gap?.why ?? null;
-  };
-  const single = data.cards.length === 1 ? data.cards[0].displayId : null;
-  const stepped = data.executive && chainNext && chainNext.steps.length > 0 ? chainNext : null;
-  const REVISION_KINDS = ["core-revision", "revision"];
-  const rewordedGaps = data.executive ? data.gaps.filter((gap) => REVISION_KINDS.includes(gap.kind)) : [];
-  const acceptedGaps = data.executive ? data.gaps.filter((gap) => gap.kind === "accepted-decision") : [];
-  const decideRows = [];
-  const decideRow = (body) => `<li><strong>${esc2(words.decideLabel)}</strong> ${esc2(body)} <a class="id" href="#before-merge">${esc2(words.gapGroup["before-merge"])}</a></li>`;
-  if (rewordedGaps.length > 0) decideRows.push(decideRow(words.decideReworded(rewordedGaps.length)));
-  if (acceptedGaps.length > 0) decideRows.push(decideRow(words.decideAccepted(acceptedGaps.length)));
-  const decideHtml = decideRows.length > 0 ? [`<ul class="decide">`, ...decideRows, `</ul>`] : [];
-  const turnBody = [...decideHtml, ...stepped ? stepsHtml(stepped, esc2, reasonOf) : yoursSectionHtml(tally3, esc2, single, reasonOf)];
-  const readyNoChecks = tally3.yours === 0 && data.next?.yourTurn && !data.chain?.mergedCommit;
-  const yourMove = stepped ? stepped.steps[0].yours : false;
-  const turnTitleBase = tally3.yours > 0 ? `${words.gapGroup.yours} \xB7 ${decideRows.length > 0 ? words.turnCounts(tally3.yours, decideRows.length) : tally3.yours}` : readyNoChecks ? `${words.gapGroup.yours} \xB7 ${words.turnMerge}` : stepped ? yourMove ? words.gapGroup.yours : words.whatNext : decideRows.length > 0 ? words.gapGroup.yours : rc().cardState.afterMergeTitle;
-  const turnTitle = tally3.yours === 0 && decideRows.length > 0 ? `${turnTitleBase} \xB7 ${words.decisionsCount(decideRows.length)}` : turnTitleBase;
-  const yoursHtml = turnBody.length > 0 ? [`<div class="${tally3.yours > 0 || readyNoChecks || yourMove || decideRows.length > 0 ? "turn" : "exec"}"><h2>${esc2(turnTitle)}</h2>`, ...turnBody, `</div>`] : [];
-  const chaptersHtml = (chapters) => {
-    if (!chapters || chapters.length === 0) return "";
-    const rows = chapters.map((chapter) => {
-      const toneOf2 = (status) => status === "passed" ? "ok" : status === "failed" ? "bad" : "muted";
-      const result = chapter.parts.map((part) => `<span class="${toneOf2(part.status)}">${esc2(part.text)}</span>`).join(` <span class="muted">\xB7</span> `);
-      return `<li${cardAttr(chapter.displayId)}><button class="at" type="button" disabled data-t="${Math.max(0, Math.floor(chapter.at))}">${clock(chapter.at)}</button>${idPill(esc2, chapter.displayId)}<span class="body">${esc2(stripItemTokens(chapter.item))} \xB7 ${result}${chapter.still ? ` <span class="muted">\xB7 ${esc2(words.chapterNoRecording)}</span>` : ""}</span></li>`;
-    });
-    return `<div class="r-video"><p class="grp">${esc2(words.inThisVideo)}</p><ol class="ch">${rows.join("")}</ol><p class="small muted"><span class="no-js">${esc2(words.chaptersNote)}</span><span class="with-js">${esc2(words.chaptersNoteJump)}</span></p></div>`;
-  };
-  const summaryVideoHtml = [];
-  if (summary.state === "in-file") {
-    summaryVideoHtml.push(
-      `<section class="summary-video"><h4>${esc2(words.summaryVideo(clock(Math.round(summary.durationSec))))}</h4><video id="sv" controls playsinline preload="metadata" src="${summary.src}"></video><p class="small muted">${text3(words.summaryVideoNote((summary.bytes / (1024 * 1024)).toFixed(1)))}</p>${chaptersHtml(summary.chapters)}</section>`
-    );
-  } else if (summary.state === "not-ready") {
-    summaryVideoHtml.push(`<p class="small muted">${esc2(words.summaryNotReady)}</p>`);
-  } else if (summary.state === "left-out") {
-    summaryVideoHtml.push(`<p class="small muted">${esc2(words.summaryLeftOut)}</p>`);
+  const toned = (pieces) => pieces.map((piece) => `<span class="${piece.tone}">${esc2(piece.text)}</span>`).join('<span class="mu"> \xB7 </span>');
+  if (parts.length > 0) {
+    page.push(`<h2>${esc2(words.checked)}<span>${esc2(words.checkedInCards(tally3.total, parts.length))}</span></h2>`);
+    if (parts.length > 1) page.push(`<nav class="nav">${parts.map((part, index) => `<a href="#part-${index + 1}"><b>${esc2(part.name)}</b><span>${toned(standing(part))}</span></a>`).join("")}</nav>`);
   }
-  const cardVideosHtml = [];
-  for (const card of extras.cardSummaries ?? []) {
-    if (card.state === "in-file" && card.src) {
-      const body = `<video controls playsinline preload="metadata" src="${card.src}"></video><p class="small muted">${esc2(words.cardSummaryNote(card.displayId, ((card.bytes ?? 0) / (1024 * 1024)).toFixed(1)))}</p>`;
-      cardVideosHtml.push(
-        data.executive ? `<section class="summary-video"${cardAttr(card.displayId)}><h4>${idPill(esc2, card.displayId)} ${esc2(words.cardSummaryTitle)}</h4>${body}${chaptersHtml(card.chapters)}</section>` : `<details class="summary-video"><summary>${esc2(words.watchCardSummary(card.displayId))}</summary>${body}</details>`
+  for (const [index, part] of parts.entries()) {
+    const { card: card3, state, name, line, shown, rest } = part;
+    const pieces = standing(part);
+    const repaired = fixedChecks(state);
+    if (repaired > 0) pieces.push({ text: words.cardFixed(repaired), tone: "mu" });
+    page.push(
+      `<section class="part" id="part-${index + 1}"><div class="ph"><span class="no">${index + 1}</span><div><h3>${esc2(name)}</h3>${line ? `<p class="mu">${esc2(line)}</p>` : ""}</div><p class="pc">${toned(pieces)}</p></div>`,
+      ...shown.map((row) => draw.checkHtml(card3, row))
+    );
+    if (rest.length > 0) {
+      const label2 = shown.length > 0 ? words.moreChecks(rest.length) : words.checkedNote(rest.length, 0);
+      page.push(
+        `<details class="more"><summary>${esc2(label2)}<span class="n">${esc2(words.allOfThemPassed)}</span></summary>`,
+        `<ul class="oks">${rest.map((row) => `<li><span class="ok" aria-hidden="true">\u2713</span><span>${esc2(row.sentence)}</span></li>`).join("")}</ul></details>`
       );
-    } else if (card.state === "left-out") {
-      cardVideosHtml.push(`<p class="small muted"${cardAttr(card.displayId)}>${esc2(words.cardSummaryLeftOut(card.displayId))}</p>`);
-    } else {
-      cardVideosHtml.push(`<p class="small muted"${cardAttr(card.displayId)}>${esc2(words.cardSummaryNotReady(card.displayId))}</p>`);
     }
+    page.push("</section>");
   }
-  const recordingsHtml = [];
-  for (const card of data.cards) {
-    const count = card.runs.filter((run2) => run2.video?.state === "embedded").length;
-    if (count > 0) recordingsHtml.push(pillRow(esc2, card.displayId, esc2(words.fullRecordingsAt(count))));
-  }
-  const metaHtml = `<p class="meta">${[
-    extras.versionNote ? `<strong>${esc2(extras.versionNote)}</strong>` : null,
-    data.projectName ? esc2(data.projectName) : null,
-    scope,
-    data.chain?.branch ? `<code>${esc2(data.chain.branch)}</code>` : null,
-    words.generated(atFull(data.generatedAt)),
-    words.timesIn(esc2(data.timeZone))
-  ].filter(Boolean).join(" \xB7 ")}</p>`;
-  const noteHtml2 = `<p class="note">${text3(words.shareNote)}</p>`;
-  const summaryHtml = [`<h2>${esc2(words.summary)}</h2>`];
-  const landed = data.chain?.mergedCommit ? words.landed(esc2(data.chain.landedOn ?? "main"), `<code>${esc2(data.chain.mergedCommit.slice(0, 7))}</code>`) : "";
-  const span = data.firstAt && data.lastAt ? formatMs(Date.parse(data.lastAt) - Date.parse(data.firstAt)) : null;
-  summaryHtml.push(
-    `<p>${landed}${esc2(words.runsStops(data.totals.runs, data.totals.stops, span))}</p>`
+  page.push(...draw.decidedHtml(), ...draw.knowHtml(notesOf(data, chain, parts)));
+  const listed = parts.map(({ card: card3, name }) => `<span class="time">${esc2(card3.displayId)}</span> ${esc2(name)}`).join("<br>");
+  const record2 = parts.flatMap(
+    ({ card: card3, state, name }) => card3.runs.length === 0 ? [] : [`<details><summary>${esc2(`${card3.displayId} \xB7 ${name}`)}<span class="n">${esc2(words.rounds)}</span></summary>`, ...draw.roundsHtml(card3, state), `</details>`]
   );
-  const rowOf = (id) => data.state?.kind === "chain" ? data.state.chain.cards.find((row) => row.id === id) : null;
-  const testsCell = (card) => {
-    const row = rowOf(card.id);
-    if (row) return esc2(row.counts);
-    return card.total > 0 ? `${card.ticked}/${card.total}` : `<span class="muted">${words.none}</span>`;
-  };
-  summaryHtml.push(`<div class="t"><table><thead><tr><th>${words.cardCol}</th><th>${words.whereCol}</th><th>${words.commitCol}</th><th>${words.testsCol}</th></tr></thead><tbody>`);
-  for (const card of data.cards) {
-    summaryHtml.push(
-      `<tr><td>${idPill(esc2, card.displayId)}${card.isParent ? ` <span class="muted small">${words.parent}</span>` : ""}<br>${esc2(card.title)}${card.stopReason ? `<br><span class="small muted">${esc2(words.stoppedReason(card.stopReason))}</span>` : ""}</td><td>${esc2(card.where)}</td><td>${card.commit ? `<code>${esc2(card.commit.slice(0, 7))}</code>` : `<span class="muted">${words.notYet}</span>`}</td><td class="num">${testsCell(card)}</td></tr>`
-    );
-  }
-  summaryHtml.push(`</tbody></table></div>`);
-  const beforeMergeHtml = [`${data.executive ? `<span id="before-merge"></span>` : ""}<h2>${esc2(words.gapGroup["before-merge"])}</h2>`];
-  const mchecks = [];
-  if (data.executive) {
-    for (const kind of REVISION_KINDS) {
-      for (const gap of data.gaps.filter((entry) => entry.kind === kind && (entry.group ?? "before-merge") === "before-merge")) {
-        const decision = data.decisions.find(
-          (entry) => entry.displayId === gap.displayId && entry.newText != null && `${entry.originalText ?? entry.question} \u2192 ${entry.newText}`.trim() === gap.text
-        );
-        const shot = decision?.shots.find((entry) => entry.present);
-        mchecks.push(
-          `<div class="mcheck"${cardAttr(gap.displayId)}><h3>${idPill(esc2, gap.displayId)} ${esc2(words.gapHeading[kind])}</h3>${gap.text.includes(" \u2192 ") ? diffOf(gap) : withChips(esc2, gap.text)}${decision?.seen ? `<p class="small"><span class="muted">${words.labelSaw}</span> ${esc2(decision.seen)}</p>` : ""}${shot ? shotsHtmlLate([shot], gap.text) : ""}<p class="small you">${esc2(words.approveThis)}</p></div>`
-        );
-      }
-    }
-  }
-  const beforeMerge = [...mchecks, ...beforeMergeGaps(data.executive ? REVISION_KINDS : [])];
-  if (beforeMerge.length === 0) {
-    beforeMergeHtml.push(`<p>${esc2(words.nothingFlagged)}</p>`);
-  } else {
-    beforeMergeHtml.push(`<p class="small muted">${esc2(words.readFromData)}</p>`, ...beforeMerge);
-  }
-  beforeMergeHtml.push(
-    `<p class="small muted">${words.uiGateNote("<code>[ui]</code>")}</p>`
+  page.push(...draw.detailsHtml([...listed ? [[words.cardList, listed]] : [], ...draw.factRows()], record2), draw.footHtml());
+  return draw.pageHtml(words.title, page);
+}
+function notesOf(data, chain, parts) {
+  const nameOf4 = (cardId, displayId) => parts.find((part) => part.card.id === cardId)?.name ?? displayId;
+  return chainWatchOutGroups(chain, data.executive.settled).flatMap(
+    (group) => group.byCard ? group.byCard.flatMap(
+      (card3) => card3.notes.map(({ sentence, note }) => ({ title: note, detail: [nameOf4(card3.cardId, card3.displayId), sentence ? stripItemTokens(sentence) : null].filter(Boolean).join(" \xB7 ") }))
+    ) : [{ title: group.title, detail: group.cards.map((card3) => nameOf4(card3.cardId, card3.displayId)).join(", ") }]
   );
-  const changesHtml = [];
-  if (data.cards.some((card) => card.footprint)) {
-    changesHtml.push(
-      `<h2>${esc2(words.changes)}</h2><p class="small muted">${esc2(words.changesNote)}</p>`,
-      `<div class="t rows"><table><thead><tr><th>${words.cardCol}</th><th>${words.filesCol}</th><th>${words.linesCol}</th><th>${words.mostlyInCol}</th><th>${words.knowBeforeCol}</th></tr></thead><tbody>`
-    );
-    for (const card of data.cards) {
-      const print = card.footprint;
-      const cells = !print ? `<td data-label="${words.filesCol}" colspan="4" class="muted">${esc2(words.gitUnreadable)}</td>` : print.commits === 0 ? `<td data-label="${words.filesCol}" colspan="4" class="muted">${esc2(words.noCommitNamesCard)}</td>` : `<td class="num" data-label="${words.filesCol}">${print.files}${print.tests > 0 ? ` <span class="muted">\xB7 ${esc2(words.tests(print.tests))}</span>` : ""}</td><td class="num" data-label="${words.linesCol}">+${print.added.toLocaleString(rc().numberLocale)} \u2212${print.removed.toLocaleString(rc().numberLocale)} <span class="muted">\xB7 ${esc2(words.commits(print.commits))}</span></td><td data-label="${words.mostlyInCol}">${print.areas.map((area) => `<code>${esc2(area)}</code>`).join(" ")}</td><td data-label="${words.knowBeforeCol}">${print.flags.length > 0 ? print.flags.map((flag) => `<span class="mark">${esc2(words.footprintFlag[flag])}</span>`).join(" ") : '<span class="muted">\u2014</span>'}</td>`;
-      changesHtml.push(`<tr><td data-label="${words.cardCol}">${idPill(esc2, card.displayId)}</td>${cells}</tr>`);
+}
+function turnOf2(data, parts) {
+  const chain = chainOf(data);
+  const words = rc().card;
+  const { tally: tally3 } = chain;
+  const lines2 = (key2) => tally3.yoursGroups.find((group) => group.key === key2)?.lines ?? [];
+  const own = lines2("outside");
+  const mine = [...lines2("holds"), ...lines2("afterMergeNow"), ...chain.merged ? own : []];
+  const cardOf = new Map([...mine, ...own, ...tally3.afterMergeLines].map((line) => [line.item, line]));
+  const parent = data.cards.find((card3) => card3.isParent);
+  const stopped = chain.ralph?.stopped ?? null;
+  return {
+    failed: tally3.failed,
+    mine: mine.map((line) => line.item),
+    optional: chain.merged ? [] : own.map((line) => line.item),
+    later: tally3.afterMergeLines.map((line) => line.item),
+    landed: chain.merged,
+    completed: parent ? parent.status === "completed" : data.cards.every((card3) => card3.status === "completed"),
+    stopped: stopped ? stopped.next ?? rc().collect.nextReadThenContinue(stopped.reason) : null,
+    working: data.cards.some((card3) => card3.onVezir),
+    ready: chain.headline === "Ready to merge",
+    mainCard: parent?.displayId,
+    whereOf: (row) => {
+      const line = cardOf.get(row);
+      if (!line?.displayId) return null;
+      return words.tickOn(parts.find((part) => part.card.id === line.cardId)?.name ?? "", line.displayId);
     }
-    changesHtml.push(`</tbody></table></div>`);
-  }
-  const stopsHtml = [];
-  const stops = data.timeline.filter((row) => row.kind === "stopped");
-  if (stops.length > 0) {
-    stopsHtml.push(`<h2>${esc2(words.stops)}</h2>`);
-    for (const cause of STOP_CAUSE_ORDER) {
-      const list2 = stops.filter((row) => (row.cause ?? "ralph") === cause);
-      if (list2.length === 0) continue;
-      stopsHtml.push(`<h4>${esc2(stopCauseLabel(cause))} (${list2.length})</h4><ul>`);
-      for (const row of list2) {
-        const state = row.resolved ? `<span class="state ok">${words.resolved}</span>` : `<span class="state you">${words.open}</span>`;
-        stopsHtml.push(
-          `<li class="r">${state}<span>${idPills(esc2, row.cards)}</span><span class="body"><span class="muted num">${atFull(row.at)}</span> \xB7 ${esc2(row.reason)}${row.next ? `<br><span class="small">${esc2(words.next(row.next))}</span>` : ""}</span></li>`
-        );
-      }
-      stopsHtml.push(`</ul>`);
-    }
-  }
-  const timelineHtml = [`<h2>${esc2(words.timeline)}</h2>`];
-  if (data.timeline.length === 0) {
-    timelineHtml.push(`<p class="muted">${esc2(words.noTimeline)}</p>`);
-  } else {
-    timelineHtml.push(
-      `<details class="timeline"><summary>${esc2(words.allEvents(data.timeline.length))}</summary>`,
-      `<div class="t rows"><table><thead><tr><th>${words.timeCol}</th><th>${words.cardCol}</th><th>${words.whatHappenedCol}</th><th>${words.whoCol}</th></tr></thead><tbody>`
-    );
-    let lastDay = "";
-    for (const row of data.timeline) {
-      const date4 = validDate(row.at);
-      const dayLabel = date4 ? dayShort.format(date4) : "";
-      const clock2 = date4 ? time3.format(date4) : esc2(row.at);
-      const shown = dayLabel !== lastDay ? `${dayLabel} ${clock2}` : clock2;
-      lastDay = dayLabel;
-      const detail = row.reason ? `<br><span class="small">${esc2(row.reason)}</span>${row.resolved ? ` <span class="small ok">${words.resolved}</span>` : ""}` : "";
-      const strong = row.kind === "stopped" || row.kind === "merged" || row.kind === "ready" || row.kind === "rolled_back";
-      timelineHtml.push(
-        `<tr${row.cards.length === 1 ? cardAttr(row.cards[0]) : ""}><td class="num muted" data-label="${words.timeCol}">${shown}</td><td data-label="${words.cardCol}">${idPills(esc2, row.cards)}</td><td data-label="${words.whatHappenedCol}"${row.failed ? ' class="bad"' : ""}>${strong ? `<strong>${esc2(row.text)}</strong>` : esc2(row.text)}${detail}</td><td data-label="${words.whoCol}">${who(row.who)}</td></tr>`
-      );
-    }
-    timelineHtml.push(`</tbody></table></div></details>`);
-  }
-  const shotsHtml = (shots, alt) => shotsHtmlLate(shots, alt);
-  function shotsHtmlLate(shots, alt) {
-    return shots.map((shot) => {
-      if (shot.leftOut) return `<p class="small muted">${esc2(words.shotLeftOut(shot.file))}</p>`;
-      const src = shot.present ? embed(shot) : null;
-      if (!src) return `<p class="small muted">${esc2(words.shotGone(shot.file))}</p>`;
-      zooms += 1;
-      return `<figure><label class="zoom"><input type="checkbox"><img loading="lazy" src="${src}" alt="${esc2(shot.caption ?? alt)}"></label>${shot.caption ? `<figcaption>${esc2(shot.caption)}</figcaption>` : ""}</figure>`;
-    }).join("");
-  }
-  const runVideoId = /* @__PURE__ */ new Map();
-  data.cards.forEach(
-    (card, cardIndex) => card.runs.forEach((run2) => {
-      if (run2.video?.state === "embedded") runVideoId.set(run2, `rv-${cardIndex}-${run2.number}`);
-    })
-  );
-  const itemKey = (value) => stripItemTokens(value).trim().toLowerCase();
-  const jumpHtml = (cardId, runId, at, itemText2) => {
-    if (at === null) return "";
-    const card = data.cards.find((entry) => entry.id === cardId);
-    const run2 = card?.runs.find((entry) => entry.id === runId);
-    if (!card || !run2) return "";
-    const id = runVideoId.get(run2);
-    if (id && run2.video?.state === "embedded") {
-      const second = run2.video.clips ? clipTimeOf(at, run2.video.clips) : at;
-      jumps++;
-      return `<button class="at" type="button" disabled data-t="${Math.max(0, Math.floor(second))}" data-v="${id}">${esc2(words.runAt(run2.number, clock(second)))}</button>`;
-    }
-    const chapter = itemText2 && summary.state === "in-file" ? summary.chapters?.find((entry) => entry.displayId === card.displayId && itemKey(entry.item) === itemKey(itemText2)) : null;
-    if (chapter) {
-      jumps++;
-      return `<button class="at" type="button" disabled data-t="${Math.max(0, Math.floor(chapter.at))}" data-v="sv" data-m="mode-video">${esc2(words.summaryAt(clock(chapter.at)))}</button>`;
-    }
-    return `<span class="small muted num">${esc2(words.runAt(run2.number, clock(at)))} \xB7 ${esc2(words.onTheCard)}</span>`;
   };
-  const statusCls = { proven: "ok", failed: "bad", open: "muted" };
-  const claimItemRow = (item) => {
-    const tone = item.status === "passed" ? "ok" : item.status === "failed" ? "bad" : "muted";
-    const state = item.status ? words.status[item.status] : words.claimSeen[item.seen];
-    return pillRow(esc2, item.displayId, `<span class="${tone}">${esc2(state)}</span> ${withChips(esc2, item.text)}`, false);
-  };
-  const claimHtml = (claim) => {
-    const out = [];
-    out.push(
-      `<section class="claim${claim.status === "proven" ? " r-ozet" : ""}"${cardsAttr(claim.cards)}><div class="ch"><span class="state ${statusCls[claim.status]}">${esc2(words.claimStatus[claim.status])}</span><h3>${esc2(claim.title)}</h3></div>`
-    );
-    const shots = claimShots(claim);
-    if (shots.length > 0) {
-      out.push(`<div class="ev${shots.length > 1 ? " two" : ""}">${shots.map((shot) => `<div>${shotsHtmlLate([shot], claim.title)}</div>`).join("")}</div>`);
-    } else {
-      const proof = claim.evidence.find((evidence) => {
-        const text5 = evidence.output ?? evidence.command ?? "";
-        return text5.trim() !== "" && !markdownDump(text5) && !setupBanner(text5);
-      });
-      const raw = proof ? proof.output ?? proof.command ?? "" : "";
-      if (raw.trim()) {
-        const rows = raw.replace(/\s+$/, "").split("\n");
-        const cut = rows.length > CLAIM_OUTPUT_LINES ? [...rows.slice(0, CLAIM_OUTPUT_LINES), words.outputCut(rows.length - CLAIM_OUTPUT_LINES)] : rows;
-        out.push(`<pre>${esc2(cut.join("\n"))}</pre>`);
-      }
-    }
-    const seen = [...new Set(claim.items.map((item) => item.seen))].map((kind) => words.claimSeen[kind]).join(", ");
-    const timed = claim.evidence.find((evidence) => evidence.video && evidence.video.at !== null);
-    const timedItem = timed ? claim.items.find((item) => item.id === timed.itemId) : null;
-    const jump = timed?.video ? jumpHtml(timed.cardId, timed.runId, timed.video.at, timedItem?.text ?? null) : "";
-    out.push(
-      `<p class="src">${esc2(words.standsOn)} ${idPills(esc2, claim.cards)} \xB7 ${esc2(words.claimItems(claim.items.length))} \xB7 ${esc2(seen)}${jump ? ` \xB7 ${jump}` : ""}</p>`,
-      `<details class="minor"><summary>${esc2(words.claimItems(claim.items.length))}</summary><ul>${claim.items.map(claimItemRow).join("")}</ul></details>`,
-      `</section>`
-    );
-    return out.join("");
-  };
-  const claimsHtml = [];
-  let claimsCls = "r-ozet";
-  if (story && story.claims.claims.length > 0) {
-    const list2 = story.claims.claims;
-    const order = ["failed", "open", "proven"];
-    const proven = list2.filter((claim) => claim.status === "proven").length;
-    const unclaimed = story.claims.unclaimed;
-    const unclaimedFailed = unclaimed.some((item) => item.status === "failed");
-    if (proven < list2.length || unclaimedFailed) claimsCls = "r-ozet r-merge";
-    claimsHtml.push(
-      `<h2${proven === list2.length ? ' class="r-ozet"' : ""}>${esc2(proven === list2.length ? words.claimsAllProven(list2.length) : words.claimsSome(list2.length, proven))}</h2>`,
-      ...order.flatMap((status) => list2.filter((claim) => claim.status === status).map(claimHtml))
-    );
-    if (unclaimed.length > 0) {
-      claimsHtml.push(
-        `<details class="minor${unclaimedFailed ? "" : " r-ozet"}"${unclaimedFailed ? " open" : ""}><summary>${esc2(words.unclaimed(unclaimed.length))}</summary><ul>${unclaimed.map(claimItemRow).join("")}</ul></details>`
-      );
-    }
-  }
-  const noteRow = (note) => pillRow(esc2, note.displayId, `<span class="muted">${esc2(words.run(note.runNumber))}</span> ${esc2(note.text === MISSING_EVIDENCE_NOTE ? rc().cardState.missingEvidenceNote : note.text)}`);
-  const findingsHtml = story ? [] : null;
-  if (story && findingsHtml) {
-    const big = story.findings.findings.filter((finding) => finding.proposed || finding.runs > 1);
-    const minor = story.findings.findings.filter((finding) => !big.includes(finding));
-    for (const finding of big) {
-      const timed = finding.notes.find((note) => note.videoAt !== null);
-      const jump = timed ? jumpHtml(timed.cardId, timed.runId, timed.videoAt, null) : "";
-      findingsHtml.push(
-        `<div class="finding"${cardsAttr(finding.displayIds)}><h3>${esc2(finding.text === MISSING_EVIDENCE_NOTE ? rc().cardState.missingEvidenceNote : finding.text)}</h3><p class="small muted">${esc2(words.findingSpan(finding.cards, finding.runs))} ${idPills(esc2, finding.displayIds)}${jump ? ` \xB7 ${jump}` : ""}</p><details class="minor"><summary>${esc2(words.mergedNotes(finding.notes.length))}</summary><ul>${finding.notes.map(noteRow).join("")}</ul></details></div>`
-      );
-    }
-    if (minor.length > 0) {
-      findingsHtml.push(
-        `<details class="minor"><summary>${esc2(words.minorNotes(minor.length))}</summary><ul>${minor.map((finding) => noteRow(finding.notes[0])).join("")}</ul></details>`
-      );
-    }
-  }
-  const untestedHtml = [];
-  if (data.executive) {
-    const rows = [];
-    const listed = /* @__PURE__ */ new Set();
-    const add = (displayId, raw, reason) => {
-      const key2 = `${displayId}\0${itemKey(raw)}`;
-      if (listed.has(key2)) return;
-      listed.add(key2);
-      rows.push(pillRow(esc2, displayId, `${withChips(esc2, raw)} <span class="small muted">\u2014 ${esc2(reason)}</span>`));
-    };
-    for (const gap of data.gaps) {
-      if (gap.kind === "unverifiable") add(gap.displayId, gap.text, gap.why ?? words.untestedUnverifiable);
-      if (gap.kind === "setup-parked") add(gap.displayId, gap.text, gap.why ?? words.untestedParked);
-    }
-    for (const card of data.cards) {
-      for (const item of card.checklist) if (item.manual && !item.checked) add(card.displayId, item.text, words.untestedYours);
-    }
-    for (const item of claimItemsOf(data)) if (item.seen === "not-run" && !item.checked) add(item.displayId, item.text, words.untestedNotRun);
-    if (rows.length > 0) untestedHtml.push(`<h2>${esc2(words.untested)} \xB7 ${rows.length}</h2>`, `<ul>`, ...rows, `</ul>`);
-  }
-  const decisionsHtml = [`<h2>${esc2(words.decisions)}</h2>`];
-  if (data.decisions.length === 0) {
-    decisionsHtml.push(`<p class="muted">${esc2(words.noDecisions)}</p>`);
-  } else {
-    decisionsHtml.push(
-      `<div class="t rows"><table><thead><tr><th>${words.cardCol}</th><th>${words.kindCol}</th><th>${words.questionCol}</th><th>${words.tookCol}</th></tr></thead><tbody>`
-    );
-    for (const decision of data.decisions) {
-      const couldNotVerify = decision.source === RALPH_UNVERIFIABLE_SOURCE;
-      const setupRow = decision.source === RALPH_SETUP_SOURCE;
-      const setupState = setupRow ? decision.newText ?? "granted" : "";
-      const kindLabel = setupRow ? setupState.startsWith("parked: ") ? words.kind.parked : setupState.startsWith("done: ") ? words.kind.setUp : words.kind.setupRound : couldNotVerify ? words.kind.couldNotVerify : decision.source === RALPH_CORE_REVISION_SOURCE ? words.kind.coreRevision : words.kind[decision.kind] ?? decision.kind;
-      const why = decision.kind === "revision" && decision.recommended ? `<br><span class="muted">${words.labelWhy}</span> ${esc2(decision.recommended)}` : "";
-      const taken = setupRow ? `<span class="muted">${words.labelItem}</span> ${withChips(esc2, decision.originalText ?? "")}<br><span class="muted">${words.labelSetup}</span> ${esc2(decision.recommended)}` + (setupState === "granted" ? "" : `<br><span class="muted">${setupState.startsWith("done: ") ? words.labelDid : words.labelWhyNot}:</span> ${esc2(setupState.replace(/^(done|parked): /, ""))}`) : couldNotVerify ? `<span class="muted">${words.labelItem}</span> ${withChips(esc2, decision.originalText ?? "")}<br><span class="muted">${words.labelWhy}</span> ${esc2(decision.recommended)}` : decision.kind === "revision" ? `<span class="muted">${words.labelChange}</span> ${wordDiffHtml(esc2(decision.originalText), esc2(decision.newText))}${why}` : esc2(decision.recommended ?? words.plansOption);
-      const seen = decision.seen ? `<br><span class="small"><span class="muted">${words.labelSaw}</span> ${esc2(decision.seen)}</span>` : "";
-      decisionsHtml.push(
-        `<tr${cardAttr(decision.displayId)}><td data-label="${words.cardCol}">${idPill(esc2, decision.displayId)}</td><td data-label="${words.kindCol}">${esc2(kindLabel)}</td><td data-label="${words.questionCol}">${esc2(decision.question)}${decision.stepExcerpt ? `<br><span class="small muted">${esc2(words.planStep(decision.stepExcerpt))}</span>` : ""}</td><td data-label="${words.tookCol}">${taken}${seen}${shotsHtml(decision.shots, decision.question)}</td></tr>`
-      );
-    }
-    decisionsHtml.push(`</tbody></table></div>`);
-  }
-  const cardStateSection = data.state ? cardStateHtml(data, esc2) : [];
-  if (data.executive) {
-    const exec3 = executiveHtml(data, esc2, findingsHtml);
-    const layer = (cls, html3) => html3.length > 0 ? [`<div class="${cls}">`, ...html3, `</div>`] : [];
-    const radio = (name, id, label2, checked) => `<input type="radio" name="${name}" id="${id}"${checked ? " checked" : ""}><label for="${id}">${label2}</label>`;
-    const modes = [
-      ["ozet", words.modeSummary],
-      ["merge", words.modeMerge],
-      ["ayrinti", words.modeDetail],
-      ["video", words.modeVideos]
-    ];
-    parts.push(
-      nextLine,
-      `<nav class="bar" aria-label="${words.barLabel}"><div class="seg" role="radiogroup" aria-label="${words.modeLabel}">` + modes.map(([id, label2]) => radio("mode", `mode-${id}`, label2, id === "ozet")).join("") + `</div>` + (cardFilterOn ? `<div class="pick" role="radiogroup" aria-label="${words.cardFilterLabel}">${radio("card", "c-all", words.allCards, true)}` + data.cards.map((card, index) => radio("card", `c-${index}`, esc2(card.displayId), false)).join("") + `</div>` : "") + `</nav>`
-    );
-    if (cardFilterOn) parts.push(`<p class="filtered-note small muted">${esc2(words.filteredNote)}</p>`);
-    parts.push(...layer("r-ozet", storied ? [] : exec3.lead), ...yoursHtml);
-    parts.push(...layer(claimsCls, claimsHtml), ...layer("r-ozet r-merge", exec3.watch));
-    parts.push(...layer("r-ozet r-merge r-ayrinti", beforeMergeHtml), ...layer("r-ozet", untestedHtml));
-    parts.push(...layer("r-video", summaryVideoHtml));
-    parts.push(...layer("r-merge", [...changesHtml, ...stopsHtml, ...cardStateSection, ...summaryHtml]));
-    parts.push(...layer("r-ozet", exec3.facts), metaHtml, noteHtml2);
-    parts.push(
-      ...layer("r-video", [
-        ...cardVideosHtml.length > 0 ? [`<h2>${esc2(words.cardSummaries)}</h2>`, ...cardVideosHtml] : [],
-        ...recordingsHtml.length > 0 ? [`<h2>${esc2(words.fullRecordings)}</h2>`, `<ul>`, ...recordingsHtml, `</ul>`] : []
-      ])
-    );
-    parts.push(...layer("r-ayrinti", [...decisionsHtml, ...timelineHtml]));
-  } else {
-    if (nextLine) parts.push(nextLine);
-    parts.push(metaHtml, noteHtml2, ...cardStateSection, ...summaryVideoHtml, ...cardVideosHtml, ...summaryHtml, ...yoursHtml);
-    parts.push(...beforeMergeHtml, ...changesHtml, ...stopsHtml, ...timelineHtml, ...decisionsHtml);
-  }
-  const layered = !!data.executive;
-  const failedOf = (card) => card.runs[0] ? card.runs[0].items.filter((item) => item.status === "failed") : [];
-  const cardsCls = layered && !data.cards.some((card) => failedOf(card).length > 0) ? ' class="r-merge r-ayrinti"' : "";
-  parts.push(`<h2${cardsCls}>${esc2(words.cards)}</h2>`);
-  const itemHtml = (item, run2) => {
-    const impact = item.impact ? ` <span class="${item.impact === "broken" || item.impact === "flaw" ? "bad" : "muted"}">\xB7 ${esc2(words.impact[item.impact] ?? item.impact)}</span>` : "";
-    const cause = item.cause ? ` <span class="muted">\xB7 ${esc2(words.whose)}: ${esc2(causeLabel(item.cause))}</span>` : "";
-    const label2 = `<span class="${item.status === "passed" ? "ok" : item.status === "failed" ? "bad" : "muted"}">${words.status[item.status]}</span>${impact}${cause}`;
-    const clips = run2.video?.state === "embedded" ? run2.video.clips : null;
-    const second = item.videoAt !== null && clips ? clipTimeOf(item.videoAt, clips) : item.videoAt;
-    const at = second !== null ? ` <span class="small muted num">${words.videoAt(`${Math.floor(second / 60)}:${String(Math.floor(second % 60)).padStart(2, "0")}`)}</span>` : "";
-    const lines2 = [`<div class="item"><p>${label2} ${item.plainItem ? esc2(item.plainItem) : withChips(esc2, item.item)}${at}</p>`];
-    if (item.plainItem) lines2.push(`<p class="small muted">${withChips(esc2, item.item)}</p>`);
-    if (item.note) lines2.push(`<p class="small muted">${esc2(item.note === MISSING_EVIDENCE_NOTE ? rc().cardState.missingEvidenceNote : item.note)}</p>`);
-    const passed = item.status === "passed";
-    const raw = [];
-    const how = passed ? raw : lines2;
-    if (!passed || extras.rawEvidence) {
-      if (item.approach) how.push(`<p class="small">${esc2(item.approach)}</p>`);
-      if (item.steps.length > 0) how.push(`<ol class="small">${item.steps.map((step) => `<li>${esc2(step)}</li>`).join("")}</ol>`);
-      if (item.expected) how.push(`<p class="small"><span class="muted">${words.labelExpected}</span> ${esc2(item.expected)}</p>`);
-    }
-    if (item.plainObserved) lines2.push(`<p class="small"><span class="muted">${words.labelSaw}</span> ${esc2(item.plainObserved)}</p>`);
-    if (item.observed) {
-      lines2.push(
-        item.plainObserved ? `<p class="small muted">${esc2(item.observed)}</p>` : `<p class="small"><span class="muted">${words.labelSaw}</span> ${esc2(item.observed)}</p>`
-      );
-    }
-    if (item.error) lines2.push(`<p class="small bad">${esc2(item.error)}</p>`);
-    if (!passed || extras.rawEvidence) {
-      if (item.command) how.push(`<pre>${esc2(item.command)}</pre>`);
-      if (item.output) how.push(`<pre>${esc2(item.output)}</pre>`);
-    }
-    if (raw.length > 0) lines2.push(`<div class="r-ayrinti">${raw.join("")}</div>`);
-    lines2.push(shotsHtml(item.shots, item.item), `</div>`);
-    return lines2.join("");
-  };
-  const videoHtml = (run2) => {
-    const video3 = run2.video;
-    if (!video3) return "";
-    if (video3.state === "removed") {
-      return `<p class="small muted">${esc2(words.videoRemoved(video3.removedAt ? video3.removedAt.slice(0, 10) : null))}</p>`;
-    }
-    if (video3.state === "missing") return `<p class="small muted">${esc2(words.videoMissing)}</p>`;
-    if (video3.state === "left-out") return `<p class="small muted">${esc2(words.videoLeftOut)}</p>`;
-    const src = embed(video3);
-    if (!src) return `<p class="small muted">${esc2(words.videoUnreadable)}</p>`;
-    const firstShot = run2.items.flatMap((item) => item.shots).find((shot) => shot.present && !shot.leftOut);
-    const poster = firstShot ? embed(firstShot) : null;
-    const size = `${(video3.bytes / (1024 * 1024)).toFixed(1)} MB`;
-    const caption = video3.clips ? words.recordingMp4(size) : words.recordingWebm(size);
-    return `<video${runVideoId.has(run2) ? ` id="${runVideoId.get(run2)}"` : ""} controls playsinline preload="none"${poster ? ` poster="${poster}"` : ""} src="${src}"></video><p class="small muted">${caption}</p>`;
-  };
-  const checklistHtml = (card) => {
-    if (card.checklist.length === 0) return `<p class="muted small">${esc2(words.noChecklist)}</p>`;
-    const rows = [`<div class="t"><table><thead><tr><th>${words.itemCol}</th><th>${words.tickedByCol}</th><th>${words.newestRunCol}</th></tr></thead><tbody>`];
-    let heading = "";
-    for (const item of card.checklist) {
-      if (item.heading !== heading) {
-        heading = item.heading;
-        rows.push(`<tr><th colspan="3">${esc2(heading)}</th></tr>`);
-      }
-      const ticked = !item.checked ? `<span class="muted">${words.notTicked}</span>` : item.tickedBy ? who(item.tickedBy) : `<span class="muted">${words.unknown}</span>`;
-      const newest = item.lastStatus ? `${item.lastStatus === "failed" ? `<span class="bad">${words.status.failed}</span>` : words.status[item.lastStatus]} \xB7 ${esc2(evidenceWord(item.lastEvidence))}` : `<span class="muted">${words.noRunNamed}</span>`;
-      rows.push(`<tr><td>${withChips(esc2, item.text)}</td><td>${ticked}</td><td>${newest}</td></tr>`);
-    }
-    rows.push(`</tbody></table></div>`);
-    return rows.join("");
-  };
-  const revisionsOf = (card) => data.decisions.filter((decision) => decision.displayId === card.displayId && decision.kind === "revision" && decision.originalText && decision.newText);
-  data.cards.forEach((card, index) => {
-    const failed = failedOf(card);
-    const newest = card.runs[0];
-    const rest = layered ? ' class="r-merge r-ayrinti"' : "";
-    const sectionCls = layered && failed.length === 0 ? "card r-merge r-ayrinti" : "card";
-    parts.push(`<section class="${sectionCls}" id="card-${index}"${cardAttr(card.displayId)}>`);
-    parts.push(`<h3><span class="id">${esc2(card.displayId)}</span> ${esc2(card.title)}</h3>`);
-    parts.push(`<p class="small muted">${esc2(card.where)}${card.commit ? ` \xB7 <code>${esc2(card.commit.slice(0, 7))}</code>` : ""}</p>`);
-    if (failed.length > 0) {
-      parts.push(`<h4>${esc2(words.failedNewest(failed.length))}</h4>`);
-      for (const item of failed) parts.push(itemHtml(item, newest));
-    }
-    parts.push(`<div${rest}>`);
-    if (card.chainRegression) parts.push(`<p class="small">${esc2(card.chainRegression)}</p>`);
-    if (card.selfFixes === null) {
-      parts.push(`<p class="small muted">${esc2(words.fixesUnreadable)}</p>`);
-    } else if (card.selfFixes.length > 0) {
-      parts.push(`<h4>${esc2(words.fixedHeading(card.selfFixes.length))}</h4><ul>`);
-      for (const fix of card.selfFixes) {
-        parts.push(`<li>${esc2(fix.text)}${fix.commit ? ` <code>${esc2(fix.commit.slice(0, 7))}</code>` : ""}</li>`);
-      }
-      parts.push(`</ul>`);
-    }
-    const manual = card.checklist.filter((item) => item.manual && !item.checked);
-    const reworded = revisionsOf(card);
-    if (manual.length > 0) {
-      parts.push(`<h4>${esc2(words.manualNotTicked(manual.length))}</h4><ul>`);
-      for (const item of manual) parts.push(`<li>${withChips(esc2, item.text)}</li>`);
-      parts.push(`</ul>`);
-    }
-    if (reworded.length > 0) {
-      parts.push(`<h4>${esc2(words.reworded(reworded.length))}</h4><ul>`);
-      for (const decision of reworded) parts.push(`<li>${revHtml(esc2, esc2(decision.originalText), esc2(decision.newText), decision.recommended)}</li>`);
-      parts.push(`</ul>`);
-    }
-    if (card.runs.length === 0 && card.checklist.length === 0) {
-      parts.push(`<p class="muted small">${esc2(words.noChecklistNoRuns)}</p>`, `</div>`, `</section>`);
-      return;
-    }
-    parts.push(`<details${layered ? ' class="r-ayrinti" open' : ""}><summary>${esc2(words.fullChecklist(card.runs.length))}</summary>`);
-    parts.push(checklistHtml(card));
-    if (card.runs.length === 0) parts.push(`<p class="muted small">${esc2(words.noRuns)}</p>`);
-    card.runs.forEach((run2) => {
-      const counts = words.runCounts(run2.counts.passed, run2.counts.failed, run2.counts.manual);
-      parts.push(
-        `<details><summary>${esc2(words.run(run2.number))} \xB7 ${atFull(run2.runAt)} \xB7 ${esc2(run2.label)} \xB7 ${esc2(evidenceWord(run2.evidence))}${counts ? ` \xB7 ${esc2(counts)}` : ""}</summary>`
-      );
-      if (run2.failureLine) parts.push(`<p class="small">${esc2(run2.failureLine)}</p>`);
-      if (!run2.checklistApplied) parts.push(`<p class="small muted">${text3(words.ticksNotApplied)}</p>`);
-      for (const warning of run2.warnings) parts.push(`<p class="small">${esc2(warning)}</p>`);
-      parts.push(videoHtml(run2));
-      for (const item of run2.items) parts.push(itemHtml(item, run2));
-      parts.push(`</details>`);
-    });
-    parts.push(`</details>`, `</div>`, `</section>`);
-  });
-  if (layered) parts.push(`<div class="r-ayrinti">`);
-  parts.push(`<h2>${esc2(words.timeCost)}</h2>`);
-  if (data.totals.runs === 0) {
-    parts.push(`<p class="muted">${esc2(words.noRunOnRecord)}</p>`);
-  } else {
-    const costHead = (first) => `<div class="t cost"><table><colgroup><col><col><col><col></colgroup><thead><tr><th>${first}</th><th>${words.runsCol}</th><th>${words.aiTimeCol}</th><th>${words.costCol}</th></tr></thead><tbody>`;
-    parts.push(`<h4>${esc2(words.byCard)}</h4>`, costHead(words.cardCol));
-    for (const card of data.cards) {
-      parts.push(
-        `<tr><td>${idPill(esc2, card.displayId)}</td><td class="num">${card.runCount}</td><td class="num">${formatMs(card.aiMs)}</td><td class="num">${cost(card.cost)}</td></tr>`
-      );
-    }
-    parts.push(
-      `<tr class="total"><td>${words.all}</td><td class="num">${data.totals.runs}</td><td class="num">${formatMs(data.totals.ms)}</td><td class="num">${cost(data.totals.cost)}</td></tr></tbody></table></div>`
-    );
-    parts.push(`<h4>${esc2(words.byPhase)}</h4>`, costHead(words.phaseCol));
-    for (const phase of data.totals.phases) {
-      parts.push(
-        `<tr><td>${esc2(phase.phase)}</td><td class="num">${phase.runs}</td><td class="num">${formatMs(phase.ms)}</td><td class="num">${cost(phase.cost)}</td></tr>`
-      );
-    }
-    parts.push(`</tbody></table></div>`);
-    parts.push(
-      `<p class="small muted">${esc2(words.costNote)}</p>`
-    );
-  }
-  const infoCount = (kind) => data.gaps.filter((gap) => gap.kind === kind).length;
-  const infoLines = [
-    [infoCount("video-left-out"), words.infoVideoLeftOut],
-    [infoCount("video-removed"), words.infoVideoRemoved],
-    [infoCount("screenshot-missing"), words.infoShotMissing]
-  ];
-  const info = infoLines.filter(([count]) => count > 0).map(([count, line]) => `<p class="small muted">${esc2(line(count))}</p>`);
-  if (info.length > 0) parts.push(`<h2>${esc2(words.notInFile)}</h2>`, ...info);
-  if (layered) parts.push(`</div>`);
-  const script = hasChapters || jumps > 0 || zooms > 0;
-  parts[headAt] = headHtml(script);
-  parts.push(`</main>${script ? `<script>${CHAPTER_JUMP_JS}</script>` : ""}</body></html>`);
-  return parts.join("\n");
+}
+
+// ../lib/run-report/render.ts
+function renderRunReport(data, embed, summary = { state: "none" }, extras = {}) {
+  const render2 = data.state.kind === "card" ? renderCardReport : renderChainReport;
+  return withReportLang(data.lang ?? "en", () => render2(data, embed, summary, extras));
 }
 
 // ../lib/run-report/write.ts
@@ -58722,6 +57801,13 @@ function fileBytes(target2) {
     return null;
   }
 }
+function pictureSize(ref, homeDir) {
+  try {
+    return imageSize(readFileSync10(runFile(ref, homeDir)));
+  } catch {
+    return null;
+  }
+}
 function readyClipBytes(ref, video3, homeDir) {
   const runDir = testReportRunDir(ref.cardId, ref.runId, homeDir);
   const sourceBytes = fileBytes(path21.join(runDir, path21.basename(video3.file)));
@@ -58735,19 +57821,18 @@ function readyClipBytes(ref, video3, homeDir) {
   if (!note.renderedAt || note.sourceKey !== renderSourceKey(video3.file, sourceBytes, clipsFromIntervals(video3.intervals))) return null;
   return fileBytes(path21.join(runDir, REPORT_CLIP_FILE));
 }
-function readClicks(ref, video3, homeDir) {
-  let text5;
+function readPlaces(cardId, runId, homeDir) {
   try {
-    text5 = readFileSync10(path21.join(testReportRunDir(ref.cardId, ref.runId, homeDir), CLICK_LOG_FILE), "utf8");
+    const note = JSON.parse(readFileSync10(path21.join(testReportRunDir(cardId, runId, homeDir), PROOF_NOTE), "utf8"));
+    return Array.isArray(note.places) ? note.places : [];
   } catch {
-    return null;
+    return [];
   }
-  return parseClickLog(text5, Date.parse(video3.startedAt), video3.tab ?? 0);
 }
 function readStoredExecSummary(anchorCardId, homeDir) {
   try {
     const parsed = JSON.parse(readFileSync10(path21.join(cardArtifactDir(anchorCardId, homeDir), "run-report", SUMMARY_FILE_NAME), "utf8"));
-    return parsed && typeof parsed.basis === "string" ? parsed : null;
+    return parsed && typeof parsed === "object" ? parsed : null;
   } catch {
     return null;
   }
@@ -58766,20 +57851,37 @@ function collectReportData(db2, cardId, opts = {}) {
     redactFolders: [[opts.homeDir ?? homedir7(), "~"]],
     fileSize: (ref) => fileBytes(runFile(ref, opts.homeDir)),
     readyClipBytes: (ref, video3) => readyClipBytes(ref, video3, opts.homeDir),
-    readClicks: (ref, video3) => readClicks(ref, video3, opts.homeDir),
+    readPlaces: (id, runId) => readPlaces(id, runId, opts.homeDir),
     readSummary: (anchor) => readStoredExecSummary(anchor, opts.homeDir)
   });
 }
 function summaryLocation(data, homeDir) {
-  const anchor = (data.cards.find((card) => card.isParent) ?? data.cards[0])?.id;
+  const anchor = (data.cards.find((card3) => card3.isParent) ?? data.cards[0])?.id;
   if (!anchor) return null;
   return { anchor, dir: path21.join(cardArtifactDir(anchor, homeDir), "run-report") };
 }
-function summarySpecOf(db2, data) {
-  return buildSummarySpec(data, new Map(data.cards.map((card) => [card.id, loadCardStory(db2, card.id, { stepsOnly: true })])));
-}
 function summarySourceKey(spec) {
   return JSON.stringify([SUMMARY_VERSION, spec]);
+}
+function tellsThisReport(sourceKey, spec) {
+  if (sourceKey === summarySourceKey(spec)) return true;
+  const bare = ({ title: _title, meta: _meta, open, ...recipe }) => JSON.stringify({
+    ...recipe,
+    open: open && { kind: open.kind, count: open.count },
+    cards: recipe.cards.map(({ title: _name, line: _line, clips, ...card3 }) => ({
+      ...card3,
+      clips: clips.map(({ moments, ...clip }) => ({
+        ...clip,
+        moments: moments.map(({ situation: _where, item: _question, observed: _answer, ...moment }) => moment)
+      }))
+    }))
+  });
+  try {
+    const [version2, made] = JSON.parse(sourceKey);
+    return version2 === SUMMARY_VERSION && bare(made) === bare(spec);
+  } catch {
+    return false;
+  }
 }
 function readySummary(data, spec, homeDir) {
   const location = summaryLocation(data, homeDir);
@@ -58791,16 +57893,25 @@ function readySummary(data, spec, homeDir) {
   } catch {
     return null;
   }
-  if (!note.renderedAt || note.sourceKey !== summarySourceKey(spec)) return null;
+  if (!note.renderedAt || !tellsThisReport(note.sourceKey, spec)) return null;
   const file2 = path21.join(dir, SUMMARY_FILE);
   const bytes = fileBytes(file2);
   return bytes === null ? null : { file: file2, bytes };
 }
+function cardProofPlaces(db2, cardId, homeDir) {
+  const row = getRow(db2, `SELECT test_reports FROM cards WHERE id = ?`, cardId);
+  const places = {};
+  for (const run2 of parseTestReports(row?.test_reports) ?? []) {
+    const found = readPlaces(cardId, run2.id, homeDir);
+    if (found.length > 0) places[run2.id] = found;
+  }
+  return places;
+}
 function summaryRunNumbers(spec, data) {
-  const numbers = new Map(data.cards.flatMap((card) => card.runs.map((run2) => [`${card.id}/${run2.id}`, run2.number])));
+  const numbers = new Map(data.cards.flatMap((card3) => card3.runs.map((run2) => [`${card3.id}/${run2.id}`, run2.number])));
   const used = /* @__PURE__ */ new Set();
-  for (const card of spec.cards) {
-    for (const clip of card.clips) {
+  for (const card3 of spec.cards) {
+    for (const clip of card3.clips) {
       const number3 = numbers.get(`${clip.cardId}/${clip.runId}`);
       if (typeof number3 === "number") used.add(number3);
     }
@@ -58811,7 +57922,7 @@ function cardSummaryDir(cardId, homeDir) {
   return path21.join(cardArtifactDir(cardId, homeDir), "run-report");
 }
 function cardSummarySourceKey(spec) {
-  const clips = spec.cards.map((card) => card.clips);
+  const clips = spec.cards.map((card3) => card3.clips);
   return JSON.stringify(spec.lang ? [SUMMARY_VERSION, clips, spec.lang] : [SUMMARY_VERSION, clips]);
 }
 function cardSummaryWanted(status, runs, now = /* @__PURE__ */ new Date()) {
@@ -58835,17 +57946,17 @@ function cardSummaryState(db2, cardId, opts = {}) {
   }
   const current2 = note?.sourceKey === cardSummarySourceKey(spec);
   const file2 = path21.join(dir, CARD_SUMMARY_FILE);
-  if (current2 && note?.renderedAt && fileBytes(file2) !== null) return { state: "ready", file: file2, version: note.renderedAt, runs: summaryRunNumbers(spec, data), spec };
+  if (current2 && note?.renderedAt && fileBytes(file2) !== null) return { state: "ready", file: file2, version: note.renderedAt, runs: summaryRunNumbers(spec, data), chapters: summaryChapters(spec), durationSec: summaryDuration(spec) };
   if (current2 && (note?.failures ?? 0) >= RENDER_MAX_FAILURES) return { state: "none" };
   if (cardSummaryWanted(row.status, parseTestReports(row.test_reports) ?? [], opts.now)) return { state: "pending" };
   const made = note?.renderedAt && fileBytes(file2) !== null ? madeSpec(spec, note.sourceKey) : null;
-  return made ? { state: "ready", file: file2, version: note.renderedAt, runs: summaryRunNumbers(made, data), spec: made } : { state: "none" };
+  return made ? { state: "ready", file: file2, version: note.renderedAt, runs: summaryRunNumbers(made.spec, data), chapters: made.timed ? summaryChapters(made.spec) : [], ...made.timed ? { durationSec: summaryDuration(made.spec) } : {} } : { state: "none" };
 }
 function madeSpec(spec, sourceKey) {
   try {
-    const clips = JSON.parse(sourceKey)[1];
+    const [version2, clips] = JSON.parse(sourceKey);
     if (!Array.isArray(clips) || clips.length !== spec.cards.length || !clips.every(Array.isArray)) return null;
-    return { ...spec, cards: spec.cards.map((card, index) => ({ ...card, clips: clips[index] })) };
+    return { spec: { ...spec, cards: spec.cards.map((card3, index) => ({ ...card3, clips: clips[index] })) }, timed: version2 === SUMMARY_VERSION };
   } catch {
     return null;
   }
@@ -58870,35 +57981,12 @@ function scrubLocalPaths(html3) {
 function base64Bytes(bytes) {
   return Math.ceil(bytes / 3) * 4;
 }
-function shareableMediaOrder(data, chainSummary, cardSummaries, shotBytes) {
-  const out = [];
-  if (chainSummary) out.push(chainSummary);
-  const claimed = /* @__PURE__ */ new Set();
-  for (const claim of data.story?.claims.claims ?? []) {
-    for (const shot of claimShots(claim)) {
-      if (!shot.present || claimed.has(shot)) continue;
-      const bytes = shotBytes(shot);
-      if (bytes === null) continue;
-      claimed.add(shot);
-      out.push({ kind: "shot", file: shot.file, bytes: bytes * 2, shot });
-    }
-  }
-  out.push(...cardSummaries);
-  const failed = [];
-  const rest = [];
-  for (const card of data.cards) {
-    const run2 = card.runs[0];
-    if (!run2) continue;
-    for (const item of run2.items) {
-      for (const shot of item.shots) {
-        if (!shot.present || claimed.has(shot)) continue;
-        const bytes = shotBytes(shot);
-        if (bytes === null) continue;
-        (item.status === "failed" ? failed : rest).push({ kind: "shot", file: shot.file, bytes, shot });
-      }
-    }
-  }
-  return [...out, ...failed, ...rest];
+function shareableMediaOrder(pictures, summary, fileOf) {
+  const drawn = pictures.flatMap((picture) => {
+    const { file: file2, bytes } = fileOf(picture);
+    return bytes === null ? [] : [{ kind: "picture", file: file2, bytes }];
+  });
+  return summary ? [...drawn, summary] : drawn;
 }
 function budgetMedia(media, budgetBytes) {
   const taken = /* @__PURE__ */ new Set();
@@ -58914,28 +58002,17 @@ function budgetMedia(media, budgetBytes) {
 function buildShareableRunReport(db2, cardId, opts) {
   const data = collectReportData(db2, cardId, { ...opts, videoCapBytes: 0 });
   if (!data) return null;
-  const spec = summarySpecOf(db2, data);
+  const spec = buildSummarySpec(data);
   const ready = readySummary(data, spec, opts.homeDir);
-  const chainSummary = ready ? { kind: "summary", file: ready.file, bytes: ready.bytes } : null;
-  const summaryStates = /* @__PURE__ */ new Map();
-  const cardSummaries = [];
-  const cardChapters = /* @__PURE__ */ new Map();
-  if (data.chain) {
-    for (const card of data.cards) {
-      const state = cardSummaryState(db2, card.id, { homeDir: opts.homeDir });
-      if (state.state === "ready") {
-        const bytes2 = fileBytes(state.file);
-        if (bytes2 !== null) {
-          cardSummaries.push({ kind: "card-summary", file: state.file, bytes: bytes2, displayId: card.displayId });
-          cardChapters.set(card.displayId, summaryChapters(state.spec));
-        }
-      } else if (state.state === "pending") {
-        summaryStates.set(card.displayId, "not-ready");
-      }
-    }
-  }
-  const media = shareableMediaOrder(data, chainSummary, cardSummaries, (shot) => fileBytes(runFile(shot, opts.homeDir)));
-  const allShots = data.cards.flatMap((card) => card.runs.flatMap((run2) => run2.items.flatMap((item) => item.shots)));
+  const summaryMedia = ready ? { kind: "summary", file: ready.file, bytes: ready.bytes } : null;
+  const mediaWith = (video3) => {
+    const pictures = data.state.kind === "card" ? cardReportPictures(data) : chainReportPictures(data, video3 ? videoChecks(summaryChapters(spec)) : []);
+    return shareableMediaOrder(pictures, video3, (ref) => {
+      const file2 = runFile(ref, opts.homeDir);
+      return { file: file2, bytes: fileBytes(file2) };
+    });
+  };
+  let media = mediaWith(summaryMedia);
   const tokens = /* @__PURE__ */ new Map();
   const tokenOf = (file2) => {
     let token = tokens.get(file2);
@@ -58946,29 +58023,28 @@ function buildShareableRunReport(db2, cardId, opts) {
     return token;
   };
   const render2 = (taken2, overCap2) => {
-    const shotsIn = new Set([...taken2].flatMap((entry) => entry.shot ? [entry.shot] : []));
-    for (const shot of allShots) shot.leftOut = shot.present && !shotsIn.has(shot);
     const summaryIn = [...taken2].find((entry) => entry.kind === "summary");
     const summary = summaryIn ? { state: "in-file", src: tokenOf(summaryIn.file), bytes: summaryIn.bytes, durationSec: summaryDuration(spec), chapters: summaryChapters(spec) } : ready ? { state: "left-out" } : { state: summaryHasClips(spec) ? "not-ready" : "none" };
-    const cardRows = [];
-    for (const card of data.cards) {
-      const entry = cardSummaries.find((candidate) => candidate.displayId === card.displayId);
-      if (entry) {
-        cardRows.push(taken2.has(entry) ? { displayId: card.displayId, state: "in-file", src: tokenOf(entry.file), bytes: entry.bytes, chapters: cardChapters.get(card.displayId) } : { displayId: card.displayId, state: "left-out" });
-      } else if (summaryStates.get(card.displayId) === "not-ready") {
-        cardRows.push({ displayId: card.displayId, state: "not-ready" });
-      }
-    }
-    const versionNote = reportCopy(data.lang).collect.shareable(overCap2);
-    const page = renderRunReport(data, (ref) => MIME2[path21.extname(ref.file).toLowerCase()] ? tokenOf(runFile(ref, opts.homeDir)) : null, summary, {
-      versionNote,
-      cardSummaries: cardRows
+    const picturesIn = new Set([...taken2].flatMap((entry) => entry.kind === "picture" ? [entry.file] : []));
+    const embed = (ref) => {
+      const file2 = runFile(ref, opts.homeDir);
+      return MIME2[path21.extname(ref.file).toLowerCase()] && picturesIn.has(file2) ? tokenOf(file2) : null;
+    };
+    const page = renderRunReport(data, embed, summary, {
+      // The page says where the recordings are by itself.
+      versionNote: overCap2 ? reportCopy(data.lang).card.tooLarge : void 0,
+      sizeOf: (ref) => pictureSize(ref, opts.homeDir)
     });
     return scrubLocalPaths(page);
   };
   const bare = Buffer.byteLength(render2(/* @__PURE__ */ new Set(), false));
   const overCap = bare + SHAREABLE_SLACK_BYTES > SHAREABLE_MAX_BYTES;
-  const taken = overCap ? /* @__PURE__ */ new Set() : budgetMedia(media, SHAREABLE_MAX_BYTES - bare - SHAREABLE_SLACK_BYTES);
+  const budget = SHAREABLE_MAX_BYTES - bare - SHAREABLE_SLACK_BYTES;
+  let taken = overCap ? /* @__PURE__ */ new Set() : budgetMedia(media, budget);
+  if (!overCap && summaryMedia && !taken.has(summaryMedia)) {
+    media = mediaWith(null);
+    taken = budgetMedia(media, budget);
+  }
   let html3 = "";
   let bytes = 0;
   for (; ; ) {
@@ -58986,8 +58062,8 @@ function buildShareableRunReport(db2, cardId, opts) {
     html: html3,
     filename: runReportFilename(data.code, data.generatedAt, "shareable"),
     bytes,
-    videosEmbedded: [...taken].filter((entry) => entry.kind !== "shot").length,
-    videosLeftOut: data.videos.leftOut + [...media].filter((entry) => entry.kind !== "shot" && !taken.has(entry)).length,
+    videosEmbedded: [...taken].filter((entry) => entry.kind === "summary").length,
+    videosLeftOut: data.videos.leftOut + (summaryMedia && !taken.has(summaryMedia) ? 1 : 0),
     summaryVideo: [...taken].some((entry) => entry.kind === "summary") ? "in-file" : summaryHasClips(spec) && !ready ? "not-ready" : "none"
   };
 }
@@ -58995,7 +58071,7 @@ function buildRunReport(db2, cardId, opts = {}) {
   if (opts.version === "shareable") return buildShareableRunReport(db2, cardId, opts);
   let data = collectReportData(db2, cardId, opts);
   if (!data) return null;
-  const spec = summarySpecOf(db2, data);
+  const spec = buildSummarySpec(data);
   const ready = readySummary(data, spec, opts.homeDir);
   let summary = { state: summaryHasClips(spec) ? "not-ready" : "none" };
   if (ready) {
@@ -59017,7 +58093,7 @@ function buildRunReport(db2, cardId, opts = {}) {
     } catch {
       return null;
     }
-  }, summary, { rawEvidence: true });
+  }, summary, { rawEvidence: true, sizeOf: (ref) => pictureSize(ref, opts.homeDir) });
   return {
     html: html3,
     filename: runReportFilename(data.code, data.generatedAt),
@@ -59035,78 +58111,6 @@ function writeRunReport(db2, cardId, opts = {}) {
   const file2 = path21.join(folder, built.filename);
   writeFileSync6(file2, built.html);
   return { path: file2, bytes: built.bytes, videosEmbedded: built.videosEmbedded, videosLeftOut: built.videosLeftOut, summaryVideo: built.summaryVideo };
-}
-
-// ../lib/run-report/story-brief.ts
-var story_brief_exports = {};
-__export(story_brief_exports, {
-  momentClock: () => momentClock,
-  storyBriefOf: () => storyBriefOf
-});
-var OUTPUT_LINES = 12;
-var ORDER = ["failed", "open", "proven"];
-function storyBriefOf(data) {
-  const story = data?.story;
-  if (!data || !story || story.verdict.kind === "none") return null;
-  const line = withReportLang("en", () => verdictLine(story.verdict));
-  if (!line) return null;
-  const redact = (text5) => {
-    let out = text5;
-    for (const [folder, stand] of data.redact) out = out.split(folder).join(stand);
-    return out;
-  };
-  const itemOf = (item) => ({
-    id: item.id,
-    displayId: item.displayId,
-    text: stripItemTokens(item.text),
-    seen: item.seen,
-    status: item.status ?? null
-  });
-  const all = [...story.claims.claims.flatMap((claim) => claim.items), ...story.claims.unclaimed];
-  const seen = (kind) => all.filter((item) => item.seen === kind).length;
-  const claims = ORDER.flatMap(
-    (status) => story.claims.claims.filter((claim) => claim.status === status).map((claim) => {
-      const shots = claimShots(claim).filter((shot) => shot.present).map((shot) => ({ cardId: shot.cardId, runId: shot.runId, file: shot.file, caption: shot.caption }));
-      const timed = claim.evidence.find((evidence) => evidence.video && evidence.video.at !== null);
-      const proof = shots.length === 0 ? claim.evidence.find((evidence) => evidence.output || evidence.command) : null;
-      const raw = proof ? (proof.output ?? proof.command ?? "").replace(/\s+$/, "") : "";
-      const rows = raw.split("\n");
-      const cut = rows.length > OUTPUT_LINES ? [...rows.slice(0, OUTPUT_LINES), `\u2026 ${rows.length - OUTPUT_LINES} more lines`] : rows;
-      return {
-        title: claim.title,
-        status: claim.status,
-        cards: claim.cards,
-        items: claim.items.map(itemOf),
-        shots,
-        moment: timed?.video && timed.video.at !== null ? { cardId: timed.cardId, displayId: timed.displayId, runId: timed.runId, runNumber: timed.runNumber, item: claim.items.find((item) => item.id === timed.itemId)?.text ?? "", at: timed.video.at } : null,
-        output: raw.trim() ? redact(cut.join("\n")) : null
-      };
-    })
-  );
-  return {
-    goal: story.goal,
-    chain: !!data.chain,
-    verdict: story.verdict,
-    verdictLine: line,
-    basis: { total: all.length, screen: seen("screen"), terminal: seen("terminal") },
-    claims,
-    unclaimed: {
-      count: story.claims.unclaimed.length,
-      failed: story.claims.unclaimed.filter((item) => item.status === "failed").map(itemOf)
-    },
-    findings: story.findings.findings.map((finding) => ({
-      text: finding.text,
-      cards: finding.cards,
-      runs: finding.runs,
-      displayIds: finding.displayIds,
-      proposed: finding.proposed
-    })),
-    ai: story.ai
-  };
-}
-function momentClock(seconds) {
-  const whole = Math.max(0, Math.floor(seconds));
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
 // ../lib/test-report-stuck.ts
@@ -59539,8 +58543,7 @@ var { formatTestReport: formatTestReport2, formatChainState: formatChainState2, 
 var { chainTestReportState: chainTestReportState2 } = unwrap(chain_test_report_state_exports);
 var { isLanded: isLanded2 } = unwrap(test_report_state_exports);
 var { importTerminalArtifacts: importTerminalArtifacts2, removeTestReportRunDirs: removeTestReportRunDirs2, testReportRunDir: testReportRunDir2 } = unwrap(test_report_files_exports);
-var { cardSummaryState: cardSummaryState2, collectReportData: collectReportData2, writeRunReport: writeRunReport2 } = unwrap(write_exports);
-var { storyBriefOf: storyBriefOf2 } = unwrap(story_brief_exports);
+var { cardSummaryState: cardSummaryState2, writeRunReport: writeRunReport2 } = unwrap(write_exports);
 var { attachmentRefs: attachmentRefs2, attachmentContentType: attachmentContentType2 } = unwrap(card_attachments_exports);
 var { canStartCard: canStartCard2, detectBoardPhase: detectBoardPhase2, terminalStartRefusal: terminalStartRefusal2 } = unwrap(card_phase_exports);
 var { parseTestProgress: parseTestProgress2, manualLimitMessage: manualLimitMessage2, afterMergeLimitMessage: afterMergeLimitMessage2 } = unwrap(test_progress_exports);
@@ -59590,11 +58593,11 @@ function extractImagesFromHtml(html3, fieldName) {
   return { cleanedHtml, images };
 }
 var IMAGE_FIELDS = ["description", "solutionSummary", "testScenarios", "aiOpinion"];
-function extractCardImages(card) {
+function extractCardImages(card3) {
   const allImages = [];
-  const cleanedCard = { ...card };
+  const cleanedCard = { ...card3 };
   for (const field of IMAGE_FIELDS) {
-    const html3 = card[field];
+    const html3 = card3[field];
     if (!html3) continue;
     const { cleanedHtml, images } = extractImagesFromHtml(html3, field);
     cleanedCard[field] = cleanedHtml;
@@ -59607,9 +58610,9 @@ function hasHtmlText(html3) {
   if (!html3) return false;
   return html3.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim().length > 0;
 }
-function buildOpinionPlanningNote(card) {
-  if (!PLANNING_STATUSES.has(card.status)) return null;
-  if (!hasHtmlText(card.aiOpinion)) return null;
+function buildOpinionPlanningNote(card3) {
+  if (!PLANNING_STATUSES.has(card3.status)) return null;
+  if (!hasHtmlText(card3.aiOpinion)) return null;
   return `If you are writing a plan for this card:
 ${AI_OPINION_PLANNING_RULE2}
 
@@ -59617,8 +58620,8 @@ ${MOCKUP_OFFER_HINT2}
 
 ${LINKED_FILE_RULE2}`;
 }
-function buildPriorDecisionsNote(card, mode = "development", technicalDecisions = "", splitParent = false) {
-  if (!PLANNING_STATUSES.has(card.status)) return null;
+function buildPriorDecisionsNote(card3, mode = "development", technicalDecisions = "", splitParent = false) {
+  if (!PLANNING_STATUSES.has(card3.status)) return null;
   const decisions = technicalDecisions ? `${technicalDecisions}
 
 ` : "";
@@ -59632,10 +58635,10 @@ ${decisions}${joiningGaps}${PLAN_DECISION_RULE2}
 
 ${buildPlanFormat2(mode)}`;
 }
-function buildEvaluationNote(card, statuses = ["ideation", "backlog"]) {
-  if (!statuses.includes(card.status)) return null;
-  if (hasHtmlText(card.aiOpinion)) return null;
-  if (card.status !== "ideation" && hasHtmlText(card.solutionSummary)) return null;
+function buildEvaluationNote(card3, statuses = ["ideation", "backlog"]) {
+  if (!statuses.includes(card3.status)) return null;
+  if (hasHtmlText(card3.aiOpinion)) return null;
+  if (card3.status !== "ideation" && hasHtmlText(card3.solutionSummary)) return null;
   return `If you are evaluating this idea:
 ${buildEvaluationGuide2()}
 
@@ -59643,10 +58646,10 @@ ${MOCKUP_OFFER_HINT2}
 
 ${LINKED_FILE_RULE2}`;
 }
-function buildChainImplementationNote(card, chain) {
+function buildChainImplementationNote(card3, chain) {
   if (!chain) return null;
-  if (card.status !== "progress") return null;
-  if (!hasHtmlText(card.solutionSummary)) return null;
+  if (card3.status !== "progress") return null;
+  if (!hasHtmlText(card3.solutionSummary)) return null;
   return `If you are implementing this card:
 ${CHAIN_IMPLEMENTATION_RULE2}`;
 }
@@ -59789,13 +58792,13 @@ function recordOutputPath(db2, cardId, inputPath) {
       "This Ideafy app does not store output paths yet (cards.output_paths is missing). Update the Ideafy app \u2014 it adds the column on its next start \u2014 then call save_output again. Nothing was recorded."
     );
   }
-  const card = db2.prepare(
+  const card3 = db2.prepare(
     `SELECT project_id as projectId, project_folder as projectFolder
        FROM cards WHERE id = ?`
   ).get(cardId);
-  if (!card) throw new OutputPathError(`Card not found: ${cardId}`);
-  const project = card.projectId ? db2.prepare(`SELECT folder_path as folderPath FROM projects WHERE id = ?`).get(card.projectId) : void 0;
-  const projectFolder = project?.folderPath || card.projectFolder || "";
+  if (!card3) throw new OutputPathError(`Card not found: ${cardId}`);
+  const project = card3.projectId ? db2.prepare(`SELECT folder_path as folderPath FROM projects WHERE id = ?`).get(card3.projectId) : void 0;
+  const projectFolder = project?.folderPath || card3.projectFolder || "";
   if (!projectFolder) {
     throw new OutputPathError(
       "This card has no project folder, so there is nothing to record the file against. Attach the card to a project first."
@@ -60036,7 +59039,7 @@ ${JSON.stringify(stored.proposal, null, 2)}`
       }
       const result = applyPhaseProposal2(db2, { projectId: projectId2, phaseId, author: IDEAFY_AUTHOR2 });
       const lines2 = result.features.map((feature) => {
-        const ids = feature.cards.map((card2) => card2.displayId ?? card2.title).join(", ");
+        const ids = feature.cards.map((card4) => card4.displayId ?? card4.title).join(", ");
         const waits2 = feature.waitsFor.length ? `, waits for ${feature.waitsFor.join(", ")}` : ", starts now";
         return `- ${feature.name}: ${feature.groupCode ? `chain ${feature.groupCode} (${ids})` : ids}${waits2}`;
       });
@@ -60062,14 +59065,14 @@ ${JSON.stringify(roadmap2, null, 2)}`);
         `Roadmap removed: ${count(removed.phases, "phase")}, ${count(removed.features, "feature")} and ${count(removed.later, "Later line")} deleted; ${count(removed.cardsWithPlacement, "card")} lost a roadmap place. Every card and chain is still on the board. The project has no roadmap now; this cannot be undone, a new one is drafted with save_roadmap.`
       );
     }
-    const { roadmap, card } = applyRoadmapOpWithCard2(
+    const { roadmap, card: card3 } = applyRoadmapOpWithCard2(
       db2,
       projectId2,
       args,
       "ideafy"
     );
-    if (card) {
-      return text4(`Opened ${card.displayId ?? card.id} "${card.title}" in Backlog, linked to the feature.
+    if (card3) {
+      return text4(`Opened ${card3.displayId ?? card3.id} "${card3.title}" in Backlog, linked to the feature.
 ${JSON.stringify(roadmap, null, 2)}`);
     }
     return text4(JSON.stringify(roadmap, null, 2));
@@ -60266,14 +59269,14 @@ function loadCard(db2, cardId) {
   ).get(cardId);
   return row ?? null;
 }
-function asBoardCard(card) {
-  return card;
+function asBoardCard(card3) {
+  return card3;
 }
-function modeOf(card) {
-  return card.mode === "work" ? "work" : "development";
+function modeOf(card3) {
+  return card3.mode === "work" ? "work" : "development";
 }
-function nameOf3(card) {
-  return card.displayId ?? `"${card.title}"`;
+function nameOf3(card3) {
+  return card3.displayId ?? `"${card3.title}"`;
 }
 function failureText(tool, name, result) {
   if (result.kind === "ok") return null;
@@ -60284,15 +59287,15 @@ function failureText(tool, name, result) {
   return `${tool}: the app did not ${tool === "start_card_run" ? "start" : "open a session for"} ${name}: ${reason}. Nothing was changed.`;
 }
 async function startCardRunTool(db2, input, deps = {}) {
-  const card = loadCard(db2, input.cardId);
-  if (!card) return { ok: false, text: `Card not found: ${input.cardId}` };
+  const card3 = loadCard(db2, input.cardId);
+  if (!card3) return { ok: false, text: `Card not found: ${input.cardId}` };
   const runtime = readRuntime2(db2);
   if (runtime.appState !== "open") return { ok: false, text: APP_CLOSED_TEXT };
-  const name = nameOf3(card);
-  const solutionText = stripHtml2(card.solutionSummary ?? "");
-  const testText = stripHtml2(card.testScenarios ?? "");
-  const progress = parseTestProgress2(card.testScenarios ?? "");
-  const finalTestPlan = !!input.plan && modeOf(card) !== "work" && finalTestPlanOpen2(card);
+  const name = nameOf3(card3);
+  const solutionText = stripHtml2(card3.solutionSummary ?? "");
+  const testText = stripHtml2(card3.testScenarios ?? "");
+  const progress = parseTestProgress2(card3.testScenarios ?? "");
+  const finalTestPlan = !!input.plan && modeOf(card3) !== "work" && finalTestPlanOpen2(card3);
   const planNote = input.planNote?.trim() ?? "";
   if (finalTestPlan && !planNote) {
     return {
@@ -60300,18 +59303,18 @@ async function startCardRunTool(db2, input, deps = {}) {
       text: `start_card_run: ${name} was not started: a plan after the final test needs its subject. Ask the user what the test showed and pass it as planNote. Nothing was changed.`
     };
   }
-  const refusal = finalTestPlan ? null : terminalStartRefusal2(asBoardCard(card), solutionText, testText, progress, modeOf(card));
+  const refusal = finalTestPlan ? null : terminalStartRefusal2(asBoardCard(card3), solutionText, testText, progress, modeOf(card3));
   if (refusal) return { ok: false, text: `start_card_run: ${name} was not started: ${refusal}. Nothing was changed.` };
-  const hold = runtime.holds.find((h) => h.cardId === card.id);
+  const hold = runtime.holds.find((h) => h.cardId === card3.id);
   if (hold) {
     return {
       ok: false,
-      text: `start_card_run: ${name} was not started: it is ${hold.reason.charAt(0).toLowerCase()}${hold.reason.slice(1)}, and a run does not start under a session's turn. Nothing was changed. queue_card({ cardId: "${card.id}" }) (or with autopilot: true) waits and starts it when that turn ends.`
+      text: `start_card_run: ${name} was not started: it is ${hold.reason.charAt(0).toLowerCase()}${hold.reason.slice(1)}, and a run does not start under a session's turn. Nothing was changed. queue_card({ cardId: "${card3.id}" }) (or with autopilot: true) waits and starts it when that turn ends.`
     };
   }
-  const phase = detectBoardPhase2(asBoardCard(card), solutionText, testText);
+  const phase = detectBoardPhase2(asBoardCard(card3), solutionText, testText);
   if (phase === "implementation" && !input.ackChainOrder) {
-    const warning = chainOrderWarningFor2(db2, card.id);
+    const warning = chainOrderWarningFor2(db2, card3.id);
     if (warning) {
       return {
         ok: true,
@@ -60319,41 +59322,41 @@ async function startCardRunTool(db2, input, deps = {}) {
       };
     }
   }
-  const verifyScope = card.status === "test" && !finalTestPlan ? input.verifyScope : void 0;
-  const textOnly = card.status === "test" && !finalTestPlan && input.visual === false;
-  const finalTest = !input.plan && modeOf(card) !== "work" && finalTestReady2(db2, card.id);
+  const verifyScope = card3.status === "test" && !finalTestPlan ? input.verifyScope : void 0;
+  const textOnly = card3.status === "test" && !finalTestPlan && input.visual === false;
+  const finalTest = !input.plan && modeOf(card3) !== "work" && finalTestReady2(db2, card3.id);
   const result = await callApp(
     "POST",
-    `/api/cards/${encodeURIComponent(card.id)}/start`,
+    `/api/cards/${encodeURIComponent(card3.id)}/start`,
     { detach: true, ...verifyScope ? { verifyScope } : {}, ...textOnly ? { visual: false } : {}, ...finalTest ? { finalTest: true } : {}, ...finalTestPlan ? { finalTestPlan: true, finalTestPlanNote: planNote } : {} },
     { port: appPort(runtime, deps.env), fetchImpl: deps.fetchImpl, timeoutMs: deps.timeoutMs ?? HANDOFF_TIMEOUT_MS }
   );
   const failure = failureText("start_card_run", name, result);
   if (failure || result.kind !== "ok") return { ok: false, text: failure ?? APP_CLOSED_TEXT };
   const label2 = typeof result.json.label === "string" ? result.json.label : "The run";
-  const folder = card.folderPath ?? card.projectFolder;
+  const folder = card3.folderPath ?? card3.projectFolder;
   return {
     ok: true,
-    text: `${name}: ${label2} started. It runs unattended in the card's worktree, or in ${folder ?? "the project folder"} when the card does not use one. Its result shows in the app's bell and on the card (get_card) when it ends.` + (card.queuePosition != null ? " It was in the run queue; starting it took it out." : "")
+    text: `${name}: ${label2} started. It runs unattended in the card's worktree, or in ${folder ?? "the project folder"} when the card does not use one. Its result shows in the app's bell and on the card (get_card) when it ends.` + (card3.queuePosition != null ? " It was in the run queue; starting it took it out." : "")
   };
 }
 async function openCardSessionTool(db2, input, deps = {}) {
-  const card = loadCard(db2, input.cardId);
-  if (!card) return { ok: false, text: `Card not found: ${input.cardId}` };
+  const card3 = loadCard(db2, input.cardId);
+  if (!card3) return { ok: false, text: `Card not found: ${input.cardId}` };
   const runtime = readRuntime2(db2);
   if (runtime.appState !== "open") return { ok: false, text: APP_CLOSED_TEXT };
-  const name = nameOf3(card);
-  if (card.status === "withdrawn" || !canStartCard2(asBoardCard(card))) {
-    const why = card.description ? `the board offers no session on a card in ${card.status}` : "the card has no description";
+  const name = nameOf3(card3);
+  if (card3.status === "withdrawn" || !canStartCard2(asBoardCard(card3))) {
+    const why = card3.description ? `the board offers no session on a card in ${card3.status}` : "the card has no description";
     return { ok: false, text: `open_card_session: ${name}: ${why}. Nothing was changed.` };
   }
-  if (card.processingType) {
+  if (card3.processingType) {
     return {
       ok: false,
       text: `open_card_session: a run is working on ${name} right now. Wait for it to end; nothing was changed.`
     };
   }
-  const result = await callApp("POST", `/api/cards/${encodeURIComponent(card.id)}/open-terminal`, { from: "mcp" }, {
+  const result = await callApp("POST", `/api/cards/${encodeURIComponent(card3.id)}/open-terminal`, { from: "mcp" }, {
     port: appPort(runtime, deps.env),
     fetchImpl: deps.fetchImpl,
     timeoutMs: deps.timeoutMs ?? HANDOFF_TIMEOUT_MS
@@ -60361,7 +59364,7 @@ async function openCardSessionTool(db2, input, deps = {}) {
   const failure = failureText("open_card_session", name, result);
   if (failure || result.kind !== "ok") return { ok: false, text: failure ?? APP_CLOSED_TEXT };
   const { phase, newStatus, workingDir, terminal } = result.json;
-  const moved = newStatus && newStatus !== card.status ? ` The card moved to ${newStatus}.` : "";
+  const moved = newStatus && newStatus !== card3.status ? ` The card moved to ${newStatus}.` : "";
   return {
     ok: true,
     text: `Opened a session for ${name} in ${terminal ?? "the user's terminal"}, working in ${workingDir ?? "the card's folder"}, bound to the card, in its ${phase ?? "current"} phase.${moved} The user works with it there; this session does not see that one.`
@@ -60613,36 +59616,10 @@ function chainStateText(db2, cardId) {
     // Which members' passes came before later changes (IDE-771), as each member's own report says.
     codeChanges: codeChanges[row.id]
   });
-  const state = chainTestReportState2([...children.map((row) => member(row, false)), member(parent, true)]);
+  const state = chainTestReportState2([...children.map((row) => member(row, false)), member(parent, true)], { ownWords: true });
   return formatChainState2(state).join("\n");
 }
-function verdictText(db2, cardId, homeDir) {
-  let brief;
-  try {
-    brief = storyBriefOf2(collectReportData2(db2, cardId, { noGit: true, homeDir }));
-  } catch {
-    return null;
-  }
-  if (!brief) return null;
-  const lines2 = [brief.chain ? "Verdict of the whole chain" : "Verdict"];
-  if (brief.goal) lines2.push(`Goal: ${brief.goal}`);
-  lines2.push(
-    brief.verdictLine,
-    `Counted by code from ${brief.basis.total} check${brief.basis.total === 1 ? "" : "s"} \xB7 ${brief.basis.screen} on screen \xB7 ${brief.basis.terminal} in a terminal`
-  );
-  if (brief.claims.length > 0) {
-    lines2.push("", `Claims \xB7 ${brief.claims.length}`);
-    for (const claim of brief.claims) {
-      lines2.push(`- [${claim.status}] ${claim.title} (${claim.items.map((item) => item.id).join(", ")})`);
-    }
-  }
-  if (brief.unclaimed.count > 0) {
-    const failed = brief.unclaimed.failed.map((item) => item.id);
-    lines2.push(`In no claim: ${brief.unclaimed.count} check${brief.unclaimed.count === 1 ? "" : "s"}${failed.length > 0 ? `, failed: ${failed.join(", ")}` : ""}`);
-  }
-  return lines2.join("\n");
-}
-function readTestReport(db2, card, opts = {}) {
+function readTestReport(db2, card3, opts = {}) {
   const fail = (text5) => ({ content: [{ type: "text", text: text5 }], isError: true });
   if (!hasCapability(db2, "testReports")) {
     return fail(
@@ -60656,9 +59633,9 @@ function readTestReport(db2, card, opts = {}) {
   const row = db2.prepare(
     `SELECT test_reports as testReports, test_scenarios as testScenarios, status, git_branch_status as gitBranchStatus,
               git_branch_name as gitBranchName FROM cards WHERE id = ?`
-  ).get(card.id);
+  ).get(card3.id);
   const runs = parseTestReports2(row?.testReports);
-  const chainBlock = [verdictText(db2, card.id, opts.homeDir), chainStateText(db2, card.id)].filter(Boolean).join("\n\n") || null;
+  const chainBlock = chainStateText(db2, card3.id);
   if (!runs) {
     return {
       content: [
@@ -60666,7 +59643,7 @@ function readTestReport(db2, card, opts = {}) {
           type: "text",
           text: (chainBlock ? `${chainBlock}
 
-` : "") + `${card.displayId} has no Test Report yet. A pre-verify, a Verify on screen or a Re-test writes one, as does save_tests with \`report\`.`
+` : "") + `${card3.displayId} has no Test Report yet. A pre-verify, a Verify on screen or a Re-test writes one, as does save_tests with \`report\`.`
         }
       ]
     };
@@ -60675,8 +59652,8 @@ function readTestReport(db2, card, opts = {}) {
   if ("error" in selected) return fail(`get_test_report: ${selected.error}`);
   const run2 = runs[selected.index];
   const newestVideo = runs.find((candidate) => candidate.video && !candidate.video.removedAt);
-  const summary = newestVideo?.id === run2.id ? cardSummaryState2(db2, card.id, { homeDir: opts.homeDir }) : null;
-  const codeChanges = runCodeChangesFor2(db2, card.id, runs);
+  const summary = newestVideo?.id === run2.id ? cardSummaryState2(db2, card3.id, { homeDir: opts.homeDir }) : null;
+  const codeChanges = runCodeChangesFor2(db2, card3.id, runs);
   const stuckBlock = stuckReportText2(stuckItems2(runs, row?.testScenarios ?? null, codeChanges));
   const content = [
     {
@@ -60686,25 +59663,25 @@ function readTestReport(db2, card, opts = {}) {
 ` : "") + (stuckBlock ? `${stuckBlock}
 
 ` : "") + formatTestReport2({
-        displayId: card.displayId,
+        displayId: card3.displayId,
         runs,
         index: selected.index,
         status,
         checklistHtml: row?.testScenarios ?? null,
         screenshotsAttached: Boolean(opts.screenshots),
         // The recording's absolute path (IDE-699), for a terminal to open.
-        videoPath: run2.video ? path24.join(testReportRunDir2(card.id, run2.id, opts.homeDir), run2.video.file) : null,
+        videoPath: run2.video ? path24.join(testReportRunDir2(card3.id, run2.id, opts.homeDir), run2.video.file) : null,
         summaryLine: summary?.state === "ready" ? `Summary video: ${summary.file}` : summary?.state === "pending" ? "Summary video: not ready yet; the app makes it while it is open and no run is going." : null,
         codeChanges,
         // IDE-810: after the merge the after-merge items count as left (isLanded, IDE-823).
         merged: isLanded2(row),
         // IDE-1017: a chain child's headline reads the chain's rule, as the app's does.
-        chainMerge: chainMergeForCard2(db2, card.id)
+        chainMerge: chainMergeForCard2(db2, card3.id)
       })
     }
   ];
   if (!opts.screenshots) return { content };
-  const dir = testReportRunDir2(card.id, run2.id, opts.homeDir);
+  const dir = testReportRunDir2(card3.id, run2.id, opts.homeDir);
   const wanted = run2.items.flatMap(
     (item, i) => !status || item.status === status ? item.artifacts.map((artifact) => ({ artifact, number: i + 1 })) : []
   );
@@ -60965,12 +59942,12 @@ function toChainRef(member) {
     status: member.status
   };
 }
-function getChainForCard(db2, card) {
-  if (!card.groupId) return null;
-  const group = getGroup2(db2, card.groupId);
+function getChainForCard(db2, card3) {
+  if (!card3.groupId) return null;
+  const group = getGroup2(db2, card3.groupId);
   if (!group) return null;
-  const members = db2.prepare(selectMembers(db2, "c.group_id = ?")).all(card.groupId);
-  const context = buildChainContext2(members, card.id, toChainRef, group);
+  const members = db2.prepare(selectMembers(db2, "c.group_id = ?")).all(card3.groupId);
+  const context = buildChainContext2(members, card3.id, toChainRef, group);
   if (!context) return null;
   const autopilot = chainAutopilotLine2(db2, group.id);
   return { groupId: group.id, groupCode: group.code, groupName: group.name, ...context, ...autopilot ? { autopilot } : {} };
@@ -61225,7 +60202,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       ...ROADMAP_TOOLS,
       {
         name: "export_run_report",
-        description: "Write an Autopilot run report as one HTML file with its screenshots and videos inside: the same file as the app's Download report. It opens on a double-click, on a phone too, with no server. A card in a chain reports its whole chain. Holds where each card stands and which commit it landed with, the timeline with each stop's reason, the decisions Autopilot took, the test results, time and cost, and a rule-based Look at first list. On top sits an executive summary whose numbers are the code's; its two paragraphs labelled Written by AI are the ones the app last wrote and only while they still match the report (this tool makes no AI call, so they may be missing). Built from the card as it is now, so write it again after a Continue. Screenshots and videos may contain sensitive data: say so when you hand the path over. Pass version: shareable for the file the app's Shareable link gives (under 25 MB, summary videos and screenshots, no local paths). Returns the file's path, its size, how many videos did not fit under the size limit and whether the summary video is in the file. Nothing on the card changes.",
+        description: "Write an Autopilot run report as one HTML file with its screenshots and videos inside: the same file as the app's Download report. It opens on a double-click, on a phone too, with no server. A card in a chain reports its whole chain. It opens on what came out and what changed for the person, then what is left to do, the summary video, every check with its question, answer and picture (a chain card by card), what Autopilot decided and what to know; time, cost and the test rounds sit closed at the end. The opening and a chain's plain card names are the ones the app last wrote, and only while they still match the report (this tool makes no AI call, so the titles may stand in). Built from the card as it is now, so write it again after a Continue. Screenshots and videos may contain sensitive data: say so when you hand the path over. Pass version: shareable for the file the app's Shareable link gives (under 25 MB, the summary video and the pictures the page shows, no cost, no local paths). Returns the file's path, its size, how many videos did not fit under the size limit and whether the summary video is in the file. Nothing on the card changes.",
         inputSchema: {
           type: "object",
           properties: {
@@ -61645,7 +60622,7 @@ ${buildPlanFormatGuide2()}`
 ${TEST_STYLE_CONTRACT}
 
 VOICE ACCENT (apply on top of the style contract \u2014 read project's voice via get_card):
-- entrepreneur \u2014 keep step descriptions in plain language, reference UI labels users see, skip implementation jargon entirely.
+- entrepreneur \u2014 keep step descriptions in plain language, reference UI labels users see, skip implementation jargon entirely. No step asks the reader to run a command or open or edit a file: they work in the app only. Run the automated tests yourself before you save and leave them off the list; what only they can show (a failed save, say) is not a step.
 - builder (default) \u2014 UI labels with the occasional technical hint when it helps reproduction. Still imperative manual steps.
 - engineer \u2014 after each manual scenario you may add the related code path or function name in parentheses if it speeds debugging, but the step itself stays a manual instruction.
 
@@ -61686,8 +60663,10 @@ Test Report (report): when you have just verified checklist items yourself \u201
                       steps: { type: "array", items: { type: "string" }, description: "One action each: URL opened, command run, what was clicked or typed." },
                       expected: { type: "string" },
                       observed: { type: "string" },
-                      plainItem: { type: "string", description: "What this item tries, one sentence for someone who has never seen the code: no code, column or file names, commands, ports or card IDs. The run's video and report show it first; item stays word for word. Write it, and the report's other prose (approach, steps, expected, observed, plainObserved, caveat, screenshot captions), in the card's language: get_card's `language` (`tr` Turkish, `en` English), whatever language this chat is in." },
-                      plainObserved: { type: "string", description: "What you saw, in one such sentence. Only what observed also says; on a failed item, what went wrong." },
+                      plainSituation: { type: "string", description: 'Where the person is and what they just did, one sentence spoken to them ("You added your first book."), at most 80 characters, no result in it; on an item you could not run, name the moment instead of telling it as done. It opens the exchange plainItem and plainObserved go on with: the owner of the product reads the three first, in the run\'s video and report. They have never seen the code and do not remember the card, so in all of them: no code, column or file names, commands, ports or card IDs, no word only the team uses (phase, item, state, seed), no metaphors, and say what a named thing is ("the North depot", not "North"); quote a button or heading exactly as it is on screen, only when they need to find it. Write them, and the report\'s other prose (approach, steps, expected, observed, plainExpected, caveat, screenshot captions), in the card\'s language: get_card\'s `language` (`tr` Turkish, `en` English), whatever language this chat is in; in Turkish speak to the reader as "sen".' },
+                      plainItem: { type: "string", description: "The one thing being checked, as a yes/no question about what they see or can do, at most 70 characters, worded so that yes means the item passed. item stays word for word." },
+                      plainObserved: { type: "string", description: "The answer, at most 140 characters: Yes on a passed item, No on a failed one, then what you saw that proves it, or what they get instead of what they needed. A manual item starts with neither. When the difference cannot be seen on screen, say so. Only what observed also says." },
+                      plainExpected: { type: "string", description: "On a failed item only: what the person should have got, one such sentence." },
                       impact: {
                         type: "string",
                         enum: ["broken", "flaw", "cosmetic"],
@@ -61705,7 +60684,7 @@ Test Report (report): when you have just verified checklist items yourself \u201
                         },
                         required: ["kind"]
                       },
-                      caveat: { type: "string", description: "On a passed item only, one sentence when the pass should not be fully trusted: taken on uncommitted code, passed because its expectation was rewritten, seen in code or a log rather than on screen, or a side problem noticed. Leave it out on a plain pass." },
+                      caveat: { type: "string", description: "On a passed item only, one sentence when the pass should not be fully trusted: taken on uncommitted code, passed because its expectation was rewritten, seen in code or a log rather than on screen, or a side problem noticed. In the plain words of plainSituation: what could still turn out differently for the person. Leave it out on a plain pass." },
                       error: { type: "string", description: "Required with observed when status is failed." },
                       command: { type: "string" },
                       output: { type: "string", description: "The few lines that prove the result." },
@@ -61716,7 +60695,8 @@ Test Report (report): when you have just verified checklist items yourself \u201
                           properties: {
                             file: { type: "string", description: "Absolute path to an image file." },
                             step: { type: "number", description: "1-based step it belongs under." },
-                            caption: { type: "string" }
+                            caption: { type: "string" },
+                            proof: { type: "boolean", description: "true on the one screenshot that shows the item's result; on a failed item, the screen where it went wrong." }
                           },
                           required: ["file"]
                         }
@@ -62247,7 +61227,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         }
         const outputPathsColumn = hasCapability(db, "outputPaths") ? "output_paths as outputPaths," : "NULL as outputPaths,";
         const testReportsColumn = hasCapability(db, "testReports") ? "test_reports as testReports," : "NULL as testReports,";
-        const card = db.prepare(`
+        const card3 = db.prepare(`
           SELECT
             id, title, description,
             solution_summary as solutionSummary,
@@ -62270,63 +61250,63 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             updated_at as updatedAt
           FROM cards WHERE id = ?
         `).get(id);
-        if (!card) {
+        if (!card3) {
           return errorResult(`Card not found: ${id}`);
         }
-        const rawUseWorktree = card.useWorktree;
-        card.useWorktree = normalizeUseWorktree(rawUseWorktree);
-        const outputPaths = parseOutputPaths2(card.outputPaths);
-        card.outputPaths = outputPaths.length ? outputPaths : null;
-        const chain = getChainForCard(db, card);
+        const rawUseWorktree = card3.useWorktree;
+        card3.useWorktree = normalizeUseWorktree(rawUseWorktree);
+        const outputPaths = parseOutputPaths2(card3.outputPaths);
+        card3.outputPaths = outputPaths.length ? outputPaths : null;
+        const chain = getChainForCard(db, card3);
         if (chain) {
-          const mainConflict = card.groupId ? chainMainConflict2(db, card.groupId) : null;
-          card.chain = {
+          const mainConflict = card3.groupId ? chainMainConflict2(db, card3.groupId) : null;
+          card3.chain = {
             ...chain,
             ...mainConflict ? { mainConflict: { files: mainConflict.files } } : {}
           };
         }
-        const dependencies = listDependencies2(db, card.id);
+        const dependencies = listDependencies2(db, card3.id);
         if (dependencies && (dependencies.blockedBy.length > 0 || dependencies.blocks.length > 0)) {
           const brief = ({ gitBranchStatus: _branch, ...ref }) => ref;
-          Object.assign(card, {
+          Object.assign(card3, {
             blockedBy: dependencies.blockedBy.map(brief),
             blocks: dependencies.blocks.map(brief)
           });
         }
-        const suggestedBlockedBy = listDependencySuggestions2(db, card.id);
+        const suggestedBlockedBy = listDependencySuggestions2(db, card3.id);
         if (suggestedBlockedBy.length > 0) {
-          card.suggestedBlockedBy = suggestedBlockedBy;
+          card3.suggestedBlockedBy = suggestedBlockedBy;
         }
-        const splitProposal = getSplitProposal2(db, card.id);
+        const splitProposal = getSplitProposal2(db, card3.id);
         if (splitProposal?.status === "pending") {
-          Object.assign(card, {
+          Object.assign(card3, {
             splitProposal: (() => {
               const suggestion = integrationSuggestion2(splitProposal.proposal.cards);
               return { ...splitProposal.proposal, integrationBranch: suggestion, ask: splitProposalAsk2(suggestion) };
             })()
           });
         }
-        const split = splitRelations2(db, card.id);
+        const split = splitRelations2(db, card3.id);
         if (split) {
-          const chainRegression = split.children.length > 0 ? chainRegressionView2(db, card.id) : null;
-          const chainLeftovers = split.children.length > 0 ? chainLeftoversView2(db, card.id) : null;
-          Object.assign(card, {
+          const chainRegression = split.children.length > 0 ? chainRegressionView2(db, card3.id) : null;
+          const chainLeftovers = split.children.length > 0 ? chainLeftoversView2(db, card3.id) : null;
+          Object.assign(card3, {
             split: { ...split, ...chainRegression ? { chainRegression } : {}, ...chainLeftovers ? { chainLeftovers } : {} }
           });
         }
-        if (finalTestReady2(db, card.id)) Object.assign(card, { finalTestReady: true });
-        const testsDrift = testsDriftFor2(db, card.id);
+        if (finalTestReady2(db, card3.id)) Object.assign(card3, { finalTestReady: true });
+        const testsDrift = testsDriftFor2(db, card3.id);
         if (testsDrift && testsDrift.total > 0) {
-          card.testsDrift = testsDrift;
+          card3.testsDrift = testsDrift;
         }
-        const planDrift = planDriftFor2(db, card.id);
+        const planDrift = planDriftFor2(db, card3.id);
         if (planDrift && planDrift.total > 0) {
-          card.planDrift = planDrift;
+          card3.planDrift = planDrift;
         }
-        const planBranch = planBranchFilesFor2(db, card.id);
+        const planBranch = planBranchFilesFor2(db, card3.id);
         if (planBranch && (planBranch.counts.planned > 0 || planBranch.counts.outside > 0)) {
           const pathsIn = (state) => planBranch.rows.filter((row) => row.state === state).map((row) => row.path);
-          card.planVsBranch = {
+          card3.planVsBranch = {
             source: planBranch.source,
             ref: planBranch.ref,
             touched: pathsIn("touched"),
@@ -62334,35 +61314,35 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             offPlan: pathsIn("outside")
           };
         }
-        const planDecisions = openPlanDecisionDetails2(card);
+        const planDecisions = openPlanDecisionDetails2(card3);
         if (planDecisions.length > 0) {
-          card.planDecisions = planDecisions.map(({ text: text5, question, options, recommended }) => ({
+          card3.planDecisions = planDecisions.map(({ text: text5, question, options, recommended }) => ({
             question,
             options,
             recommended,
             text: text5
           }));
         }
-        const cardWithReports = card;
+        const cardWithReports = card3;
         const reportRuns = parseTestReports2(cardWithReports.testReports);
-        const branchRow2 = reportRuns?.length ? db.prepare(`SELECT git_branch_status AS gitBranchStatus, git_branch_name AS gitBranchName FROM cards WHERE id = ?`).get(card.id) : void 0;
+        const branchRow2 = reportRuns?.length ? db.prepare(`SELECT git_branch_status AS gitBranchStatus, git_branch_name AS gitBranchName FROM cards WHERE id = ?`).get(card3.id) : void 0;
         const testReport = testReportCardSummary2(
           reportRuns,
-          card.testScenarios ?? null,
-          isLanded2({ status: card.status, ...branchRow2 }),
+          card3.testScenarios ?? null,
+          isLanded2({ status: card3.status, ...branchRow2 }),
           // IDE-1017: a chain child's headline reads the chain's rule, as its banner does.
-          reportRuns?.length ? chainMergeForCard2(db, card.id) === "into-chain" : false
+          reportRuns?.length ? chainMergeForCard2(db, card3.id) === "into-chain" : false
         );
         delete cardWithReports.testReports;
         if (testReport) cardWithReports.testReport = testReport;
-        const authorship = cardAuthorship2(db, card.id);
+        const authorship = cardAuthorship2(db, card3.id);
         if (authorship && (Object.keys(authorship.tabs).length > 0 || authorship.ticks.length > 0)) {
-          card.authorship = authorship;
+          card3.authorship = authorship;
         }
         if (hasCapability(db, "autopilot")) {
-          const autopilot = getAutopilotState2(db, card.id);
+          const autopilot = getAutopilotState2(db, card3.id);
           if (autopilot.stage) {
-            card.autopilot = {
+            card3.autopilot = {
               stage: autopilot.stage,
               stopReason: autopilot.stopReason,
               // IDE-731: "ralph" (Decides) or "default" (Asks); continue a Decides card with mode: "ralph".
@@ -62372,12 +61352,12 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             };
           }
         }
-        const roadmapField = cardRoadmapField(db, card.id);
-        if (roadmapField) card.roadmap = roadmapField;
+        const roadmapField = cardRoadmapField(db, card3.id);
+        if (roadmapField) card3.roadmap = roadmapField;
         if (hasCapability(db, "decisions")) {
-          const decisions = decisionsForCard2(db, card.id);
+          const decisions = decisionsForCard2(db, card3.id);
           if (decisions.length > 0) {
-            card.decisions = decisions.map((d2) => ({
+            card3.decisions = decisions.map((d2) => ({
               kind: d2.kind,
               question: d2.question,
               recommended: d2.recommended,
@@ -62390,14 +61370,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             }));
           }
         }
-        const projectRow = card.projectId ? db.prepare(`SELECT * FROM projects WHERE id = ?`).get(card.projectId) : void 0;
+        const projectRow = card3.projectId ? db.prepare(`SELECT * FROM projects WHERE id = ?`).get(card3.projectId) : void 0;
         const voice = projectRow?.voice ?? "builder";
         const projectMode = normalizeProjectMode2(projectRow?.mode);
         const keyDocuments = projectMode === "work" && projectRow?.folder_path ? resolveKeyDocuments2({
           folderPath: projectRow.folder_path,
           documentPaths: projectRow.document_paths ?? null
         }).map((doc) => ({ path: doc.relativePath, kind: doc.kind, ...doc.missing ? { missing: true } : {} })) : [];
-        card.project = {
+        card3.project = {
           voice,
           mode: projectMode,
           // IDE-979: an app database from before 0048 has no column; SELECT * leaves it undefined, read as auto.
@@ -62406,21 +61386,21 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         };
         const resolvedLanguage = resolveOutputLanguage2(
           {
-            title: card.title,
-            description: card.description
+            title: card3.title,
+            description: card3.description
           },
           projectRow?.output_language
         );
-        Object.assign(card, {
+        Object.assign(card3, {
           language: resolvedLanguage.lang,
           languageSource: resolvedLanguage.source,
           ...resolvedLanguage.source === "project" ? { languageRule: outputLanguageRule2(resolvedLanguage) } : {}
         });
         if (normalizeProjectMode2(projectRow?.mode) === "work") {
-          const storedTemplateId = hasCapability(db, "workTemplate") ? db.prepare(`SELECT work_template_id AS workTemplateId FROM cards WHERE id = ?`).get(card.id)?.workTemplateId ?? null : null;
-          Object.assign(card, {
+          const storedTemplateId = hasCapability(db, "workTemplate") ? db.prepare(`SELECT work_template_id AS workTemplateId FROM cards WHERE id = ?`).get(card3.id)?.workTemplateId ?? null : null;
+          Object.assign(card3, {
             workTemplateId: storedTemplateId,
-            workTemplate: cardWorkTemplate2(db, card.projectId, storedTemplateId)
+            workTemplate: cardWorkTemplate2(db, card3.projectId, storedTemplateId)
           });
         }
         const storyRow = db.prepare(
@@ -62429,32 +61409,32 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
                     ${hasCapability(db, "autopilot") ? "autopilot_stage AS autopilotStage," : ""}
                     test_scenarios AS testScenarios, solution_summary AS solutionSummary
              FROM cards WHERE id = ?`
-        ).get(card.id);
-        const queueIndex = listQueueRows2(db).findIndex((row) => row.id === card.id);
+        ).get(card3.id);
+        const queueIndex = listQueueRows2(db).findIndex((row) => row.id === card3.id);
         const openLinks = dependencies?.blockedBy.filter((link) => !link.landed) ?? [];
-        const storyCard = { ...card, ...storyRow, rebaseConflict: !!storyRow?.rebaseConflict, testReports: reportRuns };
-        card.story = buildCardStory2(
+        const storyCard = { ...card3, ...storyRow, rebaseConflict: !!storyRow?.rebaseConflict, testReports: reportRuns };
+        card3.story = buildCardStory2(
           storyCard,
-          loadStoryInputs2(db, card.id),
+          loadStoryInputs2(db, card3.id),
           {
             mode: normalizeProjectMode2(projectRow?.mode),
             queueRank: queueIndex + 1,
-            chainMerge: chainMergeForCard2(db, card.id),
+            chainMerge: chainMergeForCard2(db, card3.id),
             heldByCard: openLinks.length > 0 && openLinks.every((link) => link.status !== "withdrawn"),
             // A split parent's Proof and Your test read its chain's count, as in the app (IDE-823).
             chainTally: chainTallyForCard2(db, storyCard)
           }
         );
-        const { cleanedCard, images } = extractCardImages(card);
+        const { cleanedCard, images } = extractCardImages(card3);
         const content = [
           { type: "text", text: JSON.stringify(cleanedCard, null, 2) }
         ];
-        const planningNote = buildOpinionPlanningNote(card);
+        const planningNote = buildOpinionPlanningNote(card3);
         if (planningNote) {
           content.push({ type: "text", text: planningNote });
         }
         const priorDecisionsNote = buildPriorDecisionsNote(
-          card,
+          card3,
           normalizeProjectMode2(projectRow?.mode),
           readTechnicalDecisionsPrompt2(projectRow?.folder_path, projectRow?.narrative_path),
           (split?.children.length ?? 0) > 0
@@ -62462,11 +61442,11 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         if (priorDecisionsNote) {
           content.push({ type: "text", text: priorDecisionsNote });
         }
-        const chainImplementationNote = buildChainImplementationNote(card, chain);
+        const chainImplementationNote = buildChainImplementationNote(card3, chain);
         if (chainImplementationNote) {
           content.push({ type: "text", text: chainImplementationNote });
         }
-        const evaluationNote = buildEvaluationNote(card);
+        const evaluationNote = buildEvaluationNote(card3);
         if (evaluationNote) {
           content.push({ type: "text", text: evaluationNote });
         }
@@ -62864,12 +61844,12 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         const allImages = [];
         const cleanedCards = [];
         const MAX_IMAGES = 10;
-        for (const card of cards) {
-          const { cleanedCard, images } = extractCardImages(card);
+        for (const card3 of cards) {
+          const { cleanedCard, images } = extractCardImages(card3);
           cleanedCards.push(cleanedCard);
           for (const img of images) {
             if (allImages.length < MAX_IMAGES) {
-              allImages.push({ ...img, id: `card_${card.id.slice(0, 8)}_${img.id}` });
+              allImages.push({ ...img, id: `card_${card3.id.slice(0, 8)}_${img.id}` });
             }
           }
         }
@@ -63224,7 +62204,7 @@ ${formatWarning}` : ""}${mockupNoteFor(id)}`);
         if (!cardId) {
           return errorResult(`Card not found: ${rawId}`);
         }
-        const card = db.prepare(
+        const card3 = db.prepare(
           `SELECT
                id, title, task_number as taskNumber,
                project_id as projectId,
@@ -63234,17 +62214,17 @@ ${formatWarning}` : ""}${mockupNoteFor(id)}`);
                use_worktree as useWorktree
              FROM cards WHERE id = ?`
         ).get(cardId);
-        if (!card) {
+        if (!card3) {
           return errorResult(`Card not found: ${cardId}`);
         }
-        const project = card.projectId ? db.prepare(
+        const project = card3.projectId ? db.prepare(
           // SELECT * rather than naming `mode`: a plugin newer than the
           // app can meet a DB from before that column existed.
           `SELECT *, folder_path as folderPath, id_prefix as idPrefix,
                    use_worktrees as useWorktrees
                  FROM projects WHERE id = ?`
-        ).get(card.projectId) : void 0;
-        const cardUseWorktree = normalizeUseWorktree(card.useWorktree);
+        ).get(card3.projectId) : void 0;
+        const cardUseWorktree = normalizeUseWorktree(card3.useWorktree);
         const projectUseWorktrees = project ? Boolean(project.useWorktrees ?? 1) : null;
         const effective = shouldUseWorktree2(
           { useWorktree: cardUseWorktree },
@@ -63255,32 +62235,32 @@ ${formatWarning}` : ""}${mockupNoteFor(id)}`);
           const reason = project?.mode === "work" ? "This card's project is a Work project; Work cards never get a branch." : cardUseWorktree === false ? "Worktree enforcement is disabled for this card (card.useWorktree=false)." : "Worktree enforcement is disabled at the project level (project.useWorktrees=false) and this card has no override.";
           return textResult(`${reason} No branch change performed.`);
         }
-        const projectFolder = project?.folderPath || card.projectFolder || "";
+        const projectFolder = project?.folderPath || card3.projectFolder || "";
         if (!projectFolder) {
           return errorResult("Cannot determine project folder for this card. Aborting ensure_branch.");
         }
         if (!await isGitRepo2(projectFolder)) {
           return textResult(`Project folder is not a git repo: ${projectFolder}. ensure_branch has no work to do.`);
         }
-        let targetBranch = card.gitBranchName;
+        let targetBranch = card3.gitBranchName;
         let branchGenerated = false;
         if (!targetBranch) {
-          if (!project || card.taskNumber == null) {
+          if (!project || card3.taskNumber == null) {
             return errorResult("Card has no gitBranchName and no taskNumber/project to generate one from. Set a branch name or bind a project before calling ensure_branch.");
           }
           targetBranch = generateBranchName2(
             project.idPrefix,
-            card.taskNumber,
-            card.title
+            card3.taskNumber,
+            card3.title
           );
           branchGenerated = true;
         }
         const nowIso3 = (/* @__PURE__ */ new Date()).toISOString();
-        const expectedPath = card.gitWorktreePath || getWorktreePath2(projectFolder, targetBranch);
+        const expectedPath = card3.gitWorktreePath || getWorktreePath2(projectFolder, targetBranch);
         if (await worktreeExists2(projectFolder, expectedPath)) {
           const branchInWorktree = await getCurrentBranch3(expectedPath);
           if (branchInWorktree === targetBranch) {
-            if (branchGenerated || card.gitBranchName !== targetBranch || card.gitWorktreePath !== expectedPath) {
+            if (branchGenerated || card3.gitBranchName !== targetBranch || card3.gitWorktreePath !== expectedPath) {
               db.prepare(
                 `UPDATE cards
                  SET git_branch_name = ?, git_branch_status = 'active',
@@ -63301,7 +62281,7 @@ ${formatWarning}` : ""}${mockupNoteFor(id)}`);
             );
           }
         }
-        const baseBranch = chainGroup && !card.gitBranchName ? await cardBaseBranch2(db, cardId, { projectPath: projectFolder }) : void 0;
+        const baseBranch = chainGroup && !card3.gitBranchName ? await cardBaseBranch2(db, cardId, { projectPath: projectFolder }) : void 0;
         const result = await createWorktree2(projectFolder, targetBranch, baseBranch);
         if (!result.success) {
           return errorResult(`Failed to create worktree for branch "${targetBranch}": ${result.error ?? "unknown error"}`);
@@ -63335,15 +62315,15 @@ ${formatWarning}` : ""}${mockupNoteFor(id)}`);
         const sessionDir = existing?.cwd || process.cwd();
         const sessionProjectId = resolveProjectByFolder2(db, sessionDir)?.id ?? null;
         const resolvedCardId = resolveCardRef2(db, cardId, { projectId: sessionProjectId }) ?? cardId;
-        const card = db.prepare(
+        const card3 = db.prepare(
           `SELECT id, project_id as projectId, title, status, task_number as taskNumber,
                     use_worktree as useWorktree, git_branch_name as gitBranchName
              FROM cards WHERE id = ?`
         ).get(resolvedCardId);
-        if (!card) {
+        if (!card3) {
           return errorResult(`Card not found: ${cardId}`);
         }
-        const conflict = bindConflict2(db, { sessionId, cardId: card.id, callerSessionId, rebind });
+        const conflict = bindConflict2(db, { sessionId, cardId: card3.id, callerSessionId, rebind });
         if (conflict) {
           const held = db.prepare(
             `SELECT c.title, c.task_number as taskNumber, p.id_prefix as idPrefix
@@ -63356,25 +62336,25 @@ ${formatWarning}` : ""}${mockupNoteFor(id)}`);
         }
         bindSession2(db, {
           sessionId,
-          cardId: card.id,
-          projectId: card.projectId,
+          cardId: card3.id,
+          projectId: card3.projectId,
           now: (/* @__PURE__ */ new Date()).toISOString()
         });
-        const project = card.projectId ? db.prepare(
+        const project = card3.projectId ? db.prepare(
           // SELECT * for the same reason as ensure_branch: `mode` may
           // not exist yet on a DB the app has not migrated.
           `SELECT *, id_prefix as idPrefix, use_worktrees as useWorktrees, folder_path as folderPath FROM projects WHERE id = ?`
-        ).get(card.projectId) : void 0;
+        ).get(card3.projectId) : void 0;
         const mode = normalizeProjectMode2(project?.mode);
         const policyCard = {
-          id: card.id,
-          title: card.title,
-          status: card.status,
-          displayId: formatDisplayId2(project?.idPrefix, card.taskNumber)
+          id: card3.id,
+          title: card3.title,
+          status: card3.status,
+          displayId: formatDisplayId2(project?.idPrefix, card3.taskNumber)
         };
         const choice = chooseBoundPolicy2({
           sessionProjectId,
-          cardProjectId: project ? card.projectId : null,
+          cardProjectId: project ? card3.projectId : null,
           globalMode: globalAgentModeEnabled2(db)
         });
         const policy = choice === "silent" ? null : choice === "global-bound" && project ? buildGlobalBoundPolicyBody2(
@@ -63383,24 +62363,24 @@ ${formatWarning}` : ""}${mockupNoteFor(id)}`);
           mode
         ) : buildPhasePolicyBody2(
           policyCard,
-          card.status === "progress" ? resolveEffectiveWorktree2(
+          card3.status === "progress" ? resolveEffectiveWorktree2(
             {
-              useWorktree: normalizeUseWorktree(card.useWorktree),
-              gitBranchName: card.gitBranchName,
-              taskNumber: card.taskNumber,
-              title: card.title
+              useWorktree: normalizeUseWorktree(card3.useWorktree),
+              gitBranchName: card3.gitBranchName,
+              taskNumber: card3.taskNumber,
+              title: card3.title
             },
             project ? {
               useWorktrees: project.useWorktrees === 1,
               idPrefix: project.idPrefix,
               mode: project.mode
             } : null,
-            { inIntegrationChain: cardIntegrationGroup2(db, card.id) !== null }
+            { inIntegrationChain: cardIntegrationGroup2(db, card3.id) !== null }
           ) : void 0,
           mode
         );
-        const bound = `Session ${sessionId} bound to card ${card.id} ("${card.title}", column: ${card.status}, project mode: ${mode}).`;
-        const waiting = policy && choice === "phase" ? [waitingOnLine2(db, card.id), splitRoleLine2(db, card.id), planDriftLine2(db, card.id), autopilotLine2(db, card.id)].filter(Boolean).join("\n") || null : null;
+        const bound = `Session ${sessionId} bound to card ${card3.id} ("${card3.title}", column: ${card3.status}, project mode: ${mode}).`;
+        const waiting = policy && choice === "phase" ? [waitingOnLine2(db, card3.id), splitRoleLine2(db, card3.id), planDriftLine2(db, card3.id), autopilotLine2(db, card3.id)].filter(Boolean).join("\n") || null : null;
         return textResult(
           policy ? `${bound} The phase policy below applies from this turn onward \u2014 follow it now, do not wait for the next turn.
 
