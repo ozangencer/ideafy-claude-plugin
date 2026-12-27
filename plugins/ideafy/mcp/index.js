@@ -60592,13 +60592,13 @@ function lookOf(value) {
   const look = { summary: line(value.summary, 600), findings: lines2(value.findings, 3), sources: lines2(value.sources, 6) };
   return look.summary || look.findings.length > 0 ? look : null;
 }
-function stillMissing({ name, job, days = null, tool = null, projectsOpen }) {
+function stillMissing({ name, job, days = null, tool = null, projectsOpen: projectsOpen2 }) {
   return [
     ...job.trim() ? [] : ["Say what its job is."],
     ...name.trim() ? [] : ["Give it a name."],
     ...days?.length === 0 ? ["Pick at least one day."] : [],
     ...tool ? [tool] : [],
-    ...projectsOpen ? ["Say which projects it reads, or none."] : []
+    ...projectsOpen2 ? ["Say which projects it reads, or none."] : []
   ];
 }
 var same = (a, b2) => JSON.stringify(a) === JSON.stringify(b2);
@@ -68480,6 +68480,7 @@ var cadence = {
 };
 var setupFields = {
   ...fields2,
+  projectsSaid: { type: "string", description: `The user's own words that say which projects it reads, or that it reads none, quoted from their message ("all my Work projects"). Leave it out when they did not say: projects you picked from the job are a guess, and it is not made until they answered` },
   ready: { type: "string", enum: READY_BOTS2.map((one) => one.id), description: "Start from this ready bot" },
   schedules: {
     type: "array",
@@ -68513,7 +68514,7 @@ var BOT_TOOLS = [
   },
   {
     name: "create_bot",
-    description: `Make a bot, with a folder of its own under ~/.ideafy/bots. Only when the user asks for one, and with the tools and projects the user named: they are what it may read. When the user only says what it should keep an eye on, talk it through as Scout does on the app's New bot screen: fill in the name, role, job, tools and schedule from their words. ${TALK_RULES2} First call it with \`preview: true\`: nothing is written and \`plan\` says what would be made, or the error why not. \`missing\` says what is still open, in the words of the app's Create button: settle that with the user first, \`projectIds: []\` for a bot that reads no project. Show the user the plan, and make it on their yes; when \`plan.alsoThere\` is set, a bot of that kind or that name is there already: say its sentence to the user first. With \`ready\` (see list_ready_bots) the name, job, SOUL.md, face and schedule it comes with are used for whatever you leave out. \`picture\` gives it the user's own picture as its face, copied into its folder. Its schedules are on from the start and run while the Ideafy app is open, as often as the plan's \`meetingLoad\` lets them (\`firstAt\` is null when the user has bots look only when asked); without one nothing runs until run_bot. For a bot that watches a plan, offer \`reader\`: a meeting reader reads each meeting once and leaves this one notes.`,
+    description: `Make a bot, with a folder of its own under ~/.ideafy/bots. Only when the user asks for one, and with the tools and projects the user named: they are what it may read. When the user only says what it should keep an eye on, talk it through as Scout does on the app's New bot screen: fill in the name, role, job, tools and schedule from their words. ${TALK_RULES2} Projects that seem to fit the job are your guess, not their word: ask, naming the likely ones, and pass their answer as \`projectsSaid\` beside \`projectIds\`. "All my Work projects" is an answer too: list_projects gives each one's \`mode\`. First call it with \`preview: true\`: nothing is written and \`plan\` says what would be made, or the error why not. \`missing\` says what is still open, in the words of the app's Create button: settle that with the user first, \`projectIds: []\` when they said it reads no project. Show the user the plan, and make it on their yes; when \`plan.alsoThere\` is set, a bot of that kind or that name is there already: say its sentence to the user first. With \`ready\` (see list_ready_bots) the name, job, SOUL.md, face and schedule it comes with are used for whatever you leave out. \`picture\` gives it the user's own picture as its face, copied into its folder. Its schedules are on from the start and run while the Ideafy app is open, as often as the plan's \`meetingLoad\` lets them (\`firstAt\` is null when the user has bots look only when asked); without one nothing runs until run_bot. For a bot that watches a plan, offer \`reader\`: a meeting reader reads each meeting once and leaves this one notes.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -68746,10 +68747,11 @@ async function setupFrom(db2, args) {
     }
   };
 }
+var projectsOpen = (db2, args) => hasProjects(db2) && (args.projectIds === void 0 || !String(args.projectsSaid ?? "").trim());
 function missingOf(db2, args) {
   const from = READY_BOTS2.find((one) => one.id === args.ready);
   const said = (value, otherwise = "") => value === void 0 ? otherwise : String(value ?? "");
-  return stillMissing2({ name: said(args.name, from?.name), job: said(args.job, from?.job), projectsOpen: args.projectIds === void 0 && hasProjects(db2) });
+  return stillMissing2({ name: said(args.name, from?.name), job: said(args.job, from?.job), projectsOpen: projectsOpen(db2, args) });
 }
 async function tryBot(db2, args, fetchImpl) {
   const trial = args.trial == null ? null : encodeURIComponent(String(args.trial).trim());
@@ -68759,7 +68761,7 @@ async function tryBot(db2, args, fetchImpl) {
   if (runtime.appState !== "open" && !process.env.IDEAFY_PORT) return errorResult(APP_CLOSED_TEXT);
   const options = { port: appPort(runtime), timeoutMs: RUN_TIMEOUT_MS, fetchImpl };
   const route = "/api/bots/setup/try";
-  const { trial: _trial, stop: _stop, ...setup } = args;
+  const { trial: _trial, stop: _stop, projectsSaid: _said, ...setup } = args;
   const result = trial === null ? await callApp("POST", route, { ...setup, ...args.shareWith === void 0 ? {} : { shareWith: strings2(args.shareWith).map((one) => requireBot2(db2, one).id) } }, options) : await callApp(args.stop === true ? "DELETE" : "GET", `${route}/${trial}`, void 0, options);
   if (result.kind === "refused") return errorResult(`try_bot: ${result.error ?? `the app answered HTTP ${result.status}`}`);
   if (result.kind === "unreachable") return errorResult(result.timedOut ? "try_bot: the app did not answer in time. A look that did start ends by itself and leaves nothing." : APP_CLOSED_TEXT);
@@ -68796,6 +68798,10 @@ async function botTool(db2, name, args, deps = {}) {
           const planless = !(input.name?.trim() || from) || !(input.job?.trim() || from);
           const plan2 = planless ? null : planSaid(planSetup2(db2, input));
           return json2({ plan: plan2, missing, note: `Nothing was made. ${missing.length > 0 ? "Settle what is missing with the user, then show them the plan" : "Show this to the user"}, and call create_bot without \`preview\` on their yes.` });
+        }
+        if (projectsOpen(db2, args)) {
+          planSetup2(db2, input);
+          return errorResult(`create_bot: nothing was made. Settle this with the user first: ${stillMissing2({ name: "-", job: "-", projectsOpen: true }).join(" ")}`);
         }
         const { bot: made, reader, plan } = createSetup2(db2, input);
         if (picture) setBotPicture2(made.slug, picture);
