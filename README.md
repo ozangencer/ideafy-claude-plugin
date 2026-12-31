@@ -380,3 +380,9 @@ scripts/                          build-manifests.mjs, verify-bundle.mjs
 plugins/
   └─ ideafy/                      the plugin, shared by every target
 ```
+
+## License
+
+The plugin is source available under the [Sustainable Use License](LICENSE), like Ideafy itself. It is free for
+personal use and inside your own business. Selling it, or hosting it for others for a fee, is not allowed.
+`plugins/ideafy/LICENSE` is the same text, so every install carries it.
