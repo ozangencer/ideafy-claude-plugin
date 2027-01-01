@@ -34781,6 +34781,7 @@ __export(markdown_exports, {
   extractTaskItems: () => extractTaskItems,
   findDroppedTaskItems: () => findDroppedTaskItems,
   findRevisionTargets: () => findRevisionTargets,
+  inlineHtmlToMarkdown: () => inlineHtmlToMarkdown,
   isHtml: () => isHtml,
   markdownToTiptapHtml: () => markdownToTiptapHtml,
   matchTaskItem: () => matchTaskItem,
@@ -36463,6 +36464,11 @@ function testScenariosToMarkdown(html3) {
     }
   }
   return parts2.join("\n");
+}
+function inlineHtmlToMarkdown(html3) {
+  return decodeHtmlEntities(
+    html3.replace(/<\/?code\b[^>]*>/gi, "`").replace(/<\/?(?:strong|b)\b[^>]*>/gi, "**").replace(/<\/?(?:em|i)\b[^>]*>/gi, "_").replace(/<\/?(?:s|del)\b[^>]*>/gi, "~~").replace(/<[^>]*>/g, "")
+  ).replace(/\s+/g, " ").trim();
 }
 function plainTaskText(rawText) {
   return decodeHtmlEntities(rawText.replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
@@ -39065,6 +39071,7 @@ var chainState = {
     blocked: "Read that item below. Check it yourself and tick it, or correct its text, then Continue. Continue with no change stops at the same place.",
     conflict: "Two cards touched the same lines. Press Merge on the card to solve the conflict; the chain goes on by itself.",
     decision: "Answer the decision on the card's plan, then Continue.",
+    testAnswer: "On the card's Tests tab, keep the test as it is or use the new wording, then Continue.",
     failure: "A real failure keeps coming back. Solve it in the card's chat, then Continue.",
     browser: "No visual proof. Check the project's web preview and Chrome, then Continue.",
     time: "Time ran out. Continue gives a fresh budget.",
@@ -39495,6 +39502,7 @@ var chainState2 = {
     blocked: "A\u015Fa\u011F\u0131daki maddeyi oku. Kendin kontrol edip i\u015Faretle ya da metnini d\xFCzelt, sonra Continue d\xFC\u011Fmesine bas. Hi\xE7bir \u015Fey de\u011Fi\u015Ftirmeden Continue ayn\u0131 yerde durur.",
     conflict: "\u0130ki kart ayn\u0131 sat\u0131rlara dokundu. \xC7ak\u0131\u015Fmay\u0131 \xE7\xF6zmek i\xE7in kartta Merge d\xFC\u011Fmesine bas; zincir kendili\u011Finden devam eder.",
     decision: "Kart\u0131n plan\u0131ndaki karar\u0131 cevapla, sonra Continue d\xFC\u011Fmesine bas.",
+    testAnswer: "Kart\u0131n Tests sekmesinde testi oldu\u011Fu gibi b\u0131rak ya da yeni metni kullan, sonra Continue d\xFC\u011Fmesine bas.",
     failure: "Ger\xE7ek bir hata tekrar tekrar \xE7\u0131k\u0131yor. Kart\u0131n sohbetinde \xE7\xF6z, sonra Continue d\xFC\u011Fmesine bas.",
     browser: "G\xF6rsel kan\u0131t yok. Projenin web \xF6nizlemesini ve Chrome'u kontrol et, sonra Continue d\xFC\u011Fmesine bas.",
     time: "S\xFCre doldu. Continue yeni bir s\xFCre verir.",
@@ -42571,6 +42579,7 @@ __export(card_ops_exports, {
   addTestReportWarnings: () => addTestReportWarnings,
   allRows: () => allRows,
   answerPlanDecisions: () => answerPlanDecisions,
+  answerTestQuestion: () => answerTestQuestion,
   appendPlanRefresh: () => appendPlanRefresh,
   applyPhaseProposal: () => applyPhaseProposal,
   applyRoadmapOpWithCard: () => applyRoadmapOpWithCard,
@@ -42818,6 +42827,8 @@ __export(card_ops_exports, {
   suggestDependencies: () => suggestDependencies,
   syncMainIntoChain: () => syncMainIntoChain,
   terminalRules: () => terminalRules,
+  testAnswerRefusal: () => testAnswerRefusal,
+  testQuestionsToShow: () => testQuestionsToShow,
   testsDriftFor: () => testsDriftFor,
   tickItem: () => tickItem,
   tickValidationLine: () => tickValidationLine,
@@ -42825,6 +42836,7 @@ __export(card_ops_exports, {
   unbindSession: () => unbindSession,
   undoPlanDecision: () => undoPlanDecision,
   undoSnapshot: () => undoSnapshot,
+  undoTestAnswer: () => undoTestAnswer,
   unlinkFeature: () => unlinkFeature,
   unwalkedChildItems: () => unwalkedChildItems,
   unwalkedChildItemsText: () => unwalkedChildItemsText,
@@ -44456,6 +44468,7 @@ function chainCapText(members) {
   return `${RALPH_TIME_CAP_MS * Math.max(1, members) / 36e5}h`;
 }
 var RALPH_REVISE_REFUSAL = "Autopilot rewords a core-flow item only on a checklist it wrote itself on this card and once per item, keeps [ui], never adds [manual], and never touches End-to-end, Chain regression, Chain leftovers or [manual] items";
+var RALPH_REVISE_TOOL_REFUSAL = "Autopilot carries this card, so its test items change only through the verify's [SCENARIO] line, which says whether the expectation changes";
 function ralphMayRevise(item) {
   if (!item) return true;
   const flows = (item.heading ?? "").trim().toLowerCase() === SPLIT_FLOWS_HEADING.toLowerCase();
@@ -44496,8 +44509,21 @@ function autopilotResume(card3) {
   if (findPlanDecisions(card3.solutionSummary).length > 0) return "decision-open";
   if ((card3.autopilotStopReason ?? "").startsWith(CHAIN_CONFLICT_STOP_PREFIX)) return "chain-conflict";
   if (nothingLeftToRun(card3)) return "nothing-left";
-  if ((card3.autopilotStopReason ?? "").startsWith(DECISION_STOP_PREFIX)) return "decision-answered";
+  if (isTestQuestionStop(card3.autopilotStopReason)) return "test-question";
+  if ((card3.autopilotStopReason ?? "").startsWith(DECISION_STOP_PREFIX) || card3.autopilotStopReason === TEST_ANSWERED_STOP) return "decision-answered";
   return "stopped";
+}
+function testQuestionStopReason(count) {
+  return count === 1 ? "1 test item needs your answer" : `${count} test items need your answer`;
+}
+var TEST_ANSWERED_STOP = "test items answered";
+function isTestQuestionStop(reason) {
+  return /^\d+ test items? needs? your answer$/.test(reason ?? "");
+}
+function testQuestionTurn(card3) {
+  if (card3.autopilotStage !== "stopped") return null;
+  if (isTestQuestionStop(card3.autopilotStopReason)) return card3.autopilotStopReason ?? null;
+  return card3.autopilotStopReason === TEST_ANSWERED_STOP ? "Continue when you are ready" : null;
 }
 function plural4(n, word2) {
   return `${n} ${word2}${n === 1 ? "" : "s"}`;
@@ -44506,7 +44532,7 @@ var CHECKLIST_STOP = /^(\d+ items? (blocked|still unticked|left unticked)\b|not 
 function stopReasonOutdated(card3) {
   if (!nothingLeftToRun(card3)) return false;
   const reason = card3.autopilotStopReason ?? "";
-  return reason.startsWith(DECISION_STOP_PREFIX) || CHECKLIST_STOP.test(reason);
+  return reason.startsWith(DECISION_STOP_PREFIX) || CHECKLIST_STOP.test(reason) || isTestQuestionStop(reason) || reason === TEST_ANSWERED_STOP;
 }
 function autopilotReadyOnContinue(card3) {
   return autopilotResume(card3) === "nothing-left" && stopReasonOutdated(card3) && landsAtReady(readyToMerge({ testScenarios: card3.testScenarios, testReports: card3.testReports }));
@@ -44535,6 +44561,7 @@ function autopilotIneligibleReason(card3) {
   if (card3.processingType) return "a run is already going on it";
   if (card3.rebaseConflict) return AUTOPILOT_CONFLICT_REASON;
   if (card3.openDecision) return "the plan still has an open decision";
+  if (card3.stage === "stopped" && isTestQuestionStop(card3.stopReason) && !card3.readyOnContinue) return "a test item still needs your answer";
   if (card3.status === "test") {
     if (!card3.hasCoreFlow) return "its checklist has no core-flow group";
     if (card3.readyOnContinue) return null;
@@ -47119,6 +47146,15 @@ function integrationOnText(code, branch) {
 // ../lib/decision-ledger.ts
 var RALPH_CORE_REVISION_SOURCE = "ralph-verify-core";
 var RALPH_UNVERIFIABLE_SOURCE = "ralph-unverifiable";
+var RALPH_EXPECTATION_SOURCE = "ralph-verify-expectation";
+var TEST_QUESTION_SOURCE = {
+  open: "test-question:open",
+  used: "test-question:used",
+  kept: "test-question:kept",
+  "used-sent": "test-question:used-sent",
+  "kept-sent": "test-question:kept-sent",
+  dropped: "test-question:dropped"
+};
 var RALPH_SETUP_SOURCE = "ralph-setup";
 var YOUR_PLAN_DECISION_SOURCE = "you-plan-decision";
 function setupStateOf(newText) {
@@ -47698,7 +47734,7 @@ function listCardDecisions(db2, cardId) {
   return allRows(
     db2,
     `SELECT id, kind, question, recommended, step_excerpt, original_text, new_text, source, created_at
-     FROM card_decisions WHERE card_id = ? AND source <> ? ORDER BY created_at, id`,
+     FROM card_decisions WHERE card_id = ? AND source <> ? AND source NOT LIKE 'test-question:%' ORDER BY created_at, id`,
     cardId,
     YOUR_PLAN_DECISION_SOURCE
   ).map((row) => ({
@@ -48721,6 +48757,63 @@ function planRefreshSection(text9) {
   return { found: true, start, sha: sha2 };
 }
 
+// ../lib/card-ops/test-questions.ts
+var SOURCES = Object.entries(TEST_QUESTION_SOURCE);
+function allTestQuestions(db2, cardId) {
+  if (!hasDecisionLedger(db2)) return [];
+  return allRows(
+    db2,
+    `SELECT id, question, original_text, new_text, recommended, step_excerpt, source
+     FROM card_decisions WHERE card_id = ? AND source LIKE 'test-question:%' ORDER BY id`,
+    cardId
+  ).flatMap((row) => {
+    const state2 = SOURCES.find(([, source]) => source === row.source)?.[0];
+    if (!state2 || !row.original_text || !row.new_text) return [];
+    return [
+      {
+        id: Number(row.id),
+        item: row.original_text,
+        itemMarkdown: row.step_excerpt || row.original_text,
+        heading: row.question,
+        wording: row.new_text,
+        reason: row.recommended ?? "",
+        state: state2
+      }
+    ];
+  });
+}
+function setTestQuestionState(db2, id2, state2) {
+  runChanges(db2, `UPDATE card_decisions SET source = ? WHERE id = ?`, TEST_QUESTION_SOURCE[state2], id2);
+}
+function untickedTexts(checklistHtml) {
+  return new Set(checklistItems(checklistHtml).filter((item) => !item.checked).map((item) => item.text));
+}
+function openTestQuestions(db2, cardId, checklistHtml) {
+  const open = allTestQuestions(db2, cardId).filter((question) => question.state === "open");
+  if (open.length === 0) return [];
+  const unticked = untickedTexts(checklistHtml);
+  return open.filter((question) => unticked.has(question.item));
+}
+function settleTestQuestionsOnSend(db2, cardId, wasStopped) {
+  for (const question of allTestQuestions(db2, cardId)) {
+    if (question.state === "kept") setTestQuestionState(db2, question.id, "kept-sent");
+    else if (question.state === "used") setTestQuestionState(db2, question.id, "used-sent");
+    else if (question.state === "open" && !wasStopped) setTestQuestionState(db2, question.id, "dropped");
+  }
+}
+function syncTestQuestionStop(db2, cardId) {
+  if (!hasDecisionLedger(db2)) return;
+  const row = getRow(
+    db2,
+    `SELECT autopilot_stage AS stage, autopilot_stop_reason AS reason, test_scenarios AS tests FROM cards WHERE id = ?`,
+    cardId
+  );
+  if (row?.stage !== "stopped" || !(isTestQuestionStop(row.reason) || row.reason === TEST_ANSWERED_STOP)) return;
+  const open = openTestQuestions(db2, cardId, row.tests ?? "").length;
+  const reason = open > 0 ? testQuestionStopReason(open) : TEST_ANSWERED_STOP;
+  if (reason !== row.reason) runChanges(db2, `UPDATE cards SET autopilot_stop_reason = ? WHERE id = ?`, reason, cardId);
+}
+
 // ../lib/card-ops/save-content.ts
 function target(moveTo, current2, rule) {
   if (moveTo === void 0) return rule(current2);
@@ -48892,6 +48985,7 @@ function saveTests(db2, args) {
       replaces: args.guard === "replace" || args.guard === "append-only",
       ticksOnly: args.guard === "rewrite"
     });
+    syncTestQuestionStop(db2, args.id);
     const to = target(args.moveTo, row.status, statusAfterTests);
     if (to) moveCard(db2, args.id, to, args.now);
     return {
@@ -49103,6 +49197,7 @@ function decisionSentence(entry) {
   if (entry.source === RALPH_UNVERIFIABLE_SOURCE) {
     return `Could not verify: ${stripItemTokens(entry.originalText ?? "")}${entry.recommended ? ` ${entry.recommended}` : ""}`;
   }
+  if (entry.source === RALPH_EXPECTATION_SOURCE) return `Changed what a test expects: ${entry.originalText ?? ""} -> ${entry.newText ?? ""}`;
   if (entry.kind === "revision") return `Reworded: ${entry.originalText ?? ""} -> ${entry.newText ?? ""}`;
   return entry.recommended ? `${entry.question} Took: ${entry.recommended}` : entry.question;
 }
@@ -49299,12 +49394,13 @@ function ineligibleReason(row) {
     stage: row.stage,
     processingType: row.processingType,
     openDecision: findPlanDecisions(row.solutionSummary).length > 0,
+    stopReason: row.stopReason,
     rebaseConflict: !!row.rebaseConflict
   });
 }
 function autopilotContinueQuestion(cardId, mode = "default") {
   const name = AUTOPILOT_NAME;
-  return `${name} stopped on this card for a plan decision, and the plan no longer asks one. Ask the user whether to continue on ${name}. Call ${queueCallFor(cardId, mode)} only after the user explicitly says yes. ${ownHoldLine(name)}`;
+  return `${name} stopped on this card for a decision of the user's, and none is waiting any more. Ask the user whether to continue on ${name}. Call ${queueCallFor(cardId, mode)} only after the user explicitly says yes. ${ownHoldLine(name)}`;
 }
 function ownHoldLine(name) {
   return sessionHoldWaitLine(name);
@@ -49344,6 +49440,9 @@ function autopilotLine(db2, cardId) {
   if (resume === "decision-answered") return `In your first sentence: ${autopilotContinueQuestion(cardId, mode)}`;
   if (resume === "decision-open") {
     return `${name} stopped on this card: ${sanitizeForReminder(stopReason || "no reason given", 200)}. Say so in your first sentence: the user answers the plan's open decision before ${name} can continue: on the card in the app, or here in their own words, which you then pass to answer_plan_decisions.`;
+  }
+  if (resume === "test-question") {
+    return `${name} stopped on this card: ${sanitizeForReminder(stopReason || "no reason given", 200)}. Say so in your first sentence: it wants to change what a test item expects, and the user picks the old or the new text before ${name} can continue: on the Tests tab in the app, or here, which you then pass to answer_test_question. get_card's testQuestions has both texts.`;
   }
   if (resume === "chain-conflict") {
     const next = nothingLeftToRun(row) ? `Its checklist leaves a run nothing, so do not offer to continue on ${name}.` : `Once the conflict is solved in the chain's worktree (git merge main, fix, commit, never a rebase), ask whether to continue on ${name}. ${askToContinue}`;
@@ -49429,6 +49528,7 @@ function startAutopilot(db2, cardId, opts = {}) {
         };
       }
       const entersFinalTest = row.status !== "test" && finalTestReady(db2, cardId);
+      settleTestQuestionsOnSend(db2, cardId, row.stage === "stopped");
       if (entersFinalTest) enterFinalTest(db2, cardId, opts.now ?? (/* @__PURE__ */ new Date()).toISOString());
       const stage = row.status === "test" || entersFinalTest ? "verifying" : hasRealPlan(row.solutionSummary) ? "implementing" : "planning";
       db2.prepare(
@@ -49774,6 +49874,9 @@ function reviseTests(db2, args) {
     const previous = row.test_scenarios ?? "";
     const ralph = args.author.actor === "ideafy" && !args.author.via && onAutopilotLoop(db2, args.id);
     const targets = ralph ? ralphRevisionTargets(previous, args.revisions) : [];
+    if (ralph && !args.scenarioLine && hasDecisionLedger(db2)) {
+      return { ok: false, reason: "refused", message: RALPH_REVISE_TOOL_REFUSAL, items: args.revisions.map((revision) => revision.from) };
+    }
     if (ralph) {
       const refused = targets.filter((t) => !ralphMayReviseItem(db2, args.id, t.item) || !ralphRewordKeepsTokens(t.item, t.revision.to)).map((t) => t.item?.text ?? t.revision.from);
       if (refused.length > 0) return { ok: false, reason: "refused", message: RALPH_REVISE_REFUSAL, items: refused };
@@ -49804,11 +49907,12 @@ function reviseTests(db2, args) {
           recommended: revision.reason || null,
           originalText: item?.text ?? revision.from,
           newText: revision.to,
-          source: item?.core ? RALPH_CORE_REVISION_SOURCE : "ralph-verify",
+          source: revision.expectation ? RALPH_EXPECTATION_SOURCE : item?.core ? RALPH_CORE_REVISION_SOURCE : "ralph-verify",
           now: args.now
         });
       }
     }
+    syncTestQuestionStop(db2, args.id);
     return { ok: true, html: html3, previous, revised: args.revisions.length };
   });
 }
@@ -50334,6 +50438,7 @@ function restoreField(db2, args) {
       const moved = moveCard(db2, id2, previous.status, now);
       if (moved.ok && moved.changed) return { ok: true, movedBack: previous.status };
     }
+    if (field === "testScenarios") syncTestQuestionStop(db2, id2);
     return { ok: true };
   });
 }
@@ -51371,6 +51476,7 @@ function nextStepFor(card3, flags, ctx) {
       stage: card3.autopilotStage ?? null,
       processingType: card3.processingType,
       openDecision: findPlanDecisions(card3.solutionSummary).length > 0,
+      stopReason: card3.autopilotStopReason,
       rebaseConflict: !!card3.rebaseConflict
     });
     const disabledReason = autopilotBlock ?? (refusal ? refusal.charAt(0).toUpperCase() + refusal.slice(1) : void 0);
@@ -51430,7 +51536,7 @@ function nextStepFor(card3, flags, ctx) {
       });
     }
   }
-  const stoppedOnDecision = card3.autopilotStage === "stopped" && findPlanDecisions(card3.solutionSummary).length > 0;
+  const stoppedOnDecision = card3.autopilotStage === "stopped" && (findPlanDecisions(card3.solutionSummary).length > 0 || autopilotResume(card3) === "test-question");
   if (stoppedOnDecision) row(together, { id: "decide", title: "Decide", kind: "you" });
   if (card3.autopilotStage === "stopped" && !autopilotNothingToDo(card3)) {
     row(ideafy, {
@@ -51669,6 +51775,8 @@ function focusDetail(card3, now = Date.now(), state2 = getFocusState(card3), rep
       )}`;
     }
     case "your-test": {
+      const question = testQuestionTurn(card3);
+      if (question) return question;
       const failed = latestReportFailed(card3);
       const chain = intoChain ? chainChildReadiness(card3.testScenarios, card3.testReports) : null;
       const line2 = chain ? failed > 0 ? chain.lineAfterFailed : chain.line : yourTestLine(card3, now);
@@ -51924,7 +52032,7 @@ function bannerFor(card3, ctx, now) {
   const intoChain = ctx.chainMerge === "into-chain";
   let detail = isYourTurn(state2) ? focusDetail(card3, now, state2, void 0, void 0, intoChain) : turn?.label ?? (settledInChain ? "new reply" : "");
   let failed = null;
-  if (state2 === "your-test") {
+  if (state2 === "your-test" && !testQuestionTurn(card3)) {
     const count = latestReportFailed(card3);
     if (count > 0) {
       failed = failedOnScreenLabel(count);
@@ -51987,6 +52095,7 @@ __export(chain_test_report_state_exports, {
 });
 function stopNextStepKey(stored2) {
   const reason = withCurrentModeName(stored2);
+  if (isTestQuestionStop(reason)) return "testAnswer";
   if (/items? blocked/.test(reason)) return "blocked";
   if (/could not go into|conflict/.test(reason)) return "conflict";
   if (reason.startsWith(DECISION_STOP_PREFIX)) return "decision";
@@ -52005,7 +52114,7 @@ function stopCauseLabel(cause) {
 }
 function stopCause(stored2, byPerson = false) {
   const reason = withCurrentModeName(stored2);
-  if (byPerson || /items? blocked/.test(reason) || reason.startsWith(DECISION_STOP_PREFIX)) return "you";
+  if (byPerson || /items? blocked/.test(reason) || reason.startsWith(DECISION_STOP_PREFIX) || isTestQuestionStop(reason) || reason === TEST_ANSWERED_STOP) return "you";
   if (/could not go into|conflict/.test(reason)) return "conflict";
   if (/same failure|run failed/.test(reason)) return "ralph";
   if (/timed out|idle timeout|time cap/.test(reason) || reason.startsWith(RALPH_BROWSER_PREFIX) || reason.includes(RALPH_BROWSER_UNUSED) || /browser|preview/i.test(reason)) {
@@ -54363,6 +54472,7 @@ function updateCard(db2, args) {
         }
       });
     }
+    if (set2.testScenarios !== void 0) syncTestQuestionStop(db2, id2);
     if (fields3.status !== void 0 && status !== existing.status) clearParked(db2, id2);
     if (status === "completed" && existing.status !== "completed") endAutopilotOnComplete(db2, id2);
     if (typeof set2.workTemplateId === "string") rememberWorkTemplate(db2, projectId3, set2.workTemplateId);
@@ -54395,6 +54505,82 @@ function updateCard(db2, args) {
       ...appended ? { appended } : {},
       ...keptChildren ? { keptChildren } : {}
     };
+  });
+}
+
+// ../lib/card-ops/test-answers.ts
+var REFUSAL = {
+  "not-found": "Card not found.",
+  "not-stopped": "Autopilot is not stopped on this card. Answer once it has stopped.",
+  "no-question": "That test item is not waiting for an answer.",
+  "item-changed": "The test item has changed since, so the answer was not saved."
+};
+function testAnswerRefusal(reason) {
+  return REFUSAL[reason];
+}
+function stoppedCard(db2, cardId) {
+  const row = getRow(
+    db2,
+    `SELECT autopilot_stage AS stage, test_scenarios AS tests, processing_type AS processing FROM cards WHERE id = ?`,
+    cardId
+  );
+  if (!row) return "not-found";
+  return row.stage === "stopped" && !row.processing ? { html: row.tests ?? "" } : "not-stopped";
+}
+function itemWith(wording, html3) {
+  const key2 = (text9) => normalizeTaskText(stripItemTokens(text9));
+  return checklistItems(html3).find((item) => !item.checked && key2(item.text) === key2(wording))?.text ?? null;
+}
+function testQuestionsToShow(db2, cardId) {
+  const card3 = stoppedCard(db2, cardId);
+  if (typeof card3 === "string") return [];
+  const open = new Set(openTestQuestions(db2, cardId, card3.html).map((question) => question.id));
+  const unticked = checklistItems(card3.html).filter((item) => !item.checked).map((item) => item.text);
+  return allTestQuestions(db2, cardId).filter((question) => {
+    if (question.state === "open") return open.has(question.id);
+    if (question.state === "kept") return unticked.includes(question.item);
+    return question.state === "used" && itemWith(question.wording, card3.html) !== null;
+  });
+}
+function findQuestion(questions, ref) {
+  if (typeof ref === "number") return questions.find((question) => question.id === ref);
+  return questions[closestTaskText(ref, questions.map((question) => question.item))];
+}
+function answerTestQuestion(db2, args) {
+  return transaction(db2, () => {
+    const card3 = stoppedCard(db2, args.cardId);
+    if (typeof card3 === "string") return { ok: false, reason: card3 };
+    const question = findQuestion(openTestQuestions(db2, args.cardId, card3.html), args.question);
+    if (!question) return { ok: false, reason: "no-question" };
+    let html3 = card3.html;
+    if (args.answer === "use") {
+      const saved = reviseTests(db2, { id: args.cardId, revisions: [{ from: question.item, to: question.wording }], now: args.now, author: IDEAFY_AUTHOR });
+      if (!saved.ok) return { ok: false, reason: "item-changed" };
+      html3 = saved.html;
+    }
+    setTestQuestionState(db2, question.id, args.answer === "use" ? "used" : "kept");
+    syncTestQuestionStop(db2, args.cardId);
+    return { ok: true, html: html3, left: openTestQuestions(db2, args.cardId, html3).length };
+  });
+}
+function undoTestAnswer(db2, args) {
+  return transaction(db2, () => {
+    const card3 = stoppedCard(db2, args.cardId);
+    if (typeof card3 === "string") return { ok: false, reason: card3 };
+    const answered = testQuestionsToShow(db2, args.cardId).filter((question2) => question2.state !== "open");
+    const question = findQuestion(answered, args.question);
+    if (!question) return { ok: false, reason: "no-question" };
+    let html3 = card3.html;
+    if (question.state === "used") {
+      const from = itemWith(question.wording, html3);
+      if (!from) return { ok: false, reason: "item-changed" };
+      const saved = reviseTests(db2, { id: args.cardId, revisions: [{ from, to: question.itemMarkdown }], now: args.now, author: IDEAFY_AUTHOR });
+      if (!saved.ok) return { ok: false, reason: "item-changed" };
+      html3 = saved.html;
+    }
+    setTestQuestionState(db2, question.id, "open");
+    syncTestQuestionStop(db2, args.cardId);
+    return { ok: true, html: html3, left: openTestQuestions(db2, args.cardId, html3).length };
   });
 }
 
@@ -55948,6 +56134,7 @@ function startChainAutopilot(db2, groupId, opts = {}) {
       let after = void 0;
       for (const row of toQueue) {
         const stage = row.status === "test" ? "verifying" : hasPlan(db2, row.id) ? "implementing" : "planning";
+        settleTestQuestionsOnSend(db2, row.id, row.stage === "stopped");
         writeStage.run(stage, row.id);
         const result = enqueueCard(db2, row.id, after, "next");
         if (!result.ok) {
@@ -67296,6 +67483,8 @@ function collectRunReportIn(db2, cardId, opts) {
       } else if (entry.source === RALPH_UNVERIFIABLE_SOURCE) {
         const item = entry.originalText ?? entry.question;
         handOver("unverifiable", decision.displayId, item, rc().collect.couldNotVerify(entry.recommended ?? null), `${item}${entry.recommended ? ` ${entry.recommended}` : ""}`);
+      } else if (entry.source === RALPH_EXPECTATION_SOURCE) {
+        gaps.push({ kind: "expectation-changed", group: "before-merge", displayId: decision.displayId, text: `${entry.originalText ?? entry.question} \u2192 ${entry.newText ?? ""}`.trim() });
       } else if (entry.source === RALPH_CORE_REVISION_SOURCE) {
         gaps.push({ kind: "core-revision", group: "before-merge", displayId: decision.displayId, text: `${entry.originalText ?? entry.question} \u2192 ${entry.newText ?? ""}`.trim() });
       } else if (entry.kind === "acceptance") {
@@ -68905,6 +69094,10 @@ var {
   answerPlanDecisions: answerPlanDecisions2,
   undoPlanDecision: undoPlanDecision2,
   planDecisionUndo: planDecisionUndo2,
+  answerTestQuestion: answerTestQuestion2,
+  testAnswerRefusal: testAnswerRefusal2,
+  testQuestionsToShow: testQuestionsToShow2,
+  undoTestAnswer: undoTestAnswer2,
   planDecisionRefusal: planDecisionRefusal2,
   updateCard: updateCard2,
   createCard: createCard2,
@@ -69388,6 +69581,7 @@ var READS2 = [
 var WRITES_BOARD = [
   "add_dependency",
   "answer_plan_decisions",
+  "answer_test_question",
   "bind_session_to_card",
   "check_write_conflicts",
   "create_card",
@@ -71576,7 +71770,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
     tools: withToolAnnotations([
       {
         name: "get_card",
-        description: "Get a kanban card by ID. When the card belongs to a chain, `chain` gives its place in that chain: position/total, predecessors and successors in chain order (displayId, title, status), and `next`, the chain's first member that is neither completed nor withdrawn; in a chain with no split parent, members already in the chain's integration branch are skipped too. When every open member of such a chain is in the branch, `next` is null and `chain.mergeReady: true` says what is left is merging the chain, which is the user's call. `chain.mainConflict: { files }` appears when bringing main into the chain's integration branch would conflict (a dry run; nothing is merged). When the card has blocked-by links, `blockedBy` lists the cards it waits on and `blocks` the cards waiting on it, each with displayId, title, status, `landed` (its code is already in what this card would start from) and the link's note. When an opinion or plan suggested a link the user has not answered yet, `suggestedBlockedBy` lists those cards with the reason: ask the user, then add_dependency on yes or remove_dependency on no. When an opinion proposed breaking the card into cards and the user has not answered, `splitProposal` holds the cards: ask the user, then split_card on yes or split_card with keepAsOne on no. `split` names the card this one was broken out of (`parent`) and the cards broken out of it (`children`), with `role`, the one sentence this relation gives the card: a parent joins its children and shows the whole works end to end, a child keeps to its own scope. Each child carries `status`, `tests` (ticked/total such as 4/6, null without a checklist), a short `plan` summary, the `files` its plan names, and `ready`: Completed, in Human Test with every item ticked and its branch merged, or in its chain's branch, whatever its ticks say. A parent waits on its children by this stricter rule, so a child's `landed` in `blockedBy` follows `ready`; every other link keeps the plain code-is-in rule. `split.chainRegression` on a split parent says which children its verify re-walks as `## Chain regression \xB7 \u2026` groups on the chain's combined code (`written: true` with `at`, `tip` and every child's `reason`: changed, conflict-resolved, no-stamp, unchanged, no-core), or before that verify a `preview` of what it would pick today; once a run walked those groups, `measured` adds per child the items walked, passed first time, fixed after a work round and handed over (environment or code), with the groups' approximate run cost (null when a run reported none, never 0). `split.chainLeftovers` does the same for the `## Chain leftovers \xB7 \u2026` groups, the items Autopilot handed over on a child (`[manual]` as could not verify, or parked) tried once more on the combined code: `written: true` with `at` and each child's items with `kind` and Autopilot's `reason`, or a `preview`. `split.strayChildren` on a split parent lists children that left its chain or its link but still count, so its end-to-end test waits on them: ask the user whether to detach each (update_card splitFrom: null) or put it back. `split.unwalkedChildItems` counts the items a child in the chain left that nothing walks, those the parent took over as Chain leftovers counted on the parent's line while unticked there, and `split.mergeReview` lists them per card with what Autopilot decided there, read only, as the Merge window does. `finalTestReady: true` means a split parent with every child ready and no plan or checklist of its own: its next step is the End-to-end test (start_card_run), not a plan. When the card has a Test Report, `testReport` gives how many runs it holds and how the newest came out; read the runs themselves with get_test_report. When commits have touched the card's files since its checklist was written, `testsDrift` lists them (base, files, commits, total): the checklist may have gone stale. `planDrift` does the same since its plan was written: the code wins over the plan. When the plan's Files list and what the card's work changed disagree, `planVsBranch` lists both sides: `touched`, `untouched` (planned, not changed yet) and `offPlan` (changed, not in the plan), read from its worktree, its branch, or (`source: commits`) its `Card:` trailer commits. When a Backlog or Bugs card's plan carries `[NEEDS_DECISION: \u2026]` questions, `planDecisions` lists them, each with its `question`, its `options` (empty on an older marker) and the `recommended` one the plan is written with: the card does not start or queue until the user answers. Ask the user, then pass their answer to answer_plan_decisions; never answer for them. A question the user answered stays in the plan as `[NEEDS_DECISION decided: \u2026 \u2014 chosen: \u2026]`. `decisions` is the card's decision ledger, read only: each question Autopilot took with the recommended option (kind `acceptance`, with `recommended` and the plan `step` it shaped); its plan shows them as `[NEEDS_DECISION accepted: \u2026]`. Kind `revision` is a checklist item Autopilot reworded (`originalText`, `newText`, `reason`; source `ralph-verify-core` when it was a core-flow item on a checklist Autopilot wrote itself). Source `ralph-unverifiable` is an item Autopilot could not verify on this machine (`item`, `reason`), now `[manual]` and the person's. `crew`, only when a bot of the project's team is on the card, says who writes it and who checks it (`checkedBy: \"Ideafy\"` when no bot does, `note` why), with `brief`: the text to work by in this column \u2014 read it first and work as that bot. A session that wrote code on the card never counts its own check. `designRules`, on a Human Test card whose project has a design rules file, says how to compare the changed screens with it. `authorship` says who wrote and who last edited each tab (`you` or `ideafy`, with the date) and who ticked each checked item, so you can see what the user changed by hand. `story` is the card's eight steps (Idea, Verdict, Argued, Plan, Built, Proof, Your test, Merge; seven on a Work card) with who moves at each and its state (done, now, todo, skipped), the step in play as `now`, and `banner`, whose move it is in the words of the app's turn banner (null when nobody's). `roadmap`, only when the project has an approved roadmap, gives the card's `placement` (the feature it was opened as, Evaluate's decision, or not_checked) and `section`, the short roadmap: the open phase and its features, the next phase, the first Later lines. In a Work project `project.keyDocuments` lists its Key documents (`path` inside the project folder, a folder ending in a slash, `kind`, `missing: true` when it is not on disk): open the ones the task needs; they are not read for you.",
+        description: "Get a kanban card by ID. When the card belongs to a chain, `chain` gives its place in that chain: position/total, predecessors and successors in chain order (displayId, title, status), and `next`, the chain's first member that is neither completed nor withdrawn; in a chain with no split parent, members already in the chain's integration branch are skipped too. When every open member of such a chain is in the branch, `next` is null and `chain.mergeReady: true` says what is left is merging the chain, which is the user's call. `chain.mainConflict: { files }` appears when bringing main into the chain's integration branch would conflict (a dry run; nothing is merged). When the card has blocked-by links, `blockedBy` lists the cards it waits on and `blocks` the cards waiting on it, each with displayId, title, status, `landed` (its code is already in what this card would start from) and the link's note. When an opinion or plan suggested a link the user has not answered yet, `suggestedBlockedBy` lists those cards with the reason: ask the user, then add_dependency on yes or remove_dependency on no. When an opinion proposed breaking the card into cards and the user has not answered, `splitProposal` holds the cards: ask the user, then split_card on yes or split_card with keepAsOne on no. `split` names the card this one was broken out of (`parent`) and the cards broken out of it (`children`), with `role`, the one sentence this relation gives the card: a parent joins its children and shows the whole works end to end, a child keeps to its own scope. Each child carries `status`, `tests` (ticked/total such as 4/6, null without a checklist), a short `plan` summary, the `files` its plan names, and `ready`: Completed, in Human Test with every item ticked and its branch merged, or in its chain's branch, whatever its ticks say. A parent waits on its children by this stricter rule, so a child's `landed` in `blockedBy` follows `ready`; every other link keeps the plain code-is-in rule. `split.chainRegression` on a split parent says which children its verify re-walks as `## Chain regression \xB7 \u2026` groups on the chain's combined code (`written: true` with `at`, `tip` and every child's `reason`: changed, conflict-resolved, no-stamp, unchanged, no-core), or before that verify a `preview` of what it would pick today; once a run walked those groups, `measured` adds per child the items walked, passed first time, fixed after a work round and handed over (environment or code), with the groups' approximate run cost (null when a run reported none, never 0). `split.chainLeftovers` does the same for the `## Chain leftovers \xB7 \u2026` groups, the items Autopilot handed over on a child (`[manual]` as could not verify, or parked) tried once more on the combined code: `written: true` with `at` and each child's items with `kind` and Autopilot's `reason`, or a `preview`. `split.strayChildren` on a split parent lists children that left its chain or its link but still count, so its end-to-end test waits on them: ask the user whether to detach each (update_card splitFrom: null) or put it back. `split.unwalkedChildItems` counts the items a child in the chain left that nothing walks, those the parent took over as Chain leftovers counted on the parent's line while unticked there, and `split.mergeReview` lists them per card with what Autopilot decided there, read only, as the Merge window does. `finalTestReady: true` means a split parent with every child ready and no plan or checklist of its own: its next step is the End-to-end test (start_card_run), not a plan. When the card has a Test Report, `testReport` gives how many runs it holds and how the newest came out; read the runs themselves with get_test_report. When commits have touched the card's files since its checklist was written, `testsDrift` lists them (base, files, commits, total): the checklist may have gone stale. `planDrift` does the same since its plan was written: the code wins over the plan. When the plan's Files list and what the card's work changed disagree, `planVsBranch` lists both sides: `touched`, `untouched` (planned, not changed yet) and `offPlan` (changed, not in the plan), read from its worktree, its branch, or (`source: commits`) its `Card:` trailer commits. When a Backlog or Bugs card's plan carries `[NEEDS_DECISION: \u2026]` questions, `planDecisions` lists them, each with its `question`, its `options` (empty on an older marker) and the `recommended` one the plan is written with: the card does not start or queue until the user answers. Ask the user, then pass their answer to answer_plan_decisions; never answer for them. A question the user answered stays in the plan as `[NEEDS_DECISION decided: \u2026 \u2014 chosen: \u2026]`. `decisions` is the card's decision ledger, read only: each question Autopilot took with the recommended option (kind `acceptance`, with `recommended` and the plan `step` it shaped); its plan shows them as `[NEEDS_DECISION accepted: \u2026]`. Kind `revision` is a checklist item Autopilot reworded (`originalText`, `newText`, `reason`; source `ralph-verify-expectation` when what the item expects changed, `ralph-verify-core` when it was a core-flow item on a checklist Autopilot wrote itself). `testQuestions` lists the test items Autopilot asks the user about, each with its `item`, `newText`, `reason` and the `answer` so far (null while it waits): pass the user's answer to answer_test_question. Source `ralph-unverifiable` is an item Autopilot could not verify on this machine (`item`, `reason`), now `[manual]` and the person's. `crew`, only when a bot of the project's team is on the card, says who writes it and who checks it (`checkedBy: \"Ideafy\"` when no bot does, `note` why), with `brief`: the text to work by in this column \u2014 read it first and work as that bot. A session that wrote code on the card never counts its own check. `designRules`, on a Human Test card whose project has a design rules file, says how to compare the changed screens with it. `authorship` says who wrote and who last edited each tab (`you` or `ideafy`, with the date) and who ticked each checked item, so you can see what the user changed by hand. `story` is the card's eight steps (Idea, Verdict, Argued, Plan, Built, Proof, Your test, Merge; seven on a Work card) with who moves at each and its state (done, now, todo, skipped), the step in play as `now`, and `banner`, whose move it is in the words of the app's turn banner (null when nobody's). `roadmap`, only when the project has an approved roadmap, gives the card's `placement` (the feature it was opened as, Evaluate's decision, or not_checked) and `section`, the short roadmap: the open phase and its features, the next phase, the first Later lines. In a Work project `project.keyDocuments` lists its Key documents (`path` inside the project folder, a folder ending in a slash, `kind`, `missing: true` when it is not on disk): open the ones the task needs; they are not read for you.",
         inputSchema: {
           type: "object",
           properties: {
@@ -72053,6 +72247,19 @@ ${buildPlanFormatGuide2()}`
         }
       },
       {
+        name: "answer_test_question",
+        description: 'Answer a test item Autopilot asked about (get_card\'s `testQuestions`), the same as the two buttons on the card\'s Tests tab. In Asks, Autopilot does not change what a test expects by itself: it runs everything else, stops, and the user picks. Only on the user\'s own answer: show them both texts and ask, never pick for them. `answer: "use"` puts Autopilot\'s wording on the checklist, unticked, and the code stays; `answer: "keep"` leaves the item as it is, and Autopilot changes the code until it passes. `answer: "undo"` takes an answer back until Autopilot continues. Nothing starts: once no question waits, ask the user whether to continue on Autopilot.',
+        inputSchema: {
+          type: "object",
+          properties: {
+            id: { type: "string", description: "Card ID: UUID, display ID (e.g., KAN-54), or task number" },
+            item: { type: "string", description: "The test item the question is about, as testQuestions gives it." },
+            answer: { type: "string", enum: ["use", "keep", "undo"], description: "`use` Autopilot's wording, `keep` the item as it is, or `undo` the answer given before." }
+          },
+          required: ["id", "item", "answer"]
+        }
+      },
+      {
         name: "save_tests",
         description: `Save test scenarios to a card and move it to Human Test (a Completed or Withdrawn card stays where it is). Use this when you've completed implementation. End an item with \`[after-merge]\` only for a check that needs the change truly on main (a release cut from main, a live-DB backfill): no run takes it, Ready to merge does not wait on it, at most 2 outside the core flow. No item merges or rolls back on a verify-server copy: the copy refuses it.
 
@@ -72165,7 +72372,7 @@ Test Report (report): when you have just verified checklist items yourself \u201
       },
       {
         name: "revise_tests",
-        description: `Rewrite checklist items that are already on a card, in place: each one keeps its group and position and comes back unticked with its new text. A note without a box \u2014 an \`If it breaks:\` / \`Patlarsa:\` line, a group's explanation \u2014 can be rewritten the same way and stays a note. Every other item, tick and note stays as it is, and the card does not move. A rewording that adds \`[manual]\` or \`[after-merge]\` past their limit of 2 each is refused.
+        description: `Rewrite checklist items that are already on a card, in place: each one keeps its group and position and comes back unticked with its new text. A note without a box \u2014 an \`If it breaks:\` / \`Patlarsa:\` line, a group's explanation \u2014 can be rewritten the same way and stays a note. Every other item, tick and note stays as it is, and the card does not move. A rewording that adds \`[manual]\` or \`[after-merge]\` past their limit of 2 each is refused, and so is any rewording while Autopilot carries the card: there its verify run's \`[SCENARIO]\` line is the one way.
 
 Use it when the user asks you in this turn to change the wording of existing scenarios \u2014 an Ask why found a scenario wrong, an item went stale after a change. To add scenarios use save_tests; to remove them, save_tests with allowDeletion. Do not reword an item by sending save_tests with allowDeletion.
 
@@ -72785,6 +72992,16 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             options,
             recommended,
             text: text9
+          }));
+        }
+        const testQuestions = testQuestionsToShow2(db, card3.id);
+        if (testQuestions.length > 0) {
+          card3.testQuestions = testQuestions.map((question) => ({
+            item: question.item,
+            group: question.heading,
+            newText: question.wording,
+            reason: question.reason,
+            answer: question.state === "open" ? null : question.state === "used" ? "use" : "keep"
           }));
         }
         const cardWithReports = card3;
@@ -73648,6 +73865,23 @@ ${formatWarning}` : ""}${mockupNoteFor(id2)}`);
         if (parsedReport?.ok) summary2 += `.${writeTerminalReport(db, id2, parsedReport.items, true, parsedReport.warnings, parsedReport)}`;
         return textResult(summary2);
       }
+      case "answer_test_question": {
+        if (process.env[APP_RUN_CARD_ENV2]) return errorResult("answer_test_question: nobody is there to answer in a card's run, and the answer is the person's. Nothing was written.");
+        const { id: rawId, item, answer } = args;
+        const id2 = resolveCardRef2(db, rawId);
+        if (!id2) return errorResult(`Card not found: ${rawId}`);
+        if (typeof item !== "string" || !item.trim() || answer !== "use" && answer !== "keep" && answer !== "undo") {
+          return errorResult('answer_test_question refused: send item, and answer as "use", "keep" or "undo".');
+        }
+        if (!hasCapability(db, "decisions")) return errorResult(missingCapabilityMessage("answer_test_question", "decisions"));
+        const now = (/* @__PURE__ */ new Date()).toISOString();
+        const saved = answer === "undo" ? undoTestAnswer2(db, { cardId: id2, question: item, now }) : answerTestQuestion2(db, { cardId: id2, question: item, answer, now });
+        if (!saved.ok) return errorResult(`answer_test_question: nothing written. ${testAnswerRefusal2(saved.reason)}`);
+        const did = answer === "undo" ? "The answer was taken back and the question is open again" : answer === "use" ? "The item has Autopilot's wording now, unticked" : "The item stays as it is, and Autopilot will change the code until it passes";
+        return textResult(
+          `${did}. ${saved.left > 0 ? `${saved.left} test item${saved.left === 1 ? " still needs" : "s still need"} the user's answer.` : "No test item waits any more: ask the user whether to continue on Autopilot."}`
+        );
+      }
       case "revise_tests": {
         const { id: rawId, revisions, confirmCurrent } = args;
         const id2 = resolveCardRef2(db, rawId);
@@ -73679,7 +73913,7 @@ ${formatWarning}` : ""}${mockupNoteFor(id2)}`);
           return errorResult(`revise_tests refused, nothing written: not on the checklist \u2014 ${saved.missing.map((m2) => `"${m2}"`).join(", ")}. Read the card with get_card and quote each item word for word as it reads now.`);
         }
         if (!saved.ok && saved.reason === "refused") {
-          return errorResult(`revise_tests refused, nothing written: ${saved.message} \u2014 ${saved.items.map((m2) => `"${m2}"`).join(", ")}. Fix the code instead, or leave the item for the person.`);
+          return errorResult(`revise_tests refused, nothing written: ${saved.message} \u2014 ${saved.items.map((m2) => `"${m2}"`).join(", ")}. In a verify run write the [SCENARIO] line; otherwise fix the code, or leave the item for the person.`);
         }
         if (!saved.ok) {
           return errorResult(`Card not found: ${id2}`);
